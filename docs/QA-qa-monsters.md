@@ -1,6 +1,6 @@
 # QA quái, boss, hiệu ứng (agent qa-monsters)
 
-Ảnh: `E:\paperring\shots\qa\qa-monsters\` (thư mục con `mon\`, `rise\`, `rise-diag\`). Script kiểm thử nằm ở `E:\paperring\tmp\qa-monsters\` (không thuộc repo).
+Ảnh: `<thư mục làm việc>\shots\qa\qa-monsters\` (thư mục con `mon\`, `rise\`, `rise-diag\`). Script kiểm thử nằm ở `<thư mục làm việc>\tmp\qa-monsters\` (không thuộc repo).
 
 ## 1. Quái và boss trên sân khấu (game thật)
 
@@ -28,7 +28,7 @@ Cách làm: `window.__world.dive(tile, {kind, monster, info})` với mục từ 
 
 ## 4. 16 hiệu ứng luật
 
-Kiểm trong Node bằng đúng module `rules.js` và `bestiary.js` của game (`E:\paperring\tmp\qa-monsters\effects_test.mjs`, 16/16 đạt sau khi sửa). Hai bài mô phỏng có sẵn (`tools\test_rules.mjs 200`, `tools\test_board.mjs 5`) đều đạt, và cả 16 hiệu ứng đều được kích hoạt trong mô phỏng.
+Kiểm trong Node bằng đúng module `rules.js` và `bestiary.js` của game (`<thư mục làm việc>\tmp\qa-monsters\effects_test.mjs`, 16/16 đạt sau khi sửa). Hai bài mô phỏng có sẵn (`tools\test_rules.mjs 200`, `tools\test_board.mjs 5`) đều đạt, và cả 16 hiệu ứng đều được kích hoạt trong mô phỏng.
 
 | # | Hiệu ứng | Kết quả | Ghi chú |
 |---|---|---|---|

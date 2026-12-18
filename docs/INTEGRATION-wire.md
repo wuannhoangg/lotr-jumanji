@@ -18,7 +18,7 @@ Trạng thái: gắn xong vào `src/main.js` và `src/world.js`. Ván bot hết 
 
 Node (đầu ra thật): `node --check` mọi `src/*.js` đạt. `node tools/test_board.mjs`: `board: all checks passed`. `node tools/test_rules.mjs 1000`: xem dòng cuối (ghi ở mục 5).
 
-Bot (`?auto&players=…&skill=0.6&tick=60`, tốc độ 5, Chrome headless qua `tools/shot.mjs` bản có timeout dài hơn; kết quả trong `E:\paperring\logs\wire_runs\*.json`):
+Bot (`?auto&players=…&skill=0.6&tick=60`, tốc độ 5, Chrome headless qua `tools/shot.mjs` bản có timeout dài hơn; kết quả trong `<thư mục làm việc>\logs\wire_runs\*.json`):
 
 | Ván | Người chơi | Ngôn ngữ | Vùng | Lượt | Trả lời | Kết quả | Lỗi trang | Ghi chú |
 |---|---|---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Bot (`?auto&players=…&skill=0.6&tick=60`, tốc độ 5, Chrome headless qua `
 
 Chưa có ván bot hết trên 3 người và tiếng Anh vì máy chạy chung nhiều agent (xem mục 4). Chưa đo số quái gặp trong ván bot (hook `encounters` được thêm sau ván 1; ván 2 không lưu số đó). Số quái và hiệu ứng theo mô phỏng luật: `test_rules` (mục 5).
 
-Ảnh (`E:\paperring\shots\wire\`):
+Ảnh (`<thư mục làm việc>\shots\wire\`):
 - `start-screen.png`: màn bắt đầu với ô hạt giống (777) và số vùng.
 - `board-777-far-1.png`, `-2.png`, `-3.png`: ba vùng của cùng bàn 777 (vùng 0, 5 và 10): cây rẽ, các nhánh an toàn (xanh), có hại và tử địa (đỏ), ranh giới vùng.
 - `rise-yeti-1.png` … `rise-yeti-12.png`: quái Người Tuyết, 12 khung cách 120 ms, màn hình đã ẩn. Đo bằng `window.__world.stageHinges[].p` thì p đi từ 0 lên 1 trong khi lên đứng (`rise` chạy thật).
@@ -58,7 +58,7 @@ Kết luận tạm: bàn lớn không phải nút cổ chai chính; cổ chai l�
 - Đổi chỗ/kéo đồng đội (`swap_places`, `pull_ally`) có animate, nhưng chưa xem ảnh.
 - Trang tên quái thêm một lượt bấm cho mỗi sự kiện có quái (cố ý, để người chơi thấy tên và hiệu ứng).
 - `world.js` có agent khác sửa song song (`_disposeTree`, `disposeRegion`, `autoDispose`, boss scale 0.6). Giữ nguyên các chỗ đó; không đè.
-- Server chính cổng 8765 hay rớt kết nối; mọi thử nghiệm chạy trên server riêng cổng 8791 (`E:\paperring\tmp\serve.mjs`).
+- Server chính cổng 8765 hay rớt kết nối; mọi thử nghiệm chạy trên server riêng cổng 8791 (`<thư mục làm việc>\tmp\serve.mjs`).
 - Không đẩy git: thư mục này không phải repo git; việc đẩy lên `wuannhoangg/lotr-jumanji` chưa làm.
 
 ## 5. Kiểm thử mô phỏng (`node tools/test_rules.mjs 1000`)

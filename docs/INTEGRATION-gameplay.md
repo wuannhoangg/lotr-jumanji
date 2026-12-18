@@ -49,4 +49,4 @@ Trạng thái: `src/races.js`, `src/main.js`, `src/i18n.js`, `src/autoplay.js`, 
 - `?auto&players=3&skill=0.6&tick=100` trên 127.0.0.1:8765: ván thắng sau 56 lượt, 28 câu trả lời, 0 lỗi trang. Điểm 470/465/395. Chủng tộc: Hobbit, Elf, Lùn, Pháp sư (một người ngã).
 - Lựa chọn nhánh: safe 34, boon 28, peril 31, deadly 23; trao nhẫn 14 lần.
 - Chưa kiểm: Cổng Hi Sinh (không ai tới ô gate trong ván này), Orc, Lùn kích hoạt Da đá, thánh vật cứu Tử Địa, nhẫn rơi và được nhặt lại.
-- Khoá Playwright `E:\paperring\locks\pw` đã trả lại.
+- Khoá Playwright `<thư mục làm việc>\locks\pw` đã trả lại.

@@ -49,7 +49,7 @@ Gọi `await` trước khi tiếp tục lượt (`rollTurn`), không gọi song 
   - sacrifice: 50 ms / 11.1 s
   - victory: 28 ms / 9.0 s
   - defeat: 42 ms / 8.6 s
-- Chụp khung hình (đầu, giữa, cuối) vào `E:\paperring\shots\cinematic\` (18 ảnh, tên `<id>-<giây>.png`, ví dụ `sacrifice-6_5.png`).
+- Chụp khung hình (đầu, giữa, cuối) vào `<thư mục làm việc>\shots\cinematic\` (18 ảnh, tên `<id>-<giây>.png`, ví dụ `sacrifice-6_5.png`).
 
 ## Đánh giá từng đoạn
 - `ringfall`: tốt. Người ngã, nhẫn rơi và lăn có đúng quay, bóng đen tiến tới.
@@ -90,7 +90,7 @@ Gọi `await` trước khi tiếp tục lượt (`rollTurn`), không gọi song 
 - `src/heroes.js`, tộc `dwarf`: chân dừng ở y 0.6 nhưng thân bắt đầu ở y 1.0, nên chân hở khỏi thân (thấy rõ ở khung phim). Đã đổi: pivot hông ở y 1.0, chân cao tới 1.04 (giày 0 đến 0.34, quần 0.3 đến 1.04). Ảnh hưởng cả quân cờ trên bàn (cùng `makeHero`); kiểm tra 2x: chân đã nối thân.
 
 ### Cách kiểm
-- Trình chụp: `E:\paperring\shots\cine2\` (ảnh `a-`, `b-`, `c-`, `d-` là các lượt chụp; `zoom-ringfall-dwarf.png` là cận cảnh dwarf 2x). Chế độ manual: `startCutscene(world, id, {manual:true})` rồi `seek(t)`.
+- Trình chụp: `<thư mục làm việc>\shots\cine2\` (ảnh `a-`, `b-`, `c-`, `d-` là các lượt chụp; `zoom-ringfall-dwarf.png` là cận cảnh dwarf 2x). Chế độ manual: `startCutscene(world, id, {manual:true})` rồi `seek(t)`.
 - Thời gian dựng: moria khoảng 220 ms (gồm hero và quái), chưa đo trên máy yếu.
 - Console: không có lỗi trang. Cảnh báo "fromDrawing ... cut" của balrog (monsters2) là từ hình quái, đã có trong game.
 - `node --check` qua (bản sao .mjs).

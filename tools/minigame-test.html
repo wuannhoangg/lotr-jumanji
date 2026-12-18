@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử minigame</title>
+<link rel="stylesheet" href="../styles.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "papercraft/": "../vendor/papercraft/" } }
+</script>
+<style>
+  /* Trang thử riêng, không thuộc game: mở từng minigame để chơi thử. Mở bằng http, không mở file://. */
+  html, body { overflow: auto; height: auto; }
+  body { padding: 16px; font-family: serif; color: #3a291c; }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  #bar button { padding: 8px 12px; cursor: pointer; }
+  #bar button.on { outline: 3px solid #3a291c; }
+  #bar label { margin-left: 10px; }
+  #panel { position: static; transform: none; width: min(760px, 96vw); padding: 0; margin: 0 auto; display: block; }
+  #log { max-width: 760px; margin: 12px auto; font: 14px/1.5 monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<aside id="panel" class="open mg-wide"><div class="sheet"><div id="panelBody"></div></div></aside>
+<div id="log"></div>
+<script type="module">
+import { MINIGAMES } from '../src/minigames/index.js';
+import { pickControls } from '../src/minigames/paper_canvas.js';
+
+const MG_ICON = { quick: '⚡', puzzle: '🧩', skill: '🎯', luck: '🎲' };
+const bar = document.getElementById('bar');
+const body = document.getElementById('panelBody');
+const log = document.getElementById('log');
+const q = new URLSearchParams(location.search);
+let lang = q.get('lang') === 'en' ? 'en' : 'vi';
+let diff = ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal';
+let current = null, cleanup = null;
+
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); }
+  for (const k of kids) e.append(k);
+  return e;
+};
+
+function stop() { try { cleanup?.(); } catch (err) { log.textContent += 'cleanup lỗi: ' + err + '\n'; } cleanup = null; }
+
+function run(game) {
+  stop(); current = game.id; render();
+  body.replaceChildren();
+  const stage = h('div', { class: 'mg-stage' });
+  body.append(
+    h('div', { class: 'mg-head' },
+      h('span', { class: 'wax-seal' }, MG_ICON[game.category] || '✦'),
+      h('div', { class: 'mg-head-text' },
+        h('h2', {}, game.title?.[lang] || game.title?.vi || game.id),
+        game.subtitle?.[lang] ? h('p', { class: 'mg-sub' }, game.subtitle[lang]) : '',
+        pickControls(game, lang) ? h('p', { class: 'mg-ctrl' }, pickControls(game, lang)) : '')),
+    stage);
+  const seed = Number(q.get('seed')) || Math.floor(Math.random() * 1e6);
+  log.textContent = `Đang chơi: ${game.id}  (seed ${seed}, ${lang}, ${diff})\n`;
+  try {
+    cleanup = game.mount(stage, {
+      seed, lang, difficulty: diff, live: true, music: null, sound: null,
+      done: (res) => {
+        log.textContent += 'Kết quả: ' + JSON.stringify(res) + '\n';
+        stop();
+        stage.append(h('p', {}, '→ ' + JSON.stringify(res)), h('button', { class: 'big', onclick: () => run(game) }, lang === 'vi' ? 'Chơi lại' : 'Play again'));
+      },
+    });
+  } catch (err) { log.textContent += 'LỖI mount: ' + (err?.stack || err) + '\n'; console.error(err); }
+}
+
+function render() {
+  bar.replaceChildren();
+  for (const g of MINIGAMES) bar.append(h('button', { class: g.id === current ? 'on' : '', onclick: () => run(g) }, (g.title?.[lang] || g.id)));
+  const sel = (name, opts, val, set) => {
+    const s = h('select', { onchange: (e) => { set(e.target.value); const g = MINIGAMES.find((x) => x.id === current); render(); if (g) run(g); } },
+      ...opts.map((o) => { const op = h('option', { value: o }, o); if (o === val) op.selected = true; return op; }));
+    return h('label', {}, name + ' ', s);
+  };
+  bar.append(sel('ngôn ngữ', ['vi', 'en'], lang, (v) => { lang = v; }), sel('độ khó', ['easy', 'normal', 'hard'], diff, (v) => { diff = v; }));
+}
+render();
+const start = q.get('game');
+if (start) { const g = MINIGAMES.find((x) => x.id === start); if (g) run(g); }
+window.addEventListener('error', (e) => { log.textContent += 'LỖI trang: ' + e.message + ' @' + e.filename + ':' + e.lineno + '\n'; });
+</script>
+</body>
+</html>

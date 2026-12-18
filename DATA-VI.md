@@ -5,15 +5,15 @@
 | Tìm ở đâu | Kết quả |
 |---|---|
 | Web (Google/Bing qua công cụ tìm kiếm): "Krillion tiếng Việt", "Krillion Việt Nam", "trò chơi kể tên đáp án hiếm tiếng Việt" | Không có bản Krillion tiếng Việt chính thức, không có bộ dữ liệu nào có số liệu độ hiếm. |
-| GitHub (tìm mã và kho) | Có một game Việt kiểu Krillion: `lam0603/krillion_tieng_viet` ("Đố Biển Sâu — Cuộc đua tiến hóa", Django, 2–16 người). Chỉ có danh sách đáp án cho khoảng 34 chủ đề kinh điển (tỉnh thành, nước Đông Nam Á, trái cây, con vật…), **không có bậc độ hiếm**, **không có giấy phép**. Không đóng gói vào game; chỉ ghi lại để bạn tham khảo hoặc xin phép. |
+| GitHub (tìm mã và kho) | Có một game Việt kiểu Krillion: `lam0603/krillion_tieng_viet` ("Đố Biển Sâu: Cuộc đua tiến hóa", Django, 2–16 người). Chỉ có danh sách đáp án cho khoảng 34 chủ đề kinh điển (tỉnh thành, nước Đông Nam Á, trái cây, con vật…), **không có bậc độ hiếm**, **không có giấy phép**. Không đóng gói vào game; chỉ ghi lại để bạn tham khảo hoặc xin phép. |
 | Wikipedia tiếng Việt, Wikimedia pageviews, Hugging Face | Bị chặn từ máy làm việc này, nên không tính được độ phổ biến bằng lượt xem trang. |
 
 Kết luận: **chưa có bộ Krillion tiếng Việt nào có độ hiếm thật**. Bản 4 có hai kho tự soạn (bản 5 và bản 7 thêm dữ liệu Gemini, bản 6 thêm chủ đề từ YouTube, xem các mục dưới):
 
 | File | Nội dung | Số lượng |
 |---|---|---|
-| `src/data/bank_vi_genz.js` | Chủ đề gen Y / gen Z: quận huyện cũ ở Sài Gòn và Hà Nội, trường đại học, trường chuyên, trung tâm thương mại, cà phê, trà sữa, topping, đồ ăn vặt cổng trường, đồ ăn đường phố, mì gói, nước ngọt, app gọi xe, ví điện tử, sàn thương mại điện tử, mạng xã hội, nhà mạng, ngân hàng, hãng bay, xe máy, cửa hàng tiện lợi, đồ ăn nhanh, lẩu nướng, học tiếng Anh, game net, game mobile, ca sĩ rapper, bài của Sơn Tùng, bài của Đen, ban nhạc, gameshow, phim Việt, phim hoạt hình, đồ chơi 9x, từ lóng gen Z, YouTuber, cầu thủ, HLV đội tuyển, K-pop, Đà Lạt, đảo, phố Sài Gòn, nhân bánh mì, mồi nhậu, bia, app giao đồ ăn, nghề mơ ước, đồ ngày Tết, điện thoại, biển, local brand, chuỗi điện máy, phim truyền hình, Tây Bắc, đặc sản miền Trung, ô tô, báo điện tử, Marvel DC, app xem phim nghe nhạc, kiểu tóc, trào lưu mạng, ngày lễ của giới trẻ | 68 chủ đề, khoảng 2.200 đáp án |
-| `src/data/bank_vi.js` | Chủ đề Việt Nam truyền thống (tỉnh, sông, núi, vua, lễ hội, món ăn…) từ bản v3 | 34 chủ đề, khoảng 1.250 đáp án |
+| `src/data/bank_vi_genz.js` | Chủ đề gen Y / gen Z: quận huyện cũ ở Sài Gòn và Hà Nội, trường đại học, trường chuyên, trung tâm thương mại, cà phê, trà sữa, topping, đồ ăn vặt cổng trường, đồ ăn đường phố, mì gói, nước ngọt, app gọi xe, ví điện tử, sàn thương mại điện tử, mạng xã hội, nhà mạng, ngân hàng, hãng bay, xe máy, cửa hàng tiện lợi, đồ ăn nhanh, lẩu nướng, học tiếng Anh, game net, game mobile, ca sĩ rapper, bài của Sơn Tùng, bài của Đen, ban nhạc, gameshow, phim Việt, phim hoạt hình, đồ chơi 9x, từ lóng gen Z, YouTuber, cầu thủ, HLV đội tuyển, K-pop, Đà Lạt, đảo, phố Sài Gòn, nhân bánh mì, mồi nhậu, bia, app giao đồ ăn, nghề mơ ước, đồ ngày Tết, điện thoại, biển, local brand, chuỗi điện máy, phim truyền hình, Tây Bắc, đặc sản miền Trung, ô tô, báo điện tử, Marvel DC, app xem phim nghe nhạc, kiểu tóc, trào lưu mạng, ngày lễ của giới trẻ | 68 chủ đề, 2.084 đáp án |
+| `src/data/bank_vi.js` | Chủ đề Việt Nam truyền thống (tỉnh, sông, núi, vua, lễ hội, món ăn…) từ bản v3 | 34 chủ đề, 1.205 đáp án |
 
 Các đáp án tự soạn từ hiểu biết chung, cập nhật đến 2026. Sau cải cách hành chính 1/7/2025 không còn cấp quận huyện, nên câu hỏi ghi rõ "quận, huyện cũ". Khi soạn, mọi tên mà người soạn không chắc là có thật đều đã bị bỏ, kể cả khi bỏ làm câu hỏi ít đáp án hơn.
 
@@ -96,12 +96,50 @@ Bạn gửi zip thứ hai của Gemini ngày 17/12/2026. File dữ liệu mới 
 
 ```
 pip install requests
-python3 tools/krillion_vn_viwiki.py --fetch-viwiki --contact ban@vidu.com --out expanded_viwiki_prompts.json
+python3 tools/krillion_vn_viwiki.py --fetch-viwiki --contact <email của bạn> --out expanded_viwiki_prompts.json
 node tools/build_vn_dives.mjs data-src/krillion_vn_dives.json expanded_viwiki_prompts.json
 node tools/train_judge/gen.mjs && python3 tools/train_judge/train.py && node tools/train_judge/eval.mjs
 ```
 
 Lệnh build phải có cả hai file, vì nó viết lại `bank_vi_gemini.js` từ các file được đưa vào. Dòng cuối huấn luyện lại bộ chấm, nên chạy sau mỗi lần đổi kho câu hỏi.
+
+## Số liệu hiện tại (đo bản 9, 2026-12-18)
+
+Đo đúng cách `loadBanks()` trong `main.js` tải: `parseBank` cho `bank_vi` và `bank_vi_genz`, rồi `applyExtensions` cho `bank_vi_youtube` (gắn trước) và `bank_vi_gemini` (gắn sau), đếm `answers.length` của mọi câu.
+
+| Nguồn | Chủ đề (câu mới) | Đáp án gốc | Đáp án thêm vào câu có sẵn |
+|---|---|---|---|
+| `bank_vi` | 34 | 1.205 | |
+| `bank_vi_genz` | 68 | 2.084 | |
+| `bank_vi_youtube` | 5 | 207 | 6 (vào câu nước giải khát) |
+| `bank_vi_gemini` | 144 | 5.647 | 1.080 (vào câu có sẵn, kể cả 40 vào chủ đề youtube) |
+| **Tổng** | **251** | | **10.229 đáp án** (9.143 gốc + 1.086 thêm) |
+
+Con số 1.063 và 10.386 ở mục Bản 7 là số lúc gộp bản 5.0.0, trước khi vá (mục "Vá bank Gemini"). Bản tiếng Anh: 944 câu Krillion, mỗi hạng giữ tối đa 10 đáp án mẫu (30.021 đáp án mẫu; số đầy đủ của từng hạng lấy từ dataset).
+
+Câu hỏi về Trung Địa (`bank_lotr.js`) đã bỏ hẳn ở bản 9: game nhắm người chơi Việt Nam đại chúng. Không còn bank nào nhắc tên riêng từ truyện hay phim trong câu hỏi tiếng Việt.
+
+## Vá bank Gemini (`data-src/patches`)
+
+Không sửa tay `src/data/bank_vi_gemini.js` (file sinh ra) và không sửa trực tiếp `data-src/krillion_vn_dives.json` khi nhiều người cùng làm. Viết một file vá `data-src/patches/<tên>.json` (hiện có `gemini-1.json`, `gemini-2.json`, `gemini-3.json`):
+
+```
+{ "<id câu>": { "prompt": "...", "qualifiers": "...", "remove": ["tên chính"], "add": [{ "tier": "Rare", "pick": "tên" }],
+                "move": [{ "pick": "tên", "to": "Deep Cut" }], "dropPrompt": true } }
+```
+
+Tất cả trường đều tùy chọn. Chạy:
+
+```
+node tools/apply_vn_patches.mjs --dry data-src/patches/gemini-4.json     # xem trước, không ghi
+node tools/apply_vn_patches.mjs data-src/patches/gemini-4.json
+node tools/build_vn_dives.mjs data-src/krillion_vn_dives.json
+node tools/train_judge/gen.mjs && python3 tools/train_judge/train.py && node tools/train_judge/eval.mjs
+```
+
+Script sửa `answers[]` (nguồn thật mà `build_vn_dives.mjs` đọc), rồi đồng bộ lại mẫu `tiers[].picks` (cắt 10 mỗi bậc) và số đếm. Sau khi vá, đo lại số liệu ở mục trên và sửa bảng.
+
+**Cảnh báo khóa nối `MERGE`.** Chữ câu hỏi của `bank_vi.js` và `bank_vi_genz.js` là khóa nối: bảng `MERGE` trong `tools/build_vn_dives.mjs` và khối `# + <câu hỏi>` trong `bank_vi_gemini.js` tìm câu có sẵn bằng `startsWith` trên chữ đó. Đổi chữ một câu hỏi có sẵn mà không đổi `MERGE` thì đáp án Gemini thêm vào câu đó bị mất, và build in `!! không tìm thấy câu có sẵn cho <id>`. Sau mỗi lần sửa chữ câu hỏi hoặc build, đọc kỹ cảnh báo này.
 
 ## Độ hiếm dựa trên gì
 

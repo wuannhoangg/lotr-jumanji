@@ -1,6 +1,6 @@
 # Tích hợp đợt 4 (agent `variety`): mỗi ván một khác
 
-Trạng thái: phần dữ liệu và luật (board, bestiary, rules, kiểm thử mô phỏng) đã xong và chạy được. Phần gắn vào `src/main.js` và `src/world.js` đang chờ `gameplay3` (xem `E:\paperring\logs\gameplay3_progress.txt`). Số liệu bot sẽ được dán sau khi gắn xong.
+Trạng thái: phần dữ liệu và luật (board, bestiary, rules, kiểm thử mô phỏng) đã xong và chạy được. Phần gắn vào `src/main.js` và `src/world.js` đang chờ `gameplay3` (xem `<thư mục làm việc>\logs\gameplay3_progress.txt`). Số liệu bot sẽ được dán sau khi gắn xong.
 
 ## 1. Bàn cờ theo ván (`src/board.js`)
 
@@ -34,7 +34,7 @@ MONSTER_SOURCE[key] = 'monsters' | 'monsters2' | 'monsters3' | 'bosses'   // hà
 ```
 
 - Kho mỗi vùng có 9 đến 11 quái (8 từ agy, cộng quái từ `monsters3`). Trong một vùng, mỗi quái có một hiệu ứng riêng.
-- Khối DATA trong `bestiary.js` được sinh từ `E:\paperring\out\bestiary_design.raw.txt` (agy) và các bảng tên. Phần lời dẫn đã được humanizer chỉnh sau đó.
+- Khối DATA trong `bestiary.js` được sinh từ `<thư mục làm việc>\out\bestiary_design.raw.txt` (agy) và các bảng tên. Phần lời dẫn đã được humanizer chỉnh sau đó.
 - `monsters3` có 21 quái. Trong bản này 21 quái được gắn vào kho các vùng (một quái đôi khi nhận hiệu ứng dự phòng vì vùng đã dùng hết hiệu ứng gợi ý, xem `gen_bestiary.cjs` trong scratchpad).
 
 ## 3. Luật hiệu ứng (`resolveEffect` trong `bestiary.js`, `rules.js`)

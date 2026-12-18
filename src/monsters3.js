@@ -3,7 +3,7 @@
 // Dựng bằng papercraft như src/monsters.js: mỗi quái là [outline, paint] cho world.card (thẻ phẳng, nhìn chính diện)
 // hoặc world.cross (thập giấy, nhìn nghiêng). buildMonster3 bọc thành hinge: h.group, h.set(1, delay), h.reset(0),
 // h.update(dt). Đặt quái nằm bẹp rồi dựng dậy bằng applyRise/riseUp (src/rise.js).
-// Hệ toạ độ hình: đáy ở y = 0, tâm x = 0, đơn vị ~ ô bàn cờ / 3.4. Mặt quái nhìn về +z (camera). Cao 4 đến 8 đơn vị.
+// Hệ tọa độ hình: đáy ở y = 0, tâm x = 0, đơn vị ~ ô bàn cờ / 3.4. Mặt quái nhìn về +z (camera). Cao 4 đến 8 đơn vị.
 import * as THREE from 'three';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { hinge } from 'papercraft/lib/paperkit-3d.js';
@@ -491,7 +491,7 @@ function scissorbird() {
   }, 5.2, 6.4, 'scissor bird', glowDots([[-0.42, 4.1, 0.05], [0.42, 4.1, 0.05]], '#ff8a4a'));
 }
 
-// ---- 20. hourglassbeast: đồng hồ cát có chân, cát chảy thành dòng nhỏ qua cổ, mặt trên bầu thuỷ tinh ------------
+// ---- 20. hourglassbeast: đồng hồ cát có chân, cát chảy thành dòng nhỏ qua cổ, mặt trên bầu thủy tinh ------------
 function hourglassbeast() {
   const WOOD = '#4a2a14', GLASS = '#c8dcde', GLASS_D = '#7aa0a8', SAND = '#c8862a', SAND_D = '#8a4a14', TOOTH = '#fff4dc', MOUTH = '#2a0c08';
   return piece((g, ink) => {
@@ -538,26 +538,26 @@ function lampeel() {
 
 // ---- bảng quái ---------------------------------------------------------------------------------------------------
 const SPEC = {
-  lanternghost:  { make: lanternghost, flat: true, vi: 'Đèn lồng ma',       en: 'Lantern wisp',         blurb_vi: 'Chiếc đèn giấy tự lơ lửng trong đêm, hai mắt sáng dẫn bạn lạc vào rừng.', blurb_en: 'A paper lantern that floats through the night, its two eyes leading travellers astray.' },
-  bookbiter:     { make: bookbiter, flat: true, vi: 'Tủ sách cắn người', en: 'Bookbiter',            blurb_vi: 'Tủ sách cũ thấy ai đọc to là tự mở miệng, lấy gáy sách làm răng.', blurb_en: 'An old bookcase that opens its mouth at anyone reading aloud, with book spines for teeth.' },
-  bellwalker:    { make: bellwalker, flat: true, vi: 'Chuông đồng đi lạc', en: 'Walking bell',        blurb_vi: 'Quả chuông đồng rêu xanh bỏ tháp mà đi, lưỡi là một quả cầu đen.', blurb_en: 'A green-stained bronze bell that left its tower to wander, its tongue a black ball.' },
-  umbrellawing:  { make: umbrellawing, flat: true, scale: 1.05, vi: 'Ô che bay', en: 'Flying parasol',   blurb_vi: 'Chiếc ô quên chủ, mở cánh dơi và bay theo người đi mưa.', blurb_en: 'A parasol that forgot its owner, spreads bat wings and follows walkers in the rain.' },
-  windmillrage:  { make: windmillrage, flat: true, vi: 'Cối xay giận dữ', en: 'Angry windmill',     blurb_vi: 'Cối xay gió đòi lương thực, cánh vải đỏ quét qua đồng như cơn giận.', blurb_en: 'A windmill demanding its grain, red sails sweeping the fields like a tantrum.' },
-  crystaleye:    { make: crystaleye, flat: true, vi: 'Quả cầu nhìn trộm', en: 'Peeping crystal',  blurb_vi: 'Quả cầu pha lê trên ba chân rễ, con mắt trong lòng luôn theo dõi bạn.', blurb_en: 'A crystal ball on three root legs, with an eye inside that never looks away.' },
-  floatmask:     { make: floatmask, flat: true, vi: 'Mặt nạ lơ lửng', en: 'Floating mask',      blurb_vi: 'Mặt nạ lễ hội bay giữa sân khấu, dải lụa đỏ xanh quấn lấy người xem.', blurb_en: 'A festival mask drifting over the stage, its silk ribbons wrapping around the audience.' },
-  iceunicorn:    { make: iceunicorn, vi: 'Kỳ lân băng vỡ', en: 'Shattered ice unicorn', blurb_vi: 'Kỳ lân làm bằng băng nứt, mỗi bước là một tiếng rắc giòn tan.', blurb_en: 'A unicorn carved from cracked ice, each step a brittle crack.' },
-  sandscorpion:  { make: sandscorpion, vi: 'Bọ cạp cát', en: 'Sand scorpion', blurb_vi: 'Bọ cạp khổng lồ nằm im dưới cát, chỉ lộ đuôi khi có người đi qua.', blurb_en: 'A giant scorpion lying still under the sand, showing only its tail when someone passes.' },
-  pianoplayer:   { make: pianoplayer, flat: true, vi: 'Đàn tự gảy', en: 'Self-playing piano', blurb_vi: 'Cây đàn đứng tự gảy bản nhạc không ai soạn, phím của nó là hàm răng.', blurb_en: 'An upright piano playing a tune no one wrote, its keys are its teeth.' },
-  snowtri:       { make: snowtri, flat: true, vi: 'Người tuyết ba đầu', en: 'Three-headed snowman', blurb_vi: 'Ba cái đầu chung một thân tuyết, cãi nhau không dứt về đường đi.', blurb_en: 'Three heads on one snow body, arguing without end about which way to go.' },
-  seedgiant:     { make: seedgiant, flat: true, vi: 'Hạt giống khổng lồ', en: 'Giant seed', blurb_vi: 'Hạt giống bị nứt vỏ, mầm xanh vừa nhú và một con mắt đang mở.', blurb_en: 'A cracked seed, a green sprout just breaking through, and an eye already open.' },
-  coalsmith:     { make: coalsmith, flat: true, vi: 'Thợ rèn than', en: 'Coal smith', blurb_vi: 'Thợ rèn làm bằng than, rèn gì cũng ra tia lửa và vết nứt sáng.', blurb_en: 'A blacksmith made of coal, every strike throws sparks and splits glowing cracks.' },
+  lanternghost:  { make: lanternghost, flat: true, vi: 'Ma Đăng',       en: 'Lantern wisp',         blurb_vi: 'Chiếc đèn giấy tự lơ lửng trong đêm, hai mắt sáng.', blurb_en: 'A paper lantern that floats through the night, two eyes aglow.' },
+  bookbiter:     { make: bookbiter, flat: true, vi: 'Thư Yêu', en: 'Bookbiter',            blurb_vi: 'Tủ sách cũ thấy ai đọc to là tự mở miệng, lấy gáy sách làm răng.', blurb_en: 'An old bookcase that opens its mouth at anyone reading aloud, with book spines for teeth.' },
+  bellwalker:    { make: bellwalker, flat: true, vi: 'Lạc Chung', en: 'Walking bell',        blurb_vi: 'Quả chuông đồng rêu xanh bỏ tháp mà đi, lưỡi là một quả cầu đen.', blurb_en: 'A green-stained bronze bell that left its tower to wander, its tongue a black ball.' },
+  umbrellawing:  { make: umbrellawing, flat: true, scale: 1.05, vi: 'Phi Tán', en: 'Flying parasol',   blurb_vi: 'Chiếc ô quên chủ, mở cánh dơi và bay theo người đi mưa.', blurb_en: 'A parasol that forgot its owner and follows walkers in the rain on bat wings.' },
+  windmillrage:  { make: windmillrage, flat: true, vi: 'Nộ Phong Xa', en: 'Angry windmill',     blurb_vi: 'Cối xay gió đòi lương thực, cánh vải đỏ quét qua đồng như cơn giận.', blurb_en: 'A windmill demanding its grain, red sails sweeping the fields like a tantrum.' },
+  crystaleye:    { make: crystaleye, flat: true, vi: 'Tinh Nhãn', en: 'Peeping crystal',  blurb_vi: 'Quả cầu pha lê trên ba chân rễ, con mắt trong lòng luôn theo dõi bạn.', blurb_en: 'A crystal ball on three root legs, with an eye inside that never looks away.' },
+  floatmask:     { make: floatmask, flat: true, vi: 'Phù Diện', en: 'Floating mask',      blurb_vi: 'Mặt nạ lễ hội bay giữa sân khấu, dải lụa đỏ xanh quấn lấy người xem.', blurb_en: 'A festival mask drifting over the stage, its silk ribbons wrapping around the audience.' },
+  iceunicorn:    { make: iceunicorn, vi: 'Băng Kỳ Lân', en: 'Ice unicorn', blurb_vi: 'Kỳ lân làm bằng băng nứt, mỗi bước kêu một tiếng rắc.', blurb_en: 'A unicorn carved from cracked ice, each step a brittle crack.' },
+  sandscorpion:  { make: sandscorpion, vi: 'Sa Yết', en: 'Sand scorpion', blurb_vi: 'Bọ cạp khổng lồ nằm im dưới cát, chỉ lộ đuôi khi có người đi qua.', blurb_en: 'A giant scorpion lying still under the sand, showing only its tail when someone passes.' },
+  pianoplayer:   { make: pianoplayer, flat: true, vi: 'Tự Tấu Cầm', en: 'Self-playing piano', blurb_vi: 'Cây đàn đứng tự gảy bản nhạc không ai soạn, phím của nó là hàm răng.', blurb_en: 'An upright piano playing a tune no one wrote, keys for teeth.' },
+  snowtri:       { make: snowtri, flat: true, vi: 'Tam Đầu Tuyết Nhân', en: 'Three-headed snowman', blurb_vi: 'Ba cái đầu chung một thân tuyết, cãi nhau không dứt về đường đi.', blurb_en: 'Three heads on one snow body, arguing without end about which way to go.' },
+  seedgiant:     { make: seedgiant, flat: true, vi: 'Cự Chủng', en: 'Giant seed', blurb_vi: 'Hạt giống bị nứt vỏ, mầm xanh vừa nhú và một con mắt đang mở.', blurb_en: 'A cracked seed, a green sprout just breaking through, and an eye already open.' },
+  coalsmith:     { make: coalsmith, flat: true, vi: 'Thán Tượng', en: 'Coalsmith', blurb_vi: 'Thợ rèn làm bằng than, rèn gì cũng ra tia lửa và vết nứt sáng.', blurb_en: 'A blacksmith made of coal, every strike throws sparks.' },
   firejelly:     { make: firejelly, flat: true, vi: 'Sứa lửa', en: 'Fire jelly', blurb_vi: 'Sứa nóng như than, trôi trong gió và thả những lưỡi lửa xuống đất.', blurb_en: 'A jellyfish hot as embers, drifting on the wind and dropping tongues of fire.' },
-  embroidspider: { make: embroidspider, flat: true, vi: 'Nhện thêu', en: 'Embroidered spider', blurb_vi: 'Nhện được thêu trên khung vải, chân là chỉ màu, kim may lúc nào cũng chĩa về bạn.', blurb_en: 'A spider stitched onto a hoop, its legs made of coloured thread and its needle always pointed at you.' },
-  whalecity:     { make: whalecity, vi: 'Cá voi mang thành', en: 'Whale of the walled town', blurb_vi: 'Cá voi cõng cả một thị trấn trên lưng, mỗi khi lặn là cả phố ướt nhem.', blurb_en: 'A whale carrying a whole town on its back; every dive soaks the streets.' },
+  embroidspider: { make: embroidspider, flat: true, vi: 'Tú Chu', en: 'Embroidered spider', blurb_vi: 'Nhện thêu trên khung vải, chân là chỉ màu, kim may chĩa về bạn.', blurb_en: 'A spider stitched onto a hoop, legs of colored thread, its needle pointed at you.' },
+  whalecity:     { make: whalecity, vi: 'Kình Thành', en: 'Town whale', blurb_vi: 'Cá voi cõng cả một thị trấn trên lưng, mỗi khi lặn là cả phố ướt nhem.', blurb_en: 'A whale carrying a whole town on its back; every dive soaks the streets.' },
   kitedragon:    { make: kitedragon, flat: true, vi: 'Diều rồng', en: 'Kite dragon', blurb_vi: 'Con diều hình rồng buộc dây dưới đất, đuôi tua và nơ bay phần phật.', blurb_en: 'A dragon-shaped kite tethered to the ground, its tail of ribbons and bows flapping.' },
-  teapotbeast:   { make: teapotbeast, flat: true, vi: 'Ấm trà giận', en: 'Angry teapot', blurb_vi: 'Ấm trà bốc hơi giận dữ, vòi phun lưỡi đỏ và nắp kêu lên khi sôi.', blurb_en: 'A furious teapot steaming with a red tongue for a spout and a lid that rattles when it boils.' },
-  scissorbird:   { make: scissorbird, flat: true, vi: 'Kéo chim', en: 'Scissor bird', blurb_vi: 'Chiếc kéo đứng hai chân, đôi cán như đôi tai, sẵn sàng cắt đứt đường lui.', blurb_en: 'A pair of scissors standing on two blades, its handles like ears, ready to cut off your retreat.' },
-  hourglassbeast:{ make: hourglassbeast, flat: true, vi: 'Đồng hồ cát', en: 'Hourglass beast', blurb_vi: 'Đồng hồ cát có chân, cát rơi từng hạt đếm ngược lượt của bạn.', blurb_en: 'An hourglass on legs, its sand falling grain by grain to count down your turns.' },
+  teapotbeast:   { make: teapotbeast, flat: true, vi: 'Nộ Trà Hồ', en: 'Angry teapot', blurb_vi: 'Ấm trà giận dữ bốc khói, vòi phun lưỡi đỏ, nắp kêu lên khi sôi.', blurb_en: 'A furious teapot, a red tongue for a spout, lid rattling.' },
+  scissorbird:   { make: scissorbird, flat: true, vi: 'Giản Điểu', en: 'Scissor bird', blurb_vi: 'Chiếc kéo đứng hai chân, đôi cán như đôi tai.', blurb_en: 'A pair of scissors standing on two blades, its handles like ears.' },
+  hourglassbeast:{ make: hourglassbeast, flat: true, vi: 'Sa Lậu Thú', en: 'Hourglass beast', blurb_vi: 'Đồng hồ cát có chân, cát rơi từng hạt.', blurb_en: 'An hourglass on legs, its sand falling grain by grain.' },
   lampeel:       { make: lampeel, vi: 'Lươn đèn', en: 'Lantern eel', blurb_vi: 'Lươn nhô khỏi cát, đèn lồng trên đầu nhử con mồi lại gần.', blurb_en: 'An eel rising from the sand, a lantern on its head luring prey closer.' },
 };
 
