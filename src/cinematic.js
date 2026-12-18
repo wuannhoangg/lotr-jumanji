@@ -1,0 +1,506 @@
+// Phim giấy 3D giữa các chương: sáu đoạn ngắn (6 đến 12 giây) dựng bằng three.js + papercraft, không dùng video.
+// Cảnh được dựng xa bàn cờ (x = OX), camera và trạng thái cũ của world được lưu rồi khôi phục khi xong hoặc bị bỏ qua.
+// Chỉ dùng world.scene, world.camera (qua world.cam), world.renderer, world.paper, world.card()/cross(), world.lights,
+// world.sound (tuỳ chọn) và world.mode. Không sửa world.js.
+import * as THREE from 'three';
+import { hinge, fitShadow } from 'papercraft/lib/paperkit-3d.js';
+import * as P2 from 'papercraft/lib/paperkit-2d.js';
+import * as PC from './pieces.js';
+
+export const CUTSCENES = ['intro', 'moria', 'ringfall', 'sacrifice', 'victory', 'defeat'];
+
+const OX = -420;                                  // cảnh nằm xa bàn (x = 0) và sân khấu nhánh (x = 420)
+const D = P2.draw2, shade = P2.shade, shape = P2.shape, RAD = Math.PI / 180;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const smooth = (x) => { const k = clamp01(x); return k * k * (3 - 2 * k); };
+const inQ = (x) => clamp01(x) ** 2;               // khởi động chậm, như rơi
+const outQ = (x) => 1 - (1 - clamp01(x)) ** 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const WHO = { vi: 'người giữ nhẫn', en: 'the ring-bearer' };
+
+// Phụ đề: [t0, t1, vi, en]. {who} được thay bằng names.who hoặc mặc định theo ngôn ngữ.
+const LINES = {
+  intro: [
+    [1.4, 4.4, 'Trang sách mở ra, mặt bàn dựng đứng.', 'The pages open, and the tabletop rises.'],
+    [4.8, 7.6, 'Ba người lữ hành bước ra. Chiếc nhẫn lấp lánh ở giữa.', 'Three travelers step forth. The ring glimmers between them.'],
+    [8.0, 9.8, 'Hành trình bắt đầu, hướng về núi lửa.', 'The journey begins, toward the Fire Mountain.'],
+  ],
+  moria: [
+    [1.2, 4.6, 'Cổng đá nơi hầm mỏ bị bỏ hoang hiện ra.', 'A stone gate rises in the abandoned mine.'],
+    [5.0, 8.0, 'Cầu hẹp bắc qua vực tối đen.', 'A narrow bridge crosses a black abyss.'],
+    [8.6, 10.6, 'Từ dưới vực, ánh lửa đỏ dần lên. Tiếng trống vọng về.', 'Red light climbs from below. Drums answer.'],
+  ],
+  ringfall: [
+    [0.4, 2.2, '{who} vấp và ngã xuống.', '{who} stumbles and falls.'],
+    [2.5, 5.0, 'Chiếc nhẫn giấy lăn đi, không ai kịp giữ.', 'The paper ring rolls away, and no one catches it.'],
+    [5.4, 8.2, 'Bóng đen tiến tới từ phía xa.', 'Dark shapes close in from the distance.'],
+  ],
+  sacrifice: [
+    [1.2, 4.4, '{who} ở lại giữ cổng.', '{who} stays behind to hold the gate.'],
+    [4.8, 8.0, 'Cả nhóm đi qua. Cánh cổng đóng lại.', 'The others pass through. The gate closes.'],
+    [8.4, 10.6, 'Không ai ngoảnh lại.', 'No one looks back.'],
+  ],
+  victory: [
+    [1.0, 3.6, 'Chiếc nhẫn bay về phía núi lửa.', 'The ring flies toward the mountain.'],
+    [5.2, 7.6, 'Lửa nuốt lấy nó. Trang sách bừng sáng.', 'The fire takes it. The page blazes with light.'],
+    [7.8, 8.9, 'Cuộc hành trình đã đến đích.', 'The journey has reached its end.'],
+  ],
+  defeat: [
+    [0.9, 3.2, 'Con mắt trên tháp mở ra.', 'The eye on the tower opens.'],
+    [3.8, 6.4, 'Bóng tối tràn qua từng trang giấy.', 'Darkness spills across every page.'],
+    [6.8, 8.4, 'Lần này, không ai giữ được nhẫn.', 'This time, no one keeps the ring.'],
+  ],
+};
+
+// ---- hình giấy riêng của đoạn phim (cùng kiểu với pieces.js: drawnPiece + draw2) -------------------------------
+const piece = (draw, w, h, name, extra) => {
+  const [pts, paint] = P2.drawnPiece(draw, { w, h, res: 34, name });
+  return [pts, extra ? (P) => { paint(P); extra(P); } : paint];
+};
+function gatePiece(w, h, stone) {
+  const pw = w * 0.22;
+  return piece((g, ink) => {
+    g.fillStyle = ink(stone);
+    D.rect(g, -w / 2, 0, pw, h); D.rect(g, w / 2 - pw, 0, pw, h); D.rect(g, -w / 2, h * 0.8, w, h * 0.2);
+    g.fillStyle = ink(shade(stone, -0.28), 'print');
+    for (let y = 0.5; y < h * 0.78; y += 0.9) { D.rect(g, -w / 2 + 0.12, y, pw - 0.24, 0.07); D.rect(g, w / 2 - pw + 0.12, y, pw - 0.24, 0.07); }
+  }, w, h, 'gate');
+}
+
+// ---- bề mặt in (hàm paint nhận P của papercraft; toạ độ shape, y hướng lên) ---------------------------------
+const dots = (base, mark = '#6b4a2a') => (P) => { P.gradient(shade(base, 0.07), shade(base, -0.07), 0.4); P.marks('dot', { color: mark, alpha: 0.18, size: 0.04, density: 0.6 }); };
+const cracks = (base) => (P) => {
+  P.gradient(shade(base, 0.05), shade(base, -0.08), 0.3);
+  P.draw((g) => { g.strokeStyle = shade(base, -0.4); g.lineWidth = 0.05; g.globalAlpha = 0.5;
+    for (const [x, y] of [[-14, 6], [-6, 14], [4, 9], [12, 18], [-2, 22]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2.2, y - 1.3); g.lineTo(x + 3.4, y - 3.4); g.stroke(); } g.globalAlpha = 1; });
+};
+const skyBoard = (P) => {
+  P.gradient('#f6e7bd', '#e2c088', 0.5);
+  P.draw((g) => {
+    g.fillStyle = '#fff4d0'; D.ell(g, 10, 17, 3.4, 3.4);
+    g.fillStyle = '#9dba72'; g.beginPath(); g.moveTo(-23, 0); g.quadraticCurveTo(-14, 9, -4, 3); g.quadraticCurveTo(6, -1, 23, 7); g.lineTo(23, 0); g.closePath(); g.fill();
+    g.fillStyle = '#6e9356'; g.beginPath(); g.moveTo(-23, 0); g.quadraticCurveTo(-8, 4, 2, 0); g.quadraticCurveTo(12, -2, 23, 2); g.lineTo(23, 0); g.closePath(); g.fill();
+  });
+};
+const grass = (P) => { P.gradient('#8fa46a', '#6e8450', 0.4); P.marks('tick', { color: '#4e6236', alpha: 0.35, size: 0.06, angle: 1.4 }); };
+const ash = (base) => (P) => { P.gradient(shade(base, 0.06), shade(base, -0.1), 0.4); P.marks('dot', { color: '#100a08', alpha: 0.3, size: 0.05, density: 0.7 }); };
+const iron = (base) => (P) => { P.gradient(shade(base, 0.08), shade(base, -0.1), 0.2);
+  P.draw((g) => { g.fillStyle = '#2a2320'; for (const y of [1.2, 4.6]) D.rect(g, -3.35, y, 6.7, 0.25); D.rect(g, -0.2, 0, 0.4, 7.2); }); };
+const plank = (P) => { P.gradient('#8a6a44', '#66492e', 0.2);
+  P.draw((g) => { g.strokeStyle = '#3e2a18'; g.lineWidth = 0.07; for (let y = 0.5; y < 16; y += 1.2) { g.beginPath(); g.moveTo(-1.6, y); g.lineTo(1.6, y); g.stroke(); } }); };
+const chasm = (P) => { P.gradient('#1e1828', '#0a0709', 0.5);
+  P.draw((g) => { g.fillStyle = '#e8643a'; g.globalAlpha = 0.35; for (const x of [-22, -8, 6, 19]) D.ell(g, x, 2, 4, 1.2); g.globalAlpha = 1; }); };
+const wall = (P) => { P.gradient('#1c1622', '#0c080e', 0.5);
+  P.draw((g) => { g.strokeStyle = 'rgba(150,110,170,0.22)'; g.lineWidth = 0.5; for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(-60 + i * 8, 4 + (i * 7) % 30); g.quadraticCurveTo(-56 + i * 8, 14 + (i * 5) % 20, -52 + i * 8, 2 + (i * 9) % 30); g.stroke(); } }); };
+const dark = (P) => { P.gradient('#2a2228', '#15101a', 0.4); P.marks('dot', { color: '#000', alpha: 0.3, size: 0.05, density: 0.5 }); };
+
+// ---- cảnh: mỗi đoạn là dữ liệu + build(c) trả về { step(t, dt) } ----------------------------------------------
+// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (toạ độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
+const SCENES = {
+  intro: {
+    dur: 10, fade: ['#f3ead6', '#f3ead6'],
+    cam: [[0, 0, 4, -6, 66, 70, 0], [4.5, 0, 3, -4, 34, 28, 0.35], [10, 0, 4, -3, 22, 16, -0.25]],
+    build(c) {
+      c.flat(shape.rect(60, 40), dots('#efe3c8'), V(0, 0, 14), { ppu: 14 });
+      const board = c.piece([shape.rect(46, 26), skyBoard], V(0, 0, -22), { open: 0, rise: 0.5, size: 1.4, ppu: 20 });
+      const doorH = c.piece(PC.hillDoor(P2.rng(5), { col: '#7fae4c' }), V(-4, 0, -18), { open: 0, rise: 1.0, scale: 1.5, size: 1.2 });
+      const t1 = c.piece(PC.roundTree(P2.rng(3), {}), V(-11, 0, -14), { cross: true, open: 0, rise: 1.2, scale: 1.2 });
+      const t2 = c.piece(PC.pine(P2.rng(8), {}), V(12, 0, -13), { cross: true, open: 0, rise: 1.4, scale: 1.1 });
+      const f = [
+        c.piece(PC.wanderer('#3d6fb4'), V(-5, 0, 2), { cross: true, scale: 1.8, seed: 301, open: 0, rise: 0.7, size: 0.8 }),
+        c.piece(PC.wanderer('#b8553a'), V(0, 0, 1), { cross: true, scale: 1.8, seed: 302, open: 0, rise: 0.9, size: 0.8 }),
+        c.piece(PC.wanderer('#5a8a3a'), V(5, 0, 2), { cross: true, scale: 1.8, seed: 303, open: 0, rise: 1.1, size: 0.8 }),
+      ];
+      const ring = c.free(PC.ring(), V(0, 6.6, -2), { center: 1.7, scale: 1.25, seed: 310 });
+      const glow = c.sprite('#ffd58a', V(0, 6.6, -2.6), 9, 0.55);
+      return {
+        step(t) {
+          board.group.visible = true;
+          f.forEach((h, i) => { if (t > 2) h.group.position.y = Math.abs(Math.sin(t * 2.2 + i * 1.3)) * 0.22; });
+          ring.group.position.y = 6.6 + Math.sin(t * 1.4) * 0.35;
+          glow.material.opacity = 0.4 + 0.2 * Math.sin(t * 1.4);
+        },
+      };
+    },
+  },
+
+  moria: {
+    dur: 11, fade: ['#000', '#000'],
+    cam: [[0, 0, 4, 6, 40, 20, 0], [6, 0, 3, -8, 26, 12, 0.12], [11, 0, 4, -12, 22, 10, -0.1]],
+    build(c) {
+      c.flat(shape.rect(60, 46), cracks('#6d6670'), V(0, 0, 16), { ppu: 14 });
+      c.flat(shape.rect(70, 8), chasm, V(0, 0.05, -4), { ppu: 14 });
+      c.flat(shape.rect(3.2, 16), plank, V(0, 0.2, 4), { ppu: 26 });
+      c.piece(gatePiece(12, 9, '#7a776f'), V(0, 0, -20), { open: 0, rise: 0.4, size: 1.5, ppu: 26 });
+      const door = c.piece([shape.rect(6.72, 7.2), iron('#5f5a55')], V(0, 0, -19.6), { open: 0, rise: 1.4, size: 1.2, ppu: 26 });
+      const flame = c.piece(PC.flameDemon(), V(0, -7, -8), { cross: true, scale: 1.0, open: 1, size: 1 });
+      const fire = c.light('#ff8a3a', 0, V(0, 2, -8), 45);
+      const halo = c.sprite('#ff7a2a', V(0, 1.5, -9), 12, 0);
+      const walkers = [PC.wanderer('#3d6fb4'), PC.wanderer('#b8553a'), PC.wanderer('#5a8a3a')].map((o, i) =>
+        c.piece(o, V(-0.5 + i * 0.5, 0, 10), { cross: true, scale: 1.8, seed: 320 + i, yaw: Math.PI }));
+      return {
+        step(t) {
+          const k = smooth((t - 2) / 6);
+          walkers.forEach((h, i) => { h.group.position.z = lerp(10, -3, k) - i * 0.6; h.group.position.x = (i - 1) * 0.5; h.group.position.y = Math.abs(Math.sin(t * 5 + i * 2)) * 0.12 * (k < 1 ? 1 : 0); });
+          flame.group.position.y = lerp(-7, 0.2, smooth((t - 0.5) / 4));
+          flame.group.scale.setScalar(lerp(0.35, 0.8, smooth((t - 0.5) / 5)));
+          const pulse = 0.9 + 0.1 * Math.sin(t * 17);
+          fire.intensity = 14 * smooth((t - 1) / 6) * pulse;
+          halo.material.opacity = 0.8 * smooth((t - 1) / 5) * pulse;
+          halo.scale.setScalar(lerp(6, 14, smooth((t - 1) / 6)));
+        },
+      };
+    },
+  },
+
+  ringfall: {
+    dur: 8.5, fade: ['#241d28', '#241d28'],
+    cam: [[0, -3, 3, 2, 26, 18, 0.3], [3, 0, 2, 0, 20, 14, 0.1], [6, 6, 1, -2, 20, 12, -0.25], [8.5, 10, 1, -4, 22, 12, -0.3]],
+    build(c) {
+      c.flat(shape.rect(60, 90), grass, V(0, 0, 14), { ppu: 12 });
+      const hero = c.piece(PC.wanderer('#3d6fb4'), V(0, 0, 0), { cross: true, scale: 1.8, seed: 301, size: 1.3 });
+      const mate1 = c.piece(PC.wanderer('#b8553a'), V(-5, 0, 0), { cross: true, scale: 1.8, seed: 302 });
+      const mate2 = c.piece(PC.wanderer('#5a8a3a'), V(5, 0, 0), { cross: true, scale: 1.8, seed: 303 });
+      const ring = c.free(PC.ring(), V(0.9, 5, 0.6), { center: 1.7, scale: 1, seed: 310 });
+      const riders = [c.piece(PC.rider(), V(-7, 0, -34), { cross: true, scale: 1.1, seed: 401 }), c.piece(PC.rider(), V(5, 0, -30), { cross: true, scale: 1.1, seed: 402 })];
+      const puffs = [];
+      for (let i = 0; i < 5; i++) puffs.push(c.sprite('#e7dcc4', V(-1.2 + i * 0.6, 0.6, -1 - i * 0.4), 0.1, 0, false));
+      let fell = false, dusted = false;
+      return {
+        step(t) {
+          if (!fell && t > 1.6) { fell = true; hero.set(0, 0); }
+          mate1.group.position.z = 1.5 * smooth((t - 1.2) / 1.4); mate2.group.position.z = 1.5 * smooth((t - 1.2) / 1.4);
+          const drop = inQ((t - 2.0) / 0.55);
+          const cy = lerp(5, 1.7, drop);
+          const rollX = t < 2.6 ? 0.9 : Math.min(11, 0.9 + (t - 2.6) * 2.2);
+          ring.group.position.set(rollX, cy, 0.6 * (1 - smooth((t - 2) / 1)));
+          ring.group.rotation.z = t < 2.6 ? 0 : -(rollX - 0.9) / 1.4;
+          if (!dusted && t > 2.3) { dusted = true; }
+          const dk = clamp01((t - 2.3) / 1.0);
+          puffs.forEach((s, i) => { s.position.set(-1.2 + i * 0.6, 0.6 + dk * 0.6, -1 - i * 0.5); s.scale.setScalar(0.5 + dk * 3.2); s.material.opacity = 0.75 * (1 - dk) * (t > 2.3 ? 1 : 0); });
+          for (let i = 0; i < 2; i++) riders[i].group.position.z = lerp(-34, -14, smooth((t - 3) / 5));
+        },
+      };
+    },
+  },
+
+  sacrifice: {
+    dur: 11, fade: ['#efe6d0', '#000'],
+    cam: [[0, 0, 3, 2, 34, 12, 0], [5, 0, 3, 0, 28, 10, 0.06], [11, 0, 3, 1, 22, 8, -0.05]],
+    build(c) {
+      c.flat(shape.rect(60, 46), cracks('#7b7a74'), V(0, 0, 16), { ppu: 14 });
+      c.piece(gatePiece(12, 9, '#7b7a74'), V(0, 0, 0), { open: 1, ppu: 26 });
+      const doorDeco = (P) => iron('#6b5a4a')(P);
+      const dl = new THREE.Group(), dr = new THREE.Group();
+      const mkDoor = (grp, x, side) => { const m = c.card(shape.rect(3.36, 7.2), doorDeco, { seed: side > 0 ? 511 : 512, pxPerUnit: 26 }); m.position.x = side * 1.68; grp.add(m); grp.position.set(x, 0, 0); c.root.add(grp); };
+      mkDoor(dl, -3.36, 1); mkDoor(dr, 3.36, -1);
+      const hold = c.piece(PC.wanderer('#3d6fb4'), V(-1.2, 0, 4.2), { cross: true, scale: 1.8, seed: 304 });
+      const mates = [
+        [PC.wanderer('#b8553a'), -2.5, 8.0, -0.8], [PC.wanderer('#5a8a3a'), 1.0, 8.5, 0.6], [PC.wanderer('#d9a33a'), 3.4, 7.3, 0.2],
+      ].map(([o, x, z, xt], i) => ({ h: c.piece(o, V(x, 0, z), { cross: true, scale: 1.8, seed: 330 + i, yaw: Math.PI }), x0: x, z0: z, xt }));
+      const ember = c.sprite('#ffb04a', V(-1.2, 0.8, 4.2), 2.5, 0.6);
+      return {
+        step(t) {
+          for (const m of mates) {
+            const k = smooth((t - 1.5) / 5.5);
+            m.h.group.position.set(lerp(m.x0, m.xt, k), Math.abs(Math.sin(t * 5)) * 0.12 * (k > 0 && k < 1 ? 1 : 0), lerp(m.z0, -10, k));
+          }
+          hold.group.position.y = Math.abs(Math.sin(t * 2)) * 0.05;
+          const closing = smooth((t - 7.6) / 1.6);
+          dl.rotation.y = lerp(1.35, 0, closing);
+          dr.rotation.y = lerp(-1.35, 0, closing);
+          ember.material.opacity = 0.45 + 0.2 * Math.sin(t * 7);
+        },
+      };
+    },
+  },
+
+  victory: {
+    dur: 9, fade: ['#f6ecd4', '#f6ecd4'],
+    cam: [[0, 2, 4, 4, 40, 12, 0.05], [5, 0, 9, -8, 40, 8, 0], [9, 0, 9, -12, 34, 12, -0.05]],
+    build(c) {
+      c.flat(shape.rect(60, 46), ash('#4a3f3a'), V(0, 0, 16), { ppu: 14 });
+      c.piece(PC.doomMount(), V(0, 0, -16), { open: 1, scale: 1.9, size: 1.5, ppu: 40 });
+      const mouth = V(0, 12.6, -16);
+      const walkers = [[-4, 6, PC.wanderer('#3d6fb4')], [0, 7, PC.wanderer('#b8553a')], [4, 6, PC.wanderer('#5a8a3a')]].map(([x, z, o], i) =>
+        ({ h: c.piece(o, V(x, 0, z), { cross: true, scale: 1.8, seed: 340 + i }), x }));
+      const ring = c.free(PC.ring(), V(-1.5, 2.6, 4), { center: 1.7, scale: 0.9, seed: 350 });
+      const halo = c.sprite('#ffb347', mouth.clone().add(V(0, 1, 0)), 2, 0);
+      const fire = c.light('#ffa040', 0, mouth.clone().add(V(0, 2, 0)), 50);
+      const embers = [];
+      for (let i = 0; i < 10; i++) embers.push({ s: c.sprite('#ffcf6a', mouth, 0.7, 0), t0: 5.0 + i * 0.22, dx: (i % 5 - 2) * 0.9, dz: (i % 3 - 1) * 0.8 });
+      const bez = (k, a, b, d) => { const u = 1 - k; return V(u * u * a.x + 2 * u * k * b.x + k * k * d.x, u * u * a.y + 2 * u * k * b.y + k * k * d.y, u * u * a.z + 2 * u * k * b.z + k * k * d.z); };
+      const P0 = V(-1.5, 2.6, 4), P1 = V(-4, 16, -4), P2v = mouth.clone();
+      return {
+        step(t) {
+          const fk = smooth((t - 1.8) / 3.2);
+          ring.group.position.copy(bez(fk, P0, P1, P2v));
+          ring.group.scale.setScalar(lerp(1, 0.5, fk));
+          ring.group.rotation.y = t * 4;
+          walkers.forEach((w, i) => { w.h.group.position.y = t > 5 ? Math.abs(Math.sin(t * 5 + i)) * 0.6 : 0; });
+          const glowK = smooth((t - 4.8) / 2);
+          halo.material.opacity = 0.9 * glowK; halo.scale.setScalar(lerp(2, 26, glowK));
+          fire.intensity = t < 5 ? 0 : lerp(16, 5, smooth((t - 6.5) / 2.5));
+          for (const e of embers) {
+            const u = t - e.t0;
+            e.s.position.set(mouth.x + e.dx * clamp01(u / 1.6), mouth.y + u * 1.6, mouth.z + e.dz * clamp01(u / 1.6));
+            e.s.material.opacity = u > 0 ? 0.9 * (1 - clamp01(u / 2.2)) : 0;
+          }
+        },
+      };
+    },
+  },
+
+  defeat: {
+    dur: 8.5, fade: ['#0d0a0c', '#000'],
+    cam: [[0, 0, 12, -4, 34, 4, 0], [6, 0, 13, -10, 26, 3, 0.03], [8.5, 0, 13, -13, 20, 3, 0]],
+    build(c) {
+      c.flat(shape.rect(60, 46), ash('#2e2628'), V(0, 0, 16), { ppu: 14 });
+      const tower = c.piece(PC.eyeTower(), V(0, 0, -14), { open: 0, rise: 0.4, scale: 2, size: 1.6 });
+      const eye = c.sprite('#ff6a2a', V(0, 15.6, -13.9), 3, 0);
+      const lid = c.piece([shape.roundedRect(7, 3, 1.4), dark], V(0, 15.4, -13.8), { open: 1, ppu: 30 });
+      const fire = c.light('#ff6a2a', 0, V(0, 16, -10), 30);
+      const figure = c.piece(PC.wanderer('#3d6fb4'), V(0, 0, 6), { cross: true, scale: 1.8, seed: 360, open: 0, rise: 0.3, size: 0.8 });
+      const trees = [[-9, 2, 0.5], [10, 3, 0.9], [-3, 8, 1.2]].map(([x, z, d], i) =>
+        c.piece(PC.deadTree(P2.rng(i + 2), { col: '#2a2024' }), V(x, 0, z), { cross: true, open: 0, rise: d, scale: 1.3, size: 0.9 }));
+      const wallH = c.piece([shape.rect(120, 40), wall], V(-130, 0, -4), { open: 1, ppu: 6 });
+      return {
+        step(t) {
+          const lift = smooth((t - 1.2) / 1.6);
+          lid.group.position.y = 15.4 + 3.4 * lift;
+          const open = smooth((t - 1.5) / 2);
+          eye.scale.set(3, 0.05 + 1.3 * open, 1); eye.material.opacity = 0.2 + 0.8 * open;
+          fire.intensity = 8 * open;
+          figure.group.scale.setScalar(1 - 0.85 * smooth((t - 6) / 2));
+          wallH.group.position.x = lerp(-130, 0, smooth((t - 3) / 4));
+        },
+      };
+    },
+  },
+};
+
+// ---- dựng cảnh: các hàm trợ giúp đều thêm vào root (đã đặt ở x = OX) ---------------------------------------
+let glowTexture = null;
+function makeCtx(world, root) {
+  const hinges = [], owned = [];
+  const tex = () => {
+    if (!glowTexture) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+      const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      glowTexture = new THREE.CanvasTexture(cv); glowTexture.colorSpace = THREE.SRGBColorSpace; owned.push(glowTexture);
+    }
+    return glowTexture;
+  };
+  const c = {
+    root, hinges,
+    card(pts, paint, opts = {}) { return world.card(pts, paint, { effects: 0, ...opts }); },
+    /** Tấm nằm phẳng trên bàn (đầu dưới ở at, mở về phía -z). */
+    flat(pts, paint, at, o = {}) {
+      const m = world.card(pts, paint, { effects: 0, ...(o.ppu ? { pxPerUnit: o.ppu } : {}) });
+      m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); g.position.copy(at); root.add(g); return g;
+    },
+    /** Hình gập từ mặt bàn (open 0) lên đứng (open 1). o.rise = giây trước khi bắt đầu gập lên. */
+    piece(out, at, o = {}) {
+      const [pts, paint, holes] = out;
+      const opts = { seed: o.seed ?? 7, effects: 0, ...(holes ? { holes } : {}), ...(o.ppu ? { pxPerUnit: o.ppu } : {}) };
+      const m = o.cross ? world.cross(pts, paint, { ...opts, angle: o.angle ?? 80 }) : world.card(pts, paint, opts);
+      m.scale.setScalar(o.scale ?? 1);
+      const open = o.rise != null ? 0 : (o.open ?? 1);
+      const h = hinge(m, { at: at.clone(), yaw: o.yaw ?? 0, open, size: o.size ?? 1 });
+      if (o.rise != null) h.set(1, o.rise);
+      h.onStart = () => { try { world.sound?.flap?.({ size: 0.6, up: true, distance: 3 }); } catch (e) { /* no audio yet */ } };
+      h.update(0); root.add(h.group); hinges.push(h); return h;
+    },
+    /** Hình không gập, tâm quay ở center (cho nhẫn lăn và bay). */
+    free(out, at, o = {}) {
+      const [pts, paint, holes] = out;
+      const m = world.card(pts, paint, { seed: o.seed ?? 500, effects: 0, ...(holes ? { holes } : {}) });
+      m.position.y = -(o.center ?? 0);
+      const g = new THREE.Group(); g.add(m); g.position.copy(at); g.scale.setScalar(o.scale ?? 1); root.add(g);
+      return { group: g, mesh: m };
+    },
+    sprite(color, at, size = 2, opacity = 1, additive = true) {
+      const mat = new THREE.SpriteMaterial({ map: tex(), color, transparent: true, opacity, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const s = new THREE.Sprite(mat); s.position.copy(at); s.scale.set(size, size, 1); root.add(s); return s;
+    },
+    light(color, intensity, at, distance = 30) {
+      const l = new THREE.PointLight(color, intensity, distance, 1.6); l.position.copy(at); root.add(l); return l;
+    },
+  };
+  return { c, owned };
+}
+
+// Dọn cảnh: bỏ vật khỏi scene, giải phóng hình học, vật liệu và texture riêng (không đụng texture giấy của world).
+function disposeRoot(world, root, owned) {
+  const keep = new Set([world.paper.map, world.paper.normalMap]);
+  root.traverse((o) => {
+    if (o.geometry && !o.geometry.userData?.shared) o.geometry.dispose();
+    if (o.material) for (const m of [].concat(o.material)) {
+      for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture && !keep.has(v)) v.dispose(); }
+      m.dispose();
+    }
+  });
+  world.scene.remove(root);
+  for (const t of owned) t.dispose();
+}
+
+const track = (keys, t) => {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
+    const a = keys[i - 1], b = keys[i], k = smooth((t - a[0]) / (b[0] - a[0]));
+    return a.slice(1).map((v, j) => lerp(v, b[j + 1], k));
+  }
+  return keys[keys.length - 1].slice(1);
+};
+
+// ---- lớp DOM: thanh đen, màn mờ, phụ đề, gợi ý bỏ qua -----------------------------------------------------------
+let styled = false;
+function ensureStyle() {
+  if (styled) return; styled = true;
+  const s = document.createElement('style');
+  s.textContent = `
+#cine{position:fixed;inset:0;z-index:60;cursor:pointer;overflow:hidden;font-family:'Noto Serif Paper','Times New Roman',Georgia,serif;transition:opacity .45s}
+#cine.out{opacity:0;pointer-events:none}
+#cine .bar{position:absolute;left:0;right:0;background:#050403;height:0}
+#cine .top{top:0}#cine .bot{bottom:0}
+#cine .fade{position:absolute;inset:0;opacity:0;pointer-events:none}
+#cine .sub{position:absolute;left:8%;right:8%;bottom:13vh;text-align:center;color:#f6ecd4;text-shadow:0 1px 4px #000,0 0 2px #000;transition:opacity .35s;opacity:0;pointer-events:none}
+#cine .sub.on{opacity:1}
+#cine .sub .main{font-size:clamp(16px,2.1vw,24px);line-height:1.35}
+#cine .sub .alt{font-size:clamp(12px,1.4vw,16px);opacity:.78;margin-top:.3em;font-style:italic}
+#cine .hint{position:absolute;right:2vw;bottom:1.4vh;font-size:12px;color:#9c8c70;letter-spacing:.02em}`;
+  document.head.appendChild(s);
+}
+function makeOverlay(lang) {
+  ensureStyle();
+  const el = document.createElement('div'); el.id = 'cine'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Phim giấy / Paper film');
+  el.innerHTML = '<div class="bar top"></div><div class="bar bot"></div><div class="fade"></div><div class="sub"><div class="main"></div><div class="alt"></div></div><div class="hint">Bấm hoặc Space để bỏ qua · Click or Space to skip</div>';
+  document.body.appendChild(el);
+  document.body.classList.add('cine-on');   // styles.css hides the HUD, panel and story while the film plays
+  const [top, bot] = el.querySelectorAll('.bar'), fade = el.querySelector('.fade'), sub = el.querySelector('.sub');
+  const main = sub.querySelector('.main'), alt = sub.querySelector('.alt');
+  return {
+    el, sub,
+    bars(v) { const h = `${(v * 11).toFixed(2)}vh`; top.style.height = h; bot.style.height = h; },
+    fade(color, a) { fade.style.background = color; fade.style.opacity = String(clamp01(a)); },
+    line(l) {
+      if (!l) { sub.classList.remove('on'); return; }
+      main.textContent = lang === 'en' ? l.en : l.vi; alt.textContent = lang === 'en' ? l.vi : l.en; sub.classList.add('on');
+    },
+    remove() { el.remove(); document.body.classList.remove('cine-on'); },
+  };
+}
+
+// ---- API ----------------------------------------------------------------------------------------------------
+let active = null;
+
+/**
+ * Bắt đầu một đoạn phim và trả về điều khiển: { id, done (Promise), skip(), seek(t) (chế độ manual), errors[] }.
+ * opts: lang ('vi'|'en'), names ({who}), manual (không tự chạy theo thời gian, dùng seek(t) để chụp khung hình).
+ */
+export function startCutscene(world, id, opts = {}) {
+  const def = SCENES[id];
+  if (!def) return null;
+  if (active) return active;
+  const lang = opts.lang || 'vi';
+  const lines = LINES[id].map(([a, b, vi, en]) => ({ t0: a, t1: b, vi: vi.replace('{who}', opts.names?.who || WHO.vi), en: en.replace('{who}', opts.names?.who || WHO.en) }));
+
+  const saved = {
+    mode: world.mode, target: world.cam.target.clone(), want: world.cam.want.clone(),
+    dist: world.cam.dist, pitch: world.cam.pitch, yaw: world.cam.yaw, camLock: world.camLock,
+  };
+  world.mode = 'cine'; world.camLock = false;
+  const ov = makeOverlay(lang);
+  const ctl = { id, errors: [], done: null, skip: () => finish(true), seek: null, buildMs: 0, playMs: 0 };
+  let resolveDone; ctl.done = new Promise((r) => { resolveDone = r; });
+  const state = { t: 0, ended: false };
+  let raf = 0, last = 0, sc = null, root = null, owned = [], hingesRef = [];
+  const startedAt = performance.now();
+
+  const build = () => {
+    const t0 = performance.now();
+    root = new THREE.Group(); root.position.set(OX, 0, 0); world.scene.add(root);
+    const { c, owned: o } = makeCtx(world, root); owned = o; hingesRef = c.hinges;
+    sc = def.build(c);
+    ctl.buildMs += performance.now() - t0;
+  };
+  const teardown = () => { if (root) disposeRoot(world, root, owned); root = null; owned = []; hingesRef = []; sc = null; };
+
+  const applyCam = (t) => {
+    const [x, y, z, dist, pitch, yaw] = track(def.cam, t);
+    const tg = world.cam.target; tg.set(OX + x, y, z); world.cam.want.copy(tg);
+    world.cam.dist = dist; world.cam.pitch = pitch * RAD; world.cam.yaw = yaw;
+  };
+  const advance = (dt) => {
+    if (state.ended) return;
+    const dur = def.dur;
+    state.t = Math.min(dur, state.t + dt);
+    const t = state.t;
+    sc.step?.(t, dt);
+    for (const h of hingesRef) h.update(dt);
+    applyCam(t);
+    fitShadow(world.lights, V(OX, 3, -4));
+    const bar = smooth(t / 0.7) * (1 - smooth((t - (dur - 0.7)) / 0.6));
+    ov.bars(bar);
+    const inA = 1 - smooth(t / 0.9), outA = smooth((t - (dur - 0.7)) / 0.7);
+    ov.fade(t < dur / 2 ? def.fade[0] : def.fade[1], Math.max(inA, outA));
+    ov.line(lines.find((l) => t >= l.t0 && t <= l.t1));
+    if (t >= dur) finish(false);
+  };
+  const cleanupAll = () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true);
+    teardown();
+    try { fitShadow(world.lights, world.cam.want); } catch (e) { /* lights exist in the game */ }
+  };
+  function finish(skipped) {
+    if (state.ended) return;
+    state.ended = true;
+    cleanupAll();
+    world.mode = saved.mode; world.camLock = saved.camLock;
+    world.cam.target.copy(saved.target); world.cam.want.copy(saved.want);
+    world.cam.dist = saved.dist; world.cam.pitch = saved.pitch; world.cam.yaw = saved.yaw;
+    ov.el.classList.add('out'); setTimeout(() => ov.remove(), 480);
+    if (active === ctl) active = null;
+    ctl.playMs = Math.round(performance.now() - startedAt);
+    resolveDone({ id, skipped, playMs: ctl.playMs, buildMs: Math.round(ctl.buildMs), errors: ctl.errors });
+  }
+  const fail = (e) => { ctl.errors.push(String(e && e.message || e)); console.error('cinematic', id, e); finish(true); };
+  const onKey = (e) => {
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown') finish(true); }
+  };
+  ov.el.addEventListener('click', () => finish(true));
+  window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
+  document.activeElement?.blur?.();
+  active = ctl;
+
+  try { build(); } catch (e) { fail(e); return ctl; }
+
+  const safe = (fn) => { try { fn(); } catch (e) { fail(e); } };
+  if (opts.manual) {
+    ctl.seek = (t) => safe(() => {
+      if (t < state.t) { teardown(); state.t = 0; build(); }
+      while (state.t < t - 1e-6 && !state.ended) advance(Math.min(1 / 30, t - state.t));
+    });
+  } else {
+    last = performance.now();
+    const loop = (now) => {
+      if (state.ended) return;
+      const dt = Math.min(1 / 20, (now - last) / 1000); last = now;
+      safe(() => advance(dt));
+      if (!state.ended) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  ctl.getT = () => state.t;
+  return ctl;
+}
+
+/** Phát một đoạn và trả về khi xong hoặc khi người chơi bỏ qua. Game tiếp tục bình thường sau đó. */
+export function playCutscene(world, id, opts = {}) {
+  const ctl = startCutscene(world, id, opts);
+  return ctl ? ctl.done : Promise.resolve(null);
+}

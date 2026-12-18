@@ -1,0 +1,10 @@
+tools/train_judge/out/
+node_modules/
+__pycache__/
+dist/
+.playwright-mcp/
+package-lock.json
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

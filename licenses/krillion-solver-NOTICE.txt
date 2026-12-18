@@ -1,0 +1,12 @@
+HISTORICAL NOTE (v8): the krillion-solver bank is NO LONGER USED OR SHIPPED.
+
+In v4 src/data/bank_en_solver.js was converted from github.com/fwsoapy/krillion-solver
+(data/YYYY-MM-DD/pN.json daily dives and data/party.json), commit 058cf92f2e7dd150c797c0de5610af32328cbed7 (2026-12-17).
+That repository has NO license file, so no permission to redistribute was granted.
+
+Since v7/v8 the game does not use that data at all: src/data/bank_en_solver.js and
+tools/build_solver.mjs were deleted, and English uses only the Krillion Daily Dive Dataset
+(CC BY 4.0, see licenses/krillion-dataset-LICENSE.txt and CREDITS.md).
+data/classic.json (playdaily.org data) and data/words.txt were never used.
+
+Krillion is a game by its own authors; this project is not affiliated with them.
