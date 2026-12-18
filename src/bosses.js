@@ -272,6 +272,7 @@ function mirrorqueenParts() {
       p.poly(GOWN_D, [[-0.2, 2.8], [1.4, 5.8], [0.2, 6.2]], 'print');
       p.poly(GOWN_D, [[-0.6, 0.8], [0.4, 0.8], [0.4, 3.4], [-0.6, 3.4]], 'print');
       p.poly(GOWN_L, [[-2.6, 6.2], [-1.6, 6.8], [-1.2, 5.0]], 'print');
+      crack(g, ink, [[2.0, 2.4], [2.6, 3.4], [1.8, 4.2]], 0.04, GOWN_D);
       p.poly(GOWN, [[-1.6, 6.4], [1.6, 6.4], [1.1, 8.0], [-1.1, 8.0]]);
       p.rect(SKIN, -0.45, 7.8, 0.9, 0.9, 0.3);
       for (const x of [-1.0, -0.5, 0, 0.5, 1.0]) p.rect(GOLD, x - 0.06, 6.9, 0.12, 0.34, 0.04, 'print');
@@ -290,7 +291,8 @@ function mirrorqueenParts() {
       p.rect(GOWN_L, -1.7, 10.2, 3.4, 0.5, 0.2);
       for (const [x, y] of [[-1.0, 11.0], [0, 11.6], [1.0, 11.0]]) p.poly(GOWN_L, [[x - 0.32, y], [x + 0.32, y], [x, y + 1.2]]);
       p.poly(GEM, [[-0.4, 12.8], [0.4, 12.8], [0, 13.4]], 'print');
-      for (const s of SIDES) p.rect(VIOLET, s * 0.7 - 0.36, 9.2, 0.72, 0.1, 0.05, 'print');
+      slitEye(g, ink, -0.5, 9.45, 0.24, 0.18, '#ff4a6a', -1, VIOLET); slitEye(g, ink, 0.5, 9.45, 0.24, 0.18, '#ff4a6a', 1, VIOLET);
+      brow(g, ink, -0.5, 9.9, 0.7, -1, VIOLET, 0.07); brow(g, ink, 0.5, 9.9, 0.7, 1, VIOLET, 0.07);
       p.rect(LIP, -0.3, 8.7, 0.6, 0.22, 0.1);
       g.fillStyle = ink('#2a0a12', 'print'); D.poly(g, [[-0.4, 8.7], [0.4, 8.7], [0.0, 8.3]]);
       g.fillStyle = ink('#fff4e0', 'print'); fang(g, -0.3, 8.7, 0.08, 0.26, -1); fang(g, 0.3, 8.7, 0.08, 0.26, -1);
@@ -321,7 +323,7 @@ function mirrorqueenParts() {
 // ============================================================================================================
 function spiderqueenParts() {
   const CHITIN = '#2e2538', CHITIN_L = '#6c5a86', BELLY = '#4a3a63', BELLY_L = '#8a79a8', GEM = '#7ef0c2', GEM_D = '#2a8f72';
-  const SKIN = '#e9dcd4', HAIR = '#15121c', GOLD = '#d8b04a', EYE = '#7ef0ff';
+  const SKIN = '#e9dcd4', HAIR = '#15121c', GOLD = '#d8b04a', EYE = '#ff5a6a';
   return [
     { name: 'legs', half: 8.6, h: 6.8, z: -1.0, pivot: [0, 4.4], glow: null, draw: (g, ink) => {
       const p = painter(g, ink);
@@ -348,6 +350,7 @@ function spiderqueenParts() {
       p.ell(GEM_D, 0, 3.4, 1.2, 1.2);
       p.ell(GEM, 0, 3.4, 0.9, 0.9, 'print');
       for (const y of [1.8, 2.6]) p.rect(CHITIN, -2.6, y, 5.2, 0.16, 0.08, 'print');
+      g.fillStyle = ink(CHITIN); for (const s of SIDES) spike(g, s * 2.6, 3.4, s * 2.6, 2.4, s * 4.2, 2.0);
     } },
     { name: 'torso', half: 4.8, h: 12.4, z: 0.4, pivot: [0, 0], glow: (g) => {
       for (const [x, y] of [[-0.5, 11.0], [0.5, 11.0], [-0.85, 10.7], [0.85, 10.7], [-0.3, 11.4], [0.3, 11.4]]) gl(g, EYE, x, y, 0.13);
@@ -364,7 +367,8 @@ function spiderqueenParts() {
       p.poly(GOLD, [[-1.1, 11.2], [-1.4, 12.2], [-0.6, 11.6]]);
       p.poly(GOLD, [[1.1, 11.2], [1.4, 12.2], [0.6, 11.6]]);
       p.poly(GOLD, [[-0.4, 11.5], [0, 12.6], [0.4, 11.5]]);
-      for (const [x, y] of [[-0.5, 11.0], [0.5, 11.0], [-0.85, 10.7], [0.85, 10.7], [-0.3, 11.4], [0.3, 11.4]]) p.ell('#0b1a1c', x, y, 0.13, 0.13, 'print');
+      slitEye(g, ink, -0.5, 11.0, 0.17, 0.13, '#ff5a6a', -1, '#0b1a1c'); slitEye(g, ink, 0.5, 11.0, 0.17, 0.13, '#ff5a6a', 1, '#0b1a1c');
+      for (const [x, y] of [[-0.85, 10.7], [0.85, 10.7], [-0.3, 11.4], [0.3, 11.4]]) p.ell('#0b1a1c', x, y, 0.13, 0.13, 'print');
       p.tube('#8a3a4a', [[-0.7, 9.3], [0, 9.0], [0.7, 9.3]], [0.07, 0.07, 0.07], 'print');   // nụ cười nhếch
       p.poly('#f4f0e4', [[-0.52, 9.12], [-0.44, 8.7], [-0.36, 9.12]], 'print');             // nanh
       p.poly('#f4f0e4', [[0.36, 9.12], [0.44, 8.7], [0.52, 9.12]], 'print');
@@ -425,6 +429,7 @@ function frosttitanParts() {
         p.poly(BODY_D, [[s * 3.0, 3.6], [s * 3.8, 0.8], [s * 2.8, 0.2], [s * 1.2, 0.2], [s * 0.4, 3.6]]);
         p.poly(ICE, [[s * 3.8, 1.4], [s * 4.6, 0.2], [s * 2.8, 0.2]]);
         p.ell(SNOW, s * 3.2, 0.9, 1.6, 0.6, 'print');
+        crack(g, ink, [[s * 2.6, 2.6], [s * 1.9, 1.8], [s * 2.4, 0.9]], 0.05, CRACK);
       }
       p.poly(BODY_D, [[-0.9, 3.9], [0.9, 3.9], [0.9, 3.0], [-0.9, 3.0]]);                // nối hai chân (một thẻ liền)
     } },
@@ -441,8 +446,7 @@ function frosttitanParts() {
       p.poly(ICE_D, [[-1.6, 11.5], [-0.1, 11.2], [-0.2, 11.0], [-1.6, 11.2]], 'print');   // lông mày nhíu
       p.poly(ICE_D, [[1.6, 11.5], [0.1, 11.2], [0.2, 11.0], [1.6, 11.2]], 'print');
       p.tube(CRACK, [[-0.9, 9.9], [0, 10.1], [0.9, 9.9]], [0.07, 0.07, 0.07], 'print');   // miệng mím chặt
-      p.ell('#0e2a3c', -0.8, 11.0, 0.3, 0.2, 'print'); p.ell('#0e2a3c', 0.8, 11.0, 0.3, 0.2, 'print');
-      p.ell('#7be6ff', -0.8, 11.0, 0.2, 0.14, 'print'); p.ell('#7be6ff', 0.8, 11.0, 0.2, 0.14, 'print');
+      slitEye(g, ink, -0.8, 11.0, 0.3, 0.2, '#7be6ff', -1, '#0e2a3c'); slitEye(g, ink, 0.8, 11.0, 0.3, 0.2, '#7be6ff', 1, '#0e2a3c');
       for (const x of [-1.0, -0.4, 0.2, 0.8]) p.poly(ICE_L, [[x - 0.2, 9.8], [x + 0.2, 9.8], [x, 8.8]]);
       p.rect(CRACK, -0.5, 10.0, 1.0, 0.1, 0.05, 'print');
     } },
@@ -450,6 +454,7 @@ function frosttitanParts() {
       const p = painter(g, ink);
       p.tube(BODY, [[s * 3.3, 8.2], [s * 5.4, 6.4], [s * 6.4, 4.0], [s * 6.6, 2.4]], [0.9, 0.7, 0.6, 0.55]);
       p.ell(ICE, s * 6.6, 1.6, 1.1, 1.0);
+      g.fillStyle = ink(ICE_D); spike(g, s * 4.6, 6.6, s * 5.8, 5.6, s * 6.2, 8.2);
       p.poly(ICE_L, [[s * 5.8, 2.6], [s * 7.6, 3.0], [s * 6.6, 3.6]], 'print');
       p.poly(ICE, [[s * 6.2, 0.8], [s * 6.6, 0.1], [s * 7.0, 0.8]]);
       p.poly(ICE, [[s * 7.4, 1.4], [s * 7.9, 2.2], [s * 7.4, 2.4]]);
@@ -482,6 +487,7 @@ function idolParts() {
       for (const x of [-3.2, 3.2]) p.poly(STONE_L, [[x - 0.5, 9.0], [x + 0.5, 9.0], [x, 6.4]], 'print');   // nếp áo hai bên vai
       p.tube(STONE_D, [[-1.0, 8.6], [0.4, 5.2], [-0.2, 1.8]], [0.12, 0.1, 0.1], 'print');
       p.tube(AMBER, [[0.6, 9.0], [1.0, 4.0], [0.2, 1.6]], [0.1, 0.12, 0.1], 'print');
+      crack(g, ink, [[-2.8, 8.4], [-2.0, 7.0], [-2.6, 5.4]], 0.05, STONE_D);
     } },
     { name: 'head', half: 3.8, h: 13.2, z: 0.6, pivot: [0, 9.6], glow: (g) => {
       gl(g, AMBER, -0.7, 10.8, 0.36, 0.26); gl(g, AMBER, 0.2, 12.2, 0.1, 0.5);
@@ -494,10 +500,10 @@ function idolParts() {
         const bx = Math.cos(a) * 2.2, by = 10.6 + Math.sin(a) * 2.3;
         p.poly(GOLD, [[bx - 0.32, by], [bx + 0.32, by], [Math.cos(a) * 3.3, 10.6 + Math.sin(a) * 3.3]]);
       }
-      p.ell(DARK, 0.7, 10.8, 0.36, 0.26, 'print');
-      p.ell(AMBER, -0.7, 10.8, 0.3, 0.22, 'print');
+      slitEye(g, ink, -0.7, 10.8, 0.3, 0.22, AMBER, -1, STONE_D); p.ell(DARK, 0.7, 10.8, 0.36, 0.26, 'print');
       p.poly(STONE_D, [[-0.4, 9.6], [0.2, 9.8], [0.0, 9.6], [0.6, 9.2], [0.2, 9.0]], 'print');
       p.rect(STONE_D, -0.9, 9.2, 1.8, 0.2, 0.08, 'print');
+      g.fillStyle = ink(STONE_L, 'print'); for (const x of [-0.6, -0.2, 0.2, 0.6]) fang(g, x, 9.2, 0.12, 0.34, -1);
       p.poly(STONE_D, [[-1.6, 11.3], [-0.2, 11.0], [-0.2, 11.2], [-1.6, 11.5]], 'print');   // mày nặng
       p.poly(STONE_D, [[0.2, 11.0], [1.6, 11.3], [1.6, 11.5], [0.2, 11.2]], 'print');
       p.poly(STONE_D, [[0.2, 12.2], [0.5, 11.6], [0.1, 11.2], [0.7, 10.4], [1.4, 9.2], [1.0, 9.1], [0.4, 10.2], [-0.1, 10.8], [0.2, 11.3], [-0.2, 11.9]], 'print');
@@ -549,6 +555,7 @@ function magmaParts() {
       p.tube(LAVA, [[2.4, 7.2], [3.0, 5.6], [2.2, 4.2]], [0.14, 0.12, 0.1], 'print');
       p.tube(BASALT_L, [[-1.4, 9.0], [0.2, 7.6], [-0.2, 4.6]], [0.12, 0.1, 0.1], 'print');
       p.poly(BASALT_L, [[-3.0, 8.0], [-2.6, 9.1], [-1.8, 8.4]], 'print');
+      g.fillStyle = ink(BASALT_D); spike(g, -4.4, 8.4, -3.6, 9.0, -5.2, 9.6); spike(g, 3.6, 9.0, 4.4, 8.4, 5.2, 9.6);
     } },
     { name: 'head', half: 5.2, h: 13.0, z: 0.8, pivot: [0, 9.2], glow: (g) => {
       gl(g, LAVA, -0.8, 10.9, 0.5, 0.32); gl(g, LAVA, 0.8, 10.9, 0.5, 0.32);
@@ -559,8 +566,8 @@ function magmaParts() {
       p.ell(BASALT, 0, 10.6, 2.0, 1.9);
       p.poly(HORN, [[-1.6, 11.6], [-3.6, 12.8], [-4.4, 12.4], [-3.0, 11.0], [-1.7, 10.4]]);
       p.poly(HORN, [[1.6, 11.6], [3.6, 12.8], [4.4, 12.4], [3.0, 11.0], [1.7, 10.4]]);
-      p.ell(LAVA, -0.8, 10.9, 0.5, 0.32, 'print'); p.ell(LAVA, 0.8, 10.9, 0.5, 0.32, 'print');
-      p.ell(LAVA_L, -0.8, 10.9, 0.24, 0.16, 'print'); p.ell(LAVA_L, 0.8, 10.9, 0.24, 0.16, 'print');
+      slitEye(g, ink, -0.8, 10.9, 0.5, 0.32, LAVA, -1, HORN); slitEye(g, ink, 0.8, 10.9, 0.5, 0.32, LAVA, 1, HORN);
+      brow(g, ink, -0.8, 11.5, 0.8, -1, HORN, 0.1); brow(g, ink, 0.8, 11.5, 0.8, 1, HORN, 0.1);
       p.poly(BASALT, [[-1.5, 9.4], [1.5, 9.4], [1.1, 8.3], [-1.1, 8.3]]);
       for (const x of [-1.0, -0.4, 0.2, 0.8]) p.poly(LAVA_L, [[x - 0.2, 9.4], [x + 0.2, 9.4], [x, 8.7]], 'print');
       p.tube(BASALT_L, [[-0.4, 12.3], [0.2, 11.4], [-0.2, 10.0]], [0.1, 0.1, 0.1], 'print');
@@ -611,6 +618,7 @@ function gateParts() {
       p.ell(BR_L, 0, 6.2, 1.2, 1.3, 'print');
       p.rect(STEEL_L, -2.0, 1.6, 1.6, 0.8, 0.2); p.rect(STEEL_L, 0.4, 1.6, 1.6, 0.8, 0.2);
       p.rect(STEEL_D, -2.4, 0, 1.9, 2.2, 0.3); p.rect(STEEL_D, 0.5, 0, 1.9, 2.2, 0.3);
+      crack(g, ink, [[-3.0, 6.0], [-2.2, 5.2], [-3.0, 4.2]], 0.05, '#2a2010');
       for (const s of SIDES) p.tube(STEEL, [[s * 1.4, 2.6], [s * 1.6, 1.2], [s * 1.6, 0.7]], [0.8, 0.7, 0.5]);
     } },
     { name: 'helm', half: 4.8, h: 13.4, z: 0.8, pivot: [0, 9.2], glow: (g) => {
@@ -626,6 +634,8 @@ function gateParts() {
       p.rect(STEEL_D, -1.8, 10.8, 3.6, 0.5, 0.1);
       p.rect(RED, -1.4, 10.8, 1.0, 0.25, 0.08, 'print'); p.rect(RED, 0.4, 10.8, 1.0, 0.25, 0.08, 'print');
       for (const y of [9.8, 9.4]) p.rect(STEEL_D, -1.2, y, 2.4, 0.12, 0.04, 'print');
+      brow(g, ink, -0.9, 11.4, 0.9, -1, STEEL_D, 0.12); brow(g, ink, 0.9, 11.4, 0.9, 1, STEEL_D, 0.12);
+      fangRow(g, ink, -1.2, 1.2, 9.2, 0.45, 4, '#e8e4da', -1);
     } },
     ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 6.4, h: 8.6, z: 1.1, pivot: [s * 4.2, 7.6], glow: null, draw: (g, ink) => {
       const p = painter(g, ink);
@@ -643,8 +653,8 @@ function gateParts() {
 // 10. eyeofnight: Mắt Cuối Đêm. Con mắt khổng lồ lơ lửng trên bệ đá đổ nát, mi trên chớp, tơ dài rủ xuống.
 // ============================================================================================================
 function eyeParts() {
-  const STONE = '#7d7591', STONE_D = '#4d4563', STONE_L = '#a59cbc', VEIL = '#2b1f44', VEIL_L = '#6a4fa0', SCLERA = '#e8e2f2', VEIN = '#b9acd3',
-    IRIS = '#6a3fa8', IRIS_L = '#c48cff', PUPIL = '#120a1c', LID = '#1c1430', LASH = '#0c0816';
+  const STONE = '#7d7591', STONE_D = '#4d4563', STONE_L = '#a59cbc', VEIL = '#2b1f44', VEIL_L = '#6a4fa0', SCLERA = '#e8e2f2', VEIN = '#b02a44',
+    IRIS = '#8a1830', IRIS_L = '#ff5a7a', PUPIL = '#120a1c', LID = '#1c1430', LASH = '#0c0816';
   return [
     { name: 'ruin', half: 7.4, h: 2.8, z: -0.6, glow: null, draw: (g, ink) => {
       const p = painter(g, ink);
@@ -696,6 +706,7 @@ function eyeParts() {
       const p = painter(g, ink);
       p.poly(LID, [[-6.0, 8.4], [-4.4, 10.6], [-1.6, 11.8], [1.6, 11.8], [4.4, 10.6], [6.0, 8.4], [0, 9.4]]);
       for (const x of [-4.0, -2.4, -0.8, 0.8, 2.4, 4.0]) p.poly(LASH, [[x - 0.22, 10.4 + Math.abs(x) * -0.12], [x + 0.22, 10.4], [x + 0.6, 11.8 + 0.2 - Math.abs(x) * 0.12]], 'print');
+      g.fillStyle = ink(LID); for (const x of [-3.2, -1.0, 1.0, 3.2]) spike(g, x - 0.45, 11.0 + 0.2 * (1 - Math.abs(x) / 4), x + 0.45, 11.0 + 0.2 * (1 - Math.abs(x) / 4), x, 12.5);
     } },
   ];
 }

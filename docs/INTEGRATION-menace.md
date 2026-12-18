@@ -22,14 +22,18 @@ Agent `menace`, đợt 6 (DESIGN-V8E mục 5). Không sửa hình quái (`monste
   - `_placeCam()`: cộng rung khi `world.t < camShake.until`.
 - `world.menace`: mặc định bật. `world.menace = false` tắt hẳn (quay về hoạt ảnh cũ). `?lowfx` (`world.lowfx`): bỏ tàn lửa, khói, đèn đỏ và nền ngả đỏ; giữ mắt, bóng, rung, lao và âm thanh.
 
-## Kiểm
+## Kiểm (bản cuối)
 - `node --check src/menace.js src/world.js`: đạt.
-- Ảnh GPU (d3d11) qua `scratchpad/menace-shot.mjs` (Playwright, bấm Bắt đầu, bỏ qua hộp thoại, `__world.dive(5, {kind, monster:{monster:key}})`, rồi `react(false)` và `react(true)`). Thư mục ảnh: `E:\paperring\shots\menace\` (`sweep/` và `t2/`).
-- Lỗi console và pageerror: xem `sweep.json` (trường `errors`, `nerr`).
-- FPS (rAF, 3 s, GPU, vsync 60): xem `sweep.json` (`fps`). Phần thêm là ~20 sprite, ~28 hộp, một đèn điểm; không có hạt lớn.
+- Ảnh GPU (d3d11, Playwright, `scratchpad/menace-shot.mjs`): bấm Bắt đầu, bỏ hộp thoại, `__world.dive(5, {kind, monster:{monster:key}})`, rồi `react(false)` (lao) và `react(true)` (co rúm). Ảnh: `E:\paperring\shots\menace\final\` (17 quái và boss, 6 khung mỗi con), `final2\` (lao đã chỉnh khoảng dừng), ghép để xem: `final\grid1..5.png`, `final2\check1..2.png`.
+- Phủ: 13 quái thường (teapotbeast, bookbiter, lanternghost, yeti, skeleton, drake, balrog, dragon, nazgul, gollum, mimic, cavespider, ghost) và 4 boss (rootking, shadowmother, frosttitan, eyeofnight).
+- Console và pageerror: 0 lỗi ở cả 17 lần chạy (`final\runs.jsonl`, trường `nerr`).
+- Thời gian khung phía JS (`world._frame`, đo bằng cách bọc hàm, 160 khung, quái rồng): tắt menace ~0.53–0.60 ms, bật ~0.65–0.74 ms, tức +0.1 đến 0.15 ms. GPU không đo riêng. rAF ghim 60 Hz nên FPS không phản ánh được chênh lệch.
+- Sửa đã làm: lao dừng theo nửa bề rộng của hình cộng 2 đơn vị (`D = dist − (halfW + 2)`), nên quái rộng không đè lên đầu quân nữa; kiểm trên `final2`.
 
-## Chưa làm / hạn chế
-- Âm thanh chỉ kiểm bằng mã, chưa nghe. Chỉ phát khi `world.sound` đã mở khoá (sau cú bấm đầu tiên).
-- Bóng đổ là đốm phẳng, không phải bóng đổ thật; khớp với hướng quân nhưng không theo hình quái.
-- Vị trí mắt là ước lượng từ hộp bao; quái có đầu lệch giữa có thể cần chỉnh `cx`, `sep`, `eyeY` trong `applyMenace`.
-- Chưa thử online (`?net=local`), không ảnh hưởng vì host vẫn quyết định và `react` chạy trên mọi máy.
+## Còn tồn
+- Lao vẫn sát đầu quân với bookbiter và balrog trong khung cao điểm (chỉ chạm mép chiếu, không đè); cần thêm cách lao lệch sang bên nếu muốn sạch hơn.
+- Mắt là ước lượng từ hộp bao: drake có một chấm đỏ lơ lửng ngoài thân; boss eyeofnight đã có mắt sẵn nên mắt phụ gần như bị lấn.
+- Bóng đổ là đốm phẳng, không theo hình quái.
+- Âm thanh chỉ kiểm bằng mã, chưa nghe. Chỉ phát khi `world.sound` đã mở khoá.
+- Harness gặp lỗi "không thấy #startBtn" ngẫu nhiên khi nhiều agent cùng dùng GPU; đã thêm thử lại 3 lần, các lần chạy cuối không lỗi.
+- Chưa thử online (`?net=local`).

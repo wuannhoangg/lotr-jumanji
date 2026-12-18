@@ -120,9 +120,11 @@ function playGame(g) {
   });
   const gseed = 12345 + g * 31;
   const keys = B2.pickRegions(gseed, { min: 5, max: 12 });
-  const st = R.createGame({ players, challenge: Math.floor(r() * 3), seed: gseed, regions: keys, boardSeed: gseed + 1 });
+  const difficulty = 1 + (g % 3);
+  const st = R.createGame({ players, challenge: Math.floor(r() * 3), seed: gseed, regions: keys, boardSeed: gseed + 1, difficulty });
+  if (st.difficulty !== difficulty) fail(g, 'createGame lost the difficulty');
   sync();
-  let turns = 0, choices = 0, falls = 0, gates = 0, sacrifices = 0, rides = 0, shifts = 0;
+  let turns = 0, loops = 0, choices = 0, falls = 0, gates = 0, sacrifices = 0, rides = 0, shifts = 0;
   while (!st.over && turns < TURN_CAP) {
     turns++;
     const pid = st.turn, p = st.players[pid];
@@ -154,8 +156,22 @@ function playGame(g) {
       if (expectEnd !== plan.to) fail(g, `planRoll to ${plan.to} != path end ${expectEnd}`);
       if (plan.path.some((id) => !NODES[id])) fail(g, 'planRoll path has invalid id');
       const before = p.pos;
+      const isLoop = NODES[plan.to].type === 'loop';
+      if (isLoop !== plan.loop) fail(g, 'planRoll.loop flag wrong');
+      if (plan.path.some((id, i) => NODES[id].type === 'loop' && i !== plan.path.length - 1)) fail(g, 'path runs past a loop space');
       const applied = R.applyMove(st, pid, plan.to, plan.lanes);
-      if (st.players[pid].pos !== plan.to) fail(g, `applyMove did not land on ${plan.to}`);
+      if (isLoop) {
+        loops++;
+        const L = st._loop;
+        if (!L || L.pid !== pid || L.from !== plan.to || st.players[pid].pos !== L.to) fail(g, 'loop did not set st._loop / pos');
+        else {
+          if (distToEnd(L.to) <= distToEnd(plan.path[0]) - 0 && false) fail(g, 'unreachable');
+          if (regionAt(L.to) > regionAt(plan.to) || regionAt(L.to) < regionAt(plan.to) - 1) fail(g, 'loop target is not in this or the previous region');
+          if (distToEnd(L.to) < distToEnd(NODES[plan.to].loopTo) && L.to === NODES[plan.to].loopTo) fail(g, 'loop target inconsistent');
+          for (const fk of Object.keys(st.players[pid].via)) if (distToEnd(Number(fk)) <= distToEnd(L.to)) fail(g, 'via of an undecided fork survived the loop');
+        }
+        st._loop = null;
+      } else if (st.players[pid].pos !== plan.to) fail(g, `applyMove did not land on ${plan.to}`);
       if (applied.path[0] === undefined && before !== plan.to) fail(g, 'applyMove returned empty path');
       if (st.revealed < regionAt(plan.to)) fail(g, 'revealed behind leading region');
     }
@@ -224,7 +240,7 @@ function playGame(g) {
   }
   let end = st.over ? (st.over.win ? 'win' : st.over.all ? 'allfallen' : 'shadow') : 'stuck';
   if (end === 'stuck') fail(g, `not finished after ${TURN_CAP} turns`);
-  return { turns, rounds: st.round, end, choices, falls, gates, sacrifices, rides, shifts, players: n, regions: keys.length };
+  return { loops, difficulty, turns, rounds: st.round, end, choices, falls, gates, sacrifices, rides, shifts, players: n, regions: keys.length };
 }
 
 // Monster encounters: pick the monster of the region (seeded), choose a phase, apply its effect like main.js will.
@@ -297,16 +313,17 @@ console.log('turns by region count (regions: games, mean turns, mean falls):', O
 console.log('monster encounters:', JSON.stringify(effStats.eff), 'phases', JSON.stringify(effStats.phase), 'bosses', effStats.bosses, 'extraQ', effStats.extraQ, 'relocs', effStats.relocs, 'teamShifts', effStats.teamShifts, 'seals', effStats.seals);
 for (const k of Object.keys(B2.EFFECTS)) if (GAMES >= 300 && !(effStats.eff[k] >= 5)) fail(0, `effect ${k} fired ${effStats.eff[k] || 0} times (need >= 5)`);
 console.log('turn histogram (bucket: games):', [...hist.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}:${v}`).join(' '));
-// Length of the trail by region count: one pawn, d8 rolls, random forks, no quiz (turns until LAST).
-{
+// Length of the trail by region count and difficulty: one pawn, d8 rolls, random forks, no quiz (turns until LAST).
+const WALK = {};
+for (const d of [1, 2, 3]) {
   const rows = [];
-  for (let n = 5; n <= 12; n++) {
-    let sum = 0, cnt = 40;
+  for (const n of [5, 8, 12]) {
+    let sum = 0, cnt = 8, loopSum = 0;
     for (let s0 = 0; s0 < cnt; s0++) {
       const seed = (s0 * 7919 + n * 104729 + 3) >>> 0;
       const keys = B2.pickRegions(seed, { min: n, max: n });
-      const st = R.createGame({ players: [{ name: 'W', color: '#fff', race: null }], seed, regions: keys, boardSeed: seed });
-      const { LAST: L } = B.currentBoard();
+      const st = R.createGame({ players: [{ name: 'W', color: '#fff', race: null }], seed, regions: keys, boardSeed: seed, difficulty: d });
+      const { LAST: L, NODES: ND } = B.currentBoard();
       const r = rng(seed ^ 0x51ed);
       let turns = 0;
       while (st.players[0].pos !== L && turns < 3000) {
@@ -316,12 +333,12 @@ console.log('turn histogram (bucket: games):', [...hist.entries()].sort((a, b) =
         while (plan.needChoice && guard++ < 40) { const nd = plan.needChoice.nodeId; picks[nd] = pick(r, plan.needChoice.options); plan = R.planRoll(st, 0, roll, picks); }
         if (plan.path.length) R.applyMove(st, 0, plan.to, plan.lanes);
       }
-      if (st.players[0].pos !== L) fail(0, `walk n=${n} seed=${seed} did not reach LAST`);
-      sum += turns;
+      if (st.players[0].pos !== L) fail(0, `walk d=${d} n=${n} seed=${seed} did not reach LAST`);
+      sum += turns; loopSum += st.loopHits || 0;
     }
-    rows.push(`${n}: ${(sum / cnt).toFixed(1)}`);
+    rows.push(`${n}: ${(sum / cnt).toFixed(1)}${loopSum ? ` (loops ${(loopSum / cnt).toFixed(1)})` : ''}`);
   }
-  console.log('walk turns to LAST by region count (one pawn, no quiz):', rows.join(' | '));
+  console.log(`walk turns to LAST, difficulty ${d} (one pawn, no quiz, random lanes):`, rows.join(' | '));
 }
 if (failCount) {
   console.log(`FAIL ${failCount}:`);

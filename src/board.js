@@ -4,15 +4,13 @@
 // importer and every function here reads the current board. A node's id is its index in NODES; START = 0 (first
 // space of the first region) and LAST = the single doom space (last tail space of the last region).
 //
-// Each region is a small DAG ("forest of branches", see docs/INTEGRATION-board3.md):
-//   * a straight TRUNK (x = 0) from the region's first space to its join space, then a 2-space tail;
-//   * ARCS leave the trunk to one side and merge back at another trunk space (merge in the middle, not only at the end);
-//     opposite-side arcs may share a fork (3-way split) or a merge;
-//   * SUB-ARCS leave an arc and merge back into it;
-//   * DEADLY arcs are short cuts that end on a `gate` space; the gate leads back to the trunk;
-//   * LOOP arcs are long, wide arcs that look like ordinary safe roads but end on a `loop` space: stepping on it sends the
-//     pawn back to `loopTo` (a fork it already passed). The loop edge is not part of the forward graph.
-//   * BRIDGES: two arcs of the same side may interleave, so their roads cross without sharing a space.
+// Each region is a small DAG, a fan network like a river delta (see planFan below and docs/INTEGRATION-board3.md):
+//   * strands leave the first space, split into 2-3, merge with a neighbour strand mid-way, and all meet again at the join space,
+//     then a 2-space tail; the outer strands run far out sideways and back (a long road), the inner ones are short;
+//   * DEADLY roads are short cuts that end on a `gate` space; the gate leads on to the next row space;
+//   * LOOP fins are long roads that leave an outer strand, run outside everything and end on a `loop` space: stepping on it sends
+//     the pawn back to `loopTo` (a fork it already passed). The loop edge is not part of the forward graph;
+//   * BRIDGES: two neighbour strands may swap places, so their roads cross without sharing a space.
 // Forward edges always go forward in z (z decreases). Everything is deterministic in (keys, seed, difficulty).
 import { CHAPTER_BY_KEY, BRANCH_NAMES } from './story.js';
 
@@ -20,23 +18,26 @@ export const START = 0;
 export const BOARD_KEYS = ['hills', 'oldwood', 'windpeak', 'mine', 'goldriver', 'fen', 'glass', 'ice', 'coast', 'jungle', 'sky', 'volcano'];
 const STEP_Z = 3.6;          // distance between two spaces on the straight trunk
 const X_LIMIT = 90;          // |x| of every space stays inside the 196-wide ground sheet
-const MIN_NEAR = 5.4;        // two spaces that are not joined by a road stay at least this far apart
-const MIN_SEP = 8.2;         // two spaces 4+ road-steps apart stay at least this far apart (branches are clearly separate)
-const MIN_ROAD = 3.0;        // two roads that do not touch stay at least this far apart (unless they cross: a bridge)
-const BRIDGE_CLEAR = 2.4;    // a bridge crossing is at least this far from every space on both roads
-const GAP = 11;              // x gap between nested arcs
+const MIN_NEAR = 4.0;        // two spaces that are not joined by a road stay at least this far apart
+const MIN_SEP = 5.5;         // two spaces 4+ road-steps apart stay at least this far apart (branches are clearly separate)
+const MIN_ROAD = 2.2;        // two roads that do not touch stay at least this far apart (unless they cross: a bridge)
+const BRIDGE_CLEAR = 1.4;    // a bridge crossing is at least this far from every space on both roads
+const GAP = 13;              // x gap between nested arcs
 
 // ---- difficulty tables (docs/INTEGRATION-board3.md section 1) --------------------------------------------------------
-// trunk: spaces on the trunk before the join. arcs: rejoin arcs per region. sub: sub-arcs. p3: chance an arc forks into a 3-way.
-// pDeadly/deadly2: deadly arcs per region (first region has none). minDeadly: whole-board floor. loop*: loop arcs. bridge*: crossing pairs.
-// trap/peril: extra share of trap / peril spaces. nMax: longest arc in spaces. ratioMin: an arc is at least this x its trunk stretch.
+// rows: z levels of a region. rowGap: z between rows. kmax: most strands alive at once. halfW: half width of the fan at its widest.
+// laneGap/laneMax: closest/widest x distance between neighbour strands. drift: sideways wander of the fan. p3: chance a split makes 3.
+// mix: chance of a staggered row (one strand splits while two others merge). swapP/swapsWanted: bridges (neighbour swaps).
+// pDeadly/deadly2: deadly short cuts per region (first region has none). minDeadly: whole-board floor. loop*: loop fins (finA: how far
+// out they run). bridge*: planned crossings. trap/peril: extra share of trap / peril spaces. mainPeril: chance the shortest road is a
+// harmful one (so the quickest way is not the safe one). step: road length per space.
 export const DIFFICULTY_TABLE = {
-  1: { name: 'easy', trunk: [12, 14], arcs: [2, 3], sub: [0, 1], p3: 0.10, pDeadly: 0.45, deadly2: 0, minDeadly: 2,
-    loopTotalP: 0.5, loopP: 0, loop2: 0, bridgeP: 0, bridge2: 0, trap: 0.0, peril: 0.0, nMax: 17, ratioMin: 1.4, finMax: 24, kindW: { safe: 0.5, boon: 0.25, peril: 0.25 } },
-  2: { name: 'normal', trunk: [13, 15], arcs: [3, 4], sub: [1, 2], p3: 0.22, pDeadly: 0.75, deadly2: 0, minDeadly: 3,
-    loopTotalP: 0, loopP: 0.45, loop2: 0, bridgeP: 0.45, bridge2: 0, trap: 0.05, peril: 0.05, nMax: 24, ratioMin: 1.6, finMax: 30, kindW: { safe: 0.35, boon: 0.15, peril: 0.5 } },
-  3: { name: 'hard', trunk: [14, 17], arcs: [4, 6], sub: [2, 3], p3: 0.38, pDeadly: 1, deadly2: 0.4, minDeadly: 5,
-    loopTotalP: 0, loopP: 1, loop2: 0.35, bridgeP: 0.9, bridge2: 0.4, trap: 0.14, peril: 0.10, nMax: 30, ratioMin: 1.8, finMax: 36, kindW: { safe: 0.25, boon: 0.10, peril: 0.65 } },
+  1: { name: 'easy', rows: [6, 7], rowGap: [9, 10.5], kmax: [3, 4], halfW: 44, laneGap: 13, laneMax: 21, drift: 6, p3: 0.10, mix: 0.2, jit: 0.3, swapP: 0, swapsWanted: 0, step: [5.6, 7],
+    pDeadly: 0.45, deadly2: 0, minDeadly: 2, loopTotalP: 0.5, loopP: 0, loop2: 0, bridgeP: 0, bridge2: 0, trap: 0.0, peril: 0.0, mainPeril: 0.4, finA: [14, 30], kindW: { safe: 0.5, boon: 0.25, peril: 0.25 } },
+  2: { name: 'normal', rows: [7, 8], rowGap: [9, 10.5], kmax: [4, 6], halfW: 58, laneGap: 13, laneMax: 21, drift: 8, p3: 0.22, mix: 0.4, jit: 0.4, swapP: 0.5, swapsWanted: 1, step: [5.6, 7],
+    pDeadly: 0.75, deadly2: 0, minDeadly: 3, loopTotalP: 0, loopP: 0.4, loop2: 0, bridgeP: 0.45, bridge2: 0, trap: 0.05, peril: 0.05, mainPeril: 0.65, finA: [14, 34], kindW: { safe: 0.35, boon: 0.15, peril: 0.5 } },
+  3: { name: 'hard', rows: [8, 9], rowGap: [9, 10.5], kmax: [6, 8], halfW: 64, laneGap: 13, laneMax: 21, drift: 9, p3: 0.35, mix: 0.55, jit: 0.5, swapP: 0.6, swapsWanted: 2, step: [5.6, 7],
+    pDeadly: 1, deadly2: 0.4, minDeadly: 5, loopTotalP: 0, loopP: 1, loop2: 0.35, bridgeP: 0.9, bridge2: 0.4, trap: 0.14, peril: 0.10, mainPeril: 0.8, finA: [16, 38], kindW: { safe: 0.25, boon: 0.10, peril: 0.65 } },
 };
 export const clampDifficulty = (d) => { d = Math.round(Number(d)); return d >= 1 && d <= 3 ? d : 2; };
 
@@ -46,7 +47,7 @@ const DEFAULT_TYPES = {
   boon: ['haven', 'boon', 'path'],
   peril: ['trap', 'nazgul', 'trial', 'peril'],
 };
-function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function rng(seed) { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** Mix a seed with a salt into a new 32-bit seed (so each region / layout gets its own stream). */
 export function mixSeed(seed, salt) {
   let h = (seed ^ Math.imul((salt | 0) + 0x632be5ab, 0x9e3779b1)) >>> 0;
@@ -106,187 +107,250 @@ function polyCross(A, B) {   // first crossing point of two polylines or null
   return null;
 }
 
-// ---- region layout: arcs (specs), then nodes and roads ----------------------------------------------------------------
-const sameSideOK = (A, B) => {
-  if (A.b < B.a || B.b < A.a) return true;                       // disjoint along the trunk
-  if (A.a < B.a && B.b < A.b) return B.alpha <= A.alpha - GAP;   // B lies inside A
-  if (B.a < A.a && A.b < B.b) return A.alpha <= B.alpha - GAP;   // A lies inside B
-  return false;                                                  // interleaved: only a deliberate bridge pair
-};
-
-/** Plan the level-1 arcs of a region on a trunk of m+1 spaces (indices 0..m, m = join). Returns {arcs} (curves inside). */
-function planArcs(R, P, m, plan, first, degrade) {
-  const arcs = [];
-  const forks = new Map(), merges = new Map();
-  const nArcs = first ? 2 : ri_(R, P.arcs[0], P.arcs[1]);
-  const canPlace = (arc, skip) => {
-    const { a, b, side, kind } = arc;
-    if (a < 2 || b > m) return false;
-    if (b - a < (kind === 'loop' ? 5 : 4)) return false;
-    for (const [x, list] of forks) {
-      if (x === a) { if (list.length >= 2 || list.some((o) => o.side === side)) return false; }
-      else if (Math.abs(x - a) < 2) return false;
-      if (kind !== 'loop' && Math.abs(x - b) < 2) return false;
-    }
-    for (const [x, list] of merges) {
-      if (kind !== 'loop') { if (x === b) { if (list.length >= 2 || list.some((o) => o.side === side)) return false; } else if (Math.abs(x - b) < 2) return false; }
-      if (Math.abs(x - a) < 2) return false;
-    }
-    for (const o of arcs) if (o.side === side && !(skip && skip(o)) && !sameSideOK(o, arc)) return false;
-    return true;
-  };
-  const commit = (arc) => {
-    arcs.push(arc);
-    if (!forks.has(arc.a)) forks.set(arc.a, []); forks.get(arc.a).push(arc);
-    if (arc.kind !== 'loop') { if (!merges.has(arc.b)) merges.set(arc.b, []); merges.get(arc.b).push(arc); }
-  };
-  const addCurve = (arc, nFixed) => {
-    const z1 = -arc.a * STEP_Z, z2 = -arc.b * STEP_Z;
-    arc.cv = makeCurve(() => 0, z1, z2, arc.side * arc.alpha, arc.q, arc.kind === 'loop' ? 0.9 : 1);
-    const span = arc.b - arc.a;
-    if (nFixed) arc.n = nFixed;
-    else arc.n = nFromLen(arc.cv.L, 3.8 + R() * 0.6);
-    if (arc.kind === 'loop') { arc.n = Math.max(arc.n, 12); return arc.n <= P.finMax; }
-    if (arc.kind === 'deadly') { const sp = arc.cv.L / (arc.n + 1); return sp >= 3.8 && sp <= 8.6; }
-    return arc.n + 1 >= Math.ceil(span * P.ratioMin) && arc.n <= P.nMax && arc.n >= span;
-  };
-  const mk = (kind, side, a, b, alpha) => ({ kind, side, a, b, alpha, q: rf_(R, 0.68, 0.95), layer: 1 });
-  // 1. a deliberate bridge pair: same side, interleaved (a1 < a2 < b1 < b2): their roads cross once
-  for (let k = 0; k < (degrade ? 0 : plan.bridge); k++) {
-    for (let t = 0; t < 60; t++) {
-      if (m < 12) break;
-      const side = R() < 0.5 ? -1 : 1, a1 = ri_(R, 2, m - 9), b1 = a1 + ri_(R, 6, 9);
-      if (b1 > m - 2) continue;
-      const a2 = a1 + ri_(R, 2, Math.max(2, b1 - a1 - 3)), b2 = b1 + ri_(R, 2, 4);
-      if (b2 > m || !(a1 < a2 && a2 < b1 - 1 && b1 < b2)) continue;
-      const A = mk('rejoin', side, a1, b1, rf_(R, 14, 24)), B = mk('rejoin', side, a2, b2, rf_(R, 22, 36));
-      if (!addCurve(A) || !addCurve(B)) continue;
-      A.bridge = B.bridge = k + 1;
-      if (!canPlace(A)) continue;
-      commit(A);
-      if (!canPlace(B, (o) => o === A)) { arcs.pop(); forks.get(A.a).pop(); if (!forks.get(A.a).length) forks.delete(A.a); merges.get(A.b).pop(); if (!merges.get(A.b).length) merges.delete(A.b); continue; }
-      commit(B); break;
-    }
-  }
-  // 2. ordinary rejoin arcs (some share a fork with an arc on the other side: a 3-way split)
-  let guard = 0;
-  while (arcs.filter((x) => x.kind === 'rejoin').length < nArcs && guard++ < 200) {
-    const side = R() < 0.5 ? -1 : 1;
-    let a = ri_(R, 2, Math.max(2, m - 6)), sd = side;
-    if (R() < P.p3 && arcs.length) { const o = pickOf(R, arcs.filter((x) => x.kind !== 'loop')); if (o) { a = o.a; sd = -o.side; } }
-    const b = Math.min(m, a + ri_(R, 5, 13));
-    const arc = mk('rejoin', sd, a, b, rf_(R, 13, 40));
-    if (addCurve(arc) && canPlace(arc)) commit(arc);
-  }
-  // 3. deadly short cuts: n spaces (the last is the gate), stretched roads, a small bulge
-  for (let k = 0; k < plan.deadly; k++) {
-    for (let t = 0; t < 80; t++) {
-      const n = R() < 0.5 ? 3 : 4, a = ri_(R, 2, Math.max(2, m - n - 3)), b = a + n + 3 + (R() < 0.3 ? 1 : 0);
-      const arc = mk('deadly', R() < 0.5 ? -1 : 1, a, b, rf_(R, 11, 14));
-      if (b <= m && addCurve(arc, n) && canPlace(arc)) { commit(arc); break; }
-    }
-  }
-  // 4. loop arcs: long, wide, outside everything on their side; they end near the end of the region without a merge
-  for (let k = 0; k < plan.loop; k++) {
-    for (let t = 0; t < 80; t++) {
-      const a = ri_(R, 3, Math.max(3, m - 7)), b = m - ri_(R, 0, 2), side = R() < 0.5 ? -1 : 1;
-      let need = 0; for (const o of arcs) if (o.side === side && !(o.b < a || b < o.a)) need = Math.max(need, o.alpha + GAP);
-      const arc = mk('loop', side, a, b, Math.min(58, Math.max(rf_(R, 26, 40), need + rf_(R, 1, 8))));
-      if (b - a >= 5 && addCurve(arc) && canPlace(arc)) { commit(arc); break; }
-    }
-  }
-  return arcs;
-}
-
-/** Build the local graph of one region from its arc plan. Returns { nodes, edges, trunk, arcs } (local ids; no ids committed). */
-function realizeRegion(R, P, m, z0, arcs, plan, first, degrade) {
-  const nodes = [], edges = [];
-  const addN = (x, z, extra) => { nodes.push({ x, z, next: [], prev: [], layer: 0, ...extra }); return nodes.length - 1; };
-  const addE = (u, v, pts) => { nodes[u].next.push(v); nodes[v].prev.push(u); const p = pts.map((q) => q.slice()); p[0] = [nodes[u].x, nodes[u].z]; p[p.length - 1] = [nodes[v].x, nodes[v].z]; edges.push({ u, v, pts: p }); };
-  const line = (u, v) => { const A = nodes[u], B = nodes[v]; return Array.from({ length: 7 }, (_, i) => [A.x + (B.x - A.x) * i / 6, A.z + (B.z - A.z) * i / 6]); };
-  const trunk = [];
-  for (let i = 0; i <= m; i++) trunk.push(addN(0, z0 - i * STEP_Z, { layer: 0 }));
-  for (let i = 0; i < m; i++) addE(trunk[i], trunk[i + 1], line(trunk[i], trunk[i + 1]));
-  const placed = [];   // { spec, ids:[...], cv, baseIds }
-  function lay(spec, baseIds, baseCv, fromIdx, toIdx) {
-    const { cv } = spec, n = spec.n, loop = spec.kind === 'loop';
-    const ids = [], ss = [0];
-    for (let k = 1; k <= n; k++) {
-      const s = cv.L * k / (loop ? n : n + 1); ss.push(s);
-      const [x, z] = posAt(cv, s);
-      ids.push(addN(x, z, { layer: spec.layer, arc: spec }));
-    }
-    if (!loop) ss.push(cv.L);
-    const chainIds = [baseIds[fromIdx], ...ids]; if (!loop) chainIds.push(baseIds[toIdx]);
-    for (let k = 0; k + 1 < chainIds.length; k++) {
-      const s0 = ss[k], s1 = ss[k + 1];
-      const pts = Array.from({ length: 7 }, (_, i) => posAt(cv, s0 + (s1 - s0) * i / 6));
-      addE(chainIds[k], chainIds[k + 1], pts);
-    }
-    spec.ids = ids; placed.push(spec);
-  }
-  for (const spec of arcs) lay(spec, trunk, null, spec.a, spec.b);
-  // sub-arcs: leave an arc node, merge back into the same arc, bulging outward
-  const nSub = first || degrade >= 2 ? 0 : ri_(R, P.sub[0], P.sub[1]);
-  const subs = [];
-  for (let k = 0; k < nSub; k++) {
-    for (let t = 0; t < 50; t++) {
-      const parents = arcs.filter((x) => x.kind === 'rejoin' && x.n >= 10);
-      if (!parents.length) break;
-      const par = pickOf(R, parents);
-      const i = ri_(R, 1, par.n - 7), j = i + ri_(R, 5, 8);
-      if (j > par.n - 2) continue;
-      if (subs.some((s) => s.par === par && !(j + 1 < s.i || s.j + 1 < i))) continue;
-      // nothing bigger outside this stretch of the parent
-      const zA = nodes[par.ids[i]].z, zB = nodes[par.ids[j]].z;
-      if (arcs.some((o) => o !== par && o.side === par.side && o.alpha > par.alpha && !(-o.b * STEP_Z > zA || -o.a * STEP_Z < zB))) continue;
-      if (subs.some((s) => s.par !== par && s.par.side === par.side && s.par.alpha > par.alpha && !(nodes[s.par.ids[s.j]].z > zA || nodes[s.par.ids[s.i]].z < zB))) continue;
-      const beta = rf_(R, 10, 15), z1 = nodes[par.ids[i]].z, z2 = nodes[par.ids[j]].z;
-      const cv = makeCurve(par.cv.X, z1, z2, par.side * beta, rf_(R, 0.7, 0.95));
-      const n = nFromLen(cv.L, 3.8 + R() * 0.6);
-      if (n < j - i + 1 || n > 17) continue;
-      const spec = { kind: 'sub', side: par.side, layer: 2, par, i, j, cv, n, alpha: par.alpha + beta };
-      lay(spec, par.ids, null, i, j); subs.push(spec); break;
-    }
-  }
-  const tail0 = addN(0, z0 - (m + 1) * STEP_Z, { layer: 0 }), tail1 = addN(0, z0 - (m + 2) * STEP_Z, { layer: 0 });
-  addE(trunk[m], tail0, line(trunk[m], tail0)); addE(tail0, tail1, line(tail0, tail1));
-  return { nodes, edges, trunk, tail: [tail0, tail1], arcs: [...arcs, ...subs] };
-}
-
 /** Quality gate for a region layout. Returns { ok, crossings:[{ei,ej,x,z}], reason }. */
 function validateRegion(g, P, plan, degrade) {
   const { nodes, edges } = g;
   const N = nodes.length;
   for (const n of nodes) if (Math.abs(n.x) > X_LIMIT) return { ok: false, reason: 'x range' };
   for (const e of edges) for (let i = 1; i < e.pts.length; i++) if (!(e.pts[i][1] < e.pts[i - 1][1] - 1e-6)) return { ok: false, reason: 'edge z order' };
-  // hop distances (undirected)
+  const bb = edges.map((e) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of e.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } return [x0, x1, z0, z1]; });
+  const crossings = [];
+  for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+    const A = edges[i], B = edges[j];
+    if (A.u === B.u || A.u === B.v || A.v === B.u || A.v === B.v) continue;
+    const a = bb[i], b = bb[j];
+    if (a[0] > b[1] + MIN_ROAD || b[0] > a[1] + MIN_ROAD || a[2] > b[3] + MIN_ROAD || b[2] > a[3] + MIN_ROAD) continue;
+    const x = polyCross(A.pts, B.pts);
+    if (x) {
+      for (const id of [A.u, A.v, B.u, B.v]) if (Math.hypot(nodes[id].x - x[0], nodes[id].z - x[1]) < BRIDGE_CLEAR) return { ok: false, reason: 'bridge near a space' };
+      crossings.push({ ei: i, ej: j, x: x[0], z: x[1] });
+    }
+  }
+  const cap = degrade ? 0 : plan.bridge + (P.name === 'hard' ? 1 : 0);
+  if (crossings.length > cap) return { ok: false, reason: `crossings ${crossings.length}` };
+  // roads that do not cross keep their distance, except right at a crossing (they pass over/under each other)
+  const near = (p) => crossings.some((c) => Math.hypot(p[0] - c.x, p[1] - c.z) < 14);
+  for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+    const A = edges[i], B = edges[j];
+    if (A.u === B.u || A.u === B.v || A.v === B.u || A.v === B.v) continue;
+    const a = bb[i], b = bb[j];
+    if (a[0] > b[1] + MIN_ROAD || b[0] > a[1] + MIN_ROAD || a[2] > b[3] + MIN_ROAD || b[2] > a[3] + MIN_ROAD) continue;
+    if (crossings.some((c) => (c.ei === i && c.ej === j))) continue;
+    const dmin = polyDist(A.pts, B.pts);
+    if (dmin < MIN_ROAD && !(crossings.length && near(A.pts[3]) && near(B.pts[3]) && dmin > 1.1)) return { ok: false, reason: `roads close ${i}-${j}` };
+  }
+  // spaces near a crossing may sit closer to the other road
+  const zone = nodes.map((n) => crossings.some((c) => Math.hypot(n.x - c.x, n.z - c.z) < 14));
   const adj = nodes.map((n) => [...n.next, ...n.prev]);
   for (let s = 0; s < N; s++) {
     const d = new Array(N).fill(-1); d[s] = 0; const q = [s];
     for (let h = 0; h < q.length; h++) for (const v of adj[q[h]]) if (d[v] < 0) { d[v] = d[q[h]] + 1; q.push(v); }
     for (let t = s + 1; t < N; t++) {
-      const dist = Math.hypot(nodes[s].x - nodes[t].x, nodes[s].z - nodes[t].z);
-      if (d[t] >= 2 && dist < MIN_NEAR) return { ok: false, reason: `near ${s}-${t} ${dist.toFixed(1)}` };
-      if (d[t] >= 4 && dist < MIN_SEP) return { ok: false, reason: `sep ${s}-${t} ${dist.toFixed(1)}` };
+      const dx = nodes[s].x - nodes[t].x, dz = nodes[s].z - nodes[t].z;
+      if (dx > MIN_SEP || dx < -MIN_SEP || dz > MIN_SEP || dz < -MIN_SEP) continue;
+      const dist = Math.hypot(dx, dz);
+      const both = zone[s] && zone[t];
+      if ((d[t] >= 3 && dist < (both ? 2.6 : MIN_NEAR)) || (d[t] === 2 && dist < 3.2)) return { ok: false, reason: `near ${dist.toFixed(1)} ${s} ${t} h${d[t]}` };
+      if (d[t] >= 4 && dist < MIN_SEP && !(zone[s] && zone[t])) return { ok: false, reason: `sep ${dist.toFixed(1)} ${s} ${t} h${d[t]}` };
     }
   }
-  // roads: crossings are bridges (clean, capped), non-crossing roads keep their distance
-  const crossings = [];
-  for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
-    const A = edges[i], B = edges[j];
-    if (A.u === B.u || A.u === B.v || A.v === B.u || A.v === B.v) continue;
-    const x = polyCross(A.pts, B.pts);
-    if (x) {
-      for (const id of [A.u, A.v, B.u, B.v]) if (Math.hypot(nodes[id].x - x[0], nodes[id].z - x[1]) < BRIDGE_CLEAR) return { ok: false, reason: 'bridge near a space' };
-      crossings.push({ ei: i, ej: j, x: x[0], z: x[1] });
-    } else if (polyDist(A.pts, B.pts) < MIN_ROAD) return { ok: false, reason: `roads close ${i}-${j}` };
-  }
-  const cap = degrade ? 0 : plan.bridge * 1 + (P.name === 'hard' ? 1 : 0) + (P.name === 'normal' ? 0 : 0);
-  if (crossings.length > Math.max(cap, plan.bridge) * 1) return { ok: false, reason: `crossings ${crossings.length}` };
-  if (plan.bridge && !degrade && crossings.length < 1) return { ok: false, reason: 'no crossing' };
   return { ok: true, crossings };
 }
+
+// ---- region layout: a fan network (river delta) ----------------------------------------------------------------------------
+// The region is cut into ROWS (z levels). Every strand alive at a row is one space of that row ("row space"); between two rows a
+// strand continues, splits into 2-3 strands, or two neighbours merge into one. Strands keep their left-to-right order, so roads
+// never cross unless a deliberate SWAP of two neighbours makes a bridge. A strand's x is its lane (rank among the strands of its
+// row, lanes get wider apart towards the middle of the region), so the outer strands travel far out and back: a long branch.
+// Row spaces are joined by roads with 0..n spaces in between (equal arc length). Deadly roads are short cuts ending on a `gate`;
+// loop fins are long roads that leave an outer strand, run outside everything and stop on a `loop` space.
+
+/** Barycentre layout of the row spaces (planar order kept): isotonic regression per row against the mean of the neighbours. */
+function relaxRows(P, T, rows, rowIds, edges, prof, Hmax, kmax) {
+  const nb = rows.map(() => []);
+  for (const e of edges) { nb[e.u].push(e.v); nb[e.v].push(e.u); }
+  const gapOf = (t, k) => (k < 2 ? 0 : Math.max(P.laneGap, Math.min(P.laneGap + (P.laneMax - P.laneGap) * Math.pow(prof(t), 1.2), 2 * Hmax / (k - 1))));
+  for (let pass = 0; pass < 10; pass++) {
+    const order = pass % 2 ? [...Array(T - 1).keys()].map((i) => T - 1 - i) : [...Array(T - 1).keys()].map((i) => i + 1);
+    for (const t of order) {
+      const ids = rowIds[t], k = ids.length, g = gapOf(t, k);
+      const y = ids.map((id, i) => { let sx = 0; for (const v of nb[id]) sx += rows[v].x; return sx / nb[id].length - i * g; });
+      // pool adjacent violators: y must be non-decreasing
+      const blocks = [];
+      for (let i = 0; i < k; i++) { blocks.push({ s: y[i], n: 1 }); while (blocks.length > 1 && blocks[blocks.length - 2].s / blocks[blocks.length - 2].n > blocks[blocks.length - 1].s / blocks[blocks.length - 1].n) { const b = blocks.pop(), a = blocks.pop(); blocks.push({ s: a.s + b.s, n: a.n + b.n }); } }
+      let i = 0; for (const b of blocks) for (let q = 0; q < b.n; q++, i++) rows[ids[i]].x = b.s / b.n + i * g;
+    }
+  }
+  for (let t = 1; t < T; t++) for (const id of rowIds[t]) rows[id].x += rowIds[t].length > 1 ? 0 : 0;
+}
+
+/** Pure data of the strands: rows (row spaces with x, z) and strand edges. No randomness after this point. */
+function planFan(R, P, first, degrade) {
+  const T = Math.max(4, ri_(R, P.rows[0], P.rows[1]) - (first ? 2 : 0));
+  const zs = [0]; for (let t = 0; t < T; t++) zs.push(zs[t] - rf_(R, P.rowGap[0], P.rowGap[1]));
+  const kmax = first ? 3 : Math.max(2, ri_(R, P.kmax[0], P.kmax[1]) - (degrade >= 1 ? 1 : 0) - (degrade >= 2 ? 1 : 0));
+  const Hmax = P.halfW * (first ? 0.7 : 1), GMIN = P.laneGap;
+  const prof = (t) => Math.pow(Math.sin(Math.PI * t / T), 0.75);
+  const H = (t) => Hmax * prof(t);
+  const c1 = rf_(R, -P.drift, P.drift), c2 = rf_(R, -P.drift * 0.6, P.drift * 0.6);
+  const ctr = (t) => c1 * Math.sin(Math.PI * t / T) + c2 * Math.sin(2 * Math.PI * t / T);
+  const rows = [{ x: 0, z: 0, row: 0 }], edges = [], rowIds = [[0]];
+  let row = [0], swaps = 0;
+  const want = first || degrade ? 0 : P.swapsWanted;
+  for (let t = 0; t < T; t++) {
+    const k = row.length, last = t + 1 === T;
+    let kn = 1;
+    if (!last) {
+      kn = Math.round(kmax * prof(t + 1)); if (R() < P.jit) kn += ri_(R, -1, 1);
+      const cap = Math.min(Math.floor(2 * H(t + 1) / GMIN) + 1, 2 ** (T - t - 1), 3 * k, kmax + 1);
+      kn = Math.max(1, Math.ceil(k / 2), Math.min(kn, cap));
+    }
+    const role = new Array(k).fill('c'), diff = kn - k;
+    const mergeSome = (n, reset = true) => {
+      let got = 0;
+      for (const i of shuffled(R, [...Array(Math.max(0, k - 1)).keys()])) { if (got >= n) break; if (role[i] === 'c' && role[i + 1] === 'c') { role[i] = 'm'; role[i + 1] = 'M'; got++; } }
+      if (got < n && reset) { role.fill('c'); got = 0; for (let i = 0; i + 1 < k && got < n; i += 2) { role[i] = 'm'; role[i + 1] = 'M'; got++; } }
+      return got;
+    };
+    if (diff > 0) {
+      let rem = diff;
+      for (const i of shuffled(R, [...Array(k).keys()])) { if (rem <= 0) break; if (rem >= 2 && R() < P.p3) { role[i] = 's3'; rem -= 2; } else { role[i] = 's2'; rem -= 1; } }
+    } else if (diff < 0) mergeSome(-diff);
+    if (!last && t + 1 <= T - 2 && k >= 4 && R() < P.mix) {   // staggered: one strand splits while two other neighbours merge
+      const saved = role.slice();
+      if (mergeSome(1, false) === 1) { const free = role.map((r, i) => (r === 'c' ? i : -1)).filter((i) => i >= 0); if (free.length) role[pickOf(R, free)] = 's2'; else { role.splice(0, k, ...saved); } }
+      else role.splice(0, k, ...saved);
+    }
+    if (!last && swaps < want && t >= 1 && R() < P.swapP) {   // two neighbours swap places: their roads cross (a bridge)
+      for (const i of shuffled(R, [...Array(Math.max(0, k - 1)).keys()])) if (role[i] === 'c' && role[i + 1] === 'c') { role[i] = 'x'; role[i + 1] = 'X'; swaps++; break; }
+    }
+    const nxt = [];
+    for (let i = 0; i < k; i++) {
+      const r = role[i];
+      if (r === 'c') nxt.push({ preds: [row[i]] });
+      else if (r === 's2') nxt.push({ preds: [row[i]] }, { preds: [row[i]] });
+      else if (r === 's3') nxt.push({ preds: [row[i]] }, { preds: [row[i]] }, { preds: [row[i]] });
+      else if (r === 'm') nxt.push({ preds: [row[i], row[i + 1]] });
+      else if (r === 'x') nxt.push({ preds: [row[i + 1]], cross: true }, { preds: [row[i]], cross: true });
+    }
+    const kk = nxt.length, gj = kk > 1 ? Math.min(P.laneMax, 2 * H(t + 1) / (kk - 1)) : 0, cx = last ? 0 : ctr(t + 1);
+    const ids = [];
+    nxt.forEach((nd, j) => {
+      const x = cx + (j - (kk - 1) / 2) * gj + (last || kk === 1 ? 0 : rf_(R, -2, 2));
+      const id = rows.length; rows.push({ x, z: zs[t + 1] + (last ? 0 : rf_(R, -0.8, 0.8)), row: t + 1 }); ids.push(id);
+      for (const p of nd.preds) edges.push({ u: p, v: id, cross: !!nd.cross, step: rf_(R, P.step[0], P.step[1]), c: nd.cross ? 0 : rf_(R, -0.07, 0.07) });
+    });
+    rowIds.push(ids); row = ids;
+  }
+  // relax the lanes: every space moves towards the mean of its neighbours, keeping at least a lane gap to the next one in its row
+  if (row.length === 1) relaxRows(P, T, rows, rowIds, edges, prof, Hmax, kmax);
+  if (row.length !== 1) return null;
+  return { T, zs, rows, edges, rowIds, join: row[0], swaps };
+}
+
+/** Make the full local graph (entry at z = 0) from planFan data + extras: deadly: Map(edge index -> spaces), fins: loop fins. */
+function assembleFan(B, deadly, fins) {
+  const nodes = [], edges = [], arcs = [];
+  const addN = (x, z, extra) => { nodes.push({ x, z, next: [], prev: [], layer: 0, ...extra }); return nodes.length - 1; };
+  const addE = (u, v, pts) => { nodes[u].next.push(v); nodes[v].prev.push(u); const p = pts.map((q) => q.slice()); p[0] = [nodes[u].x, nodes[u].z]; p[p.length - 1] = [nodes[v].x, nodes[v].z]; edges.push({ u, v, pts: p }); };
+  for (const r of B.rows) addN(r.x, r.z, { row: r.row });
+  const chainRoad = (ids, cv, ss) => { for (let k = 0; k + 1 < ids.length; k++) addE(ids[k], ids[k + 1], Array.from({ length: 7 }, (_, i) => posAt(cv, ss[k] + (ss[k + 1] - ss[k]) * i / 6))); };
+  // roads leave and enter a plain continuing space smoothly (shared tangent); at forks and merges they run straight (a V)
+  const inE = new Map(), outE = new Map();
+  for (const e of B.edges) { (outE.get(e.u) || outE.set(e.u, []).get(e.u)).push(e); (inE.get(e.v) || inE.set(e.v, []).get(e.v)).push(e); }
+  const finAt = new Set((fins || []).map((f) => f.u));
+  const slope = (id, own) => {
+    const ins = inE.get(id) || [], outs = outE.get(id) || [];
+    if (ins.length !== 1 || outs.length !== 1 || finAt.has(id) || ins[0].cross || outs[0].cross) return own;
+    const a = nodes[ins[0].u], b = nodes[outs[0].v];
+    return Math.max(-1.8, Math.min(1.8, (b.x - a.x) / (b.z - a.z)));
+  };
+  B.edges.forEach((e, ei) => {
+    const A = nodes[e.u], C = nodes[e.v], dz = A.z - C.z, own = (C.x - A.x) / (C.z - A.z);
+    const m1 = slope(e.u, own), m2 = slope(e.v, own), D = C.z - A.z;
+    const X = (z) => {
+      const w = (A.z - z) / dz, w2 = w * w, w3 = w2 * w;
+      return (2 * w3 - 3 * w2 + 1) * A.x + (w3 - 2 * w2 + w) * m1 * D + (-2 * w3 + 3 * w2) * C.x + (w3 - w2) * m2 * D;
+    };
+    const cv = makeCurve(X, A.z, C.z, 0, 1);
+    const dead = deadly && deadly.has(ei);
+    let n = dead ? deadly.get(ei) : Math.max(0, Math.round(cv.L / e.step) - 1);
+    if (e.cross) { n = Math.max(2, n + (e.nShift || 0)); if (n % 2) n++; }
+    const spec = { kind: dead ? 'deadly' : 'rejoin', side: (A.x + C.x) >= 0 ? 1 : -1, a: A.row, b: C.row, n, alpha: Math.max(Math.abs(A.x), Math.abs(C.x)), layer: 1, bridge: e.cross ? 1 : 0 };
+    arcs.push(spec);
+    const ids = [e.u], ss = [0];
+    for (let k = 1; k <= n; k++) { const s = cv.L * k / (n + 1), [x, z] = posAt(cv, s); const id = addN(x, z, { layer: 1, arc: spec }); ids.push(id); ss.push(s); if (dead && k === n) nodes[id].cut = true; }
+    ids.push(e.v); ss.push(cv.L);
+    chainRoad(ids, cv, ss);
+  });
+  for (const f of fins || []) {
+    const A = nodes[f.u], cv = makeCurve(() => A.x, A.z, f.zLeaf, f.side * f.A, f.q, 0.5);
+    const n = Math.max(10, nFromLen(cv.L, f.step));
+    const spec = { kind: 'loop', side: f.side, a: A.row, b: null, n, alpha: Math.abs(A.x) + f.A, layer: 2, bridge: 0 };
+    arcs.push(spec);
+    const ids = [f.u], ss = [0];
+    for (let k = 1; k <= n; k++) { const s = cv.L * k / n, [x, z] = posAt(cv, s); ids.push(addN(x, z, { layer: 2, arc: spec })); ss.push(s); }
+    chainRoad(ids, cv, ss);
+  }
+  const J = nodes[B.join];
+  const tail0 = addN(J.x, J.z - STEP_Z, { layer: 0 }), tail1 = addN(J.x, J.z - 2 * STEP_Z, { layer: 0 });
+  const down = (z0, z1) => Array.from({ length: 7 }, (_, i) => [J.x, z0 + (z1 - z0) * i / 6]);
+  addE(B.join, tail0, down(J.z, J.z - STEP_Z)); addE(tail0, tail1, down(J.z - STEP_Z, J.z - 2 * STEP_Z));
+  // shortest road from the first to the join space (the "trunk" of the region): its spaces are marked `main`
+  const prev = new Map([[0, -1]]), q = [0];
+  for (let h = 0; h < q.length; h++) for (const v of nodes[q[h]].next) if (!prev.has(v)) { prev.set(v, q[h]); q.push(v); }
+  const trunk = []; for (let v = B.join; v !== -1; v = prev.get(v)) { trunk.unshift(v); nodes[v].main = true; }
+  return { nodes, edges, trunk, tail: [tail0, tail1], arcs };
+}
+
+/** Grow one region. Plan the strands, then add deadly short cuts, loop fins (outer strands) one at a time, keeping each only when
+ *  the whole layout still passes the quality gate. Returns { g, check, rejoin } (local frame) or null. */
+function genRegion(R, P, plan, first, degrade) {
+  const B = planFan(R, P, first, degrade);
+  if (!B) return null;
+  let g = assembleFan(B, null, null), check = validateRegion(g, P, plan, degrade);
+  for (let v = 0; v < 12 && !check.ok && B.swaps && /bridge|crossings|roads|near/.test(check.reason); v++) {   // slide the spaces along the crossing roads
+    for (const e of B.edges) if (e.cross) { e.nShift = pickOf(R, [-2, 0, 2, 4]); e.step = rf_(R, P.step[0] - 0.6, P.step[1] + 1.2); }
+    g = assembleFan(B, null, null); check = validateRegion(g, P, plan, degrade);
+  }
+  if (!check.ok) return null;
+  if (plan.bridge && !degrade && !check.crossings.length && B.swaps) return null;
+  const deadly = new Map(), fins = [];
+  const tryG = (d2, f2) => { const g2 = assembleFan(B, d2, f2), v = validateRegion(g2, P, plan, degrade); if (!v.ok) return false; g = g2; check = v; return true; };
+  // deadly short cuts: a road that leaves a fork, with few spaces (the last is the gate) and wide spacing
+  const forkKids = (() => { const cnt = new Map(); B.edges.forEach((e) => cnt.set(e.u, (cnt.get(e.u) || 0) + 1)); return B.edges.map((e, i) => i).filter((i) => cnt.get(B.edges[i].u) > 1 && !B.edges[i].cross && B.rows[B.edges[i].v].row < B.T); })();
+  for (let k = 0; k < plan.deadly; k++) {
+    const cands = shuffled(R, forkKids.filter((i) => !deadly.has(i)));
+    let done = false;
+    for (const ei of cands.slice(0, 40)) {
+      const e = B.edges[ei], A = B.rows[e.u], C = B.rows[e.v], L = Math.hypot(A.x - C.x, A.z - C.z) * 1.04;
+      const n = Math.max(2, Math.min(4, Math.round(L / 6.2) - 1));
+      if (L < 3.9 * (n + 1) || L > 9.2 * (n + 1)) continue;
+      const d2 = new Map(deadly); d2.set(ei, n);
+      if (tryG(d2, fins)) { deadly.set(ei, n); done = true; break; }
+    }
+    if (!done) break;
+  }
+  // loop fins: leave an outer strand, run outside everything, end on a loop space
+  for (let k = 0; k < plan.loop; k++) {
+    let done = false;
+    for (let t = 0; t < 70 && !done; t++) {
+      const tr = ri_(R, 1, Math.max(1, B.T - 4)), ids = B.rowIds[tr], side = R() < 0.5 ? -1 : 1, u = side < 0 ? ids[0] : ids[ids.length - 1];
+      if (fins.some((f) => f.u === u)) continue;
+      const F = B.rows[u], A = Math.min(P.finA[1], X_LIMIT - 1.5 - F.x * side);
+      if (A < P.finA[0]) continue;
+      const zLeaf = B.zs[Math.min(B.T, tr + ri_(R, 3, Math.max(3, B.T - tr)))] + rf_(R, 3, 6);
+      if (F.z - zLeaf < 24) continue;
+      const fin = { u, side, A: rf_(R, P.finA[0], A), q: rf_(R, 0.55, 0.9), zLeaf, step: rf_(R, 4.4, 5.6) };
+      if (tryG(deadly, [...fins, fin])) { fins.push(fin); done = true; }
+    }
+    if (!done) break;
+  }
+  const kids = new Map(); B.edges.forEach((e) => kids.set(e.u, (kids.get(e.u) || 0) + 1));
+  g.B = B;
+  return { g, check, rejoin: [...kids.values()].filter((c) => c > 1).length, deadly: deadly.size, fins: fins.length };
+}
+
 
 // ---- builder -----------------------------------------------------------------------------------------------------
 /** Per-region plan (deadly arcs, loop arcs, bridge pairs) from the seed and difficulty. */
@@ -330,19 +394,21 @@ export function buildBoard(regionKeys, seed = 1, opts = {}) {
     const z0 = first ? 0 : prevTailZ - STEP_Z;
     // ---- layout (retry with other random streams until the region passes the quality gate) ----
     let g = null, check = null;
-    for (let attempt = 0; attempt < 140 && !g; attempt++) {
-      const degrade = attempt < 50 ? 0 : attempt < 90 ? 1 : 2;
+    for (let attempt = 0; attempt < 40 && !g; attempt++) {
+      const degrade = attempt < 28 ? 0 : attempt < 34 ? 1 : 2;
       const R = rng(mixSeed(sd, 4100 + ri * 977 + attempt * 7919));
-      const m = first ? ri_(R, Math.max(10, P.trunk[0] - 2), P.trunk[1] - 2) : ri_(R, P.trunk[0], P.trunk[1]);
       let plan = plans[ri];
-      if (degrade) plan = { deadly: Math.min(plan.deadly, 1), loop: degrade >= 2 ? 0 : Math.min(plan.loop, 1), bridge: 0 };
-      const arcs = planArcs(R, P, m, plan, first, degrade);
-      if (arcs.length < (first ? 2 : 2)) continue;
-      if (plan.deadly && !arcs.some((a) => a.kind === 'deadly') && degrade < 2) continue;
-      if (plan.loop && !arcs.some((a) => a.kind === 'loop') && degrade < 2) continue;
-      const cand = realizeRegion(R, P, m, z0, arcs, plan, first, degrade);
-      const v = validateRegion(cand, P, plan, degrade);
-      if (v.ok) { g = cand; check = v; g.R = R; g.m = m; g.plan = plan; }
+      if (degrade) plan = { deadly: plan.deadly, loop: degrade >= 2 ? 0 : plan.loop, bridge: 0 };
+      const res = genRegion(R, P, plan, first, degrade);
+      if (!res) continue;
+      if (res.rejoin < (first ? 1 : 2) && degrade < 2) continue;
+      if (plan.deadly && !res.deadly && degrade < 2) continue;
+      if (plan.loop && !res.fins && attempt < 20) continue;
+      if (plan.bridge && !res.check.crossings.length && attempt < 12) continue;
+      g = res.g; check = res.check; g.R = R; g.plan = plan; g.z0 = z0; g.degrade = degrade; g.attempt = attempt;
+      for (const n of g.nodes) n.z += z0;
+      for (const e of g.edges) for (const p of e.pts) p[1] += z0;
+      for (const c of check.crossings) c.z += z0;
     }
     if (!g) throw new Error(`board: could not lay out region ${key} (seed ${sd}, difficulty ${difficulty})`);
     commitRegion(ri, key, C, g, check, first, last, tailTypes);
@@ -359,7 +425,7 @@ export function buildBoard(regionKeys, seed = 1, opts = {}) {
     const L = g.nodes, nL = L.length;
     const special = new Set([...g.tail, g.trunk[g.trunk.length - 1]]);   // join and tail keep fixed types
     const segOf = new Array(nL).fill(-1), segList = [];
-    const internal = (u, v) => L[u].next.length === 1 && L[v].prev.length === 1;
+    const internal = (u, v) => L[u].next.length === 1 && L[v].prev.length === 1 && !L[u].cut;   // a gate always ends its segment
     for (let u = 0; u < nL; u++) {
       if (special.has(u)) continue;
       if (L[u].prev.length === 1 && internal(L[u].prev[0], u) && !special.has(L[u].prev[0])) continue;   // not a chain head
@@ -375,20 +441,24 @@ export function buildBoard(regionKeys, seed = 1, opts = {}) {
     const nameFor = (kind) => {
       const pools = [shuffled(R, treeSegs[kind] || []), shuffled(R, BRANCH_NAMES[kind] || BRANCH_NAMES.safe)];
       for (const pool of pools) for (const nm of pool) if (!usedNames.has(nm.vi.name)) { usedNames.add(nm.vi.name); return nm; }
-      const nm = pickOf(R, BRANCH_NAMES[kind] || BRANCH_NAMES.safe), k = [...usedNames].filter((u) => u.startsWith(nm.vi.name)).length + 1;
-      const out = { vi: { name: `${nm.vi.name} ${'I'.repeat(Math.min(k, 3))}`, hint: nm.vi.hint }, en: { name: `${nm.en.name} ${'I'.repeat(Math.min(k, 3))}`, hint: nm.en.hint } };
+      const base = pickOf(R, BRANCH_NAMES[kind] || BRANCH_NAMES.safe), ROMAN = ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+      let out = null;
+      for (const r of ROMAN) { const cand = { vi: { name: `${base.vi.name} ${r}`, hint: base.vi.hint }, en: { name: `${base.en.name} ${r}`, hint: base.en.hint } }; if (!usedNames.has(cand.vi.name)) { out = cand; break; } }
+      if (!out) out = { vi: { name: `${base.vi.name} ${usedNames.size}`, hint: base.vi.hint }, en: { name: `${base.en.name} ${usedNames.size}`, hint: base.en.hint } };
       usedNames.add(out.vi.name); return out;
     };
     const W = P.kindW;
     const weighted = () => { let x = R(); for (const k of ['safe', 'boon', 'peril']) { x -= W[k]; if (x < 0) return k; } return 'peril'; };
-    const rootSeg = segOf[g.trunk[0]];
+    const rootSeg = segOf[g.trunk[0]], mainIds = new Set(g.trunk);
     segList.forEach((s, si) => {
       const nodes = s.ids, spec = nodes.map((v) => L[v].arc).find(Boolean) || null;
       s.layer = L[nodes[0]].layer; s.arc = spec;
       if (si === rootSeg) { s.kind = 'path'; s.name = { vi: { name: C.tree.vi?.name || C.vi.name, hint: C.tree.vi?.hint || '' }, en: { name: C.tree.en?.name || C.en.name, hint: C.tree.en?.hint || '' } }; return; }
+      const onMain = nodes.some((v) => mainIds.has(v)), len = nodes.length;
       if (spec?.kind === 'deadly') s.kind = 'deadly';
       else if (spec?.kind === 'loop') s.kind = R() < 0.7 ? 'safe' : 'boon';                  // looks like a good road on purpose
-      else if (spec && spec.kind === 'rejoin' && spec.n >= 12) s.kind = R() < 0.72 ? (R() < 0.7 ? 'safe' : 'boon') : 'peril';
+      else if (onMain) s.kind = R() < P.mainPeril ? 'peril' : 'safe';                        // the quickest road is rarely the gentle one
+      else if (len >= 6) s.kind = R() < 0.4 ? 'boon' : (R() < 0.65 ? 'safe' : 'peril');      // long outer roads look rewarding
       else s.kind = weighted();
       s.name = nameFor(s.kind);
     });
@@ -449,10 +519,14 @@ export function buildBoard(regionKeys, seed = 1, opts = {}) {
     region.leaves = NODES[region.joinId].prev.slice();
     for (const id of region.leaves) NODES[id].leafEnd = true;
     // link to the previous region
-    if (prevTailId >= 0) { NODES[prevTailId].next.push(region.startId); NODES[region.startId].prev.push(prevTailId); }
+    if (prevTailId >= 0) {
+      NODES[prevTailId].next.push(region.startId); NODES[region.startId].prev.push(prevTailId);
+      const A0 = NODES[prevTailId], B0 = NODES[region.startId];   // the link between two regions is a straight road too
+      EDGES.push({ from: prevTailId, to: region.startId, kind: 'road', merge: false, points: Array.from({ length: 7 }, (_, k) => [A0.x + (B0.x - A0.x) * k / 6, A0.z + (B0.z - A0.z) * k / 6]) });
+    }
     prevTailId = region.tail[1]; prevTailZ = NODES[region.tail[1]].z;
-    region.zTop = z0; region.zJoin = NODES[region.joinId].z; region.zEnd = prevTailZ;
-    region._arcs = g.arcs.map((a) => ({ kind: a.kind, side: a.side, a: a.a, b: a.b, n: a.n, alpha: +a.alpha.toFixed(1), layer: a.layer, bridge: a.bridge || 0 }));
+    region.zTop = g.z0; region.zJoin = NODES[region.joinId].z; region.zEnd = prevTailZ;
+    region._deg = g.degrade; region._att = g.attempt; region._arcs = g.arcs.map((a) => ({ kind: a.kind, side: a.side, a: a.a, b: a.b, n: a.n, alpha: +a.alpha.toFixed(1), layer: a.layer, bridge: a.bridge || 0 }));
     // ---- edges and bridges ----
     const edgeStart = EDGES.length;
     for (const e of g.edges) {

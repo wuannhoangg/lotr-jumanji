@@ -74,7 +74,41 @@ nodesWithin(id, steps)           // node id trong `steps` bước tiến từ id
 Sương mù theo đồ thị: dùng `nodesWithin(pos, 3)` cho mọi quân (cạnh tiến); cũng nên tính cả node loop (nó nằm trong cạnh tiến như node thường).
 
 ## 1. Độ khó (bảng tham số, số liệu đo bởi `tools/test_board.mjs`)
-(điền sau khi đo)
+v3: mỗi vùng là một **mạng nhánh dạng châu thổ** (`planFan`/`assembleFan` trong `src/board.js`): vùng cắt thành các hàng (mức z), mỗi hàng có vài ô gốc, giữa hai hàng một nhánh đi tiếp, tách 2-3 hoặc hai nhánh kề gộp; thứ tự trái-phải được giữ nên đường không cắt nhau, trừ khi hai nhánh kề đổi chỗ (cầu). Vị trí x của hàng được chỉnh bằng trung bình hàng xóm (isotonic), nhánh ngoài cùng đi xa tới ±88 rồi mới vòng về. Thân thẳng giữa không còn: `REGIONS[].trunk` là đường ngắn nhất từ ô đầu tới ô gộp, và đường đó thường có ô nguy hiểm (`mainPeril`).
+Tham số `DIFFICULTY_TABLE` (1 dễ, 2 thường, 3 khó; `buildBoard(keys, seed, {difficulty})`, `createGame({difficulty})` lưu `st.difficulty`, `useBoard(keys, seed, difficulty)`).
+
+| Tham số | Dễ | Thường | Khó |
+|---|---|---|---|
+| Số hàng mỗi vùng | 6–7 | 7–8 | 8–9 |
+| Số nhánh song song tối đa (kmax) | 3–4 | 4–6 | 6–8 |
+| Nửa bề rộng quạt (halfW) | 44 | 58 | 64 |
+| Xác suất tách 3 nhánh | 0,10 | 0,22 | 0,35 |
+| Hàng so le (một nhánh tách khi hai nhánh khác gộp) | 20% | 40% | 55% |
+| Nhánh Tử địa (cổng) mỗi vùng | 45%, tối thiểu 2 mỗi ván | 75% | 100% + 40% thêm một |
+| Cầu (hai nhánh kề đổi chỗ) | không | 45% / vùng | 90% + 40% thêm một |
+| Đường quay ngược | 0–1 cả ván (50%) | 40% / vùng | 100% / vùng + 35% thêm một |
+| Ô bẫy / hiểm cảnh thêm | 0 | 5% | 14% / 10% |
+| Xác suất đường ngắn nhất là loại Có hại | 40% | 65% | 80% |
+
+Số đo thật (`node tools/test_board.mjs 40`, 124 bàn, 5–12 vùng):
+
+| | Dễ | Thường | Khó |
+|---|---|---|---|
+| Ô mỗi vùng | 40 | 69 | 113 |
+| Nhánh (đoạn giữa hai ngã) mỗi vùng | 8,9 | 15,9 | 25,1 |
+| Ngã rẽ mỗi vùng | 2,8 | 4,9 | 7,7 |
+| Ngã ba 3 nhánh mỗi vùng | 0,04 | 0,36 | 0,97 |
+| Nhánh chạy song song (trung bình / lớn nhất) | 3,8 / 7 | 5,9 / 9 | 8,5 / 12 |
+| |x| lớn nhất (trung bình / cao nhất) | 31 / 69 | 53 / 87 | 76 / 88 |
+| Nhánh Tử địa mỗi vùng | 0,46 | 0,70 | 1,24 |
+| Đường quay ngược mỗi vùng | 0,07 | 0,34 | 1,21 |
+| Cầu mỗi vùng | 0 | 0,39 | 1,15 |
+| Tỉ lệ ô bẫy/hiểm cảnh | 13% | 22% | 27% |
+| Lượt đi bộ tới LAST (1 quân, bỏ qua câu hỏi, 5 / 8 / 12 vùng) | 26 / 36 / 56 | 30 / 46 / 64 | 32 / 55 / 96 |
+
+Dựng một bàn 8 vùng: dễ ~10 ms, thường ~120 ms, khó ~160 ms.
 
 ## 2. Lịch sử cập nhật
 - v1: bản mô tả API đầu tiên (chưa cài đặt xong).
+- v2: cài đặt xong. Thứ tự id node mỗi vùng: các ô gốc của hàng trước, rồi ô giữa đường, vây loop, rồi 2 ô đuôi (doom luôn là id cuối)..Tm (Tm = join), rồi các nút của cung, rồi 2 ô đuôi (nên doom luôn là id cuối). `EDGES` gồm cả cạnh nối vùng (đuôi vùng trước tới ô đầu vùng sau). Đường quay ngược: `rules.applyMove` đặt `pos = loopTo` (hoặc ô trống gần nhất phía sau), đặt `st._loop = {pid, from, to, wanted}`, tăng `st.loopHits`; `plan.loop` báo trước khi bước. main.js `landOn(pid, 'loop')` gọi `loopBack`.
+- v3 (vòng hai): thay bản "thân + cánh hoa" bằng mạng châu thổ (xem mục 1). `region.trunk` = đường ngắn nhất (không còn ở x=0), `join` và 2 ô đuôi vẫn ở x=0, ô đầu vùng ở x=0. `EDGES` có thêm cạnh nối vùng. Khoảng cách tối thiểu: ô cách nhau 3 bước >= 4,0, 2 bước >= 3,2, đường không chạm >= 2,2, ô cách >= 4 bước >= 5,5; cầu cách mọi ô >= 1,4. Mỗi vùng ~40 / 69 / 113 ô (dễ / thường / khó), nên world.js cần dựng nhiều ô hơn và sương mù theo `nodesWithin(pos, 3)`.

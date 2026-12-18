@@ -5,7 +5,7 @@
 export function start(game, params) {
   const $ = (s) => document.querySelector(s);
   const m = (window.__metrics = { started: Date.now(), turns: 0, answers: 0, tiers: {}, lanes: { safe: 0, boon: 0, peril: 0, deadly: 0 },
-    gates: { stay: 0, dare: 0 }, ringPasses: 0, choices: 0, fallen: 0, races: null, errors: [], done: false, skill: +(params.get('skill') || 0.6) });
+    gates: { stay: 0, dare: 0 }, loops: 0, difficulty: null, ringPasses: 0, choices: 0, fallen: 0, races: null, errors: [], done: false, skill: +(params.get('skill') || 0.6) });
   addEventListener('error', (e) => m.errors.push(String(e.message)));
   addEventListener('unhandledrejection', (e) => m.errors.push(String(e.reason?.message || e.reason)));
   const n = Math.max(1, Math.min(4, +(params.get('players') || 1)));
@@ -21,7 +21,7 @@ export function start(game, params) {
     const a = p.answers[Math.floor(Math.random() * p.answers.length)]; return a.names[0];
   };
   // Lane kind from the hint text the fork page shows (vi and en tags of T.forkTag).
-  const LANE = [['Rất nguy hiểm', 'deadly'], ['Very dangerous', 'deadly'], ['Có hại', 'peril'], ['Harmful', 'peril'], ['Có lợi', 'boon'], ['Helpful', 'boon'], ['Đường dài, an toàn', 'safe'], ['Long, safe', 'safe']];
+  const LANE = [['Rất nguy hiểm', 'deadly'], ['Very dangerous', 'deadly'], ['Tử:', 'deadly'], ['Deadly:', 'deadly'], ['Có hại', 'peril'], ['Harmful', 'peril'], ['Có lợi', 'boon'], ['Helpful', 'boon'], ['Đường dài, an toàn', 'safe'], ['Long, safe', 'safe']];
   const laneKind = (t) => LANE.find(([k]) => t.includes(k))?.[1] || 'safe';
   // Returns true when it clicked a choice button of a choice page (the page has .choice wrappers).
   const pickChoice = (panel) => {
@@ -41,6 +41,7 @@ export function start(game, params) {
     if (game.st?.players) {
       m.fallen = Math.max(m.fallen, game.st.players.filter((p) => p.fallen).length);
       if (!m.races) m.races = game.st.players.map((p) => p.race);
+      m.loops = game.st.loopHits || 0; m.difficulty = game.st.difficulty ?? null;   // loop spaces stepped on (board.js: the road folded back)
     }
     if (game.over) { m.done = true; m.ms = Date.now() - m.started; m.over = game.over; m.win = !!game.over.win; console.log('AUTOPLAY ' + JSON.stringify(m)); return; }
     const story = $('#story'); if (!story.hidden) return story.querySelector('button')?.click();

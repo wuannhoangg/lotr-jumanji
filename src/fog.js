@@ -8,10 +8,11 @@
 // from the same world calls (setPlayers / movePawn). URL ?fog=N changes the distance.
 import * as THREE from 'three';
 import { paperMaterial, cloneMaterial, hinge } from 'papercraft/lib/paperkit-3d.js';
-import { rng } from 'papercraft/lib/paperkit-2d.js';
+import { rng, shade as shade2 } from 'papercraft/lib/paperkit-2d.js';
 import * as PC from './pieces.js';
 import * as BIO from './biomes.js';
 import { NODES, REGIONS, EDGES, LAST, forkAt } from './board.js';
+import * as BD from './board.js';   // BRIDGES / LOOPS are read through the namespace (live bindings, absent on an older board.js)
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 // Hole radii (world units): level 1 = a space at the edge of sight (small), level 2 = a space well inside the view.
@@ -40,7 +41,7 @@ export class Fog {
   }
   _clear() {
     this.seen = new Set(); this.lvl = new Map(); this.byRegion = new Map(); this.vis = new Map();
-    this.holes = []; this.plans = []; this.dirty = false; this.biomeR = -1; this.edgeMap = null; this.viewBack = new Set();
+    this.holes = []; this.pops = []; this.lifts = new Map(); this.plans = []; this.dirty = false; this.biomeR = -1; this.edgeMap = null; this.viewBack = new Set();
     for (const [id] of [...this.clouds]) this._dropCloud(id);
     this.opacity = 1;
   }
@@ -214,11 +215,17 @@ export class Fog {
         placed.push([x, z]); n++;
       }
     }
+    for (const br of (BD.BRIDGES || []).filter((b) => b.region === ri)) {   // flyovers: shown with the dressing, once a space beside them is in view
+      const near = reg.nodes.filter((id) => Math.hypot(NODES[id].x - br.x, NODES[id].z - br.z) < 14);
+      { const D = this._bridgeDims(br); if (!this.lifts) this.lifts = new Map(); this.lifts.set(D.ov[0] + '>' + D.ov[1], D); }
+      plan.push({ bridge: br, x: br.x, z: br.z, region: ri, nodeId: near[0] ?? reg.startId, near, h: null });
+    }
     if (ri === REGIONS.length - 1 && PC.doomMount) plan.push({ doom: true, region: ri, nodeId: LAST, near: [LAST], h: null });
     return plan;
   }
   _buildDress(e, instant) {
     const w = this.w; let h = null;
+    if (e.bridge) { this._buildBridge(e, instant); return; }
     if (e.doom) {
       const [pts, paint] = PC.doomMount(); const m = w.card(pts, paint, { back: 'kraft', seed: 777 }); m.scale.setScalar(1.7);
       const p = NODES[LAST]; h = hinge(m, { at: new THREE.Vector3(p.x + 1, 0, p.z - 8), open: 0, size: 1 }); h.update(0);
@@ -228,12 +235,49 @@ export class Fog {
     w.dressing.push({ h, group: h.group, region: e.region, tile: e.nodeId, entry: e, big: !!e.doom });
     if (instant) h.reset(1); else { h.set(1, 0.15 + Math.random() * 0.45); h.onStart = () => w.sound.flap({ size: 0.6, up: true, distance: 4 }); }
   }
+  /** Shape of the flyover of a BRIDGES entry: the road that goes over rises in a hump (height hgt, half-length Hs along the road)
+   *  centred on the crossing, high enough for a pawn to pass under; the pawn that walks over it is lifted by the same profile. */
+  _bridgeDims(br) {
+    const ov = br.over === 'b' ? br.b : br.a, A = NODES[ov[0]], B = NODES[ov[1]];
+    const L = Math.hypot(B.x - A.x, B.z - A.z) || 1, da = Math.hypot(br.x - A.x, br.z - A.z), db = Math.hypot(br.x - B.x, br.z - B.z);
+    return { ov, L, f: Math.min(1, da / L), Hs: Math.max(1.4, Math.min(4.4, Math.min(da, db) - 1.5)), hgt: 3.6 };
+  }
+  /** Extra height of a pawn hopping from `from` to `to` (e = 0..1 along the hop) when that hop is the road over a bridge. */
+  lift(from, to, e) {
+    const d = this.lifts && this.lifts.get(from + '>' + to); if (!d) return 0;
+    const sPos = (e - d.f) * d.L, q = sPos / d.Hs;
+    return Math.abs(q) >= 1 ? 0 : d.hgt * (1 - q * q);
+  }
+  _buildBridge(e, instant) {
+    const w = this.w, br = e.bridge, D = this._bridgeDims(br), over = br.over === 'b' ? [br.bx, br.bz] : [br.ax, br.az];
+    const { Hs, hgt } = D, Wd = 3.7;
+    const grp = new THREE.Group(); grp.position.set(br.x, 0, br.z); grp.rotation.y = Math.atan2(over[0], over[1]);
+    const rect = (wd, ln) => [[-wd / 2, -ln / 2], [wd / 2, -ln / 2], [wd / 2, ln / 2], [-wd / 2, ln / 2]];
+    const planks = (base) => (P) => { P.gradient(shade2(base, 0.1), shade2(base, -0.1), 0.2); P.marks('dot', { color: shade2(base, -0.35), alpha: 0.25, size: 0.02, density: 0.4 }); P.draw((g) => { g.strokeStyle = shade2(base, -0.4); g.lineWidth = 0.04; for (let y = 0.3; y < 3; y += 0.5) { g.beginPath(); g.moveTo(0, y); g.lineTo(3.7, y); g.stroke(); } }); };
+    const prof = (sp) => hgt * (1 - (sp / Hs) ** 2);
+    const N = 8;
+    for (let k = 0; k < N; k++) {   // a hump of plank segments, each tilted to the slope of the arch
+      const s0 = -Hs + (2 * Hs * k) / N, s1 = -Hs + (2 * Hs * (k + 1)) / N, h0 = prof(s0), h1 = prof(s1), ln = Math.hypot(s1 - s0, h1 - h0) + 0.06;
+      const seg = w.card(rect(Wd, ln), planks(k % 2 ? '#e0c690' : '#d4b57c'), { back: 'mirror', seed: 31 + k, effects: 0, thickness: 0.22, folds: [] });
+      seg.rotation.x = -Math.PI / 2;
+      const piv = new THREE.Group(); piv.add(seg); piv.rotation.x = Math.atan2(h0 - h1, s1 - s0); piv.position.set(0, (h0 + h1) / 2 + 0.1, (s0 + s1) / 2); grp.add(piv);
+      const rail = w.card(rect(ln, 0.55), (P) => { P.gradient('#9a7448', '#7d5a34', 0.3); }, { back: 'mirror', seed: 50 + k, effects: 0, thickness: 0.1, folds: [] });
+      for (const sx of [-1, 1]) { const rl = rail.clone(); rl.rotation.y = Math.PI / 2; const p2 = new THREE.Group(); p2.add(rl); p2.rotation.x = piv.rotation.x; p2.position.set(sx * (Wd / 2 - 0.05), (h0 + h1) / 2 + 0.45, (s0 + s1) / 2); grp.add(p2); }
+    }
+    // two stone piers at the crown, either side of the road that passes below (at the crown the gap between them is the full width)
+    const pier = w.card(rect(0.5, hgt), (P) => { P.gradient('#cfc7b6', '#b3ab98', 0.2); }, { back: 'mirror', seed: 70, effects: 0, thickness: 0.2, folds: [] });
+    for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const pl = pier.clone(); pl.position.set(sx * (Wd / 2 - 0.3), hgt / 2 - 0.1, sz * Hs * 0.55); pl.position.y = prof(Hs * 0.55) / 2; pl.scale.y = prof(Hs * 0.55) / hgt; grp.add(pl); }
+    grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    w.scene.add(grp); e.group = grp; e.h = { group: grp, update() {}, set() {}, reset() {} };   // (no hinge: it pops up in step())
+    w.dressing.push({ h: e.h, group: grp, region: e.region, tile: e.nodeId, entry: e });
+    if (instant) grp.scale.setScalar(1); else { grp.scale.set(1, 0.01, 1); this.pops.push({ g: grp, t: -Math.random() * 0.3 }); }
+  }
   _dress(keep, instant) {
     for (const ri of keep) {
       const plan = this.plans[ri]; if (!plan || !this.w.built.has(ri)) continue;
       for (const e of plan) {
         if (e.h || e.dead) continue;
-        const show = e.doom ? e.near.some((id) => this.seen.has(id)) : e.near.some((id) => this.lvl.get(id) === 2);
+        const show = e.bridge ? e.near.some((id) => this.lvl.get(id) === 2) : e.doom ? e.near.some((id) => this.seen.has(id)) : e.near.some((id) => this.lvl.get(id) === 2);
         if (show) this._buildDress(e, instant);
       }
     }
@@ -263,8 +307,9 @@ export class Fog {
   _updateClouds(instant) {
     const w = this.w, want = new Set();
     const near = w.pawns.filter((p) => p && p.tile != null && NODES[p.tile]).map((p) => NODES[p.tile]);
-    const close = (id) => { const N = NODES[id]; return near.some((p) => Math.hypot(p.x - N.x, p.z - N.z) < 80); };
-    const nb = (id) => [...NODES[id].next, ...NODES[id].prev];
+    // clouds sit over hidden spaces AHEAD of seen ones (forward edges, 2 hops), never right beside a pawn, and only near the pawns
+    const close = (id) => { const N = NODES[id]; return near.some((p) => Math.hypot(p.x - N.x, p.z - N.z) < 80) && !near.some((p) => Math.hypot(p.x - N.x, p.z - N.z) < 9); };
+    const nb = (id) => NODES[id].next;
     for (const id of this.seen) for (const a of nb(id)) {
       if (this.seen.has(a)) continue;
       want.add(a);
@@ -273,7 +318,7 @@ export class Fog {
     for (const id of want) if (!this.clouds.has(id) && this.clouds.size < 90 && close(id)) { const c = this._makeCloud(id); if (instant) { c.state = 'on'; c.m.scale.setScalar(c.sc); } }
     for (const [id, c] of [...this.clouds]) {
       if (this.seen.has(id)) { if (instant) this._dropCloud(id); else if (c.state !== 'gone') { c.state = 'gone'; c.t = 0; } }
-      else if (!want.has(id) || !close(id)) this._dropCloud(id);
+      else if (!want.has(id) || !close(id)) { if (c.state === 'gone' || instant) { if (c.state !== 'gone') this._dropCloud(id); } else { c.state = 'gone'; c.t = 0; } }
     }
   }
 
@@ -298,6 +343,8 @@ export class Fog {
       this.fadeT += dt; this.mat.opacity = Math.max(0, 1 - this.fadeT / 1.6);
       if (this.fadeT >= 1.6) { this.mesh.visible = false; this.fadeT = null; }
     }
+    for (const p of this.pops) { p.t += dt * 1.6; if (p.t > 0) p.g.scale.y = Math.max(0.01, ease(Math.min(1, p.t))); }
+    this.pops = this.pops.filter((p) => p.t < 1);
     // clouds
     for (const [id, c] of [...this.clouds]) {
       if (c.state === 'in') { c.t += dt * 2; const e = Math.min(1, c.t); c.m.scale.setScalar(c.sc * (0.2 + 0.8 * e)); for (const m of c.mats) m.opacity = e; if (e >= 1) c.state = 'on'; }

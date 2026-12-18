@@ -99,3 +99,12 @@ Ghi công và luật chơi xem `CREDITS.md`, `RULES.md`. Việc còn lại xem `
 - Mọi nguồn dữ liệu và thư viện phải ghi công ở `CREDITS.md`.
 - Trước khi đổi luật: cập nhật `RULES.md`, chạy `test_rules.mjs` và `test_board.mjs`.
 - Bộ skill đã dùng (quy trình làm game, không chép file vào game): `guizang-game-skill` (AGPL, không chép code), `threejs-*` (`github.com/majidmanzarpour/threejs-game-skills`). Các bước tạo ảnh, 3D hay nhạc bằng AI trong các bộ đó cần key trả phí, chưa dùng.
+
+## Đợt 6 (bản 8, chủ dự án yêu cầu sau ván chơi thử)
+Chi tiết: `docs/DESIGN-V8E.md`, `INTEGRATION-board3|world3|timer|menace.md`, `PLAYTHROUGH-AUDIT.md`, `MODEL-REVIEW.md` (Đợt 6).
+- **Sau khi trả lời** chỉ hiện hạng độ hiếm + độ sâu, không hiện bảng đáp án (`main.js` trang `result`).
+- **Bản đồ rừng nhánh** (`board.js`): mỗi vùng là mạng nhánh so le, tách xa (|x| tới ~88), gộp giữa đường, tụ về ô gộp. `BRIDGES` (hai đường cắt nhau không gộp, cầu vượt), ô `type:'loop'` + `loopTo` + `LOOPS` (đường dài đưa về nút rẽ trước, nhãn không lộ; không có cạnh tiến nên `distToEnd` vẫn đúng). `buildBoard(keys, seed, {difficulty})`, `createGame({difficulty})` → `st.difficulty` 1|2|3 (`?diff=`). Bảng số liệu ở INTEGRATION-board3.md. Vẽ phẳng: `node tools/draw_board.mjs`.
+- **Sương mù 3 bước** (`src/fog.js`, `world.fogSteps`, `?fog=N`): mỗi quân sống thấy 3 bước tiến trên mọi nhánh, ô đã thấy được nhớ (`st.seen`, nằm trong save), ô chưa thấy dựng lười và bị mây giấy che; cầu vượt và `world.loopBack` cũng ở đây.
+- **Đồng hồ ván** (`st.clock`, `cfg.timeLimit` phút, null = tự động vùng × 7/5/4, `?timer=`, debug `?timerx=`): hết giờ chưa tới đích thì cả nhóm thua (`over.reason:'time'`), host giữ, save v5. `?auto` không bật đồng hồ trừ khi có `&timer=`.
+- **Quái dữ hơn**: `src/menace.js` (cỡ ×1.25–1.4, mắt sáng, rung màn hình, lao khi sai, co rúm khi đúng; `world.menace=false` tắt) và `src/faces.js` (mày giận, nanh, gai dùng chung cho 59 quái/boss).
+- Còn thiếu / chưa kiểm: bản đồ Khó 12 vùng ~96 lượt đi thẳng (vượt mục tiêu 85); âm gầm chỉ kiểm bằng mã; cầu mới thử khi dịch quân bằng lệnh, chưa qua lượt thật; online hai máy thật, voice, nhạc; cân bằng độ khó chưa thử với người thật; thư mục rác `C:\c` do một agent tạo nhầm (xoá tay được).

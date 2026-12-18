@@ -23,16 +23,17 @@ export const GOOD = (tier) => ['schooler', 'rare', 'deep', 'krillion'].includes(
 // `race` still get the effect. hobbit/wizard/elf/dwarf/orc are applied by race key in main.js.
 const RACE_EFFECT = { foxkin: 'trapImmune', ravenkin: 'riderImmune', treefolk: 'gateBonus' };
 /** regions: ordered biome keys of this game (bestiary.pickRegions); boardSeed: layout seed (default: seed). */
-export function createGame({ players, challenge = 0, seed = Date.now(), regions = BOARD_KEYS, boardSeed = null }) {
+export function createGame({ players, challenge = 0, seed = Date.now(), regions = BOARD_KEYS, boardSeed = null, difficulty = 2 }) {
   const bseed = (boardSeed ?? seed) >>> 0 || 7;
-  useBoard(regions, bseed);
+  const diff = [1, 2, 3].includes(Math.round(difficulty)) ? Math.round(difficulty) : 2;
+  useBoard(regions, bseed, diff);
   const list = players.map((p, i) => ({ id: i, name: p.name, color: p.color, race: p.race ?? null,
     effect: p.effect ?? RACE_EFFECT[p.race] ?? null,
     pos: START, via: {}, trapped: 0, relics: 0, depth: 0, answers: 0, fallen: false, skip: 0, rot: 0 }));
   // the Hobbit carries the ring at the start; without a Hobbit, player 0 does
   const hob = list.findIndex((p) => p.race === 'hobbit');
   return { players: list, turn: 0, shadow: Math.min(SHADOW_MAX - 1, challenge), riders: [], revealed: 0,
-    seed: (seed >>> 0) || 7, boardSeed: bseed, regions: [...regions], lastMonster: null, forkSeal: false, escalate: 0,
+    seed: (seed >>> 0) || 7, boardSeed: bseed, difficulty: diff, regions: [...regions], lastMonster: null, forkSeal: false, escalate: 0,
     log: [], over: null, round: 1, ring: { holder: hob >= 0 ? hob : 0, node: null } };
 }
 export function rnd(st) { st.seed ^= st.seed << 13; st.seed ^= st.seed >>> 17; st.seed ^= st.seed << 5; return (st.seed >>> 0) / 4294967296; }
@@ -84,6 +85,7 @@ function walk(st, pid, from, steps, laneKey, auto = false) {
       to = opt.nextId;
     }
     nodes.push(to); cur = to;
+    if (NODES[to].type === 'loop') return { nodes, need: null, loop: true };   // the road folds back here: the walk ends on the loop space
   }
   return { nodes, need: null };
 }
@@ -104,19 +106,22 @@ function walkBack(st, pid, from, steps, picksArg) {
 function routeTo(st, pid, from, to, laneKey) {
   if (from === to) return [];
   const p = st.players[pid], picks = picksOf(laneKey);
-  const fwd = distToEnd(to) < distToEnd(from);
-  const before = new Map([[from, null]]), q = [from]; let found = false;
-  for (let h = 0; h < q.length && !found; h++) {
-    for (const v of (fwd ? NODES[q[h]].next : NODES[q[h]].prev)) {
-      if (before.has(v) || !allowedNode(NODES[v], p.via, picks)) continue;
-      before.set(v, q[h]); q.push(v);
-      if (v === to) { found = true; break; }
+  const fwdFirst = distToEnd(to) < distToEnd(from) || NODES[to].type === 'loop';
+  for (const fwd of fwdFirst ? [true, false] : [false, true]) {
+    const before = new Map([[from, null]]), q = [from]; let found = false;
+    for (let h = 0; h < q.length && !found; h++) {
+      for (const v of (fwd ? NODES[q[h]].next : NODES[q[h]].prev)) {
+        if (before.has(v) || !allowedNode(NODES[v], p.via, picks)) continue;
+        before.set(v, q[h]); q.push(v);
+        if (v === to) { found = true; break; }
+      }
     }
+    if (!found) continue;
+    const path = [];
+    for (let v = to; v !== from; v = before.get(v)) path.unshift(v);
+    return path;
   }
-  if (!found) return [to];
-  const path = [];
-  for (let v = to; v !== from; v = before.get(v)) path.unshift(v);
-  return path;
+  return [to];
 }
 function lanesIn(path) {
   const out = {};
@@ -129,13 +134,13 @@ function lanesIn(path) {
  *  A fork passed without a choice returns needChoice {nodeId, forkId, options} with path [] (call again with picks). */
 export function planRoll(st, pid, roll, laneKey) {
   const p = st.players[pid];
-  const res = { from: p.pos, to: p.pos, path: [], note: null, freedRider: false, needChoice: null, pickedRing: false, lanes: {} };
+  const res = { from: p.pos, to: p.pos, path: [], note: null, freedRider: false, needChoice: null, pickedRing: false, lanes: {}, loop: false };
   if (roll <= 0) return res;
   if (p.pos === LAST) { res.note = 'exact'; return res; }
   let w = walk(st, pid, p.pos, roll, laneKey);
   if (w.need) { res.needChoice = w.need; return res; }
-  if (w.nodes.length < roll) { res.note = 'exact'; return res; }   // ran into LAST before using every step
-  let path = w.nodes, n = roll, stoppedByRider = false;
+  if (w.nodes.length < roll && !w.loop) { res.note = 'exact'; return res; }   // ran into LAST before using every step
+  let path = w.nodes, n = w.nodes.length, stoppedByRider = false;   // a loop space ends the walk early: the pawn stops on it
   // The Sacrifice Gate ends a Deadly branch and must be met: a roll cannot run past it (the pawn stops on the gate).
   const gi = path.findIndex((id) => NODES[id].type === 'gate');
   if (gi >= 0 && gi < n - 1) { n = gi + 1; path = path.slice(0, n); }
@@ -163,7 +168,7 @@ export function planRoll(st, pid, roll, laneKey) {
     }
     if (occupied(st, end, pid)) { path = []; end = p.pos; res.note = null; }
   }
-  res.path = path; res.to = end; res.lanes = lanesIn(path);
+  res.path = path; res.to = end; res.lanes = lanesIn(path); res.loop = !!path.length && NODES[end].type === 'loop';
   res.pickedRing = st.ring.holder === null && st.ring.node !== null && path.includes(st.ring.node);
   return res;
 }
@@ -184,7 +189,7 @@ export function planShift(st, pid, k) {
         const opt = f.options.find((o) => o.key === key) || f.options[0];
         to = opt.nextId;
       }
-      if (to === LAST || NODES[to].type === 'doom') break;   // never onto LAST
+      if (to === LAST || NODES[to].type === 'doom' || NODES[to].type === 'loop') break;   // never onto LAST or a loop space
       all.push(to); cur = to;
     }
   } else {
@@ -202,7 +207,7 @@ export function planShift(st, pid, k) {
           const f = forkAt(cur), opt = f.options.find((o) => o.key === p.via[cur]) || f.options[0];
           to = opt.nextId;
         }
-        if (to === LAST || NODES[to].type === 'doom') { cur = null; break; }
+        if (to === LAST || NODES[to].type === 'doom' || NODES[to].type === 'loop') { cur = null; break; }
         all.push(to); cur = to; extra++;
       }
       if (cur == null || occupied(st, cur, pid)) { n = 0; end = from; }
@@ -230,10 +235,21 @@ export function applyMove(st, pid, to, laneKey) {
   p.pos = to;
   let pickedRing = false;
   if (st.ring.holder === null && st.ring.node !== null && path.includes(st.ring.node)) { st.ring.holder = pid; st.ring.node = null; pickedRing = true; }
+  // A loop space: the road folds back and the pawn is set down on its loopTo target, a fork it already passed (a free space near it).
+  let loop = null;
+  if (NODES[to].type === 'loop') {
+    const want = NODES[to].loopTo, from = to; let dest = want, guard = 0;
+    while (dest != null && occupied(st, dest, pid) && guard++ < 14) { const pv = NODES[dest].prev[0]; dest = pv == null ? null : pv; }
+    if (dest == null || occupied(st, dest, pid)) dest = path.length > 1 ? path[path.length - 2] : (NODES[to].prev[0] ?? want);
+    p.pos = dest;
+    for (const fk of Object.keys(p.via)) if (distToEnd(Number(fk)) <= distToEnd(dest)) delete p.via[fk];   // the forks from the target on are undecided again
+    loop = st._loop = { pid, from, to: dest, wanted: want };
+    st.loopHits = (st.loopHits || 0) + 1;
+  }
   const live = st.players.filter((q) => !q.fallen);
   const lead = Math.max(...(live.length ? live : st.players).map((q) => regionAt(q.pos)));
   st.revealed = Math.max(st.revealed, Math.min(REGIONS.length - 1, lead + VIEW_AHEAD - 1));
-  return { path, pickedRing };
+  return { path, pickedRing, loop };
 }
 export function addShadow(st, k) { st.shadow = Math.max(0, Math.min(SHADOW_MAX, st.shadow + k)); if (st.shadow >= SHADOW_MAX) st.over = { lose: true }; return st.shadow; }
 /** Next living player. Round counts the wrap to player 0. A pawn with skip > 0 loses that turn (Paper Freeze);
@@ -354,4 +370,4 @@ export function sealedChoice(st, nodeId) {
   return best.key;
 }
 /** Make the board of a game current (saves, online clients): the game's region list and layout seed decide it. */
-export function boardOf(st) { return useBoard(st.regions, st.boardSeed); }
+export function boardOf(st) { return useBoard(st.regions, st.boardSeed, st.difficulty ?? 2); }

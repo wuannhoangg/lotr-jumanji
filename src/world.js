@@ -21,6 +21,7 @@ import { MONSTER_SOURCE, NAMES } from './bestiary.js';
 const fallbackInfo = (mon) => { const i = MONSTER2_INFO[mon] || MONSTER_INFO[mon] || {}, n = NAMES[mon] || {}; return { vi: i.vi || n.vi || mon, en: i.en || n.en || mon, blurb_vi: i.blurb_vi || '', blurb_en: i.blurb_en || '' }; };
 import { currentBoard } from './board.js';
 import { Fog, groundBox } from './fog.js';
+import * as BD from './board.js';   // LOOPS (return roads of the loop spaces)
 
 const STEP = 3.6;                               // distance between two spaces on a straight run (board.js)
 const GROUND_W = 196;                           // printed ground sheet width (x from -98 to 98)
@@ -31,7 +32,7 @@ const STAGE_HERO_H = 3.0;                       // the pawn on the dive stage
 export const tilePos = (id) => { const p = pos2d(id); return new THREE.Vector3(p.x, 0, p.z); };
 const STAGE = new THREE.Vector3(420, 0, 0);
 /** Signature of the board the world is built for: region keys + layout seed. */
-const boardSig = () => { const b = currentBoard(); return b.keys.join(',') + '|' + b.seed; };
+const boardSig = () => { const b = currentBoard(); return b.keys.join(',') + '|' + b.seed + '|' + b.TOTAL; };   // TOTAL: the same seed at another difficulty is another board
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 // Fallback colours if a region names a biome that biomes.js does not have.
 const FALLBACK_GROUND = { hills: '#a7c96e', oldwood: '#3f5a35', windpeak: '#a39a86', mine: '#4a4650', goldriver: '#c6a44a', sky: '#9fc4d8', fen: '#5d6b4a', glass: '#d9a98c', ice: '#c9d9e2', coast: '#3f7f8a', jungle: '#2f6a3a', volcano: '#3e2d2b' };
@@ -199,11 +200,15 @@ export class World {
   disposeRegion(ri) {
     if (!this.built.has(ri)) return false;
     const reg = REGIONS[ri]; if (!reg) return false;
+    // Tile prints owned by this region (its own fork signposts and its path tiles) are freed with the tiles; the ones every region shares stay.
+    const mine = new Set(reg.nodes.filter((id) => forkAt(id)).map((id) => 'f' + id));
+    for (const k of Object.keys(this._tileMats || {})) { const p = k.split('|'); if ((p[3] && mine.has(p[3])) || (p[0] === 'path' && p[2] === String(ri))) { const m = this._tileMats[k]; delete this._tileMats[k]; this._ownMats = this._ownMats || []; this._ownMats.push(...(Array.isArray(m) ? m : [m])); } }
+    const keep = new Set(); for (const m of Object.values(this._tileMats || {})) for (const x of (Array.isArray(m) ? m : [m])) if (x) keep.add(x);
     for (const id of reg.nodes) {
       const t = this.tiles[id]; if (!t) continue;
-      const keep = new Set(); for (const m of Object.values(this._tileMats || {})) for (const x of (Array.isArray(m) ? m : [m])) if (x) keep.add(x);
       this.scene.remove(t); this._disposeTree(t, keep); this.tiles[id] = null;
     }
+    this._ownMats = null;
     const gone = new Set();
     this.dressing = this.dressing.filter((it) => {
       if (it.region !== ri) return true;
@@ -414,12 +419,64 @@ export class World {
       const pts = path.map((i) => this._slot(i, k, count)); let seg = 0, t = 0; let from = pw.group.position.clone();
       pw.hop = (dt) => {
         t += dt * SPEED / 0.32; const a = pts[seg];
-        const e = Math.min(1, t); pw.group.position.lerpVectors(from, a, e); pw.group.position.y = a.y + Math.sin(e * Math.PI) * 1.1;
+        const e = Math.min(1, t); pw.group.position.lerpVectors(from, a, e); pw.group.position.y = a.y + Math.sin(e * Math.PI) * 1.1 + this.fog.lift(seg ? path[seg - 1] : pw.tile, path[seg], e);
         pw.card.rotation.y = Math.sin(e * Math.PI) * 0.25;
         pw.card.userData.hop?.(e);
         if (t >= 1) { this.sound.step({ surface: 'path', foot: seg % 2, distance: 1 }); from = a.clone(); t = 0; seg++; pw.tile = path[seg - 1]; this.fog.update(); if (k === this.active) this.cam.want.copy(this._followTarget(k)); if (seg >= pts.length) { pw.hop = null; pw.card.rotation.y = 0; pw.card.userData.hop?.(null); res(); } }
       };
     });
+  }
+
+  /** A loop space (it looked like any road): the pawn stepped on it, so paper clouds whirl up round it with a curled arrow, it
+   *  lifts and spins, flies back along the return road (board.js LOOPS, else a straight arc) and lands on `toId` (the fork it
+   *  came from) leaving an ink stamp. Resolves when it has landed; pw.tile = toId. Rules/main move the state (R.applyMove). */
+  async loopBack(k, fromId, toId) {
+    const pw = this.pawns[k]; if (!pw) return;
+    const a = tilePos(fromId), b = tilePos(toId), lp = (BD.LOOPS || []).find((l) => l.from === fromId);
+    const route = lp && lp.points && lp.points.length > 1 ? lp.points.map(([x, z]) => new THREE.Vector3(x, 0, z)) : [a.clone(), b.clone()];
+    route[0] = a.clone(); route[route.length - 1] = b.clone();
+    const len = [0]; for (let i = 1; i < route.length; i++) len.push(len[i - 1] + route[i].distanceTo(route[i - 1]));
+    const at = (u) => { const d = u * len[len.length - 1]; let i = 1; while (i < len.length - 1 && len[i] < d) i++; const t = (d - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]); return route[i - 1].clone().lerp(route[i], Math.max(0, Math.min(1, t))); };
+    pw.group.visible = true; pw.hop = null;
+    if (!this._swirl) {
+      const cl = [];
+      for (let i = 0; i < 6; i++) { const [cp, paint] = PC.cloud(rng(60 + i), { w: 3.4, h: 1.7 }); cl.push(this.card(cp, paint, { back: 'mirror', seed: 60 + i, effects: 0, pxPerUnit: 28 })); }
+      const pts = [], R0 = 1.7, R1 = 1.25;   // a curled arrow: a ring open at one side with an arrowhead
+      for (let i = 0; i <= 14; i++) { const t = 0.4 + i * 0.36; pts.push([Math.cos(t) * R0, Math.sin(t) * R0]); }
+      const te = 0.4 + 14 * 0.36; pts.push([Math.cos(te + 0.05) * 2.3, Math.sin(te + 0.05) * 2.3], [Math.cos(te + 0.55) * 1.48, Math.sin(te + 0.55) * 1.48], [Math.cos(te - 0.1) * 0.75, Math.sin(te - 0.1) * 0.75]);
+      for (let i = 14; i >= 0; i--) { const t = 0.4 + i * 0.36; pts.push([Math.cos(t) * R1, Math.sin(t) * R1]); }
+      const arrow = this.card(pts, (P) => { P.gradient('#f3e4c0', '#dcc592', 0.3); P.draw((g) => { g.strokeStyle = '#3a291c'; g.lineWidth = 0.06; g.setLineDash([0.25, 0.2]); g.beginPath(); g.arc(0, 1.5, 1.45, 0.4, 5.3); g.stroke(); }); }, { back: 'kraft', seed: 77, effects: 0, folds: [] });
+      this._swirl = { cl, arrow };
+    }
+    const sw = new THREE.Group(); sw.position.copy(a); this.scene.add(sw);
+    const clouds = this._swirl.cl.map((m) => { const c = m.clone(); sw.add(c); return c; });
+    const arrow = this._swirl.arrow.clone(); arrow.rotation.x = -Math.PI / 2; sw.add(arrow);
+    const base = this._slot(fromId, k, this.pawns.length), home = this._slot(toId, k, this.pawns.length);
+    this.sound.flap({ size: 1, up: true }); this.music?.shadowUp?.();
+    // 1) the whirl: clouds spiral up round the pawn, the arrow turns above it, the pawn lifts and spins
+    await this._anim(0.95, (e) => {
+      const a0 = e * 11, r = 0.8 + 2.2 * Math.sin(e * Math.PI) + e * 0.6, sc = Math.sin(Math.min(1, e * 1.15) * Math.PI * 0.9) + 0.15;
+      clouds.forEach((c, i) => { const an = a0 + i * 1.047; c.position.set(Math.cos(an) * r, 0.8 + e * 3.2 + (i % 2) * 0.5, Math.sin(an) * r); c.rotation.y = -an + Math.PI / 2; c.scale.setScalar(Math.max(0.05, sc)); });
+      arrow.position.y = 2.8 + e * 3; arrow.rotation.z = -e * 9; arrow.scale.setScalar(0.5 + e * 0.7);
+      pw.group.position.set(base.x, base.y + ease(e) * 3.2, base.z); pw.group.rotation.y = e * Math.PI * 4;
+    });
+    this.scene.remove(sw);
+    // 2) back along the return road, high above the mist
+    const dur = Math.max(1.0, Math.min(2.6, len[len.length - 1] / 28));
+    this.sound.flap({ size: 0.9, up: true });
+    await this._anim(dur, (e) => {
+      const p = at(ease(e)); p.y = base.y + 3.2 + Math.sin(e * Math.PI) * 4.5 - e * 3.0;
+      pw.group.position.copy(p); pw.group.rotation.y = e * Math.PI * 2;
+      if (k === this.active && this.mode === 'board') this.cam.want.set(p.x, 0, p.z - 3);
+    });
+    // 3) set down on the old space; an ink stamp blots the paper
+    pw.group.position.set(home.x, home.y, home.z); pw.group.rotation.y = 0; pw.tile = toId;
+    const ink = new THREE.Mesh(new THREE.RingGeometry(0.2, 1.9, 36), new THREE.MeshBasicMaterial({ color: '#3a291c', transparent: true, opacity: 0.55, depthWrite: false }));
+    ink.rotation.x = -Math.PI / 2; ink.position.set(home.x, 0.3, home.z); this.scene.add(ink);
+    this.sound.step({ surface: 'path', foot: 0, distance: 1 }); this._bounce(pw.group, 0.5);
+    this._anim(1.1, (e) => { ink.scale.setScalar(0.5 + e); ink.material.opacity = 0.55 * (1 - e); if (e >= 1) { this.scene.remove(ink); ink.geometry.dispose(); ink.material.dispose(); } });
+    this.fog.update(); if (k === this.active) this.cam.want.copy(this._followTarget(k));
+    await wait(450);
   }
 
   // ---- the dive stage -------------------------------------------------------------------------------------------

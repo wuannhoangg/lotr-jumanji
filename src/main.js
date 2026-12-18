@@ -392,9 +392,9 @@ async function chooseLane(pid, need) {
   const opts = (fork && fork.options) || [];
   if (!opts.length) return need.options[0];
   world.focusFork?.(fork.id);
-  // Hint line: danger tag · length in spaces · the branch's own note (autoplay.js reads the tag from this line).
-  const spaces = lang === 'vi' ? 'ô' : 'spaces';
-  const i = await choice(T.forkTitle, opts.map((l) => l[lang].name), { actor: pid, fallback: Math.max(0, opts.findIndex((l) => l.kind === 'safe')), hints: opts.map((l) => [T.forkTag[l.kind], `${l.len} ${spaces}`, l[lang].hint].filter(Boolean).join(' · ')) });
+  // Hint line: danger tag · the branch's own note (autoplay.js reads the tag from this line).
+  const i = await choice(T.forkTitle, opts.map((l) => l[lang].name), { actor: pid, fallback: Math.max(0, opts.reduce((best, l, k) => (l.kind !== 'deadly' && (best < 0 || l.len < opts[best].len) ? k : best), -1)),   // the shortest road that is not deadly (a long safe-looking road may fold back)
+     hints: opts.map((l) => [T.forkTag[l.kind], l[lang].hint].filter(Boolean).join(' · ')) });   // no length: a long road that folds back must not be guessable
   return opts[i]?.key ?? opts[0].key;
 }
 
@@ -474,6 +474,7 @@ async function extraQuestion(pid) {
 async function landOn(pid, type) {
   const p = st.players[pid];
   if (type === 'path' || type === 'start') return;
+  if (type === 'loop') return loopBack(pid);
   const card = type === 'trial' ? DANGER[Math.floor(R.rnd(st) * DANGER.length)] : null;
   enc = encounterOf(type, chapterAt(p.pos)); pendingExtra = 0;
   if (window.__game && enc) (window.__game.encounters ??= []).push({ t: type, m: enc.monster, fx: enc.effect, r: REGIONS[chapterAt(p.pos)].key });
@@ -497,6 +498,15 @@ async function landOn(pid, type) {
   for (const [id, names] of pendingCine.splice(0)) await cine(id, names);
 }
 const pendingCine = [];
+/** A loop space (board.js): the long road folds back. R.applyMove already put the pawn on its target fork (st._loop); tell it and hop home. */
+async function loopBack(pid) {
+  const p = st.players[pid], L = st._loop; st._loop = null;
+  if (!L || L.pid !== pid) return;
+  await world.loopBack(pid, L.from, L.to);   // clouds whirl, the pawn flies back along the return road and lands on the fork
+  world.reveal(st.revealed); drawHud();
+  panelOpen();
+  try { await say(TEXT[lang].loopTitle, TEXT[lang].loop(p.name), { actor: pid }); } finally { panelClose(); }
+}
 
 const dangerTitle = (card) => `${T.danger}: ${card[lang]}`;
 async function trial(pid, card) {
@@ -862,7 +872,7 @@ function recordAnswer(prompt, r) {
 
 // ---------------------------------------------------------------- online ----------------------------------------
 const isHost = () => net?.role === 'host' && net.started;
-const WORLD_METHODS = ['reveal', 'setPlayers', 'setActive', 'movePawn', 'placeRider', 'clearRider', 'dive', 'react', 'surface', 'celebrate', 'markFallen', 'setRing', 'focusFork'];
+const WORLD_METHODS = ['reveal', 'setPlayers', 'setActive', 'movePawn', 'placeRider', 'clearRider', 'dive', 'react', 'surface', 'celebrate', 'markFallen', 'setRing', 'focusFork', 'loopBack'];
 function wrapWorldForHost() {
   for (const m of WORLD_METHODS) { if (typeof world[m] !== 'function') continue; const f = world[m].bind(world); world[m] = (...a) => { if (isHost()) net.room.broadcast({ t: 'w', m, a }); return f(...a); }; }
 }

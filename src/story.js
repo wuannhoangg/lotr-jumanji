@@ -355,7 +355,7 @@ export const CHAPTER_BY_KEY = Object.fromEntries(CHAPTERS.map((c) => [c.key, c])
 const NM = (vn, vh, en, eh) => ({ vi: { name: vn, hint: vh }, en: { name: en, hint: eh } });
 export const BRANCH_NAMES = {
   safe: [
-    NM('Lối Vòng Yên Tĩnh', '', 'Quiet Loop Road', ''), NM('Đường Mòn Ven Đồi', '', 'Hillside Track', ''),
+    NM('Lối Suối Yên Tĩnh', '', 'Quiet Brook Road', ''), NM('Đường Mòn Ven Đồi', '', 'Hillside Track', ''),
     NM('Con Đường Của Gió', '', "Wind's Own Road", ''), NM('Lối Mòn Bướm Giấy', '', 'Paper Butterfly Trail', ''),
     NM('Bờ Suối Thấp', '', 'Low Brook Bank', ''), NM('Đường Vòng Xa', '', 'Far Bend', ''),
     NM('Lối Cũ Của Người Đưa Thư', '', "Postman's Old Lane", ''), NM('Hành Lang Rêu', '', 'Mossy Walk', ''),

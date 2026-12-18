@@ -230,7 +230,9 @@ function attack(ctl, world, heroG) {
     ctl.heroG = heroG;
     if (!ctl.heroBase) ctl.heroBase = { x: heroG.position.x, z: heroG.position.z };
     const hx = heroG.position.x - b.x, hz = heroG.position.z - b.z, dist = Math.hypot(hx, hz) || 1;
-    const D = Math.min(4.0, Math.max(1.2, dist - 3.4));   // stop about 3.4 units from the hero: close, but not on top of the figure
+    // stop so the figure's own half-width (wide monsters stop sooner) plus a gap stays clear of the hero: no lunge onto its head
+    const halfW = ctl.W * ctl.base.s * ctl.mult * 0.5;
+    const D = Math.min(4.0, Math.max(0.4, dist - (halfW + 2.0)));
     ctl.clip = { ...clipOf(style, D), t: 0, hit: false };
     ctl.clipD = D;
   } else {

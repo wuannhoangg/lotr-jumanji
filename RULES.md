@@ -4,7 +4,7 @@ Mục tiêu: đưa chiếc nhẫn giấy qua các vùng đất tới Núi Lửa.
 
 ## Bàn cờ: các vùng và cây quyết định
 - Mỗi ván có **5 đến 12 vùng** (mặc định ngẫu nhiên 5–12; chọn được ở màn hình bắt đầu), lấy từ 12 vùng đất (`src/biomes.js`): Đồi Xanh, Rừng Già, Đỉnh Gió, Hầm Mỏ, Sông Vàng, Đầm Lầy, Sa Mạc Thuỷ Tinh, Núi Tuyết, Bờ Biển, Rừng Già Nhiệt Đới, Trời Cao, Núi Lửa. Vùng đầu luôn là Đồi Xanh, vùng cuối luôn là Núi Lửa.
-- Mỗi vùng là một **cây quyết định** (`src/board.js`, `src/story.js`): một đoạn đầu dẫn tới ngã ba, mỗi ngã ba chia 2 hoặc 3 nhánh; nhánh con có thể chia tiếp; mọi nhánh trong vùng đều gộp về **một ô gộp** (`join`) rồi đi 2 ô đuôi sang vùng sau.
+- Mỗi vùng là một **rừng nhánh** (`src/board.js`, `src/story.js`): từ ô đầu quạt ra nhiều nhánh ở hai bên, nhánh lại tách nhánh con (2 hoặc 3 hướng cùng lúc), hai nhánh kề có thể gộp với nhau giữa đường, và mọi nhánh cuối cùng gộp về **một ô gộp** (`join`) rồi đi 2 ô đuôi sang vùng sau.
 - Hình dạng cây đổi theo **hạt giống ván** (mỗi đoạn dài ngắn hơn/kém 1 ô, nhãn và vị trí theo seed). Nhập lại hạt giống ở màn hình bắt đầu để chơi đúng bản đồ, vùng và quái cũ (`?seed=SỐ`).
 - Mỗi người đi con đường riêng của mình nên không nhìn thấy người khác trên bàn; nhìn thấy nhau qua chat/voice (online) và bảng người chơi trên HUD.
 
@@ -38,6 +38,11 @@ Mỗi người chơi chọn một trong 8 chủng tộc ở màn hình bắt đ�
 | Tử địa | Ngắn, thưởng lớn, có ô Tử Địa và kết thúc bằng Cổng Hi Sinh. |
 
 Nhánh dài thường an toàn/có lợi; nhánh ngắn thường có hại/tử địa. Mỗi vùng có ít nhất một nhánh Có hại hoặc Tử địa, và một nhánh An toàn hoặc Có lợi.
+
+## Đường quay ngược, cầu và độ khó
+- **Đường quay ngược**: một nhánh dài trông như nhánh An toàn hoặc Có lợi (nhãn không nói gì) nhưng kết thúc ở ô `loop`. Bước vào ô đó, quân bị đặt về ngã ba đã đi qua trước đó (`loopTo`; nếu ô đó đang có người thì lùi dần tới ô trống), kèm lời kể. Mọi lựa chọn nhánh tại các ngã ba từ đó trở đi phải chọn lại. Lượt vẫn tính là đã đi; không mất Bóng Tối. Cạnh quay lại không nằm trong đồ thị tiến, nên đường ngắn nhất tới đích luôn còn.
+- **Cầu**: hai đường chéo nhau mà không gộp (hai ô không chung); hiện ra trên bàn như một cây cầu giấy. Quân không đổi đường khi đi qua cầu.
+- **Độ khó** (chọn ở màn hình bắt đầu, lưu trong `st.difficulty`): Dễ có ít tầng nhánh, ít ngã ba 3, 0–1 đường quay ngược cả ván, ít nhánh Tử địa, không cầu; Thường như bản trước thêm một chút; Khó có nhiều tầng, nhiều ngã ba 3, đường quay ngược gần mỗi vùng, nhiều nhánh Tử địa, nhiều ô bẫy/hiểm cảnh và nhiều cầu. Bảng tham số: docs/INTEGRATION-board3.md.
 
 ## Các loại ô
 | Ô | Chuyện gì xảy ra |
@@ -80,10 +85,11 @@ Cứu bạn: khi một người Trượt ở ô Thử thách, những người c
 
 ## Thắng và thua
 - Thắng: người giữ nhẫn trả lời đạt Hiếm trở lên ở Núi Lửa. Người khác tới Núi Lửa thì chờ.
-- Thua: Bóng tối đầy 10 ô, hoặc cả đội đã ngã, hoặc không còn ai giữ nhẫn mà mọi người sống đều đứng ở Núi Lửa.
+- Thua: Bóng tối đầy 10 ô, hoặc cả đội đã ngã, hoặc không còn ai giữ nhẫn mà mọi người sống đều đứng ở Núi Lửa, hoặc hết giờ ván mà chưa tới Núi Lửa (cả đội thua).
+- Đồng hồ ván (v9): thời gian cả ván chọn trên màn bắt đầu (Tự động, Không giới hạn, 15–90 phút). Tự động = số vùng × 7 / 5 / 4 phút (Dễ / Thường / Khó), làm tròn lên bội 5. Đồng hồ tạm dừng khi đang phim giấy hoặc khi màn bắt đầu hiện; các trang trả lời vẫn tính giờ. Bot `?auto` không bật đồng hồ trừ khi có `?timer=`.
 
 ## Màn hình bắt đầu
-- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), hạt giống ván, số vùng (5–12). Có nút "Tiếp tục ván" nếu có ván lưu, nút bật/tắt phim giấy, nút tải/nhập câu hỏi, nút tải số liệu câu trả lời.
+- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), độ khó (Dễ, Thường, Khó), thời gian cả ván (xem Thắng và thua), hạt giống ván, số vùng (5–12). Có nút "Tiếp tục ván" nếu có ván lưu, nút bật/tắt phim giấy, nút tải/nhập câu hỏi, nút tải số liệu câu trả lời.
 
 ## Chơi online
 - Một máy tạo phòng (máy chủ phòng), tối đa 4 người tính cả người chơi trên máy chủ. Mỗi máy khách là một người. Người vào phòng được máy chủ gán chủng tộc còn trống.

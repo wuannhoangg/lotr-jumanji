@@ -71,3 +71,85 @@ Phạm vi: các ảnh lưới chụp ở xa, nên đánh giá chi tiết chỉ l
 2. idolcolossus: thêm nếp áo, tay có khớp, mặt đủ cao.
 3. mumak: thân tròn hơn (hiện là hộp), đặc biệt khi nhìn nghiêng.
 4. Kiểm lại ở cỡ 60 đến 90 px trong game (chưa làm).
+
+## Đợt 6 (agent faces): làm quái dữ hơn
+
+Yêu cầu chủ dự án: quái "hơi hiền", cần nhìn dữ hơn. Mọi quái và boss được sửa mặt (lông mày giận, mắt hẹp đồng tử khe, hàng nanh), thêm gai, vết nứt, và đổi màu sang tông tối có điểm nóng. Tên hàm, khoá, API hinge và kích thước hộp giữ nguyên. Helper dùng chung: `src/faces.js`.
+
+Cách chấm: nhìn lưới `E:\paperring\shots\faces\` (mỗi ô là một quái, camera vừa khung, không phải ảnh trong game). DỮ = đọc được là quái hung ác ngay. TẠM+ = có chi tiết dữ nhưng dáng vẫn hiền. TẠM = chưa đủ dữ hoặc khó đọc ở khoảng cách xa. CHƯA = chưa sửa (không còn mục nào ở mức này). Chưa kiểm ở cỡ 60 đến 90 px trong game.
+
+Lưới: `m1-after.png` (monsters.js), `m2-final.png` (monsters2.js), `m3-final.png` (monsters3.js), `boss-after.png` (boss; trước: `boss-before.png`), `m1-before.png`, `m2-before.png`, `m3-before.png`.
+
+### monsters.js (12)
+- yeti: DỮ (lông mày giận, mắt đỏ khe, nanh, móng).
+- skeleton: DỮ (hốc mắt đỏ khe, kiếm gỉ, sừng xương).
+- mudgolem: DỮ (mắt lửa khe, gai đá, vết nứt phát sáng).
+- mimic: DỮ (miệng nanh, mắt đỏ khe, gai góc rương).
+- batswarm: TẠM (ba con nhỏ, mắt đỏ, khó đọc ở xa).
+- shroom: TẠM+ (mũ nấm còn dáng dễ thương; mắt và nanh đã dữ hơn).
+- cavespider: TẠM+ (mắt đỏ, gai khớp chân; thân vẫn tròn).
+- waterbeast: TẠM+ (mào gai, mắt đỏ khe, nanh; cổ còn mềm).
+- ghost: TẠM+ (mắt xanh khe, lông mày giận, vuốt; áo còn trắng).
+- treant: DỮ (mắt vàng khe, miệng răng, cành gai).
+- wargrider: TẠM+ (mắt đỏ, giáo sáng; người cưỡi còn nhỏ).
+- drake: DỮ (đầu hai sừng, mắt vàng khe, cánh rách, gai lưng).
+
+### monsters2.js (17)
+- balrog: DỮ (lửa, lông mày giận, vết nứt cam).
+- dragon: TẠM+ (gai lưng, mắt nhỏ; đầu vẫn dài và hiền).
+- eagle: DỮ (mày giận, mắt vàng, cánh gai).
+- fellbeast: DỮ (mắt đỏ, nanh dày, cánh đỏ sẫm).
+- gollum: DỮ (mắt vàng khe, nanh, móng).
+- hawk: TẠM+ (mắt vàng, cánh gai; đầu vẫn nhỏ).
+- mumak: TẠM (còn là khối bầu dục; gai và ngà dữ hơn nhưng thân vẫn hộp).
+- nazgul: DỮ (mắt xanh, vương miện gai, áo rách).
+- crystalcrab: DỮ (mắt đỏ trên cuống, càng pha lê, nanh).
+- sandworm: DỮ (miệng bánh răng, thân vằn).
+- icewolf: TẠM+ (gai băng, mắt xanh; màu xám còn nhạt).
+- jungleserpent: DỮ (mày giận, mắt đỏ, miệng hình khiên).
+- talisman: TẠM (bùa giấy, mắt nhỏ; vẫn là tấm giấy).
+- scarecrow: TẠM+ (mắt X, nanh; vẫn là bù nhìn).
+- minotaur: DỮ (sừng, mắt cam, rìu).
+- skyjelly: DỮ (mắt đỏ, mày giận, nanh; xúc tu dài).
+- wargrider2: TẠM+ (mắt đỏ, giáo; nền xám còn chìm).
+
+### monsters3.js (21, đồ vật)
+- lanternghost: DỮ (đèn vàng khe, răng nhọn).
+- bookbiter: DỮ (miệng sách răng nhọn, mày giận).
+- bellwalker: TẠM+ (mày giận, mắt đỏ; dáng chuông vẫn hiền).
+- umbrellawing: TẠM (mắt nhỏ; cánh gai đọc được là dơi dù).
+- windmillrage: TẠM+ (mày, răng; cánh cối đọc rõ).
+- crystaleye: DỮ (mắt đỏ khổng lồ, gai pha lê).
+- floatmask: DỮ (mày giận, mắt đỏ, nanh, sừng).
+- iceunicorn: TẠM+ (sừng băng, bờm gai; mắt nhỏ).
+- sandscorpion: TẠM+ (đuôi gai, mắt nhỏ).
+- pianoplayer: DỮ (miệng phím đàn răng nhọn, mắt đỏ).
+- snowtri: TẠM+ (mắt đỏ, mày; vẫn là người tuyết).
+- seedgiant: DỮ (mắt đỏ, gai quanh, mày giận).
+- coalsmith: TẠM+ (mắt cam, cánh tay búa; thân đen còn trơn).
+- firejelly: DỮ (mắt khe, gai đỏ, xúc tu lửa).
+- embroidspider: TẠM (mặt thêu nhỏ, mày; đốm đỏ dễ thương).
+- whalecity: TẠM+ (mắt đỏ, nanh; thành phố trên lưng còn nổi).
+- kitedragon: DỮ (mày giận, mắt vàng khe, nanh).
+- teapotbeast: DỮ (mày giận, mắt đỏ, nanh, vương miện).
+- scissorbird: TẠM (mắt to, đồng tử đỏ nhỏ; còn khá dễ thương).
+- hourglassbeast: TẠM+ (nanh, mắt nhỏ; đồng hồ cát đọc rõ).
+- lampeel: TẠM (mắt đỏ nhỏ, đèn vàng; thân lươn còn mảnh).
+
+### Boss (bosses.js, 10)
+- rootking: TẠM+ (mày giận, mắt hổ phách khe, nanh).
+- brineemperor: TẠM+ (mắt đỏ khe, mày, gai mai).
+- shadowmother: TẠM+ (mắt mở khe, mày giận, miệng gầm có nanh; vẫn là bóng mẹ).
+- mirrorqueen: TẠM+ (mắt đỏ khe, mày, nanh).
+- spiderqueen: TẠM+ (mắt đỏ, gai bụng; mặt còn đẹp).
+- frosttitan: TẠM+ (mắt băng khe, gai khuỷu tay, vết nứt).
+- idolcolossus: TẠM+ (mắt hổ phách khe, nanh đá, vết nứt; vẫn là tượng).
+- magmaking: TẠM+ (mắt lửa khe, mày, gai vai).
+- gatelord: TẠM+ (mày giận trên khe mắt đỏ; nanh mặt nạ đọc chưa rõ ở xa).
+- eyeofnight: DỮ (mi gai, mống đỏ, mạch máu đỏ).
+
+### Hạn chế
+- Đánh giá trên lưới, chưa chụp trong game ở cỡ 60 đến 90 px; quái nhỏ (batswarm, scissorbird, lampeel) có thể đọc khác.
+- Cảnh báo "runs off its box" còn ở balrog, gollum, mumak, crystalcrab, sandworm, minotaur (monsters2) và boss lotus, legs. Cảnh báo "separate parts" còn ở kitedragon, skyjelly, tail, armL, plinth. Boss là nhóm cảnh báo cũ (không thêm mới). Balrog, gollum, crystalcrab, sandworm, minotaur có thể mới do đợt này. Chưa sửa hết.
+- Gatelord: nanh mặt nạ gần như không thấy ở góc nhìn lưới.
+- Mumak và idolcolossus: vẫn là khối (mumak) và tượng đứng (idolcolossus), chưa đổi về silhouette.
