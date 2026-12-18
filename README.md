@@ -1,67 +1,149 @@
-# Biên Niên Sử Chiếc Nhẫn Giấy · Chronicles of the Paper Ring (bản 9)
+<div align="center">
 
-Trò chơi bàn cờ giấy 3D, chạy trong trình duyệt. Luật theo kiểu Jumanji: xúc xắc 8 mặt, thẻ nguy hiểm, Lưới Bóng Tối, kỵ sĩ chặn đường, bẫy chờ số 5 hoặc 8, và một câu hô to ở ô cuối. Câu đố theo kiểu Krillion: đáp án càng hiếm càng được thưởng, còn đáp án quá phổ biến vẫn qua nhưng bị phạt.
+# Biên Niên Sử Chiếc Nhẫn Giấy
 
-Bản 8: bàn cờ **cây quyết định** (5–12 vùng chọn theo hạt giống, mỗi vùng chia nhánh 2–3 lối rồi gộp lại), **8 tộc** (thêm Tàn Vĩ Hồ Tộc, Ô Nha Tộc, Tịch Căn Mộc Nhân), nhân vật và quái đều là **hình giấy vẽ bằng code** (8 tộc, 50 quái, 10 boss), 12 vùng đất có cảnh sắc riêng, hiệu ứng quái, 6 đoạn phim giấy ngắn, chat và voice khi chơi online.
+**Chronicles of the Paper Ring**
 
-Bản 9: thêm **20 thử thách giấy** (chơi ngay trong ô Thử thách trên bàn cờ, hoặc mở từ mục Thử thách ở menu chính) và lớp hiệu ứng 3D `PaperVfx` (`src/vfx.js`: hoa giấy 3D, ấn rune mặt đất, vòng xoáy boss, vòm sáng ăn mừng).
+Bàn cờ giấy 3D cho cả nhóm: trả lời câu hỏi "kể tên", đi xa theo độ hiếm, và giữ cho Bóng Tối đừng đầy.
 
-## Chạy game
-Trình duyệt không cho mở module JS trực tiếp từ file, nên cần một web server tĩnh bất kỳ. Trong thư mục gốc của repo:
+[![Chơi ngay](https://img.shields.io/badge/Ch%C6%A1i_ngay-m%E1%BB%9F_tr%C3%AAn_tr%C3%ACnh_duy%E1%BB%87t-b5522f?style=for-the-badge)](https://wuannhoangg.github.io/lotr-jumanji/)
+
+![20 thử thách giấy](https://img.shields.io/badge/20-th%E1%BB%AD_th%C3%A1ch_gi%E1%BA%A5y-8a5a3c)
+![Ngôn ngữ](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t_%C2%B7_English-4a8fa8)
+![Người chơi](https://img.shields.io/badge/1--4_ng%C6%B0%E1%BB%9Di-online_ho%E1%BA%B7c_chung_m%C3%A1y-6b8f3a)
+![Thiết bị](https://img.shields.io/badge/%C4%90i%E1%BB%87n_tho%E1%BA%A1i_%C2%B7_M%C3%A1y_t%C3%ADnh-ch%E1%BA%A1y_%C4%91%C6%B0%E1%BB%A3c_c%E1%BA%A3_hai-7a5230)
+![Không cần cài](https://img.shields.io/badge/Kh%C3%B4ng_c%E1%BA%A7n_c%C3%A0i-ch%E1%BB%89_c%E1%BA%A7n_tr%C3%ACnh_duy%E1%BB%87t-3d5a80)
+
+</div>
+
+## Chơi ngay
+
+### [https://wuannhoangg.github.io/lotr-jumanji/](https://wuannhoangg.github.io/lotr-jumanji/)
+
+Mở bằng trình duyệt, không cần cài gì. Chơi được trên điện thoại. Muốn chơi với bạn ở xa thì chọn **Chơi online** ở menu (xem [Chơi online](#chơi-online)).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/menu.jpg" alt="Menu chính"><br><sub>Menu chính: Ván mới, Chơi online, Thử thách giấy.</sub></td>
+    <td width="50%"><img src="docs/screenshots/board.jpg" alt="Bàn cờ 3D và câu hỏi"><br><sub>Quái giấy hiện ra, cả nhóm trả lời câu hỏi.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/minigame.jpg" alt="Thử thách giấy Thợ Đá Hầm Sâu"><br><sub>Thử thách giấy: Thợ Đá Hầm Sâu (xếp khối).</sub></td>
+    <td width="50%"><img src="docs/screenshots/phone.jpg" alt="Giao diện điện thoại" width="200"><br><sub>Giao diện riêng cho điện thoại.</sub></td>
+  </tr>
+</table>
+
+## Game là gì
+
+Bạn và bạn bè đưa chiếc nhẫn giấy qua một bàn cờ 3D làm hoàn toàn bằng giấy, từ Đồi Xanh tới Núi Lửa. Mỗi ô là một câu "kể tên" kiểu Krillion: đáp án càng hiếm càng được đi xa, đáp án ai cũng nói thì vẫn qua nhưng bị phạt. Bóng Tối dâng dần, cả nhóm thắng hoặc thua cùng nhau, và giữa đường có thể bị bắt chơi một thử thách giấy ngẫu nhiên.
+
+## Điểm nổi bật
+
+- 🌲 **Bàn cờ cây quyết định**: mỗi ván chọn 5 đến 12 trong 12 vùng đất, ngã ba đổi theo hạt giống nên có thể chơi lại đúng bản đồ cũ.
+- 🧙 **8 tộc** với kỹ năng bị động riêng (Hobbit, Elf, Lùn, Pháp sư, Orc, Tàn Vĩ Hồ Tộc, Ô Nha Tộc, Tịch Căn Mộc Nhân).
+- 📚 **Bộ câu hỏi**: tiếng Việt 251 chủ đề với 10.229 đáp án, tiếng Anh 944 câu từ Krillion Daily Dive Dataset. Chấm đáp án offline, không gọi AI qua mạng.
+- 🎮 **20 thử thách giấy**: xếp khối, bắn cung, ô chữ, dò mìn và nhiều trò khác.
+- 👹 **50 quái và 10 boss** vẽ bằng code, tên Hán-Việt, mỗi con có hiệu ứng riêng.
+- 🌐 **Online 1 đến 4 người**: mã phòng, Sẵn sàng, giữ ghế khi rớt mạng, khôi phục phòng khi chủ phòng tải lại trang. Có chat và voice.
+- 📱 **Giao diện riêng** cho điện thoại và máy tính, tự nhận thiết bị.
+- 🌫️ **Sương mù 3 bước** và **đồng hồ ván**: chỉ thấy ba bước phía trước, hết giờ mà chưa tới đích thì cả nhóm thua.
+
+## Cách chơi trong 30 giây
+
+1. Tới lượt thì **tung xúc xắc 8 mặt** và đi đúng số ô. Gặp ngã ba thì chọn một nhánh.
+2. Ô bạn dừng lại quyết định chuyện gì xảy ra: thử thách, bẫy, kỵ sĩ đen, hiểm cảnh, chỗ nghỉ, ô thưởng.
+3. Gặp câu hỏi thì gõ một đáp án. Càng hiếm càng tiến xa và giảm Bóng Tối; trượt thì lùi và Bóng Tối thêm một ô.
+4. Lưới Bóng Tối đầy 10 ô, hoặc cả nhóm ngã, hoặc hết giờ thì thua.
+5. Người giữ nhẫn tới Núi Lửa, trả lời câu cuối và bấm nút hô là cả nhóm thắng.
+
+Luật đầy đủ: [RULES.md](RULES.md).
+
+## 20 thử thách giấy
+
+Mỗi thử thách trả về một hạng độ hiếm, tính như một câu trả lời. Chơi trong ô Thử thách trên bàn cờ, hoặc mở thẳng từ mục **Thử thách giấy** ở menu.
+
+| Loại | Thử thách |
+|---|---|
+| Hành động (9) | Xà Đèn Rừng Gai · Tuyết Lở Đỉnh Gió · Cung Thủ Hẻm Đá · Đại Bàng Qua Núi Lửa · Phòng Thủ Tường Thành · Phá Gạch · Nhịp Búa Rèn Giấy · Đập Yêu Tinh Hang Đá · Vượt Thác Sông Dữ |
+| Giải đố (4) | Thợ Đá Hầm Sâu · Cửa Đá Cổ Ngữ · Gộp Số 2048 · Lật Thẻ Tìm Cặp |
+| Logic (3) | Bàn Cờ Hội Đồng · Mật Mã Sáp Đỏ · Dò Mìn Hầm Mỏ |
+| Chữ (3) | Ô Chữ 5 Ký Tự · Ô Chữ Việt Nam · Đố Vui Đoán Chữ |
+| Đấu trí (1) | Ván Cược Gánh Hàng Bà Sáu |
+
+## Chơi online
+
+1. Ở menu chọn **Chơi online**, chủ phòng bấm tạo phòng, nhận mã 5 ký tự.
+2. Gửi mã cho bạn, hoặc gửi link mời dạng `?join=MÃ`.
+3. Mỗi khách vào sảnh và bấm **Sẵn sàng**.
+4. Chủ phòng bấm **Bắt đầu** khi mọi khách đã sẵn sàng.
+
+Tối đa 4 người, cần internet (PeerJS, kết nối trực tiếp giữa các máy). Muốn thử một mình: mở hai tab cùng trình duyệt với `?net=local`, tab một tạo phòng, tab hai dán mã.
+
+## Chạy trên máy
+
+Game là web tĩnh, không có bước build. Trong thư mục gốc của repo:
 
 ```
-python3 -m http.server 8000
+python -m http.server 8000
 ```
-Mở http://localhost:8000 . Không cần internet để chơi một máy: three.js, papercraft, font và mọi hình giấy đều nằm sẵn trong repo.
 
-- Mở trang không tham số là vào menu chính. Thêm `?menu` để ép hiện menu; các tham số `auto, seed, noautostart, net, join, lang, lowfx, speed, diff, timer, fog, players, cine, rmin, rmax` vào thẳng màn Ván mới.
-- `?lowfx` (hoặc nút ◎ góc phải): tắt hiệu ứng hậu kỳ (DOF, AO), dùng cho máy yếu; điện thoại tự bật nhẹ.
-- `?lang=en` để chơi tiếng Anh; `?seed=SỐ` để chơi lại đúng bản đồ, vùng, quái; hạt giống và số vùng (5–12) cũng chọn được ở màn Ván mới.
-- Chuột cuộn: zoom bàn cờ. Phím Space: tung xúc xắc. Điện thoại và máy tính bảng có giao diện riêng (tự nhận thiết bị, hướng màn hình, chạm hay chuột).
-- Chơi 1 đến 4 người trên cùng một máy, hoặc **online nhiều máy**: chọn **Chơi online** ở menu chính. Chủ phòng tạo phòng rồi gửi mã 5 ký tự hoặc link; khách nhập mã, vào sảnh, bấm **Sẵn sàng**; chủ phòng bấm **Bắt đầu** khi mọi khách đã sẵn sàng. Khách mất kết nối thì tự thử lại và được giữ ghế 40 giây. Chủ phòng tải lại trang thì mở lại được phòng trong khoảng 3 phút (khách chờ và nối lại). Cần internet (PeerJS, kết nối trực tiếp giữa các máy). Chủ phòng làm trọng tài đáp án ngoài bảng và kiểm kết quả thử thách giấy của khách. Trong phòng có **Trò chuyện** và **voice** (voice cần HTTPS hoặc localhost và quyền micro).
-- Ván một máy được lưu mỗi lượt; mở lại trang rồi chọn **Tiếp tục** ở menu chính.
-- Không có server? `dist/paper-ring.html` là bản 1 file (`node tools/build_single.mjs`, cần esbuild), mở thẳng bằng trình duyệt.
-- Kiểm thử không cần trình duyệt: `node tools/test_board.mjs`, `node tools/test_rules.mjs 40`, `node tools/test_lobby.mjs`, `node tools/test_minigame_guard.mjs`.
+Rồi mở http://localhost:8000/. Mọi thư viện đều nằm sẵn trong repo, chơi một máy không cần internet.
 
-## Ngôn ngữ và bộ câu hỏi
-- **Tiếng Việt**: 68 chủ đề gen Y/Z (`bank_vi_genz.js`) + 144 chủ đề từ dữ liệu Gemini tổng hợp (bản 5.0.0, `bank_vi_gemini.js`, còn thêm 1.080 đáp án vào câu có sẵn) + 5 chủ đề lấy ý từ kênh YouTube Cương Quàng (`bank_vi_youtube.js`, còn thêm 6 đáp án vào câu nước giải khát) + 34 chủ đề Việt Nam truyền thống (`bank_vi.js`). Tổng 251 chủ đề, 10.229 đáp án (đo bằng node, cách đo ở DATA-VI.md). Tự soạn, độ hiếm là ước lượng. Không còn câu hỏi về Trung Địa.
-- **English**: Krillion Daily Dive Dataset (CC BY 4.0, `src/data/bank_en_krillion.js`, 944 câu) làm nguồn tiếng Anh mặc định.
-- Game ghi lại câu trả lời để tính lại độ hiếm: nút "Tải số liệu câu trả lời", rồi `node tools/recalibrate.mjs`.
-- Nhập thêm bộ câu hỏi JSON ở màn hình bắt đầu (định dạng của dataset Krillion, hoặc `{prompt, tiers}` của bản v2).
-- Chấm đáp án **hoàn toàn offline, không gọi AI qua API**, theo thứ tự:
-  1. Quy tắc trong `src/quiz.js`: có dấu, không dấu, bỏ từ chung ở đầu ("sông", "bún"…), gõ Telex/VNI khi quên bật bộ gõ ("Haf Nooij"), lỗi chính tả vùng miền (s/x, tr/ch, d/gi/r, l/n, n/ng, c/t, i/y), phần cuối hoặc đầu của đúng một tên ("Hưng Đạo"), lỗi gõ nhỏ.
-  2. Đáp án nhóm đã duyệt ở ván trước (lưu trong trình duyệt).
-  3. Model nhỏ tự train (`src/judge.js`, 75 KB, cây tăng cường trên đặc trưng chuỗi): nhận các biến thể gõ sai mà quy tắc bỏ sót.
-  4. Không chắc thì hỏi "Ý bạn là …?" với 1 đến 2 đáp án gần nhất, hoặc cả nhóm bỏ phiếu (chơi một mình thì tự xác nhận, tối đa hạng Hiếm).
-  Model chỉ biết một câu trả lời có phải cách viết khác của đáp án trong bảng hay không. Nó không biết một đáp án nằm ngoài mọi bảng là đúng hay sai: việc đó vẫn do nhóm quyết. Số đo và cách train lại: CLAUDE.md.
+Thêm tham số vào URL (ví dụ `?lang=en&seed=7&lowfx`):
 
-## Cấu trúc
+| Tham số | Việc làm |
+|---|---|
+| `lang=vi` hoặc `en` | Ngôn ngữ |
+| `seed=SỐ` | Chơi lại đúng bản đồ, vùng, quái |
+| `lowfx` / `fullfx` | Tắt hoặc ép bật hiệu ứng hậu kỳ (máy yếu nên dùng `lowfx`) |
+| `speed=5` | Rút ngắn thời gian chờ (5 là nhanh gấp 5) |
+| `diff=1` đến `3` | Độ khó: Dễ, Thường, Khó |
+| `timer=PHÚT` | Giờ cả ván (0 là không giới hạn) |
+| `players=N` | Số người chơi |
+| `net=local` | Online giữa hai tab cùng máy |
+| `join=MÃ` | Vào thẳng phòng theo mã |
+| `auto` | Bot tự chơi để kiểm thử |
+| `menu` | Ép hiện menu chính |
+
+## Cho người làm tiếp
+
+```
+node tools/check_syntax.mjs
+node tools/test_rules.mjs
+node tools/test_board.mjs
+node tools/test_minigame_guard.mjs
+node tools/test_lobby.mjs
+```
+
+Dùng `check_syntax.mjs` thay cho `node --check` trên file `.js`.
+
 ```
 index.html, styles.css
-src/main.js       luồng lượt chơi, sự kiện ô, bảng câu hỏi, giao diện, online (host quyết định)
-src/world.js      cảnh 3D: bàn cờ theo vùng, sương mù, quân giấy, sân khấu quái, camera, dọn vùng
-src/vfx.js        PaperVfx: hiệu ứng 3D thủ công giấy (burst hoa giấy, ấn rune SDF, vòng xoáy boss, vòm ăn mừng)
-src/minigames/    20 thử thách giấy (chơi trong ô Thử thách trên bàn cờ, hoặc mở từ mục Thử thách ở menu chính)
-src/board.js      bàn cờ cây quyết định theo hạt giống (12 vùng mẫu)
-src/rules.js      luật bàn cờ (nhẫn, kỵ sĩ, ngã, Cổng Hi Sinh, trao nhẫn)
-src/story.js      mẫu vùng, 16 thẻ nguy hiểm, lời dẫn
-src/biomes.js     12 vùng đất: mặt đất, đồ trang trí
-src/bestiary.js   kho quái theo vùng, 16 hiệu ứng quái, chọn vùng/quái/boss
-src/races.js      8 tộc + kỹ năng bị động
-src/heroes.js, monsters.js, monsters2.js, monsters3.js, bosses.js, rise.js, pieces.js   hình giấy vẽ bằng code
-src/cinematic.js  6 đoạn phim giấy ngắn
-src/music.js      nhạc nền + âm báo WebAudio
-src/menu.js       menu chính (Tiếp tục, Ván mới, Chơi online, Thử thách, Cài đặt, Hướng dẫn, Thống kê)
-src/lobby.js      sảnh online: mã phòng, Sẵn sàng, Bắt đầu, Đuổi, màn khôi phục phòng, chip mất kết nối
-src/netsession.js bảng ghế phía chủ phòng: token, giữ ghế, kiểm tin của khách, snapshot khôi phục
-src/device.js     nhận diện điện thoại, máy tính bảng, máy tính; hướng màn hình; chạm hay chuột; bàn phím mềm
-src/net.js        online: phòng PeerJS/BroadcastChannel, khách tự kết nối lại, chủ phòng chiếm lại phòng cũ
-src/chat.js, src/voice.js   Trò chuyện và voice trong phòng
-src/autoplay.js   bot tự chơi để kiểm thử (?auto)
-src/quiz.js       chấm đáp án bằng quy tắc (bỏ dấu, Telex/VNI, vùng miền, lỗi gõ)
-src/judge.js      model nhỏ chấm lại khi quy tắc không khớp (offline)
-tools/            kiểm thử (bàn cờ, luật, sảnh, kiểm kết quả thử thách giấy), trang thử minigame-test.html và lobby-test.html,
-                  chụp ảnh, gói 1 file HTML, train model, dựng và vá bank (apply_vn_patches.mjs)
-src/data/         ngân hàng câu hỏi    vendor/  three.js r187, papercraft, PeerJS (MIT)
+src/             luật, bàn cờ, cảnh 3D, quái, menu, online
+  minigames/     20 thử thách giấy
+  data/          bộ câu hỏi và model chấm đáp án
+tools/           kiểm thử, dựng bank, train model chấm, chụp ảnh
+data-src/        dữ liệu nguồn của bộ câu hỏi tiếng Việt
+vendor/          three.js, papercraft, PeerJS
+licenses/        giấy phép của thư viện và mã tham khảo
+docs/            biên bản các đợt làm việc
 ```
-Xem RULES.md (luật), CREDITS.md (nguồn và giấy phép), CLAUDE.md (ghi chú để Claude Code làm tiếp), TODO.md (phần chưa làm được), DATA-VI.md (nguồn và độ hiếm câu tiếng Việt).
+
+Tài liệu: [RULES.md](RULES.md) (luật) · [CREDITS.md](CREDITS.md) (nguồn, giấy phép) · [DATA-VI.md](DATA-VI.md) (câu hỏi tiếng Việt) · [TODO.md](TODO.md) (việc còn lại) · [CLAUDE.md](CLAUDE.md) (ghi chú kiến trúc).
+
+## Trạng thái
+
+Đã kiểm trên giả lập điện thoại và trên hai tab `?net=local`. Chưa kiểm PeerJS giữa hai máy khác mạng, iOS Safari và Android thật. Cân bằng độ khó và độ hiếm của câu hỏi mới là ước lượng, chưa có số liệu người chơi thật. Chi tiết: [TODO.md](TODO.md).
+
+## Ghi công
+
+Bộ câu hỏi tiếng Anh là Krillion Daily Dive Dataset của StruggleYang (CC BY 4.0). Game dùng three.js, papercraft và PeerJS (đều MIT); 13 thử thách giấy phỏng theo cơ chế của các repo MIT khác. Mọi hình giấy tự vẽ bằng code, game không dùng ảnh, nhạc hay lời thoại từ phim hoặc sách. Danh sách đầy đủ ở [CREDITS.md](CREDITS.md). Giấy phép của game: chưa chọn.
+
+## English
+
+**Chronicles of the Paper Ring** is a 3D paper board game for 1 to 4 players. Name answers to "name a ..." questions: the rarer the answer, the further you move. The Shadow meter fills over time, the whole team wins or loses together, and random paper minigames pop up along the way.
+
+- Play: https://wuannhoangg.github.io/lotr-jumanji/ (browser, no install, works on phones)
+- Features: seeded branching boards (5 to 12 of 12 regions), 8 races, 20 paper minigames, 50 monsters and 10 bosses, online rooms for up to 4, Vietnamese and English question banks
+- Run locally: `python -m http.server 8000`, then open http://localhost:8000/ (add `?lang=en`)
+- Credits and licenses: [CREDITS.md](CREDITS.md). The game itself has no license file yet.
