@@ -4,18 +4,17 @@
 // (Telex/VNI typing, missing accents, regional spelling, typos, part of a name, aliases).
 // Negatives are other names in the same prompt and answers taken from other prompts (valid elsewhere, not here).
 // Prompts are split 80/20 by a hash of the question, so the test set uses prompts the model never saw.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as Q from '../../src/quiz.js'; import { features } from '../../src/judge.js';
 import { rng, typeOut, strip, typo, soundSlip } from './variants.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..'), out = path.join(here, 'out');
 fs.mkdirSync(out, { recursive: true });
-const imp = async (f) => (await import(path.join(root, 'src/data', f))).default;
+const imp = async (f) => (await import(pathToFileURL(path.join(root, 'src/data', f)).href)).default;
 const vi = Q.parseBank(await imp('bank_vi.js'), { source: 'vi' }), genz = Q.parseBank(await imp('bank_vi_genz.js'), { source: 'genz' });
 const [yt] = Q.applyExtensions([...vi, ...genz], Q.parseBank(await imp('bank_vi_youtube.js'), { source: 'youtube' }));
 const [gem] = Q.applyExtensions([...vi, ...genz, ...yt], Q.parseBank(await imp('bank_vi_gemini.js'), { source: 'gemini' }));
-const lotr = [...Q.parseBank(await imp('bank_lotr.js'), { source: 'lotr', lang: 'vi', bilingual: true }), ...Q.parseBank(await imp('bank_lotr.js'), { source: 'lotr', lang: 'en', bilingual: true })];
 const en = Q.fromKrillionRows(await imp('bank_en_krillion.js')); // CC BY 4.0 English set (not the solver data, whose license is pending)
-const VI = [...vi, ...genz, ...yt, ...gem, ...lotr], ALL = [...VI, ...en];
+const VI = [...vi, ...genz, ...yt, ...gem], ALL = [...VI, ...en];
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const isTest = (p) => hash(p.q) % 5 === 0;
 const r = rng(20261217);

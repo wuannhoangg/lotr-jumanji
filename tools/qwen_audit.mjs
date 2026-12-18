@@ -1,8 +1,10 @@
 // Kiểm tra đáp án tiếng Việt bằng model chạy máy (basalt + qwen4), miễn phí token.
-// Chạy: node tools/qwen_audit.mjs [--out E:/paperring/out/audit_vi.jsonl] [--limit N] [--batch 20] [--url http://127.0.0.1:8081]
+// Chạy: node tools/qwen_audit.mjs [--out <tệp .jsonl>] [--limit N] [--batch 20] [--url http://127.0.0.1:8081]
+// Thư mục làm việc: biến môi trường PAPERRING_WORK (mặc định <thư mục tạm của hệ điều hành>/paperring); mặc định --out = <làm việc>/out/audit_vi.jsonl.
 // Kết quả là DANH SÁCH NGHI VẤN để người đọc lại, KHÔNG tự xoá gì. Chạy lại sẽ bỏ qua câu đã xong.
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import * as Q from '../src/quiz.js';
 import genz from '../src/data/bank_vi_genz.js';
 import vi from '../src/data/bank_vi.js';
@@ -10,7 +12,8 @@ import gem from '../src/data/bank_vi_gemini.js';
 import yt from '../src/data/bank_vi_youtube.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = arg('out', 'E:/paperring/out/audit_vi.jsonl');
+const WORK = process.env.PAPERRING_WORK || path.join(os.tmpdir(), 'paperring');
+const OUT = arg('out', path.join(WORK, 'out', 'audit_vi.jsonl'));
 const URL = arg('url', 'http://127.0.0.1:8081') + '/v1/chat/completions';
 const BATCH = +arg('batch', 20);
 const LIMIT = +arg('limit', 1e9);

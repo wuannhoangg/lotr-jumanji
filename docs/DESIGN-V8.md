@@ -5,8 +5,8 @@
 ## Quy tắc làm việc chung cho mọi agent
 - **Chỉ sửa file thuộc phần của mình** (bảng "Ai sở hữu file nào" dưới đây). Cần đổi file người khác thì ghi vào `docs/INTEGRATION-<tên>.md` đúng đoạn cần chèn, KHÔNG tự sửa.
 - Sau khi xong: `node --check <file>` mọi file `.js` đã sửa; viết `docs/INTEGRATION-<tên>.md` (những gì đã làm, API, cách gọi, việc còn thiếu). Báo cáo cuối cùng ngắn (dưới 25 dòng), nói thẳng cái gì đã chạy thử, cái gì chưa.
-- Không ghi file lớn lên ổ C: ngoài dự án. File tạm, ảnh chụp, bản tải về: `E:\paperring\tmp\<tên>\`. SSD C: gần đầy.
-- Trình duyệt: Playwright MCP chỉ có MỘT trình duyệt dùng chung. Trước khi dùng phải giành khoá: `mkdir E:\paperring\locks\pw` (lệnh thất bại nghĩa là người khác đang dùng: `Start-Sleep 20` rồi thử lại). Dùng xong phải `Remove-Item E:\paperring\locks\pw`. Playwright chỉ ghi ảnh vào thư mục dự án (`.playwright-mcp\`), xong thì chuyển sang `E:\paperring\shots\<tên>\`. Đừng để khoá quá 10 phút.
+- Không ghi file lớn lên ổ C: ngoài dự án. File tạm, ảnh chụp, bản tải về: `<thư mục làm việc>\tmp\<tên>\`. SSD C: gần đầy.
+- Trình duyệt: Playwright MCP chỉ có MỘT trình duyệt dùng chung. Trước khi dùng phải giành khoá: `mkdir <thư mục làm việc>\locks\pw` (lệnh thất bại nghĩa là người khác đang dùng: `Start-Sleep 20` rồi thử lại). Dùng xong phải `Remove-Item <thư mục làm việc>\locks\pw`. Playwright chỉ ghi ảnh vào thư mục dự án (`.playwright-mcp\`), xong thì chuyển sang `<thư mục làm việc>\shots\<tên>\`. Đừng để khoá quá 10 phút.
 - Cảnh báo "fromDrawing ... cut" trong console của papercraft là bình thường.
 - Ghi công: thêm dòng vào `CREDITS.md` nếu dùng tài nguyên ngoài (chỉ agent `assets3d` sửa file này).
 
@@ -98,7 +98,7 @@ placeRider, removeRider, riderTarget, addShadow, rollD8, rnd, GOOD, OUTCOME, SHA
 - Lúc chọn nhánh (`needChoice`) hiện thẻ lựa chọn: tên nhánh, gợi ý (ví dụ "Có lợi, đường dài", "Rất nguy hiểm, ngắn"), có nút xem. Bot tự chơi chọn ngẫu nhiên trong các nút.
 
 ## 4. Nhân vật và quái bằng mô hình 3D (agent `assets3d` và `papermonsters`)
-Nguồn mô hình: `E:\paperring\ref\lotr-monopoly\public\models\*.glb` (repo của chủ dự án, `wuannhoangg/lotr-monopoly`; kiểm tra LICENSE/CREDITS.md của repo đó và ghi vào `CREDITS.md`). Tham khảo thêm `E:\paperring\ref\lotr-monopoly\src\world` để biết cách họ nạp, tỉ lệ và hoạt ảnh.
+Nguồn mô hình: `<thư mục làm việc>\ref\lotr-monopoly\public\models\*.glb` (repo của chủ dự án, `wuannhoangg/lotr-monopoly`; kiểm tra LICENSE/CREDITS.md của repo đó và ghi vào `CREDITS.md`). Tham khảo thêm `<thư mục làm việc>\ref\lotr-monopoly\src\world` để biết cách họ nạp, tỉ lệ và hoạt ảnh.
 
 ### `src/models.js` (agent `assets3d`)
 ```js
@@ -110,7 +110,7 @@ export const CREATURE_KEYS
 Phải **trông như giấy**: đổi vật liệu sang `MeshToonMaterial` hoặc tương đương, ít màu phẳng, thêm viền tối mỏng (vỏ lật mặt), thêm kết cấu giấy từ `world.paper` hoặc nhiễu nhẹ. Cho phép tự lấy tông màu từ mô hình. Không nạp cả file gốc hơn 1 MB nếu giảm được (mô hình `hero_wizard` 1,1 MB, `monster_balrog` 1,0 MB: thử dùng nguyên, nếu quá nặng thì giữ nguyên nhưng ghi chú). Cần: bản `GLTFLoader` cùng phiên bản với `vendor/three` (kiểm `REVISION`), đặt ở `vendor/three/addons/` và thêm `"three/addons/": "./vendor/three/addons/"` vào importmap `index.html`; `tools/build_single.mjs` phải gói `.glb` dạng base64 (không để đường dẫn tương đối hỏng khi mở từ đĩa) và alias `three/addons/`. Dung lượng bản 1 file in vào `docs/INTEGRATION-assets3d.md`.
 
 ### `src/monsters.js` (agent `papermonsters`)
-Quái bằng giấy dựng từ code, theo cách `src/pieces.js` làm (đọc `World._creature` trong `src/world.js` để khớp: quái được dựng bằng `hinge`, bật lên khi vào sân khấu). Tham khảo hình 2D: `C:\Users\admin\HCMUT\GameDev\ART_REQUESTS\inbox\F_monsters\*reference_sheet*.png` (tờ tham khảo nhiều quái) và `C:\Users\admin\HCMUT\GameDev\code\assets\sprites\monsters\M-0xx_*.png`. Đây là game của chính chủ dự án nên được tham khảo hình dáng, nhưng **không chép ảnh vào dự án**: dựng lại bằng đường nét và màu bằng code. Mục tiêu: **12 quái mới, đa dạng, ngoài Tolkien** (ví dụ: nấm độc, nhện hang, người tuyết, sói quỷ, bộ xương, bùn sống, rương nhái, dơi, rồng đất, thủy quái, hồn ma, người cây...). Tên khoá gợi ý (đặt đúng key này để main gắn được): `yeti`, `skeleton`, `mudgolem`, `mimic`, `batswarm`, `shroom`, `cavespider`, `waterbeast`, `ghost`, `treant`, `wargrider`, `drake`.
+Quái bằng giấy dựng từ code, theo cách `src/pieces.js` làm (đọc `World._creature` trong `src/world.js` để khớp: quái được dựng bằng `hinge`, bật lên khi vào sân khấu). Tham khảo hình 2D: `<dự án Unity cũ>\ART_REQUESTS\inbox\F_monsters\*reference_sheet*.png` (tờ tham khảo nhiều quái) và `<dự án Unity cũ>\code\assets\sprites\monsters\M-0xx_*.png`. Đây là game của chính chủ dự án nên được tham khảo hình dáng, nhưng **không chép ảnh vào dự án**: dựng lại bằng đường nét và màu bằng code. Mục tiêu: **12 quái mới, đa dạng, ngoài Tolkien** (ví dụ: nấm độc, nhện hang, người tuyết, sói quỷ, bộ xương, bùn sống, rương nhái, dơi, rồng đất, thủy quái, hồn ma, người cây...). Tên khoá gợi ý (đặt đúng key này để main gắn được): `yeti`, `skeleton`, `mudgolem`, `mimic`, `batswarm`, `shroom`, `cavespider`, `waterbeast`, `ghost`, `treant`, `wargrider`, `drake`.
 ```js
 export const MONSTER_KEYS = [...];
 export const MONSTER_INFO = { key: { vi:'Tên', en:'Name', blurb_vi:'1 câu', blurb_en:'1 sentence' } };

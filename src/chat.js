@@ -27,6 +27,16 @@ const CSS = `
 .chat-form{display:flex;gap:6px;margin-top:6px}
 .chat-form input{flex:1;min-width:0;font:inherit;padding:6px 8px;border-radius:5px;border:1px solid rgba(58,41,28,.35);background:#fffaf0;color:#3a291c}
 .chat-foot{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-top:4px;min-height:14px}
+/* phone: the tab sits top right under the HUD buttons (it used to cover Leave room and Roll); the box opens downwards; touch targets >= 44 px */
+html[data-device="phone"] .chat-root{top:calc(var(--sat,0px) + 64px);bottom:auto;right:calc(8px + var(--sar,0px));flex-direction:column-reverse;align-items:flex-end}
+html[data-device="phone"][data-orient="landscape"] .chat-root{top:calc(var(--sat,0px) + 58px)}
+html[data-device="phone"] body:has(.lobbyRoot:not([hidden]) .lby:not([data-role="restore"])) .chat-root{top:calc(var(--sat,0px) + 8px)}
+html[data-device="phone"] .chat-tab{width:64px;min-height:44px;padding:8px 6px}
+html[data-device="phone"] .chat-box{width:min(320px,calc(100vw - 16px - var(--sal,0px) - var(--sar,0px)))}
+html[data-device="phone"] .chat-log{height:min(200px,28vh)}
+html[data-device="phone"] .chat-head button,html[data-device="phone"] .chat-form button{min-height:44px;min-width:44px}
+html[data-device="phone"] .chat-form input{min-height:44px;font-size:16px}
+html[data-device="phone"][data-orient="landscape"] .chat-log{height:64px}
 `;
 
 function injectCss() {

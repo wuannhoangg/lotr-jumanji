@@ -1,6 +1,6 @@
 # Tích hợp vùng đất (agent `biomes`)
 
-File: `src/biomes.js` (mới), trang thử `test/biomes.html`. Ảnh chụp: `E:\paperring\shots\biomes\` (từng vùng `<khoá>.png` và `sheet.png` ghép 12 vùng).
+File: `src/biomes.js` (mới), trang thử `test/biomes.html`. Ảnh chụp: `<thư mục làm việc>\shots\biomes\` (từng vùng `<khoá>.png` và `sheet.png` ghép 12 vùng).
 Chưa sửa `src/world.js`, `src/main.js`, `src/story.js`.
 
 ## API (đã kiểm bằng trang thử, không lỗi trang)

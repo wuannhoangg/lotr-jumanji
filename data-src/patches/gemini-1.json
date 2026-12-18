@@ -1,0 +1,557 @@
+{
+ "vn_food_032": {
+  "qualifiers": "Món ăn sáng, món chính và đồ ăn vặt nổi tiếng của Hà Nội",
+  "note": "gợi ý cứng \"Tính các...\""
+ },
+ "vn_food_035": {
+  "qualifiers": "Các món tráng miệng khác, không tính chè",
+  "remove": [
+   "Kem dừa Côn Đảo / Thái"
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Kem dừa (Kem dừa Côn Đảo)"
+   }
+  ],
+  "move": [
+   {
+    "pick": "Bánh thuẫn nướng than",
+    "to": "Deep Cut"
+   }
+  ],
+  "note": "gợi ý cứng; alias \"Thái\" mơ hồ (Kem dừa Côn Đảo / Thái); Bánh thuẫn nướng than lệch bậc"
+ },
+ "vn_food_025": {
+  "move": [
+   {
+    "pick": "Trà Ô Long (Bảo Lộc / Mộc Châu)",
+    "to": "Too Clever"
+   }
+  ],
+  "note": "Trà Ô Long là tên loại trà chung, hạ P xuống T"
+ },
+ "vn_food_026": {
+  "qualifiers": "Món chính, món nướng, món nước làm từ thịt bò",
+  "remove": [
+   "Bò bít tết (kiểu Việt)"
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Bò bít tết"
+   }
+  ],
+  "note": "alias \"kiểu Việt\" quá chung"
+ },
+ "vn_food_027": {
+  "remove": [
+   "Cháo vịt (Gỏi vịt)"
+  ],
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Cháo vịt"
+   }
+  ],
+  "note": "alias \"Gỏi vịt\" trỏ nhầm sang món khác"
+ },
+ "vn_food_030": {
+  "qualifiers": "Món dân dã và đặc sản nổi tiếng của miền Tây",
+  "note": "gợi ý dài, dựa vào địa giới cũ"
+ },
+ "vn_genz_028": {
+  "remove": [
+   "Interlude",
+   "Pre-chorus / Bridge",
+   "Rock Việt"
+  ],
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Pop"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Rock (Rock Việt)"
+   }
+  ],
+  "move": [
+   {
+    "pick": "Jazz",
+    "to": "Rare"
+   },
+   {
+    "pick": "Funk",
+    "to": "Rare"
+   }
+  ],
+  "note": "Interlude, Pre-chorus/Bridge là thuật ngữ bài hát không phải dòng nhạc; thiếu Pop, Rock; Jazz/Funk lệch bậc"
+ },
+ "vn_food_019": {
+  "remove": [
+   "Gỏi mực thái lan / Gỏi mực"
+  ],
+  "add": [
+   {
+    "tier": "Rare",
+    "pick": "Gỏi mực"
+   }
+  ],
+  "note": "cụm \"mực thái lan\" khó hiểu"
+ },
+ "vn_food_020": {
+  "remove": [
+   "Cháo ếch Singapore (phổ biến tại VN)",
+   "Cháo bánh canh (Huế)",
+   "Cháo bầu (Huế)"
+  ],
+  "add": [
+   {
+    "tier": "Too Clever",
+    "pick": "Cháo ếch Singapore"
+   },
+   {
+    "tier": "Rare",
+    "pick": "Cháo bánh canh Huế"
+   },
+   {
+    "tier": "Deep Cut",
+    "pick": "Cháo bầu Huế"
+   }
+  ],
+  "note": "alias \"phổ biến tại VN\" là chữ lọt từ ghi chú; alias \"Huế\" mơ hồ"
+ },
+ "vn_food_022": {
+  "prompt": "Kể tên một loại rau hoặc củ quen thuộc trong bữa ăn hằng ngày của người Việt",
+  "qualifiers": "Rau ăn lá, củ, quả nấu canh, xào, luộc; không tính rau thơm gia vị (hành, ngò, tía tô...)",
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Cà rốt"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Khoai tây"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Cà chua"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Dưa leo"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Cà tím"
+   }
+  ],
+  "note": "đáp án gồm nhiều củ và quả nên câu \"rau xanh\" lệch; thiếu cà rốt, khoai tây, cà chua"
+ },
+ "vn_geo_023": {
+  "qualifiers": "Di tích lịch sử, kiến trúc và danh lam thắng cảnh nổi tiếng được xếp hạng đặc biệt",
+  "note": "cụm \"cấp Quốc gia đặc biệt\" khó hiểu"
+ },
+ "vn_food_017": {
+  "qualifiers": "Món cơm có tên gọi riêng, đặc sản vùng miền hoặc quen thuộc ở quán Việt",
+  "note": "Cơm chiên dương châu gốc Hoa, gợi ý cũ nói \"ẩm thực Việt Nam\" không khớp"
+ },
+ "vn_geo_016": {
+  "remove": [
+   "Thủ Dầu Một"
+  ],
+  "note": "từ 1/7/2025 Bình Dương sáp nhập TP.HCM, Thủ Dầu Một không còn là thành phố"
+ },
+ "vn_genz_025": {
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Nơi Này Có Anh"
+   },
+   {
+    "tier": "Plankton",
+    "pick": "Lạc Trôi"
+   },
+   {
+    "tier": "Plankton",
+    "pick": "Hãy Trao Cho Anh"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Em Của Ngày Hôm Qua"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Chúng Ta Của Hiện Tại"
+   }
+  ],
+  "note": "thiếu các hit lớn của Sơn Tùng M-TP"
+ },
+ "vn_food_013": {
+  "add": [
+   {
+    "tier": "Too Clever",
+    "pick": "Lẩu gà"
+   }
+  ],
+  "move": [
+   {
+    "pick": "Lẩu riêu cua bắp bò",
+    "to": "Too Clever"
+   }
+  ],
+  "note": "thiếu Lẩu gà (Lẩu bò đã khớp qua alias); Lẩu riêu cua bắp bò quá cụ thể cho P"
+ },
+ "vn_life_019": {
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Ô ăn quan"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Poker"
+   }
+  ],
+  "note": "thiếu Ô ăn quan, Poker"
+ },
+ "vn_life_016": {
+  "prompt": "Kể tên một âm thanh hoặc tiếng rao quen thuộc trên đường phố Việt Nam",
+  "qualifiers": "Âm thanh quen thuộc hằng ngày ở khu dân cư và đường phố",
+  "note": "câu cũ nói \"nhạc chuông\" nhưng đáp án không có"
+ },
+ "vn_genz_022": {
+  "remove": [
+   "Hugo (chơi qua điện thoại bàn trên TV)"
+  ],
+  "add": [
+   {
+    "tier": "Deep Cut",
+    "pick": "Hugo"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "PUBG Mobile"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Genshin Impact"
+   }
+  ],
+  "note": "tên Hugo quá dài, alias là mô tả; thiếu game mobile lớn. Giữ Pikachu (game nối hình Pikachu quen thuộc ở VN)"
+ },
+ "vn_cul_011": {
+  "remove": [
+   "Bánh quy bơ (Danisa)"
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Bánh quy bơ"
+   }
+  ],
+  "note": "bỏ tên thương hiệu; alias \"Bánh quy\" quá chung"
+ },
+ "vn_life_012": {
+  "move": [
+   {
+    "pick": "Phát tài phát lộc",
+    "to": "Plankton"
+   },
+   {
+    "pick": "Tống cựu nghênh tân",
+    "to": "Rare"
+   }
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Vạn sự hanh thông"
+   }
+  ],
+  "note": "câu chúc thông dụng bị xếp quá hiếm; thiếu Vạn sự hanh thông"
+ },
+ "vn_his_012": {
+  "remove": [
+   "Thành cổ Hà Nội (Cửa Bắc)"
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Thành cổ Hà Nội (Cửa Bắc)"
+   }
+  ],
+  "note": "xoá alias \"Hà Nội\" mơ hồ (đáp án giữ nguyên)"
+ },
+ "vn_his_014": {
+  "move": [
+   {
+    "pick": "Bản yêu sách của nhân dân An Nam (1919)",
+    "to": "Deep Cut"
+   }
+  ],
+  "note": "có trong sách giáo khoa lịch sử, K quá hiếm"
+ },
+ "vn_food_012": {
+  "remove": [
+   "Canh chuối đậu"
+  ],
+  "add": [
+   {
+    "tier": "Deep Cut",
+    "pick": "Canh chuối đậu"
+   }
+  ],
+  "note": "xoá alias sai \"ốc nấu chuối đậu\" (món khác)"
+ },
+ "vn_lang_010": {
+  "prompt": "Kể tên một cái tên một chữ rất phổ biến của người Việt Nam",
+  "qualifiers": "Tên gọi một chữ, không tính họ và tên đệm",
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Duy"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Khoa"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Tú"
+   }
+  ],
+  "note": "câu \"tên đệm hoặc Hán-Việt\" không khớp đáp án; thiếu Duy, Khoa, Tú"
+ },
+ "vn_food_011": {
+  "qualifiers": "Món ăn, đồ khô, bánh kẹo và sản vật gắn với một địa phương",
+  "add": [
+   {
+    "tier": "Too Clever",
+    "pick": "Cà phê Buôn Ma Thuột"
+   }
+  ],
+  "move": [
+   {
+    "pick": "Nước mắm Phú Quốc",
+    "to": "Too Clever"
+   }
+  ],
+  "note": "gợi ý chỉ nói món ăn nhưng đáp án có trà, rượu, yến; thiếu cà phê"
+ },
+ "vn_geo_011": {
+  "remove": [
+   "Bãi Sao (Phú Quốc)"
+  ],
+  "add": [
+   {
+    "tier": "Schooler",
+    "pick": "Bãi Sao"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Biển Non Nước"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Biển Cửa Đại"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Bãi Sau Vũng Tàu"
+   },
+   {
+    "tier": "Rare",
+    "pick": "Bãi Trường Phú Quốc"
+   },
+   {
+    "tier": "Rare",
+    "pick": "Bãi Dài Phú Quốc"
+   }
+  ],
+  "note": "alias \"Phú Quốc\" biến tên đảo thành đáp án đúng; thiếu các bãi biển nổi tiếng"
+ },
+ "vn_life_015": {
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Giáng sinh (Noel)"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Valentine"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Halloween"
+   }
+  ],
+  "move": [
+   {
+    "pick": "Tết Đông Chí",
+    "to": "Rare"
+   }
+  ],
+  "note": "thiếu ngày lễ phương Tây phổ biến; Tết Đông Chí quá hiếm ở K"
+ },
+ "vn_lang_009": {
+  "move": [
+   {
+    "pick": "Thất bại là mẹ thành công",
+    "to": "Schooler"
+   },
+   {
+    "pick": "Cơm sôi nhỏ lửa một đời không khê",
+    "to": "Rare"
+   }
+  ],
+  "note": "Thất bại là mẹ thành công là câu nói hiện đại (dịch từ Hán), hạ bậc; Cơm sôi nhỏ lửa quen thuộc bị xếp K"
+ },
+ "vn_cul_010": {
+  "remove": [
+   "Khăn piêu (người Thái)",
+   "Áo cóm (người Thái)",
+   "Khố (dân tộc Tây Nguyên)"
+  ],
+  "add": [
+   {
+    "tier": "Rare",
+    "pick": "Khăn piêu"
+   },
+   {
+    "tier": "Rare",
+    "pick": "Áo cóm"
+   },
+   {
+    "tier": "Deep Cut",
+    "pick": "Khố Tây Nguyên"
+   }
+  ],
+  "note": "alias \"người Thái\", \"dân tộc Tây Nguyên\" thành đáp án đúng"
+ },
+ "vn_pop_014": {
+  "move": [
+   {
+    "pick": "Bàn tay mẹ",
+    "to": "Rare"
+   }
+  ],
+  "note": "bài quen thuộc ở trường tiểu học, K quá hiếm"
+ },
+ "vn_food_009": {
+  "remove": [
+   "Ốc luộc"
+  ],
+  "add": [
+   {
+    "tier": "Too Clever",
+    "pick": "Ốc luộc"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Bắp nướng"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Xiên que"
+   }
+  ],
+  "note": "xoá alias sai \"ốc len xào dừa\" (món khác); thiếu Bắp nướng, Xiên que"
+ },
+ "vn_nat_010": {
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Con muỗi"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Con ruồi"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Con gián"
+   }
+  ],
+  "note": "thiếu côn trùng quen thuộc nhất"
+ },
+ "vn_genz_016": {
+  "remove": [
+   "Lừa Bịp Homie"
+  ],
+  "note": "không có bài này (kết quả tìm kiếm chỉ ra đoạn lời do AI viết)"
+ },
+ "vn_life_008": {
+  "qualifiers": "Phương tiện đường bộ, đường thủy, đường sắt và hàng không phổ biến ở Việt Nam",
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Ô tô"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Máy bay"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Xe tải"
+   }
+  ],
+  "note": "thiếu ô tô, máy bay, xe tải"
+ },
+ "vn_genz_015": {
+  "move": [
+   {
+    "pick": "Wowy",
+    "to": "Too Clever"
+   }
+  ],
+  "note": "Wowy là HLV Rap Việt, quá quen cho bậc R"
+ },
+ "vn_pop_013": {
+  "add": [
+   {
+    "tier": "Plankton",
+    "pick": "Lỡ bước sang ngang"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Ngày xưa Hoàng Thị"
+   }
+  ],
+  "note": "thiếu hai bài Bolero kinh điển"
+ },
+ "vn_pop_016": {
+  "prompt": "Kể tên một MC, biên tập viên hoặc bình luận viên truyền hình nổi tiếng của Việt Nam",
+  "qualifiers": "MC, BTV, BLV trên VTV, HTV và các gameshow lớn",
+  "note": "đáp án có BLV nhưng câu chỉ nói MC hoặc biên tập viên"
+ },
+ "vn_food_007": {
+  "move": [
+   {
+    "pick": "Cà phê vợt",
+    "to": "Rare"
+   }
+  ],
+  "add": [
+   {
+    "tier": "Too Clever",
+    "pick": "Cà phê đen đá"
+   },
+   {
+    "tier": "Too Clever",
+    "pick": "Bia"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Nước cam"
+   },
+   {
+    "tier": "Schooler",
+    "pick": "Trà đào"
+   }
+  ],
+  "note": "Cà phê vợt có nhiều quán lâu đời, K quá hiếm; thiếu đồ uống phổ biến"
+ }
+}

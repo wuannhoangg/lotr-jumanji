@@ -1,7 +1,7 @@
 // Quái giấy đợt 2 (bản 8, agent creatures): 8 quái thay mô hình .glb cũ, 8 quái mới cho vùng đất mới, và wargrider2
 // (bản làm lại của wargrider). Dựng bằng papercraft như src/monsters.js: mỗi quái là [outline, paint] cho
 // world.card / world.cross, buildMonster2 bọc thành hinge (h.group, h.set(0..1, delay), h.reset, h.update(dt)).
-// Hệ toạ độ hình: đáy ở y = 0, x = 0 là tâm, đơn vị ~ ô bàn cờ / 3.4. Mặt quái nhìn về +z (camera).
+// Hệ tọa độ hình: đáy ở y = 0, x = 0 là tâm, đơn vị ~ ô bàn cờ / 3.4. Mặt quái nhìn về +z (camera).
 // Mọi nét cắt phải nối nhau (fromDrawing giữ phần lớn nhất): chi tiết rời phải chồng lên thân.
 import * as THREE from 'three';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
@@ -121,7 +121,7 @@ function dragon() {
   }));
 }
 
-// ---- 3. eagle: đại bàng xoè cánh, đầu trắng mỏ vàng, lông cánh xẻ ngón --------------------------------------
+// ---- 3. eagle: đại bàng xòe cánh, đầu trắng mỏ vàng, lông cánh xẻ ngón --------------------------------------
 function eagle() {
   const WING = '#3a2418', TIP = '#6a4a30', BODY = '#4a3020', CHEST = '#b08860', HEAD = '#f4efe0', BEAK = '#d89020', BEAK_D = '#7a4a10', TAIL = '#2a1a10', INK = '#1a1008';
   const wingPts = [[0.6, 3.4], [2.5, 3.9], [3.0, 3.4], [2.8, 2.6], [2.4, 2.0], [2.9, 1.6], [2.3, 1.1], [2.6, 0.7], [1.6, 1.4], [0.6, 2.0]];
@@ -201,7 +201,7 @@ function gollum() {
   }, 4.6, 5.4, 'gollum', null);
 }
 
-// ---- 6. hawk: diều hâu đang bay, cánh giương, đuôi xoè, mỏ móc, mắt vàng (nhìn nghiêng) ----------------------
+// ---- 6. hawk: diều hâu đang bay, cánh giương, đuôi xòe, mỏ móc, mắt vàng (nhìn nghiêng) ----------------------
 function hawk() {
   const BROWN = '#6a4026', BROWN_D = '#3a2216', HEAD = '#4a2e1c', CHEST = '#c8b088', BEAK = '#2a2424', TALON = '#c9a050', INK = '#1a1008';
   return piece((g, ink) => {
@@ -224,7 +224,7 @@ function hawk() {
   }));
 }
 
-// ---- 7. mumak: voi khổng lồ, tấm giáp đỏ trên lưng, ngà cong, tai xoè, vòi rủ (nhìn nghiêng) ------------------
+// ---- 7. mumak: voi khổng lồ, tấm giáp đỏ trên lưng, ngà cong, tai xòe, vòi rủ (nhìn nghiêng) ------------------
 function mumak() {
   const BODY = '#8a6440', BODY_D = '#6a4a2c', EAR = '#7a5a34', BLANKET = '#7a1e14', GOLD = '#e0b245', IVORY = '#f4ead2', LEG = '#6a4a2c', INK = '#2a1a0c';
   return piece((g, ink) => {
@@ -237,7 +237,7 @@ function mumak() {
     crack(g, ink, [[-0.8, 2.5], [-0.4, 2.8], [-0.7, 3.2]], 0.03, INK);            // sẹo trên hông
     g.fillStyle = ink(BODY); tube(g, [[-2.8, 3.5], [-3.4, 2.6], [-3.5, 1.9]], [0.18, 0.12, 0.1]);   // đuôi
     g.fillStyle = ink(BODY); D.ell(g, 3.1, 3.2, 1.2, 1.3);                         // đầu
-    g.fillStyle = ink(EAR); D.ell(g, 2.2, 3.0, 1.5, 1.55);                         // tai xoè
+    g.fillStyle = ink(EAR); D.ell(g, 2.2, 3.0, 1.5, 1.55);                         // tai xòe
     g.fillStyle = ink(BODY); D.ell(g, 3.1, 3.2, 1.2, 1.3);
     g.fillStyle = ink(BODY_D); tube(g, [[3.9, 2.4], [4.7, 1.3], [4.4, 0.2]], [0.5, 0.4, 0.3]);   // vòi
     g.fillStyle = ink(IVORY); spike(g, 3.9, 2.4, 4.3, 2.6, 5.4, 1.7); spike(g, 3.6, 2.1, 4.0, 2.0, 4.8, 0.9);   // hai ngà cong
@@ -360,7 +360,7 @@ function icewolf() {
   }));
 }
 
-// ---- 12. jungleserpent: rắn rừng xoè mang (cobra), mắt vằn ở mang, lưỡi đỏ, cuộn thân ----------------------
+// ---- 12. jungleserpent: rắn rừng xòe mang (cobra), mắt vằn ở mang, lưỡi đỏ, cuộn thân ----------------------
 function jungleserpent() {
   const SCALE = '#2f7a3a', HOOD = '#2f7a3a', HOOD_D = '#1a4a22', BAND = '#d8f060', COIL = '#245a2c', TONGUE = '#e0503a', EYE = '#ffd23a', TOOTH = '#fff4dc', INK = '#1a0a06';
   return piece((g, ink) => {
@@ -550,23 +550,23 @@ function wargrider2() {
 
 // ---- bảng quái --------------------------------------------------------------------------------------------------
 const SPEC = {
-  balrog:       { make: balrog, flat: true,  vi: 'Quỷ lửa',       en: 'Balrog',        blurb_vi: 'Bóng quỷ từ hầm sâu, roi lửa và bờm lửa cháy không tắt.', blurb_en: 'A demon of the deep halls, with a fiery whip and a mane of flame that never goes out.' },
-  dragon:       { make: dragon, flat: true, vi: 'Rồng xanh',     en: 'Dragon',        blurb_vi: 'Rồng cổ đại cánh màng xoè kín trời, cổ cong như lưỡi liềm.', blurb_en: 'An ancient dragon whose membrane wings blot out the sky, its neck curved like a sickle.' },
+  balrog:       { make: balrog, flat: true,  vi: 'Hỏa Ma',       en: 'Balrog',        blurb_vi: 'Ma từ hầm sâu, roi lửa và bờm lửa cháy không tắt.', blurb_en: 'A demon of the deep halls, with a fiery whip and an unquenched mane of flame.' },
+  dragon:       { make: dragon, flat: true, vi: 'Thanh Long',     en: 'Dragon',        blurb_vi: 'Rồng cổ đại cánh màng xòe kín trời, cổ cong như lưỡi liềm.', blurb_en: 'An ancient dragon whose membrane wings blot out the sky, its neck curved like a sickle.' },
   eagle:        { make: eagle, flat: true,      vi: 'Đại bàng',      en: 'Eagle',         blurb_vi: 'Chim săn trên đỉnh núi, sà xuống nhanh như mũi tên.', blurb_en: 'A hunter of the high peaks that dives faster than an arrow.' },
-  fellbeast:    { make: fellbeast, flat: true,  vi: 'Thú bóng ma',   en: 'Fellbeast',     blurb_vi: 'Thú bay cánh da dơi, hàm đầy nanh, cưỡi lên thì đừng nhìn xuống.', blurb_en: 'A flying beast with bat-leather wings and a jaw full of fangs; do not look down while mounted.' },
-  gollum:       { make: gollum, flat: true, scale: 1.2, vi: 'Gollum', en: 'Gollum', blurb_vi: 'Sinh vật nhỏ, xanh xao, sống dưới hầm nước, thèm thứ gì đó không phải của mình.', blurb_en: 'A small, pale creature of the underground pools, craving something that is not its own.' },
-  hawk:         { make: hawk, flat: true, vi: 'Diều hâu',      en: 'Hawk',          blurb_vi: 'Chim săn bay vòng trên trời, mắt vàng nhìn thấy mọi bước đi.', blurb_en: 'A hunting bird circling the sky, its yellow eyes spotting every step.' },
-  mumak:        { make: mumak, flat: true, vi: 'Voi ma mút',    en: 'Mumak',         blurb_vi: 'Voi khổng lồ mang giáp đỏ, ngà cong như lưỡi cày, húc đổ cả hàng quân.', blurb_en: 'A giant beast in red armour, with curved tusks that plough through a whole line.' },
-  nazgul:       { make: nazgul, flat: true,  vi: 'Kỵ sĩ đen',     en: 'Nazgul',        blurb_vi: 'Kỵ sĩ áo choàng đen, vương miện bạc, gươm không bao giờ tra vỏ.', blurb_en: 'A black-robed rider with a silver crown, whose blade never returns to its sheath.' },
-  crystalcrab:  { make: crystalcrab, flat: true, vi: 'Cua pha lê',   en: 'Crystal crab',  blurb_vi: 'Cua có mai pha lê nhiều mặt, càng kẹp như đá vỡ, ẩn trong hang tinh thể.', blurb_en: 'A crab with a faceted crystal shell and pincers like broken stone, hiding in crystal caves.' },
-  sandworm:     { make: sandworm, flat: true,  vi: 'Giun cát',      en: 'Sandworm',      blurb_vi: 'Trồi lên từ cát sa mạc thủy tinh, miệng tròn đầy răng nhọn.', blurb_en: 'Rises from the glass desert sand, its round mouth full of sharp teeth.' },
-  icewolf:      { make: icewolf, flat: true, vi: 'Sói băng',      en: 'Ice wolf',      blurb_vi: 'Sói núi tuyết, lông trắng như băng, gai băng dựng trên lưng.', blurb_en: 'A mountain wolf with frost-white fur and ice spikes rising along its back.' },
-  jungleserpent:{ make: jungleserpent, flat: true, vi: 'Rắn rừng',  en: 'Jungle serpent', blurb_vi: 'Rắn độc xoè mang có mắt vằn, đứng dậy chặn đường giữa rừng rậm.', blurb_en: 'A venomous serpent with an eye-spotted hood, rearing up to block the jungle path.' },
-  talisman:     { make: talisman, flat: true,  vi: 'Lá bùa ma',     en: 'Cursed charm',  blurb_vi: 'Lá bùa giấy vàng bay lơ lửng, chữ đỏ rơi xuống như máu.', blurb_en: 'A yellow paper charm floating in the air, its red letters dripping like blood.' },
-  scarecrow:    { make: scarecrow, flat: true, vi: 'Bù nhìn',       en: 'Scarecrow',     blurb_vi: 'Bù nhìn đồng cỏ đứng im từ mùa gặt, quạ đậu trên vai không bao giờ bay đi.', blurb_en: 'A field scarecrow that has stood still since harvest, with a crow on its shoulder that never flies off.' },
-  minotaur:     { make: minotaur, flat: true,  vi: 'Ngưu đầu nhân', en: 'Minotaur',      blurb_vi: 'Đầu bò thân người, cầm rìu sắt, canh giữ lối vào hầm đá.', blurb_en: 'A bull-headed warrior with an iron axe, guarding the gate of the stone labyrinth.' },
+  fellbeast:    { make: fellbeast, flat: true,  vi: 'U Ảnh Thú',   en: 'Fellbeast',     blurb_vi: 'Thú bay cánh da dơi, hàm đầy nanh.', blurb_en: 'A flying beast with bat-leather wings and a jaw full of fangs.' },
+  gollum:       { make: gollum, flat: true, scale: 1.2, vi: 'Gollum', en: 'Gollum', blurb_vi: 'Sinh vật nhỏ xanh xao sống dưới hầm nước.', blurb_en: 'A small, pale creature of the underground pools.' },
+  hawk:         { make: hawk, flat: true, vi: 'Diều hâu',      en: 'Hawk',          blurb_vi: 'Chim săn lượn trên trời, mắt vàng nhìn từng bước đi.', blurb_en: 'A hunting bird circling the sky, yellow eyes on every step.' },
+  mumak:        { make: mumak, flat: true, vi: 'Cự Tượng',    en: 'Mumak',         blurb_vi: 'Voi khổng lồ mang giáp đỏ, ngà cong như lưỡi cày.', blurb_en: 'A giant beast in red armor, tusks curved like plowshares.' },
+  nazgul:       { make: nazgul, flat: true,  vi: 'Hắc Kỵ Sĩ',     en: 'Black Rider',   blurb_vi: 'Kỵ sĩ áo choàng đen, vương miện bạc, gươm trần.', blurb_en: 'A black-robed rider with a silver crown and a bare blade.' },
+  crystalcrab:  { make: crystalcrab, flat: true, vi: 'Cua pha lê',   en: 'Crystal crab',  blurb_vi: 'Cua mai pha lê nhiều mặt, càng kẹp như đá vỡ.', blurb_en: 'A crab with a faceted crystal shell and pincers like broken stone.' },
+  sandworm:     { make: sandworm, flat: true,  vi: 'Sa Trùng',      en: 'Sandworm',      blurb_vi: 'Trồi lên từ cát sa mạc thủy tinh, miệng tròn đầy răng nhọn.', blurb_en: 'Rises from the glass desert sand, its round mouth full of sharp teeth.' },
+  icewolf:      { make: icewolf, flat: true, vi: 'Băng Lang',      en: 'Ice wolf',      blurb_vi: 'Sói núi tuyết, lông trắng như băng, gai băng dựng trên lưng.', blurb_en: 'A mountain wolf with frost-white fur and ice spikes rising along its back.' },
+  jungleserpent:{ make: jungleserpent, flat: true, vi: 'Lâm Xà',  en: 'Jungle serpent', blurb_vi: 'Rắn độc xòe mang có mắt vằn, đứng dậy giữa rừng rậm.', blurb_en: 'A venomous serpent with an eye-spotted hood, rearing up in the jungle.' },
+  talisman:     { make: talisman, flat: true,  vi: 'Ma Phù',     en: 'Paper charm',   blurb_vi: 'Lá bùa giấy vàng bay lơ lửng, chữ đỏ rơi xuống như máu.', blurb_en: 'A yellow paper charm floating in the air, its red letters dripping like blood.' },
+  scarecrow:    { make: scarecrow, flat: true, vi: 'Bù nhìn',       en: 'Scarecrow',     blurb_vi: 'Đứng im từ mùa gặt, quạ đậu trên vai không bay đi.', blurb_en: 'Still since harvest, with a crow on its shoulder that never flies off.' },
+  minotaur:     { make: minotaur, flat: true,  vi: 'Ngưu đầu nhân', en: 'Minotaur',      blurb_vi: 'Đầu bò thân người, cầm rìu sắt.', blurb_en: 'A bull-headed warrior with an iron axe.' },
   skyjelly:     { make: skyjelly, flat: true,  vi: 'Sứa trời',      en: 'Sky jelly',     blurb_vi: 'Sứa trôi trên đảo trời, xúc tu quét qua mây như tơ.', blurb_en: 'A jellyfish drifting above the sky islands, its tendrils sweeping the clouds like silk.' },
-  wargrider2:   { make: wargrider2, flat: true, vi: 'Kỵ sói (bản 2)', en: 'Warg rider II', blurb_vi: 'Kỵ sĩ mũ kín cưỡi sói sẫm, khiên đỏ, ngọn thương treo cờ. Đi đâu, khói cũng bốc lên theo vó.', blurb_en: 'A closed-helm rider on a dark warg, red shield on his arm and a bannered lance. Wherever he rides, smoke trails from the hooves.' },
+  wargrider2:   { make: wargrider2, flat: true, vi: 'Lang Kỵ Sĩ', en: 'Black warg rider', blurb_vi: 'Kỵ sĩ mũ kín cưỡi sói sẫm, khiên đỏ, ngọn thương treo cờ.', blurb_en: 'A closed-helm rider on a dark warg, red shield, bannered lance.' },
 };
 
 export const MONSTER2_KEYS = ['balrog', 'dragon', 'eagle', 'fellbeast', 'gollum', 'hawk', 'mumak', 'nazgul',

@@ -22,6 +22,7 @@ const fallbackInfo = (mon) => { const i = MONSTER2_INFO[mon] || MONSTER_INFO[mon
 import { currentBoard } from './board.js';
 import { Fog, groundBox } from './fog.js';
 import * as BD from './board.js';   // LOOPS (return roads of the loop spaces)
+import { PaperVfx } from './vfx.js';
 
 const STEP = 3.6;                               // distance between two spaces on a straight run (board.js)
 const GROUND_W = 196;                           // printed ground sheet width (x from -98 to 98)
@@ -85,11 +86,27 @@ function popper(obj, { at, yaw = 0 }) {
   return a;
 }
 
+// Phone default (v10): on a phone with no saved choice the world starts "light": no DOF/AO post pass, 1024 shadow maps, smaller card textures,
+// and the pixel ratio capped at 2 (a 3x iPhone would otherwise render 9 px per CSS px). Any explicit choice wins and keeps desktop untouched:
+// URL ?lowfx (light), ?fullfx (full), or localStorage 'paperring.lowfx' (written by the HUD fx button / settings; true = light, false = full).
+function phoneAutoLite(lowfx) {
+  if (lowfx) return false;
+  try {
+    const d = window.__device?.device || document.documentElement.dataset.device;
+    if (d !== 'phone') return false;
+    const q = new URLSearchParams(location.search);
+    if (q.has('lowfx') || q.has('fullfx')) return false;
+    if (localStorage.getItem('paperring.lowfx') !== null) return false;
+    return true;
+  } catch { return false; }
+}
+
 export class World {
   constructor(canvas, { lowfx = false } = {}) {
-    this.canvas = canvas; this.lowfx = lowfx;
+    const autoLite = phoneAutoLite(lowfx); if (autoLite) lowfx = true;
+    this.canvas = canvas; this.lowfx = lowfx; this.autoLite = autoLite;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: lowfx, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowfx ? 1 : 1.75));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, autoLite ? 2 : lowfx ? 1 : 1.75));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = lowfx ? 1.0 : 1.15;
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#e9dcc2');
@@ -101,13 +118,19 @@ export class World {
     if (!lowfx) enableSoftShadows(this.lights.key);
     this.post = lowfx ? null : new PaperPost(r, this.scene, this.camera, { hazeStart: 34, hazeEnd: 82, maxBlur: 9, focusBand: 0.42 });
     this.sound = new PaperSound({ volume: 0.8 });
+    try { this.vfx = new PaperVfx(this.scene, { lowfx: this.lowfx }); } catch { this.vfx = null; }
     this.hinges = []; this.anims = []; this.tiles = []; this.dressing = []; this.built = new Set();
     this.pawns = []; this.riders = new Map(); this.revealed = -1; this.mode = 'board'; this.ringObj = null;
     this._via = []; this.active = 0; this.defaultDist = 62;
     this.cam = { target: new THREE.Vector3(0, 0, -10), want: new THREE.Vector3(0, 0, -10), dist: this.defaultDist, pitch: 52 * Math.PI / 180, yaw: 0 };
     this.clock = new THREE.Timer(); this.t = 0;
-    this._resize(); window.addEventListener('resize', () => this._resize());
-    canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, 40, 170); e.preventDefault(); } }, { passive: false });
+    this._eye = new THREE.Vector3();
+    this._ac = new AbortController();   // every listener of this world hangs on it; dispose() aborts them all
+    this.camPan = new THREE.Vector3(); this._panRelease = false; this._lastWant = this.cam.want.clone();
+    this.view = { y: 0, ty0: 0, region: 1, zoom: 1, tz: 1, applied: 0 };   // phone-portrait framing (see _initFraming)
+    this._resize(); window.addEventListener('resize', () => this._resize(), { signal: this._ac.signal });
+    canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { const [lo, hi] = this._distRange(); this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, lo, hi); e.preventDefault(); } }, { passive: false, signal: this._ac.signal });
+    this._initTouchCam(); this._initFraming();
     this.boardSig = boardSig();
     const fq = new URLSearchParams(location.search); this.fogSteps = fq.has('fog') ? Math.max(0, Math.min(99, Math.floor(+fq.get('fog') || 0))) : 3;   // how many spaces ahead a pawn sees (?fog=N)
     this._buildGround(); this.fog = new Fog(this, this.fogSteps); this.fog.rebuild(); this._buildStage();
@@ -121,6 +144,94 @@ export class World {
     this.defaultDist = Math.round(62 * this.fitK);
     if (this.cam && this.mode === 'board' && !this.camLock) this.cam.dist = this.defaultDist;
     if (this.post) this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+    if (this.view) { this.view.applied = NaN; this._measureFraming?.(); }   // re-apply the framing offset for the new size
+  }
+  // ---- camera input and framing: local to each machine (never part of WORLD_METHODS, never broadcast online) --------------------
+  _distRange() { return [40, Math.max(170, Math.round(this.defaultDist * 1.35))]; }
+  /** Touch: pinch = zoom (same limits as the wheel), one finger drag (> 8 px) = pan the view (eases back when the pawn moves),
+   *  double tap = back to the default frame. Mouse is left to the wheel as before. Only active in 'board' mode. */
+  _initTouchCam() {
+    const cv = this.canvas, sig = { signal: this._ac.signal }, ptrs = new Map(), DRAG = 8;
+    let g = null, lastTap = null;
+    cv.style.touchAction = 'none';
+    const live = () => this.mode === 'board' && !this.camLock;
+    const pair = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    const resetFrame = () => { this._panRelease = true; this.cam.dist = this.defaultDist; this.cam.yaw = 0; this.cam.pitch = 52 * Math.PI / 180; };
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { cv.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+      if (ptrs.size === 1) g = { t0: performance.now(), sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, pinch: false };
+      else if (ptrs.size === 2) { const p = pair(); g = { pinch: true, moved: true, d0: p.d, dist0: this.cam.dist }; this._panRelease = false; }
+    }, sig);
+    cv.addEventListener('pointermove', (e) => {
+      const p0 = ptrs.get(e.pointerId); if (!p0 || !g) return;
+      p0.x = e.clientX; p0.y = e.clientY;
+      if (!live()) return;
+      if (g.pinch) {
+        if (ptrs.size < 2) return;
+        const [lo, hi] = this._distRange();
+        this.cam.dist = THREE.MathUtils.clamp(g.dist0 * g.d0 / pair().d, lo, hi);
+        return;
+      }
+      if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < DRAG) return;
+      g.moved = true; this._panRelease = false;
+      const dx = e.clientX - g.lx, dy = e.clientY - g.ly; g.lx = e.clientX; g.ly = e.clientY;
+      const c = this.cam, h = cv.clientHeight || 1, s = 2 * c.dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / h;
+      const sinP = Math.max(0.35, Math.sin(c.pitch));
+      // content follows the finger: finger right -> view moves left; finger down -> view moves forward (away from the camera)
+      this.camPan.x += -Math.cos(c.yaw) * dx * s - Math.sin(c.yaw) * dy * s / sinP;
+      this.camPan.z += Math.sin(c.yaw) * dx * s - Math.cos(c.yaw) * dy * s / sinP;
+      if (this.camPan.length() > 90) this.camPan.setLength(90);
+    }, sig);
+    const up = (e) => {
+      const had = ptrs.delete(e.pointerId); if (!had) return;
+      try { cv.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+      if (e.type === 'pointerup' && g && !g.pinch && !g.moved && live()) {   // a tap: two within 350 ms and 30 px = reset
+        const now = performance.now();
+        if (lastTap && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { resetFrame(); lastTap = null; }
+        else lastTap = { t: now, x: e.clientX, y: e.clientY };
+      }
+      if (ptrs.size === 0) g = null;
+      else if (ptrs.size === 1) { const [p] = [...ptrs.values()]; g = { t0: performance.now(), sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: true, pinch: false }; }   // finger left over after a pinch: pan only, no tap
+    };
+    cv.addEventListener('pointerup', up, sig); cv.addEventListener('pointercancel', up, sig);
+  }
+  /** Phone portrait: the bottom-sheet panel (up to 58% of the height) covers the lower part of the canvas, so while it is open the
+   *  frame is shifted (camera.setViewOffset, no change to the camera pose) so the middle of what stays visible, between the HUD top
+   *  strip and the sheet's top edge, becomes the new screen centre. In 'stage' mode the camera also backs off a little so the
+   *  monster and hero fit in that strip. Measured from the real panel (offsetTop ignores the slide-in transform; follows the soft
+   *  keyboard because the panel is lifted by --kb-inset). Desktop, tablet and phone landscape: always 0 / 1. */
+  _initFraming() {
+    const sig = { signal: this._ac.signal }, measure = () => this._measureFraming();
+    const panel = document.getElementById('panel');
+    if (panel) {
+      this._mo = new MutationObserver(measure); this._mo.observe(panel, { attributes: true, attributeFilter: ['class', 'style'] });
+      if (window.ResizeObserver) { this._ro = new ResizeObserver(measure); this._ro.observe(panel); }
+    }
+    window.addEventListener('paperring:device', measure, sig); window.addEventListener('resize', measure, sig);
+    window.addEventListener('orientationchange', measure, sig);
+    window.visualViewport?.addEventListener('resize', measure, sig);
+    this._measureFraming();
+  }
+  _measureFraming() {
+    const v = this.view; if (!v) return;
+    const d = window.__device || {}, panel = document.getElementById('panel');
+    const H = this.canvas.clientHeight || window.innerHeight || 1;
+    v.ty0 = 0; v.region = 1; v.tx0 = 0;
+    if (d.device === 'phone' && d.orient === 'landscape' && panel && panel.classList.contains('open')) {
+      // phone landscape: the side panel (52vw / mg-wide 74vw) covers the right part; shift the frame left so the pawn and both branches sit in what stays visible
+      const W = this.canvas.clientWidth || window.innerWidth || 1, left = Math.max(W * 0.3, Math.min(W, panel.offsetLeft));
+      v.tx0 = Math.max(0, Math.min(W * 0.4, W / 2 - left / 2));
+    }
+    if (d.device === 'phone' && d.orient === 'portrait' && panel && panel.classList.contains('open')) {
+      // The monster name card (#monTag, under the HUD, semi-opaque) is NOT counted: treating it as occupied squeezed the monster to nothing
+      // (measured); it overlaps the monster's head a little, which is the CSS owner's call (a one-line card on phone portrait would fix it).
+      const hudTop = document.querySelector('#hud .top'), hb = hudTop ? Math.max(0, hudTop.getBoundingClientRect().bottom) : 64;
+      const top = Math.max(hb + H * 0.16, Math.min(H, panel.offsetTop));   // top edge of the sheet (layout position)
+      v.ty0 = Math.max(0, Math.min(H * 0.32, H / 2 - (hb + top) / 2));
+      v.region = Math.max(0.16, (top - hb) / H);
+    }
   }
   card(pts, paint, opts = {}) { return makeCard(pts, { paint, paper: this.paper, pxPerUnit: this.lowfx ? 36 : 52, ...opts }); }
   cross(pts, paint, opts = {}) { return crossCard(pts, { paint, paper: this.paper, pxPerUnit: this.lowfx ? 36 : 52, ...opts }); }
@@ -175,7 +286,7 @@ export class World {
     if (this.ringObj?.parent) this.ringObj.parent.remove(this.ringObj);
     this.tiles = []; this.dressing = []; this.hinges = []; this.built = new Set(); this._tileMats = {};
     this.riders = new Map(); this.pawns = []; this.revealed = -1; this.focus = null; this._via = [];
-    this._buildGround(); this.fog.reset();
+    this._buildGround(); this.fog.reset(); this.vfxClear();
     return true;
   }
   /** Dispose the geometries, materials and painted canvas textures under `root`; paper textures and `keepMats`
@@ -583,13 +694,13 @@ export class World {
     this.stageItems.add(hh.group); this.stageHinges.push(hh); this.hero = hh;
     this._monsterTag(mon ? { key: mon, ...(info || fallbackInfo(mon)) } : null);
     // 3) cut to the stage
-    this.mode = 'stage'; document.body.classList.add('diving');
+    this.mode = 'stage'; document.body.classList.add('diving'); this._measureFraming();
     fitShadow(this.lights, STAGE);
-    this.cam.target.copy(STAGE).add(new THREE.Vector3(5, 2.5, 0)); this.cam.want.copy(this.cam.target);
+    this.cam.target.copy(STAGE).add(new THREE.Vector3(this._stageShiftX(), 2.5, 0)); this.cam.want.copy(this.cam.target);
     this.cam.dist = 34; this.cam.pitch = 0.42; this.cam.yaw = 0;
     this._snapCam();
     // start from slightly above and settle down (the "dive" continues inside the page)
-    this._tweenCam({ target: STAGE.clone().add(new THREE.Vector3(5.2, 2.6, 0)), dist: 33, pitch: 0.4 }, 1.1, { from: { dist: 48, pitch: 1.0 } });
+    this._tweenCam({ target: STAGE.clone().add(new THREE.Vector3(this._stageShiftX() + 0.2, 2.6, 0)), dist: 33, pitch: 0.4 }, 1.1, { from: { dist: 48, pitch: 1.0 } });
     this._flash(false);
     await wait(700);
   }
@@ -611,7 +722,7 @@ export class World {
     this._flash(true); await wait(260);
     for (const h of this.stageHinges || []) h.set(0, 0);
     const tag = document.getElementById('monTag'); if (tag) tag.hidden = true;
-    this.mode = 'board'; document.body.classList.remove('diving'); this.cam.dist = this.defaultDist; this.cam.pitch = 52 * Math.PI / 180;
+    this.mode = 'board'; document.body.classList.remove('diving'); this.camPan.set(0, 0, 0); this._measureFraming(); this.cam.dist = this.defaultDist; this.cam.pitch = 52 * Math.PI / 180;
     this.cam.want.copy(this._followTarget(this.active));
     this.cam.target.copy(this.cam.want).add(new THREE.Vector3(0, 0, 4)); this._snapCam();
     this._flash(false); await wait(350);
@@ -619,7 +730,24 @@ export class World {
   celebrate() {
     this.fog.revealAll();   // the mist lifts over the whole board
     for (const it of this.dressing) this._bounce(it.group, 0.4 + Math.random() * 0.6);
+    const at = this.pawns[this.active]?.group?.position || (NODES[LAST] ? tilePos(LAST) : { x: 0, y: 0, z: 0 });
+    this.vfx?.celebrate(at);
   }
+  // ---- PaperVfx helpers (accept a board nodeId number or a {x,y,z}/THREE.Vector3 position) ----------------------
+  _vfxPos(posOrNode) {
+    if (typeof posOrNode === 'number') {
+      if (this.tiles?.[posOrNode]?.position) return this.tiles[posOrNode].position;
+      try { if (NODES[posOrNode]) return tilePos(posOrNode); } catch {}
+      return { x: 0, y: 0, z: 0 };
+    }
+    if (posOrNode && typeof posOrNode === 'object') return posOrNode;
+    return { x: 0, y: 0, z: 0 };
+  }
+  vfxBurst(posOrNode, opts) { this.vfx?.burst(this._vfxPos(posOrNode), opts); }
+  vfxSigil(posOrNode, opts) { this.vfx?.showSigil(this._vfxPos(posOrNode), opts); }
+  vfxBoss(posOrNode, opts) { this.vfx?.showBossVortex(this._vfxPos(posOrNode), opts); }
+  vfxCelebrate(posOrNode, opts) { this.vfx?.celebrate(this._vfxPos(posOrNode), opts); }
+  vfxClear() { this.vfx?.hideSigil(); this.vfx?.hideBossVortex(); }
 
   // ---- animation plumbing ---------------------------------------------------------------------------------------
   _flash(on) { const el = document.getElementById('pageflash'); if (el) el.classList.toggle('on', on); }
@@ -642,9 +770,39 @@ export class World {
   }
   _snapCam() { this._placeCam(); }
   _placeCam() {
-    const c = this.cam, off = new THREE.Vector3(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)).multiplyScalar(c.dist);
-    this.camera.position.copy(c.target).add(off); this.camera.lookAt(c.target);
+    const c = this.cam, stage = this.mode === 'stage';
+    const off = new THREE.Vector3(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)).multiplyScalar(c.dist * (stage ? this.view.zoom : 1));
+    const eye = this._eye.copy(c.target); if (this.mode === 'board') eye.add(this.camPan);   // touch pan only moves the board view
+    this.camera.position.copy(eye).add(off); this.camera.lookAt(eye);
     const sh = this.camShake; if (sh && this.t < sh.until) { const k = (sh.until - this.t) / sh.dur; this.camera.position.x += (Math.random() - 0.5) * 2 * sh.amp * k; this.camera.position.y += (Math.random() - 0.5) * 2 * sh.amp * k; }   // menace.js rung
+  }
+  /** Wide screens keep the stage to the left of the side panel (target 5 units right of the stage centre); a portrait screen has the
+   *  sheet underneath instead, so the monster and the hero are centred sideways. */
+  _stageShiftX() { const d = window.__device; return d && d.device === 'phone' && d.orient === 'portrait' ? 0 : 5; }
+  /** Per frame: ease the phone-portrait framing (view offset + stage back-off) and let the touch pan drift back once the followed pawn moves. */
+  _stepFraming(dt) {
+    const v = this.view, k = Math.min(1, dt * 7), cine = this.mode === 'cine';
+    const ty = cine ? 0 : v.ty0;
+    // stage back-off: narrow (portrait) screens see little sideways, so the monster at one side and the hero at the other would be cut; plus, with the sheet open, fit the strip above it
+    const asp = this.camera.aspect, wide = asp < 1 ? Math.min(1.9, 0.85 / asp) : 1, strip = v.ty0 > 0 ? 1 / Math.min(1, Math.max(0.52, v.region / 0.62)) : 1;
+    const tz = this.mode === 'stage' ? Math.max(wide, strip) : 1;
+    const tx = cine || this.mode === 'stage' ? 0 : (v.tx0 || 0);   // landscape side-panel shift applies to the board view only (the stage already leans left via _stageShiftX)
+    v.y += (ty - v.y) * k; if (Math.abs(v.y - ty) < 0.3) v.y = ty;
+    v.x = (v.x || 0) + (tx - (v.x || 0)) * k; if (Math.abs(v.x - tx) < 0.3) v.x = tx;
+    v.zoom += (tz - v.zoom) * k; if (Math.abs(v.zoom - tz) < 0.003) v.zoom = tz;
+    if (v.y !== v.applied || v.x !== v.appliedX) {
+      v.applied = v.y; v.appliedX = v.x;
+      const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+      if (v.y === 0 && v.x === 0) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, v.x, v.y, w, h);
+    }
+    // the pawn moved (the follow target jumped): release the manual pan smoothly
+    if (this.cam.want.distanceToSquared(this._lastWant) > 0.16) { this._lastWant.copy(this.cam.want); if (this.mode === 'board') this._panRelease = true; }
+    if (this._panRelease) { this.camPan.lerp(this._zero ||= new THREE.Vector3(), Math.min(1, dt * 2.5)); if (this.camPan.lengthSq() < 0.0025) { this.camPan.set(0, 0, 0); this._panRelease = false; } }
+  }
+  /** Remove every listener and observer this world installed (the game itself never disposes the world; tests and tools may). */
+  dispose() {
+    this._ac?.abort(); this._mo?.disconnect(); this._ro?.disconnect();
+    this.renderer.setAnimationLoop(null);
   }
   _frame() {
     this.clock.update(); const dt = Math.min(0.1, this.clock.getDelta()); this.t += dt;
@@ -658,12 +816,14 @@ export class World {
     for (const pw of this.pawns) { if (pw.hop) pw.hop(dt); pw.card.userData.tick?.(dt, this.t); }
     this.anims = this.anims.filter((a) => { a.t += dt; const e = Math.min(1, a.t / a.dur); a.fn(e); if (e >= 1) { a.res(); return false; } return true; });
     this.fog.step(dt * SPEED, this.t);
+    this.vfx?.update(dt, this.t);
     if (this.mode === 'board' && !this.camLock) this.cam.target.lerp(this.cam.want, Math.min(1, dt * 2.5));
     if (this.marker && this.pawns[this.active]) { const p = this.pawns[this.active].group.position; this.marker.position.set(p.x, 0.26, p.z); this.marker.scale.setScalar(1 + Math.sin(this.t * 4) * 0.06); this.marker.visible = this.mode === 'board'; }
     if (this.ringObj && this.ringObj.parent && this.ringObj.parent !== this.scene) this.ringObj.rotation.y = this.t * 1.6;
+    this._stepFraming(dt);
     this._placeCam();
-    if (this.mode === 'board') fitShadow(this.lights, this.cam.target);
-    if (this.post) { this.post.focus.copy(this.cam.target); this.post.render(this.t); } else this.renderer.render(this.scene, this.camera);
+    if (this.mode === 'board') fitShadow(this.lights, this._eye);
+    if (this.post) { this.post.focus.copy(this._eye); this.post.render(this.t); } else this.renderer.render(this.scene, this.camera);
   }
 }
 // Debug speed: URL ?speed=N scales waits, tweens, bounces and hops (the ?auto bot defaults to 5 so a whole game fits a test run).

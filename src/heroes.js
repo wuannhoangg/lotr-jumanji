@@ -403,7 +403,7 @@ function treefolk(c) {
 // ---- bảng tộc ------------------------------------------------------------------------------------------------------
 const BUILD = { hobbit, elf, dwarf, wizard, orc, foxkin, ravenkin, treefolk };
 
-/** Khoá các tộc: 5 tộc gốc (quyển 1) + 3 tộc mới. */
+/** Khóa các tộc: 5 tộc gốc (quyển 1) + 3 tộc mới. */
 export const HERO_KEYS = ['hobbit', 'elf', 'dwarf', 'wizard', 'orc', 'foxkin', 'ravenkin', 'treefolk'];
 
 /**
@@ -413,18 +413,18 @@ export const HERO_KEYS = ['hobbit', 'elf', 'dwarf', 'wizard', 'orc', 'foxkin', '
 export const RACES_EXTRA = [
   {
     key: 'foxkin', color: '#c8602c', effect: 'trapImmune',
-    vi: { name: 'Tàn Vĩ Hồ Tộc', skill: 'Đuôi tàn', desc: 'Bẫy không giữ chân được bạn. Ô Bẫy không khiến bạn mất một lượt.' },
-    en: { name: 'Brokentail Foxkin', skill: 'Broken tails', desc: 'Traps cannot hold you: a Trap space never keeps you back a turn.' },
+    vi: { name: 'Tàn Vĩ Hồ Tộc', skill: 'Đuôi tàn', desc: 'Bẫy không giữ chân được bạn: ô Bẫy không khiến bạn mất lượt.' },
+    en: { name: 'Brokentail Foxkin', skill: 'Broken tails', desc: 'Traps cannot hold you: a Trap never costs you a turn.' },
   },
   {
     key: 'ravenkin', color: '#5a3f78', effect: 'riderImmune',
-    vi: { name: 'Ô Nha Tộc', skill: 'Màng lượn', desc: 'Bạn lượn qua được kỵ sĩ bóng đen. Nazgûl và các kỵ sĩ khác không chặn đường bạn.' },
-    en: { name: 'Ravenkin', skill: 'Gliding membrane', desc: 'Glide past the riders: a Nazgûl or rider never blocks your path.' },
+    vi: { name: 'Ô Nha Tộc', skill: 'Màng lượn', desc: 'Bạn lượn qua kỵ sĩ đen được. Hắc Kỵ Sĩ và các kỵ sĩ khác không chặn đường bạn.' },
+    en: { name: 'Ravenkin', skill: 'Gliding membrane', desc: 'Glide past the riders: no rider blocks your path.' },
   },
   {
     key: 'treefolk', color: '#5e7040', effect: 'gateBonus',
-    vi: { name: 'Tịch Căn Mộc Nhân', skill: 'Rễ sâu', desc: 'Khi có người hi sinh ở Cổng, Bóng Tối giảm thêm 1 cho cả đội.' },
-    en: { name: 'Hushroot Treefolk', skill: 'Deep roots', desc: 'A sacrifice at a Gate lowers Shadow by 1 more for the whole party.' },
+    vi: { name: 'Tịch Căn Mộc Nhân', skill: 'Rễ sâu', desc: 'Khi có người hi sinh ở Cổng Hi Sinh, cả nhóm giảm thêm 1 Bóng Tối.' },
+    en: { name: 'Hushroot Treefolk', skill: 'Deep roots', desc: 'A sacrifice at a Gate lowers Shadow by 1 more for the whole group.' },
   },
 ];
 
@@ -440,7 +440,7 @@ function discMesh(paper, colorHex, pxPerUnit) {
 }
 
 /**
- * Dựng một nhân vật giấy. raceKey: khoá trong HERO_KEYS (không biết thì dùng hobbit). colorHex: màu người chơi
+ * Dựng một nhân vật giấy. raceKey: khóa trong HERO_KEYS (không biết thì dùng hobbit). colorHex: màu người chơi
  * (đế tròn, dải áo, băng tay). opts.paper: paperTextures (mặc định là paper đặt bằng setHeroPaper).
  * Trả về THREE.Group: chân ở y=0, nhìn về -z, cao khoảng 2.6 (tối đa ~3). userData:
  *   tick(dt, t)        gọi mỗi khung: thở nhẹ, tà áo/đuôi đung đưa, hoạt ảnh đi bộ (theo hop).
@@ -468,7 +468,7 @@ export function makeHero(raceKey, colorHex = '#c9a24a', opts = {}) {
     const m = makeCard(pts, { paint: painter, paper, pxPerUnit: px, back: 'mirror', seed: 4000 + i * 13 + key.length, thickness: 0.07 });
     if (pt.pv) {
       const [jx, jy] = spec.pivots[pt.pv];
-      m.position.set(-jx, -jy, 0);                                        // hình giữ toạ độ tuyệt đối, khớp ở pivot
+      m.position.set(-jx, -jy, 0);                                        // hình giữ tọa độ tuyệt đối, khớp ở pivot
       pivots[pt.pv].add(m);
     } else {
       m.position.set(0, 0, pt.z ?? 0); sway.add(m);

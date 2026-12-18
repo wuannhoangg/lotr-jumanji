@@ -11,7 +11,7 @@
 ## Kiểm thử đã chạy
 - `node tools/test_board.mjs`: PASS (cạnh đối xứng, order tăng 1 mỗi bước, không ô mồ côi, mọi ô tới được LAST và từ START, nhánh đúng 3 ô và nối lại đúng join, có deadly ở ch8).
 - `node tools/test_rules.mjs 300`: 300 ván, 0 lỗi, 0 treo. Kết thúc: thắng 84, Bóng Tối đầy 201, cả nhóm ngã 15. Số lượt trung bình 35.5 (min 5, max 75), số vòng trung bình 15. 1000 ván: 0 lỗi, trung bình 36.0 lượt.
-- Trình duyệt `test/board.html` (Playwright, 0 lỗi console; cảnh báo papercraft "cut" là bình thường): 118 ô dựng xong, các nhánh hiện rõ, không chồng nhau đáng kể. Ảnh ở `E:\paperring\shots\board\`: `board-fork.png`, `board-chapters-1-3.png`, `board-deadly-lane.png`.
+- Trình duyệt `test/board.html` (Playwright, 0 lỗi console; cảnh báo papercraft "cut" là bình thường): 118 ô dựng xong, các nhánh hiện rõ, không chồng nhau đáng kể. Ảnh ở `<thư mục làm việc>\shots\board\`: `board-fork.png`, `board-chapters-1-3.png`, `board-deadly-lane.png`.
 - Chưa kiểm: quái/ảnh của tombstone (`markFallen`) và biểu tượng `gate` chưa thấy rõ trên ảnh (ô gate nằm sau góc chụp), `setRing` chưa chụp.
 
 ## API `src/board.js`

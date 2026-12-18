@@ -1,6 +1,6 @@
 # Tích hợp cuối bản 8 (gameplay3) — kết quả thật
 
-Ngày: 2026-12-18. Làm theo `E:/paperring/tmp/prompts/gameplay3.md` (bước 1–6). Ảnh, báo cáo JSON và script kiểm thử nằm ngoài repo, ở `E:/paperring/shots/gp3/`, `E:/paperring/tmp/gp3/` và log `E:/paperring/logs/gameplay3_progress.txt`. Máy chạy kiểm thử: Windows, 12 luồng CPU, 32 GB RAM, Chrome headless + SwiftShader (render bằng CPU), máy có nhiều Chrome headless của agent khác chạy song song.
+Ngày: 2026-12-18. Làm theo `<thư mục làm việc>/tmp/prompts/gameplay3.md` (bước 1–6). Ảnh, báo cáo JSON và script kiểm thử nằm ngoài repo, ở `<thư mục làm việc>/shots/gp3/`, `<thư mục làm việc>/tmp/gp3/` và log `<thư mục làm việc>/logs/gameplay3_progress.txt`. Máy chạy kiểm thử: Windows, 12 luồng CPU, 32 GB RAM, Chrome headless + SwiftShader (render bằng CPU), máy có nhiều Chrome headless của agent khác chạy song song.
 
 ## 1. Kết quả theo từng bước
 
@@ -21,7 +21,7 @@ Ngày: 2026-12-18. Làm theo `E:/paperring/tmp/prompts/gameplay3.md` (bước 1�
 
 ### Bước 2 — Kiểm tra bằng ảnh (đọc ảnh thật) và sửa lỗi thấy được
 
-Ảnh trong `E:/paperring/shots/gp3/` (`step2-*.png`):
+Ảnh trong `<thư mục làm việc>/shots/gp3/` (`step2-*.png`):
 
 | ảnh | nội dung đã kiểm |
 |---|---|
@@ -44,7 +44,7 @@ Lỗi sửa được trong/ sau bước này:
 
 ### Bước 3 — Bot tự chơi (`?auto`, mỗi cấu hình ≥ 1 ván trọn, 0 lỗi trang)
 
-Chạy bằng `E:/paperring/tmp/gp3/bots.mjs` (Playwright, Chrome headless SwiftShader, 960×600, `?lowfx&speed=20&tick=40`, skill 0.6, chờ `window.__metrics.done`), kết quả trong `E:/paperring/shots/gp3/bot_dev.json`:
+Chạy bằng `<thư mục làm việc>/tmp/gp3/bots.mjs` (Playwright, Chrome headless SwiftShader, 960×600, `?lowfx&speed=20&tick=40`, skill 0.6, chờ `window.__metrics.done`), kết quả trong `<thư mục làm việc>/shots/gp3/bot_dev.json`:
 
 | cấu hình | cách chạy | kết quả ván | lượt | thời gian ván (`ms`) | thời gian tường | thang điểm | nhánh `safe/boon/peril/deadly` | cổng `ở lại/liều` | trao nhẫn | lựa chọn | người ngã | tộc | lỗi trang |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Chạy bằng `E:/paperring/tmp/gp3/bots.mjs` (Playwright, Chrome headless Swift
 - **Lưu ý làm việc song song**: trong lúc tôi làm, agent khác (`wire`) vẫn sửa cùng thư mục này: commit `fd50243` lúc 10:02 (gồm các thay đổi của tôi tới lúc đó), sau đó sửa thêm `src/main.js`, `i18n.js`, `rules.js`, `story.js`, `world.js`, `monsters3.js`, `bestiary.js`, `styles.css`, `tools/shot.mjs`, thêm `docs/INTEGRATION-wire.md`, cài lại esbuild và **build lại `dist/paper-ring.html` lúc 10:49 (2.211.079 byte)** từ mã mới hơn, tạo `node_modules/` (11,3 MB) lúc 10:48 và `.git/` lúc 10:02. Ván bot trên bản 1 file ở trên chạy trên bản build 09:27 của tôi (trang nạp lúc ~10:28, trước lần build lại 10:49). Tôi không xoá `node_modules/` của `wire` vì họ đang dùng; `dist/paper-ring.html` hiện tại (2,11 MB) là bản build của `wire` từ mã hiện hành. Các bản vá của `wire` (dừng lại ở Cổng Hi Sinh trên nhánh Tử địa trong `planRoll`, nhãn "Tiếp tục ván" đọc đúng tổng số vùng của bàn đã lưu, tên mặc định theo ngôn ngữ, dọn ghế khách rời phòng, CSS) không đụng tới các hiệu ứng tộc/dọn vùng/nhặt nhẫn đã kiểm ở trên; kiểm lại trên mã hiện hành lúc 10:51: `node --check` 31/31 file `src/**/*.js` đạt, `node tools/test_board.mjs` 322 bàn "all checks passed", `node tools/test_rules.mjs 300` "all checks passed". Chưa chạy lại ván bot trọn ván trên bản `dist` mới nhất của `wire`.
 - Bot trên bản 1 file qua http (`http://127.0.0.1:8765/dist/paper-ring.html?...`):
 
-`node E:/paperring/tmp/gp3/bots.mjs --base "http://127.0.0.1:8765/dist/paper-ring.html" --tag single --only vi2 --lowfx --speed 20 --w 800 --h 500 --tick 30 --timeout 2000000` → `bot_single.json`, ảnh `bot-single-vi2.png`.
+`node <thư mục làm việc>/tmp/gp3/bots.mjs --base "http://127.0.0.1:8765/dist/paper-ring.html" --tag single --only vi2 --lowfx --speed 20 --w 800 --h 500 --tick 30 --timeout 2000000` → `bot_single.json`, ảnh `bot-single-vi2.png`.
 
 | cấu hình | kết quả | lượt | thời gian ván (`ms`) | thời gian tường | thang điểm | nhánh `safe/boon/peril/deadly` | cổng `ở lại/liều` | trao nhẫn | lựa chọn | người ngã | tộc | lỗi trang |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -166,13 +166,13 @@ Gốc repo: `CLAUDE.md` 24,6 KB · `DATA-VI.md` 14,0 KB · `styles.css` 13,8 KB 
 python3 -m http.server 8765            # từ gốc repo
 node tools/test_board.mjs              # cấu trúc bàn theo nhiều seed
 node tools/test_rules.mjs 300          # mô phỏng 300 ván ngẫu nhiên
-node tools/shot.mjs "http://127.0.0.1:8765/?speed=5&lowfx" out.png --jsfile E:/paperring/tmp/gp3/fps_shot.js
-node E:/paperring/tmp/gp3/tech.mjs     # 21 kiểm tra kỹ thuật (cần Playwright ở E:/paperring/tmp/pw)
-node E:/paperring/tmp/gp3/chat.mjs     # online 2 tab ?net=local + chat
-node E:/paperring/tmp/gp3/fps.mjs      # đo FPS 3 cấu hình
-node E:/paperring/tmp/gp3/bots.mjs --tag dev --only vi2,vi4,en2 --lowfx --speed 20 --w 960 --h 600 --tick 40 --timeout 1000000
+node tools/shot.mjs "http://127.0.0.1:8765/?speed=5&lowfx" out.png --jsfile <thư mục làm việc>/tmp/gp3/fps_shot.js
+node <thư mục làm việc>/tmp/gp3/tech.mjs     # 21 kiểm tra kỹ thuật (cần Playwright ở <thư mục làm việc>/tmp/pw)
+node <thư mục làm việc>/tmp/gp3/chat.mjs     # online 2 tab ?net=local + chat
+node <thư mục làm việc>/tmp/gp3/fps.mjs      # đo FPS 3 cấu hình
+node <thư mục làm việc>/tmp/gp3/bots.mjs --tag dev --only vi2,vi4,en2 --lowfx --speed 20 --w 960 --h 600 --tick 40 --timeout 1000000
 npm i --no-save esbuild && node tools/build_single.mjs   # → dist/paper-ring.html; xoá node_modules sau
-node E:/paperring/tmp/gp3/bots.mjs --base "http://127.0.0.1:8765/dist/" --tag single --only vi2 --lowfx --speed 20 --w 960 --h 600 --tick 40 --timeout 1200000
+node <thư mục làm việc>/tmp/gp3/bots.mjs --base "http://127.0.0.1:8765/dist/" --tag single --only vi2 --lowfx --speed 20 --w 960 --h 600 --tick 40 --timeout 1200000
 ```
 
 ## 5. Kết luận ngắn

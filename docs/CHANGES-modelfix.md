@@ -40,4 +40,4 @@ Chỉ sửa các file sở hữu: `src/heroes.js`, `src/bosses.js`, `src/monster
 ## Kiểm tra
 - `node --check` cho mọi file sửa: đạt.
 - `fromDrawing` warnings (trang thử, sau sửa): heroes chỉ còn tail foxkin (đáy); bosses còn tail brine (2 %), armL mirror (3 %), lotus/legs (đáy); monsters2 còn đáy (balrog, gollum, mumak, crystal crab, sandworm, minotaur); monsters3 còn kitedragon (1 %).
-- Ảnh: `E:\paperring\shots\modelfix\` (`<tên>-before.png`/`-after.png` cho foxkin, elf, dwarf, idolcolossus, frosttitan, shadowmother/gatelord (ghép hai con), eagle/mumak/skyjelly (ghép), các hàng trước/sau).
+- Ảnh: `<thư mục làm việc>\shots\modelfix\` (`<tên>-before.png`/`-after.png` cho foxkin, elf, dwarf, idolcolossus, frosttitan, shadowmother/gatelord (ghép hai con), eagle/mumak/skyjelly (ghép), các hàng trước/sau).
