@@ -1,0 +1,53 @@
+# Kiểm thử luật/bàn cờ, rồi đưa phần cần chạy của game lên GitHub Pages.
+# Chạy khi push vào main, hoặc bấm tay ở tab Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: |
+          for f in src/*.js tools/*.mjs; do node --check "$f"; done
+      - name: Board tests
+        run: node tools/test_board.mjs 30
+      - name: Rules tests
+        run: node tools/test_rules.mjs 50
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gather the files the game needs
+        run: |
+          mkdir _site
+          cp -r index.html styles.css src vendor assets _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
