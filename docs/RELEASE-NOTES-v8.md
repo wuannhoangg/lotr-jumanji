@@ -34,7 +34,7 @@ FPS đo trên Chromium headless với SwiftShader (render bằng CPU): khoảng 
 ## Bản một file (phiên phát hành)
 - `node tools/build_single.mjs` (esbuild tạm cài bằng `npm i --no-save esbuild`) → `dist/paper-ring.html`, 2.211.456 byte (2,11 MiB), gồm JS, CSS, font Noto Serif và PeerJS.
 - Build có cảnh báo khoá trùng `timeUp` trong `src/i18n.js`; đã xoá hai khoá trùng (giá trị dùng vẫn giữ nguyên).
-- Bot trên bản một file (`?auto&players=2&skill=0.6&tick=60&seed=777`, 192,8 s, ván hết): 75 lượt, 35 câu (rare 13, schooler 8, miss 6, deep 4, plankton 3, krillion 1), 201 lựa chọn, 1 người ngã, 6 lần trao nhẫn, 0 lỗi trang và console, `done: true`. Kết thúc thua (Bóng tối đầy hoặc cả đội ngã; điểm 535 và 955). Ảnh: `E:/paperring/shots/release/single-bot.png`.
+- Bot trên bản một file (`?auto&players=2&skill=0.6&tick=60&seed=777`, 192,8 s, ván hết): 75 lượt, 35 câu (rare 13, schooler 8, miss 6, deep 4, plankton 3, krillion 1), 201 lựa chọn, 1 người ngã, 6 lần trao nhẫn, 0 lỗi trang và console, `done: true`. Kết thúc thua (Bóng tối đầy hoặc cả đội ngã; điểm 535 và 955). Ảnh: `<thư mục làm việc>/shots/release/single-bot.png`.
 
 ## Chưa kiểm (xem TODO.md)
 - Online qua PeerJS giữa hai máy khác mạng; voice giữa hai máy.

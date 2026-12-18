@@ -1,0 +1,344 @@
+{
+  "vn_lang_001": {
+    "qualifiers": "Câu thành ngữ, tục ngữ quen thuộc của người Việt, có tên một loài vật",
+    "remove": [
+      "Cú có gai"
+    ],
+    "note": "Xóa \"Cú có gai\": nói lái tục, xúc phạm người chuyển giới. \"Cò gỗ mổ cò thật\" giữ lại: tra web có trong từ điển thành ngữ."
+  },
+  "vn_geo_014": {
+    "qualifiers": "Cả sân bay quốc tế lẫn nội địa",
+    "remove": [
+      "Sân bay Long Thành",
+      "Sân bay Phan Thiết",
+      "Sân bay Gia Bình"
+    ],
+    "note": "Long Thành, Phan Thiết chưa khai thác (CAAV, báo cáo audit tra web); Gia Bình chỉ là sân bay quy hoạch ở Bắc Ninh, chưa hoạt động."
+  },
+  "vn_his_001": {
+    "remove": [
+      "Chúa Bầu",
+      "Thời Hai Bà Trưng",
+      "Nhà Mạc ở Cao Bằng",
+      "Chúa Nguyễn"
+    ],
+    "note": "Chúa Bầu là dòng họ địa phương, Hai Bà Trưng là một thời kỳ, không phải triều đại; \"Nhà Mạc ở Cao Bằng\" trùng Nhà Mạc. Đổi \"Chúa Nguyễn\" thành \"Chúa Nguyễn Đàng Trong\" vì Q.keyOf trùng với \"Nhà Nguyễn\".",
+    "add": [
+      {
+        "tier": "Deep Cut",
+        "pick": "Chúa Nguyễn Đàng Trong"
+      }
+    ]
+  },
+  "vn_biz_008": {
+    "remove": [
+      "Cocoon (Mỹ phẩm thuần chay)",
+      "Lana (Mỹ phẩm Lana)",
+      "M.O.I Cosmetics",
+      "Thorakao",
+      "Bông Bạch Tuyết",
+      "Nhà Bè (NBC)"
+    ],
+    "add": [
+      {
+        "tier": "Deep Cut",
+        "pick": "May Nhà Bè (NBC)"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Yame"
+      }
+    ],
+    "note": "Câu gốc là thời trang, giày dép: bỏ mỹ phẩm và đồ tiêu dùng (Cocoon, Lana, M.O.I, Thorakao, Bông Bạch Tuyết). Đổi tên Nhà Bè để không còn alias \"nha be\" trùng tên quận."
+  },
+  "vn_edu_002": {
+    "qualifiers": "Gồm cả chương trình cũ (2006) và mới (2018)",
+    "remove": [
+      "Chào cờ / Sinh hoạt lớp"
+    ],
+    "note": "Chào cờ, sinh hoạt lớp không phải môn học; gợi ý bỏ giọng hành chính."
+  },
+  "vn_biz_003": {
+    "qualifiers": "Cả trường công lập và tư thục",
+    "remove": [
+      "Đại học Luật Hà Nội / TP.HCM",
+      "Đại học Công nghiệp (HaUI / IUH)"
+    ],
+    "add": [
+      {
+        "tier": "Schooler",
+        "pick": "Đại học Luật Hà Nội"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Đại học Luật TP.HCM"
+      },
+      {
+        "tier": "Rare",
+        "pick": "Đại học Công nghiệp Hà Nội (HaUI)"
+      },
+      {
+        "tier": "Rare",
+        "pick": "Đại học Công nghiệp TP.HCM (IUH)"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Đại học Quốc gia Hà Nội (VNU)"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Đại học Quốc gia TP.HCM (VNU-HCM)"
+      }
+    ],
+    "note": "Tách hai trường bị gộp thành một đáp án (alias \"tp hcm\" quá chung); thêm hai đại học quốc gia."
+  },
+  "vn_biz_004": {
+    "qualifiers": "Đa ngành, công nghệ, viễn thông, bán lẻ, công nghiệp, trụ sở tại Việt Nam",
+    "move": [
+      {
+        "pick": "VNG (Zalo)",
+        "to": "Too Clever"
+      }
+    ],
+    "add": [
+      {
+        "tier": "Too Clever",
+        "pick": "Vinhomes"
+      }
+    ],
+    "note": "VNG dời P sang T vì người chơi hay nói Zalo hơn VNG; thêm Vinhomes."
+  },
+  "vn_his_009": {
+    "qualifiers": "Lăng vua, điện, cổng, cung, chùa trong cụm di tích Cố đô Huế",
+    "add": [
+      {
+        "tier": "Plankton",
+        "pick": "Đại Nội (Kinh thành Huế)"
+      }
+    ],
+    "note": "Thiếu Đại Nội Huế."
+  },
+  "vn_his_010": {
+    "qualifiers": "Nhân vật lịch sử và hiện đại có đóng góp lớn cho khoa học, y học, giáo dục, văn hóa",
+    "move": [
+      {
+        "pick": "Ngô Bảo Châu",
+        "to": "Too Clever"
+      }
+    ],
+    "add": [
+      {
+        "tier": "Plankton",
+        "pick": "Nguyễn Du"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Nguyễn Trãi"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Hồ Xuân Hương"
+      }
+    ],
+    "note": "Thiếu Nguyễn Du, Nguyễn Trãi, Hồ Xuân Hương (danh nhân văn hóa)."
+  },
+  "vn_biz_001": {
+    "prompt": "Kể tên một thương hiệu Việt Nam nổi tiếng trong lĩnh vực thực phẩm, đồ uống hoặc hàng tiêu dùng",
+    "qualifiers": "Thương hiệu gốc Việt, kể cả đã bán cổ phần",
+    "note": "Bỏ thuật ngữ \"(FMCG)\" trong câu hỏi."
+  },
+  "vn_nat_004": {
+    "qualifiers": "Hang động mở cửa tham quan hoặc nổi tiếng về địa chất",
+    "note": "Chỉ sửa gợi ý."
+  },
+  "vn_biz_006": {
+    "qualifiers": "Cả thương hiệu nội địa và quốc tế đang hoạt động rộng rãi tại Việt Nam",
+    "note": "Chỉ sửa gợi ý."
+  },
+  "vn_geo_019": {
+    "qualifiers": "Đường, đại lộ có thật tại TP. Hồ Chí Minh",
+    "note": "Chỉ sửa gợi ý."
+  },
+  "vn_pop_004": {
+    "qualifiers": "Nghệ sĩ solo nổi bật tại Việt Nam, mọi dòng nhạc",
+    "remove": [
+      "Thắng (Ngọt)"
+    ],
+    "add": [
+      {
+        "tier": "Too Clever",
+        "pick": "Tóc Tiên"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Jack (J97)"
+      }
+    ],
+    "note": "Thắng là thành viên ban nhạc Ngọt, không phải solo; thêm Tóc Tiên, Jack."
+  },
+  "vn_spo_001": {
+    "qualifiers": "Cầu thủ từng khoác áo đội tuyển quốc gia hoặc U23 Việt Nam",
+    "remove": [
+      "Bùi Tiến Dũng (Thủ môn / Trung vệ)"
+    ],
+    "add": [
+      {
+        "tier": "Schooler",
+        "pick": "Bùi Tiến Dũng"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Vũ Văn Thanh"
+      }
+    ],
+    "note": "Bỏ chú thích vị trí khỏi tên (alias \"thu mon\", \"trung ve\" không phải tên người); thêm Vũ Văn Thanh."
+  },
+  "vn_genz_001": {
+    "prompt": "Kể tên một ca sĩ V-Pop gắn với tuổi thơ của thế hệ 8x, 9x",
+    "qualifiers": "Ca sĩ solo nổi tiếng từ thời ITV, Zing MP3, Làn Sóng Xanh đến nay",
+    "add": [
+      {
+        "tier": "Plankton",
+        "pick": "Mỹ Tâm"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Hồ Ngọc Hà"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Tóc Tiên"
+      }
+    ],
+    "note": "Đề cũ dài, trùng lặp \"9x\" hai lần. Thiếu Mỹ Tâm, Hồ Ngọc Hà, Tóc Tiên."
+  },
+  "vn_geo_001": {
+    "qualifiers": "Theo danh mục chính thức 34 đơn vị cấp tỉnh từ tháng 7/2025",
+    "note": "Chỉ sửa gợi ý."
+  },
+  "vn_life_001": {
+    "prompt": "Kể tên một món đồ quen thuộc trong nhà người Việt thời bao cấp (thập niên 1980–1990)",
+    "qualifiers": "Đồ gia dụng, phương tiện, thiết bị sinh hoạt giai đoạn 1975–1999",
+    "add": [
+      {
+        "tier": "Schooler",
+        "pick": "Xe máy Honda Dream"
+      }
+    ],
+    "note": "Đề cũ dài như văn bản hành chính."
+  },
+  "vn_genz_008": {
+    "remove": [
+      "Chuck's Burgers",
+      "Soul Burger"
+    ],
+    "note": "Tra web: mỗi quán chỉ có một địa điểm ở TP.HCM, không phải chuỗi đồ ăn nhanh."
+  },
+  "vn_genz_019": {
+    "remove": [
+      "Monster Ultra (Trắng)",
+      "Coca-Cola Chất Xơ (Plus)"
+    ],
+    "add": [
+      {
+        "tier": "Rare",
+        "pick": "Monster Ultra"
+      },
+      {
+        "tier": "Rare",
+        "pick": "Coca-Cola Plus"
+      }
+    ],
+    "note": "Bỏ ngoặc để không sinh alias quá chung \"trang\", \"plus\"."
+  },
+  "vn_genz_020": {
+    "remove": [
+      "C2 Trà Vải / Táo / Dưa Lưới"
+    ],
+    "add": [
+      {
+        "tier": "Rare",
+        "pick": "C2 Trà Vải"
+      }
+    ],
+    "note": "Tách \" / \" sinh alias \"tao\", \"dua luoi\" quá chung."
+  },
+  "vn_food_028": {
+    "remove": [
+      "ếch xào sả ớt / chiên bơ"
+    ],
+    "add": [
+      {
+        "tier": "Too Clever",
+        "pick": "Ếch xào sả ớt"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Ếch chiên bơ"
+      }
+    ],
+    "note": "Viết hoa chữ đầu, tách hai món."
+  },
+  "vn_food_021": {
+    "remove": [
+      "Bánh mì tinh than tre"
+    ],
+    "add": [
+      {
+        "tier": "Deep Cut",
+        "pick": "Bánh mì than tre"
+      }
+    ],
+    "note": "Sửa tên cho đúng cách gọi."
+  },
+  "vn_food_029": {
+    "move": [
+      {
+        "pick": "Mè xửng",
+        "to": "Schooler"
+      }
+    ],
+    "note": "Mè xửng là quà đặc sản, không phải món ăn đầu tiên người ta nghĩ tới ở Huế."
+  },
+  "vn_genz_021": {
+    "remove": [
+      "Stardew Valley"
+    ],
+    "note": "Game ra mắt 2016, không phải game quán net đời đầu."
+  },
+  "vn_lit_007": {
+    "remove": [
+      "Kính vạn hoa",
+      "Báo Hoa Học Trò",
+      "Báo Mực Tím",
+      "Báo Nhi Đồng",
+      "Báo Thiếu niên Tiền phong",
+      "Góc sân và khoảng trời",
+      "Báo Họa Mi",
+      "Cửa sổ tâm hồn (Hạt giống tâm hồn)",
+      "Tuổi thơ dữ dội",
+      "Tủ sách Tuổi Hoa",
+      "Tý Quậy"
+    ],
+    "add": [
+      {
+        "tier": "Too Clever",
+        "pick": "Tý Quậy (Tí Quậy)"
+      }
+    ],
+    "note": "Câu gốc là phim hoạt hình hoặc truyện tranh: bỏ báo, sách, phim truyền hình. Gộp Tý Quậy/Tí Quậy thành một đáp án."
+  },
+  "vn_genz_005": {
+    "remove": [
+      "Tí Quậy",
+      "Siêu Quậy Teppi"
+    ],
+    "note": "Trùng Tý Quậy và Teppi (Siêu quậy Teppi) ở vn_lit_007."
+  },
+  "vn_genz_033": {
+    "remove": [
+      "Bùng binh (Mối quan hệ rối rắm)"
+    ],
+    "note": "Tra web: \"bùng binh\" không có nghĩa lóng cố định."
+  }
+}

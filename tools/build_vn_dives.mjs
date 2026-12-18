@@ -10,18 +10,18 @@
 // Bỏ trùng theo Q.keyOf (bỏ dấu, bỏ ký tự đặc biệt) trong cùng chủ đề và giữa các file.
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const Q = await import(path.join(root, 'src/quiz.js'));
-const viText = (await import(path.join(root, 'src/data/bank_vi.js'))).default;
-const genzText = (await import(path.join(root, 'src/data/bank_vi_genz.js'))).default;
-const ytText = (await import(path.join(root, 'src/data/bank_vi_youtube.js'))).default;
+const Q = await import(pathToFileURL(path.join(root, 'src/quiz.js')).href);
+const viText = (await import(pathToFileURL(path.join(root, 'src/data/bank_vi.js')).href)).default;
+const genzText = (await import(pathToFileURL(path.join(root, 'src/data/bank_vi_genz.js')).href)).default;
+const ytText = (await import(pathToFileURL(path.join(root, 'src/data/bank_vi_youtube.js')).href)).default;
 const existing = [...Q.parseBank(viText, { source: 'vi' }), ...Q.parseBank(genzText, { source: 'genz' }), ...Q.parseBank(ytText, { source: 'youtube' }).filter((p) => !p.q.startsWith('+ '))];
 
 // Chủ đề Gemini trùng hẳn với câu có sẵn (đã đọc tay ngày 17/12/2026): id Gemini -> câu hỏi có sẵn (đầu câu).
 // Chủ đề chỉ trùng một phần nhưng phạm vi khác (vd "vua hoặc hoàng đế" so với "vua nhà Nguyễn") được giữ thành câu riêng.
 const MERGE = {
-  vn_geo_013: 'Kể tên một con phố bắt đầu bằng chữ "Hàng"', vn_geo_012: 'Kể tên một con cầu nổi tiếng', vn_food_010: 'Kể tên một loại xôi',
+  vn_geo_013: 'Kể tên một con phố bắt đầu bằng chữ "Hàng"', vn_geo_012: 'Kể tên một cây cầu nổi tiếng', vn_food_010: 'Kể tên một loại xôi',
   vn_geo_009: 'Kể tên một hồ ở Việt Nam', vn_geo_007: 'Kể tên một con đèo', vn_cul_006: 'Kể tên một trò chơi dân gian',
   vn_geo_005: 'Kể tên một hòn đảo hoặc quần đảo', vn_geo_004: 'Kể tên một ngọn núi hoặc đỉnh núi', vn_cul_004: 'Kể tên một nhạc cụ dân tộc',
   vn_pop_006: 'Kể tên một nhóm nhạc hoặc ban nhạc', vn_pop_003: 'Kể tên một gameshow hoặc chương trình truyền hình thực tế',
@@ -40,7 +40,7 @@ const MERGE = {
   vn_food_033: 'Kể tên một món ăn đường phố Sài Gòn', vn_food_034: 'Kể tên một món đặc sản Đà Nẵng, Hội An hoặc Huế', vn_food_029: 'Kể tên một món đặc sản Đà Nẵng, Hội An hoặc Huế',
   vn_genz_008: 'Kể tên một chuỗi đồ ăn nhanh', vn_genz_019: 'Kể tên một loại nước ngọt hoặc nước giải khát đóng chai', vn_genz_020: 'Kể tên một loại nước ngọt hoặc nước giải khát đóng chai',
   vn_food_028: 'Kể tên một món nhậu hoặc món ăn kèm bia', vn_food_021: 'Kể tên một loại bánh mì kẹp', vn_genz_012: 'Kể tên một món đồ chơi hoặc trò giải trí tuổi thơ của 9x',
-  vn_genz_027: 'Kể tên một thí sinh Anh Trai Say Hi', vn_genz_024: 'Kể tên một nữ ca sĩ Việt Nam', vn_genz_023: 'Kể tên một nam ca sĩ Việt Nam', vn_genz_003: 'Kể tên một bài hát của ban nhạc Ngọt',
+  vn_genz_027: 'Kể tên một thí sinh Anh Trai Vượt Ngàn Chông Gai mùa 1 hoặc Anh Trai Say Hi', vn_genz_024: 'Kể tên một nữ ca sĩ Việt Nam', vn_genz_023: 'Kể tên một nam ca sĩ Việt Nam', vn_genz_003: 'Kể tên một bài hát của ban nhạc Ngọt',
   vn_genz_009: 'Kể tên một ngày lễ hoặc ngày đặc biệt mà giới trẻ', vn_his_015: 'Kể tên một vị vua nhà Nguyễn', vn_his_011: 'Kể tên một người đỗ trạng nguyên',
   vn_genz_021: 'Kể tên một tựa game online mà gen 8x', vn_genz_018: 'Kể tên một bài hát của Sơn Tùng M-TP', vn_genz_034: 'Kể tên một YouTuber, streamer', vn_genz_011: 'Kể tên một YouTuber, streamer',
   vn_genz_033: 'Kể tên một từ lóng của gen Z', vn_genz_010: 'Kể tên một gameshow hoặc chương trình truyền hình thực tế', vn_genz_032: 'Kể tên một trào lưu mạng xã hội hoặc thử thách',

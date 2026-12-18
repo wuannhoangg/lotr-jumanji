@@ -3,7 +3,7 @@
 ## Đã làm
 - `src/monsters2.js` (mới): 17 quái giấy. 8 quái thay mô hình `.glb` cũ (`balrog, dragon, eagle, fellbeast, gollum, hawk, mumak, nazgul`), 8 quái mới cho vùng đất mới (`crystalcrab, sandworm, icewolf, jungleserpent, talisman, scarecrow, minotaur, skyjelly`), và `wargrider2` (bản làm lại của `wargrider`).
 - `test/creatures.html`: trang thử (scene tối giản như `test/monsters.html`, không import `world.js`). Tham số: `?only=balrog,hawk`, `?cols=6&sp=12&dist=86`, `?pitch=52`.
-- Ảnh chụp: `E:\paperring\shots\creatures\` (`grid_final.png` là lưới cả 17 con; `setA_v8.png` là 8 quái thay GLB; `setB_v9.png` là 8 quái mới và `wargrider2`; `closeA_v3.png`, `closeB_v6.png`, `closeC_v7.png` là cận cảnh các lần sửa).
+- Ảnh chụp: `<thư mục làm việc>\shots\creatures\` (`grid_final.png` là lưới cả 17 con; `setA_v8.png` là 8 quái thay GLB; `setB_v9.png` là 8 quái mới và `wargrider2`; `closeA_v3.png`, `closeB_v6.png`, `closeC_v7.png` là cận cảnh các lần sửa).
 - Không sửa `world.js`, `main.js`, `monsters.js`, `pieces.js`. Không chép ảnh tham khảo vào dự án, nên không cần ghi công trong `CREDITS.md`.
 
 ## API (`src/monsters2.js`)

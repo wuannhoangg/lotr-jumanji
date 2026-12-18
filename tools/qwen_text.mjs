@@ -1,9 +1,12 @@
 // Nhờ qwen4 (basalt, máy bạn) soạn chữ song ngữ cho 10 vùng: lời dẫn + tên/gợi ý các lối đi theo loại.
-// node tools/qwen_text.mjs [--out E:/paperring/out/text_v8.json]   (chạy lại sẽ bỏ qua vùng đã xong)
+// node tools/qwen_text.mjs [--out <tệp .json>]   (chạy lại sẽ bỏ qua vùng đã xong)
+// Thư mục làm việc: biến môi trường PAPERRING_WORK (mặc định <thư mục tạm của hệ điều hành>/paperring); mặc định --out = <làm việc>/out/text_v8.json.
 // Kết quả là NHÁP: người đọc sửa lại trước khi dùng.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = arg('out', 'E:/paperring/out/text_v8.json');
+const OUT = arg('out', path.join(process.env.PAPERRING_WORK || path.join(os.tmpdir(), 'paperring'), 'out', 'text_v8.json'));
 const URL = (arg('url', 'http://127.0.0.1:8081')) + '/v1/chat/completions';
 const REGIONS = [
   ['hills', 'Đồi xanh và làng nhỏ yên bình, nơi cuộc hành trình bắt đầu', 'Green Hills and a quiet village where the journey begins'],

@@ -1,6 +1,6 @@
 # QA luồng câu hỏi và online (agent qa-quiz)
 
-Môi trường: Chrome thật với GPU (`--use-angle=d3d11`, sau khi điều phối viên đổi từ SwiftShader). Máy chủ `http://127.0.0.1:8765/`. Script: `E:\paperring\tmp\qa-quiz\` (play.mjs, bot.mjs, net.mjs, offer.mjs). Log: `E:\paperring\logs\qa-quiz\`. Ảnh: `E:\paperring\shots\qa\qa-quiz\`.
+Môi trường: Chrome thật với GPU (`--use-angle=d3d11`, sau khi điều phối viên đổi từ SwiftShader). Máy chủ `http://127.0.0.1:8765/`. Script: `<thư mục làm việc>\tmp\qa-quiz\` (play.mjs, bot.mjs, net.mjs, offer.mjs). Log: `<thư mục làm việc>\logs\qa-quiz\`. Ảnh: `<thư mục làm việc>\shots\qa\qa-quiz\`.
 
 ## 1. Chơi tay bằng trình duyệt (DOM, không dùng ?auto)
 
@@ -12,7 +12,7 @@ Môi trường: Chrome thật với GPU (`--use-angle=d3d11`, sau khi điều ph
 | VI 4 người, seed 777 (`vi-4p-manual`) | 12 | ván kết thúc |
 | VI 2 người, seed 31 (`vi-2p-manual2`) | 5 | ván kết thúc (6 vùng) |
 
-Các biến thể đã thử, đều có log trong `E:\paperring\logs\qa-quiz\*.json`:
+Các biến thể đã thử, đều có log trong `<thư mục làm việc>\logs\qa-quiz\*.json`:
 - Đáp án đúng có dấu, không dấu, Telex (Phú Quốc gõ "Phus Quoocs" được nhận với "chấp nhận lỗi gõ nhỏ"), lỗi chính tả nhỏ (Armillar sphere, Coca-Cola, Frdo, Berea ollege), chữ thường, đáp án thứ hai cùng câu.
 - Đáp án sai (zzqx vrm), đáp án lạ (Zorvath Quillbane) -> trang "Câu này không có trong bảng ... Cả nhóm thấy đúng / Không, tính là trượt". Trang vote hiển thị đúng.
 - Bỏ cuộc, Enter trống, HTML `<b>chữ</b>` (hiện đúng dạng chữ, không thành phần tử).
@@ -38,7 +38,7 @@ Lần chạy cuối (net3, sau khi sửa): 23/23 PASS, không lỗi trên hai m�
 - Khách trả lời câu hỏi và chọn lối ở nút rẽ.
 - Chat hai chiều: khách nhận tin host; tin khách có HTML hiện đúng dạng chữ trên host.
 - Khách rời giữa ván: host tự tung xúc xắc cho ghế đó.
-- Ảnh: `E:\paperring\shots\qa\qa-quiz\net\01..16*.png`.
+- Ảnh: `<thư mục làm việc>\shots\qa\qa-quiz\net\01..16*.png`.
 
 ## 4. Rà văn phong và lỗi chữ
 

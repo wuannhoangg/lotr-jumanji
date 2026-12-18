@@ -33,7 +33,7 @@ Phạm vi: DESIGN-V8E mục 3 (màn bắt đầu, đồng hồ, lưu ván, màn 
 ## Kiểm thử đã chạy (GPU, Chrome)
 - `node --check src/*.js`: qua.
 - `node tools/test_rules.mjs 300`: qua (xem kết quả cuối ở báo cáo).
-- Màn bắt đầu tiếng Việt (1280 px) và tiếng Anh (390 px): có hàng Độ khó, Thời gian ván, gợi ý. Ảnh: `E:\paperring\shots\timer\setup-vi.png`, `setup-en-390.png`.
+- Màn bắt đầu tiếng Việt (1280 px) và tiếng Anh (390 px): có hàng Độ khó, Thời gian ván, gợi ý. Ảnh: `<thư mục làm việc>\shots\timer\setup-vi.png`, `setup-en-390.png`.
 - Hết giờ khi đang bot chơi (`?auto&timer=1&timerx=30`): ván kết thúc, màn "Hết giờ" hiện, dòng thống kê đúng (`01:00 / 01:00`). Ảnh: `timeout-vi.png`.
 - Hết giờ khi đang mở trang trả lời (người chơi thật, không bot): không treo, panel đóng, ván kết thúc sau khoảng 10 s (gồm hoạt ảnh còn lại của lượt). Ảnh: `timeout-panel.png`.
 - HUD dưới 60 giây (đỏ, nhấp nháy, cảnh báo): ảnh `hud-low-en.png`.

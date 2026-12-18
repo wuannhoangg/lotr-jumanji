@@ -11,22 +11,22 @@ import { HOST_ID, mediaId, cleanName, peerIdOk, rateLimiter } from './net.js';
 
 const TXT = {
   vi: {
-    join: 'Vào voice', leave: 'Rời voice', micOn: 'Bật mic', micOff: 'Tắt mic', speaking: 'đang nói', listen: 'chỉ nghe',
+    toggle: 'Voice', join: 'Vào voice', leave: 'Rời voice', micOn: 'Bật mic', micOff: 'Tắt mic', speaking: 'đang nói', listen: 'chỉ nghe',
     members: 'Trong voice', none: 'Chưa có ai trong voice.', you: '(bạn)',
-    noPeer: 'Voice chỉ chạy khi chơi qua PeerJS (không dùng ?net=local).',
+    noPeer: 'Voice không dùng được khi chơi hai tab.',
     denied: 'Trình duyệt chặn micro. Cho phép Micro cho trang rồi bấm lại. Bạn vẫn nghe được.',
     noDevice: 'Không tìm thấy micro.', inUse: 'Micro đang được ứng dụng khác dùng.',
     insecure: 'Micro cần HTTPS hoặc localhost.', autoplay: 'Trình duyệt chặn phát tiếng: bấm một lần vào trang để nghe.',
     note: 'Voice nối trực tiếp giữa người chơi (WebRTC): IP của bạn có thể thấy được với người trong phòng.',
   },
   en: {
-    join: 'Join voice', leave: 'Leave voice', micOn: 'Mic on', micOff: 'Mic off', speaking: 'speaking', listen: 'listening only',
+    toggle: 'Voice', join: 'Join voice', leave: 'Leave voice', micOn: 'Mic on', micOff: 'Mic off', speaking: 'speaking', listen: 'listening only',
     members: 'In voice', none: 'Nobody in voice yet.', you: '(you)',
-    noPeer: 'Voice works only over PeerJS (not with ?net=local).',
+    noPeer: 'Voice is not available when playing in two tabs.',
     denied: 'The browser blocked the microphone. Allow the mic for this page and press again. You can still listen.',
     noDevice: 'No microphone found.', inUse: 'The microphone is used by another app.',
     insecure: 'The microphone needs HTTPS or localhost.', autoplay: 'The browser blocked audio: click the page once to hear.',
-    note: 'Voice connects players directly (WebRTC): your IP address may be visible to others in the room.',
+    note: 'Voice is peer to peer: others in the room may see your IP address.',
   },
 };
 const DIAL_MS = 8000;      // a call without a remote stream after this long is dropped and retried
@@ -50,6 +50,16 @@ const CSS = `
 .voice-box .voice-title{font-weight:700;opacity:1;margin-top:4px}
 .voice-box .voice-member{display:flex;align-items:center;gap:6px;padding:1px 0}
 .voice-box .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+/* phone: closed by default (it covered the top half of the board); a 44 px button opens it, left of the Chat tab */
+.voice-toggle{display:none}
+html[data-device="phone"] .voice-box{top:calc(var(--sat,0px) + 64px);right:calc(78px + var(--sar,0px));width:auto;max-width:calc(100vw - 86px - var(--sal,0px) - var(--sar,0px));padding:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+html[data-device="phone"][data-orient="landscape"] .voice-box{top:calc(var(--sat,0px) + 58px)}
+html[data-device="phone"] .voice-toggle{display:block;min-height:44px;min-width:64px;padding:8px 10px;background:#f6efe2;font-weight:700;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
+html[data-device="phone"] .voice-toggle[aria-expanded="true"]{background:#3a291c;color:#f6efe2}
+html[data-device="phone"] .voice-box:not([data-open="1"]) .voice-panel{display:none}
+html[data-device="phone"] .voice-panel{width:min(250px,calc(100vw - 86px - var(--sal,0px) - var(--sar,0px)));background:#f6efe2;border-radius:6px;padding:10px 12px;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
+html[data-device="phone"] .voice-box button{min-height:44px}
+html[data-device="phone"] .voice-box .voice-row button{flex:1 1 0;min-width:0}
 `;
 function injectCss() {
   if (typeof document === 'undefined' || document.getElementById('voice-css')) return;
@@ -374,9 +384,12 @@ export function initVoice(net, { lang = () => 'vi', myName = () => '', nameOf = 
   const title = h('div', { class: 'voice-title small' });
   const list = h('div', { class: 'voice-list' });
   const note = h('div', { class: 'voice-note small' });
-  const el = h('div', { class: 'voice-box' }, h('div', { class: 'voice-row' }, btnJoin, btnMic), title, list, note);
+  const panel = h('div', { class: 'voice-panel' }, h('div', { class: 'voice-row' }, btnJoin, btnMic), title, list, note);
+  const toggle = h('button', { type: 'button', class: 'voice-toggle', 'aria-expanded': 'false', onclick: () => { const on = el.getAttribute('data-open') !== '1'; el.setAttribute('data-open', on ? '1' : '0'); toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); } });
+  const el = h('div', { class: 'voice-box', 'data-open': '0' }, toggle, panel);
   const paint = (s) => {
     const t = T();
+    toggle.textContent = t.toggle; toggle.setAttribute('aria-label', t.toggle);
     btnJoin.textContent = s.on ? t.leave : t.join;
     btnJoin.disabled = !s.supported;
     btnJoin.className = 'voice-join' + (s.on ? ' on' : '');

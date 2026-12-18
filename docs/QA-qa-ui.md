@@ -1,7 +1,7 @@
 # QA giao diện và luồng đầu-cuối (agent qa-ui)
 
-Ảnh: `E:\paperring\shots\qa\qa-ui\` (tiền tố: `A*` màn hình bắt đầu, `B-*` phim giấy, `desk-vi-*`, `phone-vi-*`, `tab-en-*`, `small-en-*`, `S-setup-*`, `E*`, `V01-*`).
-Script: `E:\paperring\tmp\qa-ui\` (lib.mjs, stageA/B, crawl.mjs, resume.mjs, verify.mjs, setupsizes.mjs). Khoá MCP Playwright không dùng; mọi lần chạy bằng playwright-core riêng.
+Ảnh: `<thư mục làm việc>\shots\qa\qa-ui\` (tiền tố: `A*` màn hình bắt đầu, `B-*` phim giấy, `desk-vi-*`, `phone-vi-*`, `tab-en-*`, `small-en-*`, `S-setup-*`, `E*`, `V01-*`).
+Script: `<thư mục làm việc>\tmp\qa-ui\` (lib.mjs, stageA/B, crawl.mjs, resume.mjs, verify.mjs, setupsizes.mjs). Khoá MCP Playwright không dùng; mọi lần chạy bằng playwright-core riêng.
 
 ## Đã kiểm (checklist)
 - [x] Màn hình bắt đầu, VI và EN: không có khoá i18n trần, không `undefined`/`NaN`/`[object`. 8 tộc: tên, mô tả và kỹ năng bị động khớp RULES.md (Hobbit, Elf, Lùn, Pháp sư, Orc, Tàn Vĩ, Ô Nha, Tịch Căn).

@@ -1,19 +1,18 @@
 // End-to-end check on prompts the model never saw: rules alone vs rules + model.
 // node tools/train_judge/eval.mjs [accept] [margin]
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as Q from '../../src/quiz.js'; import * as J from '../../src/judge.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..');
-const model = { ...(await import(path.join(root, 'src/data/judge_model.js'))).default };
+const model = { ...(await import(pathToFileURL(path.join(root, 'src/data/judge_model.js')).href)).default };
 if (process.argv[2]) model.accept = +process.argv[2]; if (process.argv[3]) model.margin = +process.argv[3];
 await J.load(model);
-const imp = async (f) => (await import(path.join(root, 'src/data', f))).default;
+const imp = async (f) => (await import(pathToFileURL(path.join(root, 'src/data', f)).href)).default;
 const vi = Q.parseBank(await imp('bank_vi.js'), { source: 'vi' }), genz = Q.parseBank(await imp('bank_vi_genz.js'), { source: 'genz' });
 const [yt] = Q.applyExtensions([...vi, ...genz], Q.parseBank(await imp('bank_vi_youtube.js'), { source: 'youtube' }));
 const [gem] = Q.applyExtensions([...vi, ...genz, ...yt], Q.parseBank(await imp('bank_vi_gemini.js'), { source: 'gemini' }));
-const lotr = [...Q.parseBank(await imp('bank_lotr.js'), { source: 'lotr', lang: 'vi', bilingual: true }), ...Q.parseBank(await imp('bank_lotr.js'), { source: 'lotr', lang: 'en', bilingual: true })];
 const en = Q.fromKrillionRows(await imp('bank_en_krillion.js'));
 const enQ = new Set(en.map((p) => p.q));
-const byQ = new Map([...vi, ...genz, ...yt, ...gem, ...lotr, ...en].map((p) => [p.q, p]));
+const byQ = new Map([...vi, ...genz, ...yt, ...gem, ...en].map((p) => [p.q, p]));
 const qs = JSON.parse(fs.readFileSync(path.join(here, 'out/test_queries.json')));
 const st = {}; const bump = (k, f) => { st[k] ??= { n: 0, ruleOk: 0, ruleWrong: 0, modelOk: 0, modelWrong: 0, offered: 0 }; st[k].n++; for (const x of f) st[k][x]++; };
 let t0 = performance.now(), calls = 0;

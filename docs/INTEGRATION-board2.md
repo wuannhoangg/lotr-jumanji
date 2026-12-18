@@ -333,7 +333,7 @@ shadow and move rules, gate-fail back-step never onto an occupied node).
 
 ## 9. Screenshots (Playwright `tools/shot.mjs`, 1280×800, server `127.0.0.1:8765`)
 
-All in `E:/paperring/shots/board2/`:
+All in `<thư mục làm việc>/shots/board2/`:
 
 - `region-forest.png` — `?view=region&r=1` whole region from above: 5 leaves clearly separated, merge curves
   into the join, biome ground, forest dress, four pawns on different lanes, tombstone for the fallen one.

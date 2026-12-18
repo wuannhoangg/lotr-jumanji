@@ -53,4 +53,4 @@ fig.userData.setFallen(true);                    // nằm xuống (đế vẫn n
 
 ## Trang thử
 - `http://127.0.0.1:8765/test/heroes.html` tham số: `?only=elf,foxkin` (chọn tộc), `?dist=36` (khoảng cách camera), `?pitch=52` (góc nhìn xuống), `?hop=0.3` (dừng giữa bước), `?fall=1` (nằm xuống), `?color=#c33a3a` (màu người chơi), `?cols=8`.
-- Ảnh đã lưu ở `E:\paperring\shots\heroes\`: `r5-final-row.png` (cả 8 tộc), `close-<tộc>.png` (cận cảnh từng tộc), `r3-hop.png`, `r4-fallen.png`, `r5-close4.png`.
+- Ảnh đã lưu ở `<thư mục làm việc>\shots\heroes\`: `r5-final-row.png` (cả 8 tộc), `close-<tộc>.png` (cận cảnh từng tộc), `r3-hop.png`, `r4-fallen.png`, `r5-close4.png`.

@@ -54,5 +54,5 @@ export const pos2d;     // vị trí xz mỗi nút
 - Quái, boss: ánh xạ rõ ràng (ô trial/peril/trap/deadly/gate/boss vùng cuối) sang quái giấy (`monsters.js`, `monsters2.js`) và boss (`bosses.js`); mỗi vùng có boss ở ô `deadly` cuối nhánh hoặc ô vùng cuối; hiện tên + mô tả.
 - Vùng đất: `world.js` (đã sửa bởi `board2`) cắm `biomes.js` (nền, cảnh vật, sương, trời theo vùng). `board2` làm phần này luôn nếu thời gian cho phép; nếu chưa xong thì `gameplay2` làm nốt.
 - Chat + voice: cắm `chat.js`/`voice.js` theo `docs/INTEGRATION-netchat.md`.
-- Bỏ hoàn toàn `.glb` khỏi bản phát hành (`assets/models`, `src/models.js`, `vendor/three/addons`, tham chiếu trong build/index) sau khi nhân vật/quái giấy thay xong; chuyển chúng sang `E:\paperring\ref\old_glb\`.
+- Bỏ hoàn toàn `.glb` khỏi bản phát hành (`assets/models`, `src/models.js`, `vendor/three/addons`, tham chiếu trong build/index) sau khi nhân vật/quái giấy thay xong; chuyển chúng sang `<thư mục làm việc>\ref\old_glb\`.
 - Kiểm thử đầy đủ như yêu cầu trong `docs/INTEGRATION-final.md` (bot nhiều cấu hình, các luật chưa kiểm, ảnh, FPS, bản 1 file).

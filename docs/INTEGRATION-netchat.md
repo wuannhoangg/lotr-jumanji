@@ -65,7 +65,7 @@ Không cần gì thêm ở `index.html` (không có import map mới) và `style
 
 ## Đã kiểm
 - `node --check` các file đã sửa: `src/net.js`, `src/chat.js`, `src/voice.js`.
-- `E:\paperring\tmp\netchat\unit.mjs`: 22 kiểm tra cho `openChat` (làm sạch chữ, tên người gửi, chống spam ở khách và host, giới hạn 200 ký tự, người lạ bị bỏ, tin hệ thống chỉ từ host, không mạo danh host, đóng kênh). Tất cả PASS.
-- `E:\paperring\tmp\netchat\voice-sim.mjs`: mô phỏng roster và mesh voice với PeerJS giả (mời, rời, host rời, khách rời phòng, mic bị từ chối vẫn nghe, chọn bên gọi theo id). Tất cả PASS. Đây không phải PeerJS thật.
-- `E:\paperring\tmp\netchat\twopage.mjs` (Playwright, 2 trang trong CÙNG một browser context, `?net=local`): 16 kiểm tra PASS, không lỗi trang. Gồm: host và khách thấy tin của nhau có tên, HTML từ khách hiện đúng dạng chữ, spam chỉ tin đầu được gửi và khách thấy "Chậm lại", tin 201 ký tự bị từ chối, tin hệ thống, chấm báo khi ẩn, voice khoá đúng ở `?net=local`, giao diện 390 px, đổi tiếng Anh.
-- Ảnh: `E:\paperring\shots\netchat\host-1280.png`, `guest-1280.png`, `guest-collapsed-1280.png`, `mobile-390.png`, `host-en-1280.png`.
+- `<thư mục làm việc>\tmp\netchat\unit.mjs`: 22 kiểm tra cho `openChat` (làm sạch chữ, tên người gửi, chống spam ở khách và host, giới hạn 200 ký tự, người lạ bị bỏ, tin hệ thống chỉ từ host, không mạo danh host, đóng kênh). Tất cả PASS.
+- `<thư mục làm việc>\tmp\netchat\voice-sim.mjs`: mô phỏng roster và mesh voice với PeerJS giả (mời, rời, host rời, khách rời phòng, mic bị từ chối vẫn nghe, chọn bên gọi theo id). Tất cả PASS. Đây không phải PeerJS thật.
+- `<thư mục làm việc>\tmp\netchat\twopage.mjs` (Playwright, 2 trang trong CÙNG một browser context, `?net=local`): 16 kiểm tra PASS, không lỗi trang. Gồm: host và khách thấy tin của nhau có tên, HTML từ khách hiện đúng dạng chữ, spam chỉ tin đầu được gửi và khách thấy "Chậm lại", tin 201 ký tự bị từ chối, tin hệ thống, chấm báo khi ẩn, voice khoá đúng ở `?net=local`, giao diện 390 px, đổi tiếng Anh.
+- Ảnh: `<thư mục làm việc>\shots\netchat\host-1280.png`, `guest-1280.png`, `guest-collapsed-1280.png`, `mobile-390.png`, `host-en-1280.png`.

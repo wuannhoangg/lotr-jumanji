@@ -39,8 +39,8 @@ const WHO = { vi: 'người giữ nhẫn', en: 'the ring-bearer' };
 const LINES = {
   intro: [
     [1.4, 4.4, 'Trang sách mở ra, mặt bàn dựng đứng.', 'The pages open, and the tabletop rises.'],
-    [4.8, 7.6, 'Ba người lữ hành bước ra. Chiếc nhẫn lấp lánh ở giữa.', 'Three travelers step forth. The ring glimmers between them.'],
-    [8.0, 9.8, 'Hành trình bắt đầu, hướng về núi lửa.', 'The journey begins, toward the Fire Mountain.'],
+    [4.8, 7.6, 'Ba người bước ra. Chiếc nhẫn lấp lánh ở giữa.', 'The travelers step out. The ring glimmers between them.'],
+    [8.0, 9.8, 'Chuyến đi bắt đầu, hướng về Núi Lửa.', 'The journey begins, toward Fire Mountain.'],
   ],
   moria: [
     [1.2, 4.6, 'Cổng đá nơi hầm mỏ bị bỏ hoang hiện ra.', 'A stone gate rises in the abandoned mine.'],
@@ -58,9 +58,9 @@ const LINES = {
     [8.4, 10.6, 'Không ai ngoảnh lại.', 'No one looks back.'],
   ],
   victory: [
-    [1.0, 3.6, 'Chiếc nhẫn bay về phía núi lửa.', 'The ring flies toward the mountain.'],
+    [1.0, 3.6, 'Chiếc nhẫn bay về phía Núi Lửa.', 'The ring flies toward the mountain.'],
     [5.2, 7.6, 'Lửa nuốt lấy nó. Trang sách bừng sáng.', 'The fire takes it. The page blazes with light.'],
-    [7.8, 8.9, 'Cuộc hành trình đã đến đích.', 'The journey has reached its end.'],
+    [7.8, 8.9, 'Đã tới đích.', 'The journey has reached its end.'],
   ],
   defeat: [
     [0.9, 3.2, 'Con mắt trên tháp mở ra.', 'The eye on the tower opens.'],
@@ -72,8 +72,8 @@ const LINES = {
 const TIME_LINES = {
   defeat: [
     [0.9, 3.2, 'Hạt cát cuối cùng rơi xuống đáy bình.', 'The last grain of sand falls to the bottom.'],
-    [3.8, 6.4, 'Đường còn dài, nhưng đêm không chờ ai.', 'The road was still long, but the night waits for no one.'],
-    [6.8, 8.4, 'Lần này, nhẫn chưa kịp về tay núi lửa.', 'This time, the ring never reached the mountain.'],
+    [3.8, 6.4, 'Đường còn dài.', 'The road is still long.'],
+    [6.8, 8.4, 'Lần này, nhẫn chưa kịp về tay Núi Lửa.', 'This time, the ring never reached the mountain.'],
   ],
 };
 
@@ -92,7 +92,7 @@ function gatePiece(w, h, stone) {
   }, w, h, 'gate');
 }
 
-// ---- bề mặt in (hàm paint nhận P của papercraft; toạ độ shape, y hướng lên) ---------------------------------
+// ---- bề mặt in (hàm paint nhận P của papercraft; tọa độ shape, y hướng lên) ---------------------------------
 const dots = (base, mark = '#6b4a2a') => (P) => { P.gradient(shade(base, 0.07), shade(base, -0.07), 0.4); P.marks('dot', { color: mark, alpha: 0.18, size: 0.04, density: 0.6 }); };
 const cracks = (base) => (P) => {
   P.gradient(shade(base, 0.05), shade(base, -0.08), 0.3);
@@ -119,9 +119,9 @@ const wall = (P) => { P.gradient('#1c1622', '#0c080e', 0.5);
   P.draw((g) => { g.strokeStyle = 'rgba(150,110,170,0.22)'; g.lineWidth = 0.5; for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(-60 + i * 8, 4 + (i * 7) % 30); g.quadraticCurveTo(-56 + i * 8, 14 + (i * 5) % 20, -52 + i * 8, 2 + (i * 9) % 30); g.stroke(); } }); };
 
 // ---- cảnh: mỗi đoạn là dữ liệu + build(c) trả về { step(t, dt) } ----------------------------------------------
-// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (toạ độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
+// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (tọa độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
 // ---- cảnh: mỗi đoạn là dữ liệu + build(c, S) trả về { step(t, dt) } -------------------------------------------
-// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (toạ độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
+// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (tọa độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
 // S: { party: [{race, color} x4], hi: chỉ số người giữ nhẫn/người hi sinh trong party }.
 // Nhân vật: c.hero(race, color, at, o) (heroes.js, tick tự động mỗi khung; hop(t01) để bước, setFallen để ngã).
 // Quái/boss: c.monster(buildMonster2|buildBoss(...), at, o) (rise.js: nằm bẹp rồi dựng đứng).
@@ -197,7 +197,7 @@ const SCENES = {
       const hero = c.hero(H.race, H.color, V(0, 0, 0), { scale: 1.1, yaw: Math.PI });
       const mate = mates.map((p, i) => c.hero(p.race, p.color, V(-5 + i * 10, 0, 0), { scale: 1.05, yaw: Math.PI }));
       const ring = c.free(PC.ring(), V(0.9, 5, 0.6), { center: 1.7, scale: 1, seed: 310 });
-      // hai kỵ sĩ bóng đen (monsters2) trồi lên từ xa rồi tiến tới
+      // hai kỵ sĩ đen (monsters2) trồi lên từ xa rồi tiến tới
       const riders = [
         { h: c.monster(buildMonster2(c.world, 'wargrider2', 401), V(-7, 0, -34), { delay: 2.4, scale: 1.1 }), x: -7, z: -34 },
         { h: c.monster(buildMonster2(c.world, 'nazgul', 402), V(5, 0, -30), { delay: 2.9, scale: 1.1 }), x: 5, z: -30 },
@@ -301,7 +301,7 @@ const SCENES = {
     cam: [[0, 0, 5, -6, 46, 5, 0], [6, 0, 5.5, -9, 40, 4, 0.03], [8.5, 0, 6, -11, 36, 3, 0]],
     build(c, S) {
       c.flat(shape.rect(60, 46), ash('#2e2628'), V(0, 0, 16), { ppu: 14 });
-      // Con Mắt Đêm Khuya (bosses eyeofnight) trồi lên bệ đá đổ nát; nó tự mở và chớp mắt
+      // Nguyệt Nhãn (bosses eyeofnight) trồi lên bệ đá đổ nát; nó tự mở và chớp mắt
       const eye = c.monster(buildBoss(c.world, 'eyeofnight', 0), V(0, 0, -14), { delay: 0.9, scale: 1 });
       const fire = c.light('#ff6a2a', 0, V(0, 9, -10), 40);
       const H = S.party[S.hi];
@@ -429,18 +429,30 @@ function ensureStyle() {
 #cine .sub.on{opacity:1}
 #cine .sub .main{font-size:clamp(16px,2.1vw,24px);line-height:1.35}
 #cine .sub .alt{font-size:clamp(12px,1.4vw,16px);opacity:.78;margin-top:.3em;font-style:italic}
-#cine .hint{position:absolute;right:2vw;bottom:1.4vh;font-size:12px;color:#9c8c70;letter-spacing:.02em}`;
+#cine .hint{position:absolute;right:2vw;bottom:1.4vh;font-size:12px;color:#9c8c70;letter-spacing:.02em}
+#cine .hint .t{display:none}
+#cine .skip{display:none;position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));min-width:44px;min-height:44px;padding:0 18px;align-items:center;justify-content:center;font:600 16px/1 'Noto Serif Paper','Times New Roman',Georgia,serif;color:#f6ecd4;background:rgba(18,12,6,.72);border:1px solid rgba(246,236,212,.55);border-radius:22px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cine .skip:active{background:rgba(60,42,20,.9)}
+html[data-input="touch"] #cine .skip{display:inline-flex}
+html[data-input="touch"] #cine .hint{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font-size:14px;color:#cdbd9c}
+html[data-input="touch"] #cine .hint .m{display:none}
+html[data-input="touch"] #cine .hint .t{display:inline}`;
   document.head.appendChild(s);
 }
 function makeOverlay(lang) {
   ensureStyle();
-  const el = document.createElement('div'); el.id = 'cine'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Phim giấy / Paper film');
-  el.innerHTML = '<div class="bar top"></div><div class="bar bot"></div><div class="fade"></div><div class="sub"><div class="main"></div><div class="alt"></div></div><div class="hint">Bấm hoặc Space để bỏ qua · Click or Space to skip</div>';
+  const el = document.createElement('div'); el.id = 'cine'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Phim giấy');
+  el.innerHTML = '<div class="bar top"></div><div class="bar bot"></div><div class="fade"></div><div class="sub"><div class="main"></div><div class="alt"></div></div><div class="hint"><span class="m">Bấm hoặc Space để bỏ qua · Click or Space to skip</span><span class="t"></span></div><button type="button" class="skip"></button>';
   document.body.appendChild(el);
   document.body.classList.add('cine-on');   // styles.css hides the HUD, panel and story while the film plays
   const [top, bot] = el.querySelectorAll('.bar'), fade = el.querySelector('.fade'), sub = el.querySelector('.sub');
   const main = sub.querySelector('.main'), alt = sub.querySelector('.alt');
+  // touch: a real Skip button (>= 44 px, inside the safe area) and a 14 px hint that points at it; text is fixed bilingual here, no i18n dependency
+  const skipBtn = el.querySelector('.skip'), en = lang === 'en';
+  skipBtn.textContent = en ? 'Skip' : 'Bỏ qua'; skipBtn.setAttribute('aria-label', en ? 'Skip film' : 'Bỏ qua phim');
+  el.querySelector('.hint .t').textContent = en ? 'Tap Skip' : 'Chạm Bỏ qua';
   return {
+    skipBtn,
     el, sub,
     bars(v) { const h = `${(v * 11).toFixed(2)}vh`; top.style.height = h; bot.style.height = h; },
     fade(color, a) { fade.style.background = color; fade.style.opacity = String(clamp01(a)); },
@@ -457,7 +469,7 @@ let active = null;
 
 /**
  * Bắt đầu một đoạn phim và trả về điều khiển: { id, done (Promise), skip(), seek(t) (chế độ manual), errors[] }.
- * opts: lang ('vi'|'en'), names ({who}), races (mảng khoá tộc theo thứ tự người chơi, vd ['elf','dwarf']),
+ * opts: lang ('vi'|'en'), names ({who}), races (mảng khóa tộc theo thứ tự người chơi, vd ['elf','dwarf']),
  *       colors (mảng mã màu hex cùng thứ tự), holder (chỉ số người giữ nhẫn / người hi sinh trong races, mặc định 0),
  *       manual (không tự chạy theo thời gian, dùng seek(t) để chụp khung hình).
  * Thiếu races/colors thì dùng đội mặc định (hobbit, elf, dwarf, wizard).
@@ -537,6 +549,7 @@ export function startCutscene(world, id, opts = {}) {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown') finish(true); }
   };
   ov.el.addEventListener('click', () => finish(true));
+  ov.skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finish(true); });
   window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
   document.activeElement?.blur?.();
   active = ctl;

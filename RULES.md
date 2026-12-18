@@ -1,9 +1,9 @@
-# Luật chơi (bản 8)
+# Luật chơi (bản 9)
 
-Mục tiêu: đưa chiếc nhẫn giấy qua các vùng đất tới Núi Lửa. Người giữ nhẫn phải trả lời câu cuối và bấm nút hô "Hô to: Giấy không rách, bóng không thắng!" trước khi Lưới Bóng Tối đầy 10 ô. Cả đội thắng hoặc thua cùng nhau. Điểm "độ sâu" (mét) cho biết ai đi sâu nhất.
+Mục tiêu: đưa chiếc nhẫn giấy qua các vùng đất tới Núi Lửa. Người giữ nhẫn phải trả lời câu cuối và bấm nút hô "Hô to: Giấy không rách, bóng không thắng!" trước khi Lưới Bóng Tối đầy 10 ô. Cả nhóm thắng hoặc thua cùng nhau. Điểm "độ sâu" (mét) cho biết ai đi sâu nhất.
 
 ## Bàn cờ: các vùng và cây quyết định
-- Mỗi ván có **5 đến 12 vùng** (mặc định ngẫu nhiên 5–12; chọn được ở màn hình bắt đầu), lấy từ 12 vùng đất (`src/biomes.js`): Đồi Xanh, Rừng Già, Đỉnh Gió, Hầm Mỏ, Sông Vàng, Đầm Lầy, Sa Mạc Thuỷ Tinh, Núi Tuyết, Bờ Biển, Rừng Già Nhiệt Đới, Trời Cao, Núi Lửa. Vùng đầu luôn là Đồi Xanh, vùng cuối luôn là Núi Lửa.
+- Mỗi ván có **5 đến 12 vùng** (mặc định ngẫu nhiên 5–12; chọn được ở màn hình bắt đầu), lấy từ 12 vùng đất (tên trong `src/story.js`): Đồi Xanh, Rừng Già, Đỉnh Gió, Mỏ Hầm Sâu, Rừng Vàng, Đảo Trời, Đầm Lầy Sương, Sa Mạc Thủy Tinh, Núi Tuyết, Bờ Biển Tàn Tích, Rừng Rậm Đá Rêu, Núi Lửa. Vùng đầu luôn là Đồi Xanh, vùng cuối luôn là Núi Lửa.
 - Mỗi vùng là một **rừng nhánh** (`src/board.js`, `src/story.js`): từ ô đầu quạt ra nhiều nhánh ở hai bên, nhánh lại tách nhánh con (2 hoặc 3 hướng cùng lúc), hai nhánh kề có thể gộp với nhau giữa đường, và mọi nhánh cuối cùng gộp về **một ô gộp** (`join`) rồi đi 2 ô đuôi sang vùng sau.
 - Hình dạng cây đổi theo **hạt giống ván** (mỗi đoạn dài ngắn hơn/kém 1 ô, nhãn và vị trí theo seed). Nhập lại hạt giống ở màn hình bắt đầu để chơi đúng bản đồ, vùng và quái cũ (`?seed=SỐ`).
 - Mỗi người đi con đường riêng của mình nên không nhìn thấy người khác trên bàn; nhìn thấy nhau qua chat/voice (online) và bảng người chơi trên HUD.
@@ -13,14 +13,14 @@ Mỗi người chơi chọn một trong 8 chủng tộc ở màn hình bắt đ�
 
 | Tộc | Kỹ năng |
 |---|---|
-| Hobbit | Bóng tối từ câu trả lời của chính bạn giảm 1 (không xuống dưới 0). Hobbit mang nhẫn lúc đầu; không có Hobbit thì người chơi 0 mang. |
+| Hobbit | Bóng Tối từ câu trả lời của chính bạn giảm 1 (không xuống dưới 0). Hobbit mang nhẫn lúc đầu; không có Hobbit thì người chơi 0 mang. |
 | Elf | Trang trả lời hiện chữ cái đầu và số chữ của một đáp án Cá bầy hoặc Hiếm. |
-| Lùn | Lần đầu thất bại ở ô Tử Địa thì không ngã, chỉ Bóng tối +1. |
-| Pháp sư | Trả lời Hiếm trở lên thì Bóng tối giảm thêm 1. |
+| Lùn | Lần đầu thất bại ở ô Tử Địa thì không ngã, chỉ Bóng Tối +1. |
+| Pháp sư | Trả lời Hiếm trở lên thì Bóng Tối giảm thêm 1. |
 | Orc | Mỗi lần tung xúc xắc đi thêm 1 bước (trừ khi bước thêm sẽ vượt ô cuối). |
 | Tàn Vĩ Hồ Tộc (foxkin) | Miễn nhiễm bẫy (`trapImmune`): trả lời trượt ở ô Bẫy không bị giữ lại lượt nào. |
 | Ô Nha Tộc (ravenkin) | Bay qua kỵ sĩ (`riderImmune`): Kỵ sĩ đen không bao giờ chặn ô của bạn, và bị săn thì kỵ sĩ bỏ qua bạn. |
-| Tịch Căn Mộc Nhân (treefolk) | Rễ sâu (`gateBonus`): khi ai đó hi sinh ở Cổng Hi Sinh, Bóng tối giảm thêm 1 cho cả đội (tổng −3). |
+| Tịch Căn Mộc Nhân (treefolk) | Rễ sâu (`gateBonus`): khi ai đó hi sinh ở Cổng Hi Sinh, Bóng Tối giảm thêm 1 cho cả nhóm (tổng −3). |
 
 ## Lượt chơi
 1. Đầu lượt, nếu bạn đang giữ nhẫn và có đồng đội còn sống cách ô cuối không quá 3 bước (`ringCandidates`), bạn chọn: giữ nhẫn hoặc trao cho đồng đội đó.
@@ -49,54 +49,71 @@ Nhánh dài thường an toàn/có lợi; nhánh ngắn thường có hại/tử
 |---|---|
 | Xuất phát | Ô đầu vùng Đồi Xanh; mọi người cùng đứng đây lúc đầu. |
 | Đường | Không có gì. |
-| Thử thách | Hiện thẻ nguy hiểm (1–3 ◆) và một câu hỏi; kết quả theo bảng độ hiếm bên dưới (số ô tiến/lùi nhân theo ◆ của thẻ). |
-| Chỗ nghỉ | Bóng tối −1. |
-| Ô thưởng | Hiện 2 trong 3 phần thưởng ngẫu nhiên (tiến 2 bước, Bóng tối −1, nhận 1 thánh vật). Chọn một. |
-| Bẫy | Một câu hỏi: Cá bầy trở lên thì thoát. Trượt thì bị giữ lại: các lượt sau tung 5 hoặc 8 mới thoát, lần thứ 4 tự thoát (quá 3 lần thì tự ra). Tàn Vĩ Hồ Tộc không bao giờ bị giữ. |
-| Kỵ sĩ đen | Một câu hỏi. Cá bầy trở lên: kỵ sĩ bay đi chặn người dẫn đầu khác (không ai thì thôi). Trượt: kỵ sĩ chặn bạn (ô ngay trước người đó), và Trượt thì thêm Bóng tối +1. Ô Nha Tộc không bao giờ bị chặn. |
-| Hiểm cảnh | Cả nhóm cùng trả lời, lần lượt từ người đáp xuống; mỗi người một câu khác nhau. Ai đạt Cá bầy trở lên thì đóng góp 1; còn ai Trượt thì Bóng tối +1 mỗi người (Hobbit/Pháp sư giảm theo tộc). Nếu tất cả vượt qua, cả nhóm tiến 2 bước. |
+| Thử thách | Hiện thẻ nguy hiểm (1–3 ◆) và một câu hỏi (hoặc một thử thách giấy, xem mục sau); kết quả theo bảng độ hiếm bên dưới (số ô lùi khi Trượt nhân theo ◆ của thẻ). |
+| Chỗ nghỉ | Bóng Tối −1. |
+| Ô thưởng | Chọn nhận thưởng ngay, hoặc chơi một thử thách giấy trước (Trượt thì mất thưởng; còn lại cộng điểm độ sâu theo hạng, Một trong một tỷ thêm 1 thánh vật). Rồi hiện 2 trong 3 phần thưởng ngẫu nhiên (tiến 2 bước, Bóng Tối −1, nhận 1 thánh vật), chọn một. |
+| Bẫy | Một câu hỏi (hoặc thử thách giấy, qua khi không Trượt): Cá bầy trở lên thì thoát. Trượt thì bị giữ lại: các lượt sau tung 5 hoặc 8 mới thoát, lần thứ 4 tự thoát (quá 3 lần thì tự ra). Tàn Vĩ Hồ Tộc không bao giờ bị giữ. |
+| Kỵ sĩ đen | Một câu hỏi. Cá bầy trở lên: kỵ sĩ bay đi chặn người dẫn đầu khác (không ai thì thôi). Trượt: kỵ sĩ chặn bạn (ô ngay trước người đó), và Trượt thì thêm Bóng Tối +1. Ô Nha Tộc không bao giờ bị chặn. |
+| Hiểm cảnh | Cả nhóm cùng trả lời một câu, lần lượt từ người đang đứng ở ô xuống; đáp án đã có người nêu thì người sau không được trùng. Ai Trượt thì Bóng Tối +1 mỗi người (Hobbit/Pháp sư giảm theo tộc). Nếu không ai Trượt, người đứng ở ô này tiến 2 bước. Nếu ô này rút ra thử thách giấy thì chỉ người đứng ở ô chơi: không Trượt thì tiến 2 bước, Trượt thì Bóng Tối +1. |
 | Tử Địa | Một câu khó, cần Hiếm trở lên. Trượt thì ngã xuống, trừ khi có thánh vật (dùng 1) hoặc là Lùn lần đầu. |
-| Cổng Hi Sinh | Cuối nhánh Tử địa. Gặp boss của vùng. (a) Ở lại giữ cổng: bạn ngã, mọi người còn sống khác trong vùng chưa qua ô gộp được chuyển tới đoạn đuôi, Bóng tối −2 (−3 nếu trong đội có Tịch Căn Mộc Nhân). (b) Liều một câu: Hiếm trở lên thì qua cổng và nhận 1 thánh vật. Trượt thì Bóng tối +2 và lùi về ngã ba gần nhất của nhánh. |
-| Núi Lửa (doom) | Ô cuối cùng. Chỉ người giữ nhẫn mới trả lời câu cuối; Hiếm trở lên thì thắng (bấm nút hô "Hô to: Giấy không rách, bóng không thắng!"), trượt thì lùi 3 bước và Bóng tối +1. Người không giữ nhẫn tới đây thì chờ. |
+| Cổng Hi Sinh | Cuối nhánh Tử địa. Gặp boss của vùng. (a) Ở lại giữ cổng: bạn ngã, mọi người còn sống khác trong vùng chưa qua ô gộp được chuyển tới đoạn đuôi, Bóng Tối −2 (−3 nếu trong nhóm có Tịch Căn Mộc Nhân). (b) Liều một câu: Hiếm trở lên thì qua cổng và nhận 1 thánh vật. Trượt thì Bóng Tối +2 và lùi về ngã ba gần nhất của nhánh. |
+| Núi Lửa (doom) | Ô cuối cùng. Chỉ người giữ nhẫn mới trả lời câu cuối; Cá bầy trở lên thì thắng (bấm nút hô "Hô to: Giấy không rách, bóng không thắng!"), trượt thì lùi 3 bước và Bóng Tối +1. Người không giữ nhẫn tới đây thì chờ. |
+
+## Thử thách giấy (minigame) và chế độ sự kiện
+- 20 thử thách giấy (`src/minigames/`), mỗi cái trả về một hạng độ hiếm (Trượt đến Một trong một tỷ). Hạng đó dùng đúng bảng OUTCOME và điểm độ sâu như một câu trả lời cùng hạng; thử thách giấy chỉ trả các hạng Trượt, Cá bầy, Hiếm, Vực sâu, Một trong một tỷ. Ở ô Thưởng, người chơi có thể chơi một thử thách trước khi chọn thưởng.
+- **Chế độ sự kiện** áp cho thẻ nguy hiểm (Thử thách), Hiểm cảnh, Bẫy và đoạn liều của Cổng Hi Sinh. Mỗi lần gặp, ván tự rút một trong ba chế độ: chỉ câu hỏi (30%), chỉ thử thách giấy (30%), hoặc cho người chơi chọn một trong hai (40%). Chế độ bị ép thì vào thẳng câu hỏi hoặc thử thách, không có nút chọn và không có dòng báo. Ô Thưởng luôn cho chọn giữa nhận thưởng ngay và thử thách giấy; Tử Địa, Kỵ sĩ đen và Núi Lửa luôn là câu hỏi. Thử thách giấy ở Cổng Hi Sinh (đoạn liều) chạy mức khó cao, riêng độ khó Dễ thì mức thường.
+- Cách rút: dùng bộ số ngẫu nhiên riêng suy ra từ hạt giống bàn, người chơi, ô đang đứng, số vòng và số thử thách đã chơi; không lấy từ dãy xúc xắc. Chọn hay không chọn thử thách giấy không làm lệch các lần tung sau. Cùng ván, cùng lượt thì chế độ và trò được rút giống nhau (xem lại bằng `?seed=`). Chế độ không cần lưu trong file lưu vì rút lại cho kết quả như cũ. Thử thách giấy rút theo vai (`roles`) của trò, tránh 6 trò chơi gần nhất.
+- Bot `?auto`: nếu trang thử thách giấy mở quá lâu (bot không chơi được) thì trang được trả lời là Trượt qua `__game.abortPages`.
 
 ## Quái và boss (bestiary)
 - Mỗi vùng có kho quái riêng (9–11 con, gồm quái giấy của `monsters.js`, `monsters2.js`, `monsters3.js` và boss của `bosses.js`). Trước mỗi sự kiện ở ô Thử thách / Hiểm cảnh / Bẫy / Tử Địa, một quái trong kho xuất hiện trên sân khấu tròn, kèm tên, lời dẫn và **hiệu ứng** của nó.
-- Ô Cổng Hi Sinh gặp **boss** của vùng (chọn cố định theo hạt giống ván); Núi Lửa gặp boss cuối (Con Mắt Bóng Đêm).
-- 16 hiệu ứng quái (`EFFECTS` trong `src/bestiary.js`): đẩy lùi, mất lượt, làm rơi nhẫn, đổi chỗ, kéo đồng đội, tăng Bóng tối, mục giấy (mỗi lượt +1 Bóng tối), tăng độ khó câu sau, bẫy dễ, đồng hồ cát, cá cược gấp đôi, câm gợi ý, phục kích thêm câu khó, đèn lồng (thưởng), dây buộc đội, khoá ngã rẽ. **Với hiệu ứng quái, mọi đáp án được chấp nhận (từ Sinh vật phù du trở lên) đều là "đúng"; chỉ Trượt mới là "sai".** Hiệu ứng đổi Bóng tối và bước tiến/lùi theo đúng/sai đó. Phần thưởng và độ khó câu vẫn theo hạng của đáp án. Phục kích (`ambush_chain`) hỏi thêm một câu khó (rút theo độ khó, không theo hạng) và chỉ Trượt câu đó mới cộng thêm Bóng tối.
+- Ô Cổng Hi Sinh gặp **boss** của vùng (chọn cố định theo hạt giống ván); Núi Lửa gặp một trong hai boss cuối: Dung Nham Vương hoặc Bách Ảnh Mẫu.
+- 16 hiệu ứng quái (`EFFECTS` trong `src/bestiary.js`): đẩy lùi, mất lượt, làm rơi nhẫn, đổi chỗ, kéo đồng đội, tăng Bóng Tối, mục giấy (mỗi lượt +1 Bóng Tối), tăng độ khó câu sau, bẫy dễ, đồng hồ cát, cá cược gấp đôi, câm gợi ý, phục kích thêm câu khó, đèn lồng (thưởng), dây buộc đội, khóa ngã rẽ. **Với hiệu ứng quái, mọi đáp án được chấp nhận (từ Sinh vật phù du trở lên) đều là "đúng"; chỉ Trượt mới là "sai".** Hiệu ứng đổi Bóng Tối và bước tiến/lùi theo đúng/sai đó. Phần thưởng và độ khó câu vẫn theo hạng của đáp án. Phục kích (`ambush_chain`) hỏi thêm một câu khó (rút theo độ khó, không theo hạng) và chỉ Trượt câu đó mới cộng thêm Bóng Tối.
 
 ## Độ hiếm của đáp án (kiểu Krillion)
 | Hạng | Độ sâu | Hiệu ứng mặc định (hiệu ứng quái có thể thay) |
 |---|---|---|
-| Trượt | 0 m | Lùi n ô (n = số ◆ thẻ nguy hiểm), Bóng tối +1 |
-| Sinh vật phù du (Plankton) | 10 m | Đứng yên, Bóng tối +1 |
-| Quá lắt léo (Too Clever) | 15 m | Lùi 1, không Bóng tối |
+| Trượt | 0 m | Lùi n ô (n = số ◆ thẻ nguy hiểm), Bóng Tối +1 |
+| Sinh vật phù du (Plankton) | 10 m | Đứng yên, Bóng Tối +1 |
+| Quá lắt léo (Too Clever) | 15 m | Lùi 1, không Bóng Tối |
 | Cá bầy (Schooler) | 30 m | Đứng yên |
 | Hiếm (Rare) | 60 m | Tiến 1 |
-| Vực sâu (Deep Cut) | 85 m | Tiến 2, Bóng tối −1 |
-| Một trong một tỷ (One in a Krillion) | 100 m | Tiến 3, Bóng tối −2, nhận 1 thánh vật |
+| Vực sâu (Deep Cut) | 85 m | Tiến 2, Bóng Tối −1 |
+| Một trong một tỷ (One in a Krillion) | 100 m | Tiến 3, Bóng Tối −2, nhận 1 thánh vật |
 
-Cứu bạn: khi một người Trượt ở ô Thử thách, những người còn sống được thử lần lượt một đáp án khác; ai đạt Cá bầy trở lên thì xoá hình phạt. Hoặc dùng 1 thánh vật để xoá hình phạt.
+Cứu bạn: khi một người Trượt ở ô Thử thách, những người còn sống được thử lần lượt một đáp án khác; ai đạt Cá bầy trở lên thì xóa hình phạt. Hoặc dùng 1 thánh vật để xóa hình phạt.
 
 ## Ngã, nhẫn, thánh vật
 - Người ngã bỏ lượt, quân cờ thành bia mộ giấy nằm trên ô và không chặn ô.
 - Nhẫn rơi khi người giữ nhẫn ngã: nhẫn nằm tại ô đó. Một người còn sống phải đi qua (hoặc đứng ngay trên) ô đó để nhặt. Nếu tất cả còn sống đều đứng ở Núi Lửa mà không ai giữ nhẫn, ván thua.
-- Khi cả đội đã ngã: ván thua.
-- Thánh vật (✦) dùng để xoá một lần Trượt (Thử thách/Hiểm cảnh) hoặc cứu khỏi ngã ở Tử Địa; nhận từ hạng Một trong một tỷ, ô thưởng, hoặc qua Cổng Hi Sinh.
+- Khi cả nhóm đã ngã: ván thua.
+- Thánh vật (✦) dùng để xóa một lần Trượt (Thử thách/Hiểm cảnh) hoặc cứu khỏi ngã ở Tử Địa; nhận từ hạng Một trong một tỷ, ô thưởng, hoặc qua Cổng Hi Sinh.
 
 ## Thắng và thua
-- Thắng: người giữ nhẫn trả lời đạt Hiếm trở lên ở Núi Lửa. Người khác tới Núi Lửa thì chờ.
-- Thua: Bóng tối đầy 10 ô, hoặc cả đội đã ngã, hoặc không còn ai giữ nhẫn mà mọi người sống đều đứng ở Núi Lửa, hoặc hết giờ ván mà chưa tới Núi Lửa (cả đội thua).
+- Thắng: người giữ nhẫn trả lời đạt Cá bầy trở lên ở Núi Lửa. Người khác tới Núi Lửa thì chờ.
+- Thua: Bóng Tối đầy 10 ô, hoặc cả nhóm đã ngã, hoặc không còn ai giữ nhẫn mà mọi người sống đều đứng ở Núi Lửa, hoặc hết giờ ván mà chưa tới Núi Lửa (cả nhóm thua).
 - Đồng hồ ván (v9): thời gian cả ván chọn trên màn bắt đầu (Tự động, Không giới hạn, 15–90 phút). Tự động = số vùng × 7 / 5 / 4 phút (Dễ / Thường / Khó), làm tròn lên bội 5. Đồng hồ tạm dừng khi đang phim giấy hoặc khi màn bắt đầu hiện; các trang trả lời vẫn tính giờ. Bot `?auto` không bật đồng hồ trừ khi có `?timer=`.
 
-## Màn hình bắt đầu
-- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), độ khó (Dễ, Thường, Khó), thời gian cả ván (xem Thắng và thua), hạt giống ván, số vùng (5–12). Có nút "Tiếp tục ván" nếu có ván lưu, nút bật/tắt phim giấy, nút tải/nhập câu hỏi, nút tải số liệu câu trả lời.
+## Menu chính
+- **Tiếp tục** (khi có ván lưu, ghi số vòng và số người), **Ván mới**, **Chơi online**, **Thử thách** (thử thách giấy), **Cài đặt**, **Hướng dẫn** (luật nhanh), **Thống kê**.
+- **Cài đặt**: âm lượng, nhạc, hiệu ứng, hiệu ứng nhẹ, tốc độ, ngôn ngữ, độ khó, phim (bật/tắt phim giấy), tải lại, mặc định.
+
+## Màn hình ván mới
+- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng Tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), độ khó (Dễ, Thường, Khó), thời gian cả ván (xem Thắng và thua), hạt giống ván, số vùng (5–12). Có nút tải/nhập câu hỏi và nút tải số liệu câu trả lời.
 
 ## Chơi online
-- Một máy tạo phòng (máy chủ phòng), tối đa 4 người tính cả người chơi trên máy chủ. Mỗi máy khách là một người. Người vào phòng được máy chủ gán chủng tộc còn trống.
+- Chủ phòng tạo phòng bằng mã 5 ký tự (ví dụ ABCDE), tối đa 4 người tính cả người chơi trên máy của chủ phòng. Mỗi khách là một người. Người vào phòng được chủ phòng gán chủng tộc còn trống.
+- **Sảnh**: khách vào bằng mã rồi bấm **Sẵn sàng** (sau đó là **Hủy sẵn sàng**). Chủ phòng bấm **Bắt đầu** khi có ít nhất một khách và mọi khách đã sẵn sàng; chủ phòng bấm **Đuổi** để đuổi một khách. Khách mất kết nối thì tự thử lại và giữ ghế 40 giây; hết giờ ghế thành Đã rời và AI chơi thay, nhưng khách quay lại vẫn lấy lại được ghế giữa ván. Khi chủ phòng tải lại trang, mọi ghế khách được giữ 180 giây.
 - Ai đến lượt thì máy người đó mới bấm được xúc xắc và trả lời. Các máy khác xem cùng bàn cờ, cùng câu hỏi và kết quả.
-- Đáp án không có trong bảng: máy chủ phòng quyết định đúng hay sai.
-- Một máy khách rời phòng: ghế đó do máy chủ phòng chơi tiếp. Máy chủ phòng rời: ván dừng.
-- **Chat** (ô nổi góc phải, nút "Chat"): gõ tin, Enter gửi; tối đa 200 ký tự, chậm nhất 400 ms một tin; hiện ở mọi máy trong phòng, có dòng hệ thống khi người vào/rời.
+- Đáp án không có trong bảng: chủ phòng quyết định đúng hay sai.
+- **Kiểm tra phía chủ phòng (chống gian lận)**: chủ phòng không tin gói tin của khách.
+  - Kết quả thử thách giấy chạy trên máy của khách nên chủ phòng chỉ kiểm tính khả dĩ (`guardMinigameResult`, `MIN_SECONDS` trong `src/minigames/index.js`), không chơi lại ván. Chủ phòng ghi giờ gửi trang; nếu thời gian chờ ngắn hơn mức người thật cần cho hạng đó thì hạng bị hạ xuống hạng cao nhất còn khả dĩ, dưới 3 giây thì tính Trượt. Ghế của chủ phòng không bị kiểm. Một người chờ đủ lâu mà vẫn báo hạng cao thì kiểm tra này không bắt được; muốn chặn hẳn phải để chủ phòng chạy lại ván từ bản ghi thao tác (chưa làm).
+  - Chữ tóm tắt và điểm do khách gửi không bao giờ được hiển thị hay cộng: chủ phòng tự viết dòng tóm tắt từ hạng và id trò, điểm kẹp trong [0, 1 000 000], khóa lạ bị bỏ.
+  - Mỗi trang chỉ nhận một câu trả lời, và chỉ từ máy giữ ghế đó. Trả lời lặp, trả lời cho trang cũ, hoặc từ ghế khác bị bỏ. Gói `uiRes` phải có đúng khóa `t`, `id`, `value`, kích thước nhỏ, và mỗi khách bị giới hạn 10 gói liên tiếp rồi 5 gói mỗi giây.
+  - Hạt giống của thử thách giấy do chủ phòng chọn. Bảng đáp án của câu hỏi và trạng thái xúc xắc (`st.seed`) không gửi cho khách.
+- Khách bấm Rời phòng hoặc bị Đuổi: mã ghế (token) mất hiệu lực ngay, chủ phòng chơi thay phần ghế đó. Chủ phòng rời hẳn: ván dừng.
+- **Chủ phòng tải lại trang**: ván và phòng được ghi trong trình duyệt của chủ phòng (mỗi đầu lượt, mỗi 20 giây, khi đóng trang; quá 10 phút thì bỏ). Mở lại trang sẽ hiện màn "Phòng cũ còn giữ" với nút Tiếp tục phòng và Bỏ. Khách nối lại đúng ghế cũ trong 3 phút; ai không về kịp thì chủ phòng chơi thay. Ván kết thúc hoặc chủ phòng Rời phòng thì xóa bản ghi.
+- **Trò chuyện** (ô nổi góc phải, nút Chat): gõ tin, Enter gửi; tối đa 200 ký tự, chậm nhất 400 ms một tin; hiện ở mọi máy trong phòng, có dòng hệ thống khi người vào/rời.
 - **Voice** (cùng ô nổi, nút "Vào voice"): gọi thoại nhiều người qua WebRTC (PeerJS), tắt/bật mic, hiển thị ai đang nói. Cần HTTPS hoặc localhost và trình duyệt cho phép micro. `?net=local` (BroadcastChannel, 2 tab cùng máy) chỉ để thử chat/ván, không có voice.
 
 ## Khác với Jumanji gốc (1995)

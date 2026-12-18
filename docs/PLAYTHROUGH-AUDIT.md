@@ -1,6 +1,6 @@
 # Playthrough audit (agent playthrough, 18/12/2026)
 
-Ảnh: `E:\paperring\shots\playthrough\` (132 ảnh). Ảnh có tiền tố `mcp-pt-` là chụp bằng Playwright MCP trong đầu ván; còn lại chụp bằng `page.screenshot` trong cùng phiên. Số thứ tự theo thời gian. Ván: seed 2026, 3 người (An - Người Hobbit, Tiểu Hồ - Tàn Vĩ Hồ Tộc, Ô Nha - Ô Nha Tộc), 8 vùng.
+Ảnh: `<thư mục làm việc>\shots\playthrough\` (132 ảnh). Ảnh có tiền tố `mcp-pt-` là chụp bằng Playwright MCP trong đầu ván; còn lại chụp bằng `page.screenshot` trong cùng phiên. Số thứ tự theo thời gian. Ván: seed 2026, 3 người (An - Người Hobbit, Tiểu Hồ - Tàn Vĩ Hồ Tộc, Ô Nha - Ô Nha Tộc), 8 vùng.
 
 ## Kết quả ván
 - Ván đi tới màn kết thúc: Ô Nha đến Núi Lửa (Vùng 8/8, Độ sâu 165 m) và thắng ("Chiến thắng", ảnh 113-114). Phim victory không được chụp (ảnh 114 là thẻ chiến thắng trên bàn cờ).

@@ -104,5 +104,11 @@ export class Music {
   shadowUp() { this._fx((ctx, t) => { this._blip(66, t, 1.6, 'sine', 0.9, 52); this._blip(99, t, 1.1, 'sine', 0.35, 70); this._blip(mtof(49), t + 0.02, 1.4, 'sawtooth', 0.12); }); }
   win() { this._fx((ctx, t) => { [0, 4, 7, 12, 7, 12, 16, 19].forEach((s, i) => this._blip(mtof(60 + s), t + i * 0.14, 0.7, 'triangle', 0.3)); }); }
   lose() { this._fx((ctx, t) => { [7, 3, 0, -5].forEach((s, i) => this._blip(mtof(60 + s), t + i * 0.28, 0.9, 'sine', 0.3)); }); }
+  /** tiếng gõ gỗ/giấy gọn cho nước đi đố vui & đếm ngược */
+  tick() { this._fx((ctx, t) => { this._blip(980, t, 0.032, 'triangle', 0.34, 420); this._blip(1680, t + 0.004, 0.018, 'sine', 0.16, 720); }); }
+  /** tiếng va chạm gọn kèm âm vang nhẹ cho minigame (bắn cung, rắn, xếp gạch, trượt tuyết) */
+  hit() { this._fx((ctx, t) => { this._blip(190, t, 0.09, 'sine', 0.55, 62); this._blip(540, t + 0.01, 0.12, 'triangle', 0.32, 320); }); }
+  /** hợp âm 4 nốt ấm áp khi hoàn thành thử thách minigame */
+  questDone() { this._fx((ctx, t) => { [0, 4, 7, 12].forEach((s, i) => this._blip(mtof(64 + s), t + i * 0.075, 0.52, 'triangle', 0.36)); }); }
 }
 export const THEME_COUNT = THEMES.length;

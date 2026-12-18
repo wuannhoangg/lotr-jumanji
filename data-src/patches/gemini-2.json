@@ -1,0 +1,308 @@
+{
+  "vn_art_001": {
+    "qualifiers": "Danh họa, nghệ sĩ tạo hình, kiến trúc sư từ thời Mỹ thuật Đông Dương đến nay"
+  },
+  "vn_biz_005": {
+    "qualifiers": "Hãng bay, nhà xe khách liên tỉnh và hãng taxi quen thuộc",
+    "remove": [
+      "Air Mekong (đã ngừng bay)"
+    ],
+    "note": "Hãng đã ngừng bay, không còn hợp câu hỏi hãng phổ biến."
+  },
+  "vn_biz_007": {
+    "qualifiers": "Nhóm hàng xuất khẩu tỷ đô nổi tiếng của Việt Nam"
+  },
+  "vn_biz_009": {
+    "qualifiers": "Chuỗi có nhiều chi nhánh khắp Việt Nam"
+  },
+  "vn_cul_003": {
+    "qualifiers": "Nêu tên làng nghề, có thể kèm sản phẩm đặc trưng"
+  },
+  "vn_cul_005": {
+    "qualifiers": "Gồm dân ca, sân khấu cổ truyền và múa rối"
+  },
+  "vn_cul_012": {
+    "qualifiers": "Bảo tàng lịch sử, nghệ thuật, quân sự, chuyên ngành đang mở cửa"
+  },
+  "vn_cul_013": {
+    "qualifiers": "Dòng tranh dân gian, nghệ thuật trang trí và điêu khắc truyền thống",
+    "remove": [
+      "Tranh Đông Hồ đám cưới chuột / Vinh hoa"
+    ],
+    "note": "Trùng với \"Tranh Đông Hồ\" (P)."
+  },
+  "vn_cul_014": {
+    "qualifiers": "Gồm linh vật thần thoại, biểu tượng kiến trúc và biểu tượng văn hóa dân tộc"
+  },
+  "vn_edu_003": {
+    "qualifiers": "Vật dụng, nội thất, đồ dùng học tập đặc trưng của phòng học Việt Nam",
+    "remove": [
+      "5 điều Bác Hồ dạy",
+      "Khẩu hiệu 'Tiên học lễ, hậu học văn'"
+    ],
+    "add": [
+      {
+        "tier": "Too Clever",
+        "pick": "Bảng 5 điều Bác Hồ dạy"
+      },
+      {
+        "tier": "Schooler",
+        "pick": "Bảng khẩu hiệu (Tiên học lễ, hậu học văn)"
+      }
+    ],
+    "note": "Khẩu hiệu không phải đồ vật; đổi sang tên vật treo trong lớp (bảng/biển), giữ nguyên bậc."
+  },
+  "vn_genz_002": {
+    "qualifiers": "Ca sĩ, rapper, nhạc sĩ hoặc ban nhạc indie được khán giả trẻ biết đến"
+  },
+  "vn_genz_006": {
+    "qualifiers": "Truyện hành động, võ thuật, hệ thống, murim hoặc tâm lý giật gân",
+    "add": [
+      {
+        "tier": "Plankton",
+        "pick": "One Piece"
+      },
+      {
+        "tier": "Plankton",
+        "pick": "Naruto"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Dragon Ball"
+      },
+      {
+        "tier": "Too Clever",
+        "pick": "Thám tử lừng danh Conan (Detective Conan)"
+      }
+    ],
+    "note": "Thiếu các bộ manga nổi nhất với Gen Z Việt Nam."
+  },
+  "vn_genz_013": {
+    "qualifiers": "Các bài nhạc trẻ nổi tiếng từ cuối những năm 2000 đến nay",
+    "move": [
+      {
+        "pick": "Dù Cho Mai Về Sau",
+        "to": "Rare"
+      }
+    ],
+    "note": "Dù Cho Mai Về Sau (Bùi Trường Linh, web xác nhận) quen hơn bậc K; dời K->R. Gợi ý viết lại tự nhiên."
+  },
+  "vn_genz_014": {
+    "qualifiers": "Gồm cả nền tảng đang hot lẫn huyền thoại một thời (từ 9x đến Gen Z)"
+  },
+  "vn_genz_030": {
+    "qualifiers": "Nhân vật hư cấu để lại dấu ấn đậm với khán giả Việt Nam"
+  },
+  "vn_genz_031": {
+    "qualifiers": "Câu thoại, meme hoặc câu cửa miệng từng lan rộng trên Facebook, TikTok, YouTube"
+  },
+  "vn_geo_015": {
+    "qualifiers": "Tên quốc lộ (QL...) hoặc cao tốc quen thuộc ở Việt Nam"
+  },
+  "vn_geo_017": {
+    "qualifiers": "Nhà máy thủy điện đang vận hành ở Việt Nam"
+  },
+  "vn_geo_018": {
+    "qualifiers": "Bán đảo, mũi biển, đầm và phá tự nhiên nổi tiếng"
+  },
+  "vn_geo_020": {
+    "qualifiers": "Không tính các phố trong khu 36 phố phường bắt đầu bằng chữ 'Hàng'",
+    "add": [
+      {
+        "tier": "Rare",
+        "pick": "Phố Lê Duẩn"
+      }
+    ],
+    "note": "Thiếu phố Lê Duẩn; sửa câu gợi ý bị rối chữ."
+  },
+  "vn_geo_021": {
+    "qualifiers": "Cảng thương mại, cảng container, cảng nước sâu"
+  },
+  "vn_his_002": {
+    "qualifiers": "Gọi theo miếu hiệu, thụy hiệu, niên hiệu hoặc tên húy phổ biến"
+  },
+  "vn_his_004": {
+    "qualifiers": "Từ thời phong kiến đến các cuộc kháng chiến thế kỷ XX"
+  },
+  "vn_his_005": {
+    "qualifiers": "Kinh đô chính thức của các nhà nước và triều đại trên đất Việt",
+    "remove": [
+      "An Nam Đô hộ phủ (La Thành)",
+      "Hoàng Đế (Quy Nhơn / Đồ Bàn)",
+      "Vijaya"
+    ],
+    "add": [
+      {
+        "tier": "Rare",
+        "pick": "Thành Hoàng Đế (Tây Sơn)"
+      },
+      {
+        "tier": "Deep Cut",
+        "pick": "Đồ Bàn (Vijaya)"
+      }
+    ],
+    "note": "An Nam Đô hộ phủ là trị sở đô hộ, không phải kinh đô Việt. Tách gộp sai: Thành Hoàng Đế (Nguyễn Nhạc, Tây Sơn) và Đồ Bàn (Vijaya, Champa); Vijaya đổi thành Đồ Bàn (Vijaya) để tránh trùng khóa."
+  },
+  "vn_his_006": {
+    "qualifiers": "Từ thời Văn Lang đến Cộng hòa Xã hội Chủ nghĩa Việt Nam",
+    "remove": [
+      "Tĩnh Hải quân"
+    ],
+    "note": "Tĩnh Hải quân là chức quân sự (Tĩnh Hải quân Tiết độ sứ), không phải quốc hiệu."
+  },
+  "vn_his_013": {
+    "qualifiers": "Tháp hoặc cụm đền tháp Chăm Pa còn lại ở miền Trung"
+  },
+  "vn_his_016": {
+    "remove": [
+      "Lý Nguyên Hoàng (Lý Thẩm - phế đế)"
+    ],
+    "note": "Không có nguồn xác nhận tên và thụy này; Lý Thầm chỉ là người do Quách Bốc lập năm 1209."
+  },
+  "vn_lang_002": {
+    "qualifiers": "Từ Việt hóa đã vào từ điển và lời nói hằng ngày (như xà phòng, bánh mì pa-tê...)"
+  },
+  "vn_lang_003": {
+    "qualifiers": "Danh từ, động từ, tính từ đặc trưng của phương ngữ Nam Bộ",
+    "remove": [
+      "Bò bía / Gỏi cuốn"
+    ],
+    "note": "Món ăn, không phải từ phương ngữ."
+  },
+  "vn_lang_004": {
+    "qualifiers": "Từ vựng của Bắc Trung Bộ hoặc Nam Trung Bộ",
+    "remove": [
+      "Tùm lum",
+      "Lụt (Ngập lụt)",
+      "Gây gổ",
+      "Khẽ"
+    ],
+    "note": "Tùm lum là từ Nam Bộ; Lụt, Gây gổ, Khẽ là từ toàn dân, không phải phương ngữ miền Trung."
+  },
+  "vn_lang_005": {
+    "qualifiers": "Từ láy 2 tiếng chuẩn: láy âm đầu, láy vần hoặc láy toàn bộ",
+    "remove": [
+      "Giận dữ",
+      "Lười biếng"
+    ],
+    "note": "Giận dữ, Lười biếng là từ ghép đẳng lập, không phải từ láy."
+  },
+  "vn_lang_006": {
+    "qualifiers": "Gồm thể thơ dân tộc, thơ Đường luật và thơ hiện đại"
+  },
+  "vn_life_002": {
+    "qualifiers": "Đồ ăn kèm, thức uống và vật dụng đặc trưng của quán trà đá vỉa hè"
+  },
+  "vn_life_004": {
+    "qualifiers": "Báo giấy, báo điện tử và kênh truyền hình quen thuộc"
+  },
+  "vn_life_005": {
+    "qualifiers": "Công trình, di tích, quảng trường, chợ, phố đi bộ cụ thể"
+  },
+  "vn_life_006": {
+    "qualifiers": "Mệnh giá ghi rõ đồng hoặc hào",
+    "remove": [
+      "Tờ 100 đồng lưu niệm 65 năm Ngân hàng Nhà nước",
+      "5 xu"
+    ],
+    "note": "Hai đáp án K quá niche, đại chúng không biết; gợi ý đang là chỉ dẫn, viết lại ngắn."
+  },
+  "vn_life_014": {
+    "qualifiers": "App dùng hằng ngày: nhắn tin, thanh toán, gọi xe, mua sắm, dịch vụ công, giải trí",
+    "add": [
+      {
+        "tier": "Rare",
+        "pick": "Bluezone"
+      }
+    ],
+    "note": "Thiếu Bluezone (app phòng chống COVID-19 năm 2020)."
+  },
+  "vn_life_017": {
+    "qualifiers": "Bệnh viện công tuyến trung ương, tuyến tỉnh và bệnh viện tư lớn"
+  },
+  "vn_life_018": {
+    "qualifiers": "Công viên chủ đề, khu du lịch sinh thái, khu nghỉ dưỡng có tên riêng"
+  },
+  "vn_life_021": {
+    "qualifiers": "Hoạt động, tour hoặc cung đường phượt thu hút khách trong và ngoài nước"
+  },
+  "vn_life_022": {
+    "qualifiers": "Bánh kẹo, snack bán ở tiệm tạp hóa, gắn với tuổi thơ"
+  },
+  "vn_lit_005": {
+    "qualifiers": "Truyện dài, truyện ngắn hay tập truyện của Nguyễn Nhật Ánh"
+  },
+  "vn_nat_003": {
+    "qualifiers": "Loài cá hay dùng để kho, chiên, nấu canh, nướng"
+  },
+  "vn_nat_005": {
+    "qualifiers": "Thác tự nhiên nổi tiếng ở miền Bắc, miền Trung, Tây Nguyên và miền Nam"
+  },
+  "vn_nat_006": {
+    "qualifiers": "Cây thân gỗ quen thuộc ở làng quê, rừng hoặc trong văn hóa Việt"
+  },
+  "vn_nat_007": {
+    "qualifiers": "Loài hoa có mùa nở rộ thu hút khách du lịch ở Việt Nam"
+  },
+  "vn_nat_009": {
+    "qualifiers": "Hiện tượng khí hậu, gió mùa và mùa tự nhiên quen thuộc ở các vùng miền"
+  },
+  "vn_pop_005": {
+    "qualifiers": "Các tác giả có ca khúc nổi tiếng ở Việt Nam"
+  },
+  "vn_pop_008": {
+    "qualifiers": "Các bài nhạc trẻ Việt phát hành từ 2010 đến nay"
+  },
+  "vn_pop_009": {
+    "qualifiers": "Diễn viên điện ảnh, truyền hình, sân khấu kịch và hài"
+  },
+  "vn_pop_010": {
+    "qualifiers": "Đạo diễn phim chiếu rạp, gồm cả người gốc Việt làm phim ở Việt Nam",
+    "move": [
+      {
+        "pick": "Aaron Toronto",
+        "to": "Deep Cut"
+      }
+    ],
+    "note": "Đạo diễn Mỹ hoạt động lâu ở Việt Nam, độ nhận biết cao hơn K; dời K->D."
+  },
+  "vn_pop_015": {
+    "qualifiers": "Người đẹp từng đăng quang Hoa hậu Việt Nam, Hoàn vũ VN, Miss World VN, Miss Grand VN"
+  },
+  "vn_pop_017": {
+    "qualifiers": "Giải thưởng thường niên hoặc định kỳ có uy tín ở Việt Nam",
+    "remove": [
+      "Giải thưởng Kovalevskaia (Việt Nam)"
+    ],
+    "note": "Giải khoa học dành cho nữ, không thuộc nghệ thuật, âm nhạc, điện ảnh hay thể thao."
+  },
+  "vn_spo_002": {
+    "qualifiers": "Gồm cả CLB đang thi đấu và CLB cũ trong lịch sử V-League",
+    "remove": [
+      "Công an TP.HCM (xưa)"
+    ],
+    "add": [
+      {
+        "tier": "Deep Cut",
+        "pick": "Công an TP.HCM"
+      }
+    ],
+    "note": "Phần \"(xưa)\" bị tách thành alias \"xưa\" vô nghĩa; bỏ ngoặc. Còn thiếu alias catphcm (không đặt được qua file vá)."
+  },
+  "vn_spo_003": {
+    "qualifiers": "Vận động viên các môn khác: bơi, điền kinh, bắn súng, cầu lông, cờ vua, cử tạ..."
+  },
+  "vn_spo_004": {
+    "qualifiers": "Sân vận động bóng đá hoặc điền kinh có tên riêng ở các tỉnh thành",
+    "remove": [
+      "Cột Cờ (Hà Nội)"
+    ],
+    "note": "Cột Cờ Hà Nội không phải sân vận động."
+  },
+  "vn_spo_005": {
+    "qualifiers": "Các môn võ và môn thể thao Việt Nam hay giành huy chương vàng"
+  },
+  "vn_spo_007": {
+    "qualifiers": "Đội tuyển Việt Nam ở LMHT (VCS), Liên Quân (AOG), PUBG, Valorant, Tốc Chiến..."
+  }
+}
