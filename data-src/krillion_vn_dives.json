@@ -53,7 +53,7 @@
           "id": "vn_food_032",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món ăn đặc trưng của Hà Nội",
-          "qualifiers": "Tính các món ăn sáng, ăn chính, ăn vặt gắn liền với tên tuổi ẩm thực Hà Nội",
+          "qualifiers": "Món ăn sáng, món chính và đồ ăn vặt nổi tiếng của Hà Nội",
           "accepted_answers": 44,
           "tiers": [
             {
@@ -1417,7 +1417,7 @@
           "id": "vn_food_035",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một loại bánh ngọt, kem hoặc món tráng miệng hiện đại/truyền thống phổ biến tại Việt Nam",
-          "qualifiers": "Tính các món tráng miệng ngoài các món chè đã phổ biến riêng",
+          "qualifiers": "Các món tráng miệng khác, không tính chè",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -1479,20 +1479,20 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 3,
+              "count": 4,
               "picks": [
                 "Bánh bò rễ tre",
                 "Bánh gan",
-                "Bánh tai yến"
+                "Bánh tai yến",
+                "Bánh thuẫn nướng than"
               ]
             },
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Bánh phục linh (Bánh in bột năng)",
-                "Bánh thuẫn nướng than"
+                "Bánh phục linh (Bánh in bột năng)"
               ]
             }
           ],
@@ -1658,17 +1658,6 @@
               "canonical": "Chuối nếp nướng",
               "aliases": [
                 "chuoi nep nuong"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Kem dừa Côn Đảo / Thái",
-              "aliases": [
-                "kem dua con dao thai",
-                "kem dua",
-                "kem dua con dao",
-                "thai"
               ],
               "tier": "Schooler",
               "points": 30
@@ -1856,8 +1845,16 @@
                 "banh thuan nuong than",
                 "banh thuan"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Deep Cut",
+              "points": 85
+            },
+            {
+              "canonical": "Kem dừa (Kem dừa Côn Đảo)",
+              "aliases": [
+                "kem dua kem dua con dao"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -1867,7 +1864,7 @@
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một chuỗi cửa hàng gà rán, pizza hoặc đồ ăn nhanh (fast food) phổ biến tại Việt Nam",
           "qualifiers": "Tính các thương hiệu fast food quốc tế và nội địa có chuỗi cửa hàng tại VN",
-          "accepted_answers": 38,
+          "accepted_answers": 36,
           "tiers": [
             {
               "name": "Plankton",
@@ -1936,15 +1933,6 @@
                 "Kokoria",
                 "Kyochon",
                 "Oven Maru"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 2,
-              "picks": [
-                "Chuck's Burgers",
-                "Soul Burger"
               ]
             }
           ],
@@ -2254,23 +2242,6 @@
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "Chuck's Burgers",
-              "aliases": [
-                "chuck s burgers",
-                "chucks burgers"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Soul Burger",
-              "aliases": [
-                "soul burger"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -2331,13 +2302,13 @@
                 "CC Lemon",
                 "Carabao",
                 "Coca-Cola Cherry",
-                "Coca-Cola Chất Xơ (Plus)",
                 "Compact",
                 "Lipovitan",
                 "Mirinda Xá Xị",
                 "Monster Mango Loco",
-                "Monster Ultra (Trắng)",
-                "Pepsi Phúc Bồn Tử"
+                "Pepsi Phúc Bồn Tử",
+                "Pepsi Vani Dâu",
+                "Samurai"
               ]
             },
             {
@@ -2596,19 +2567,6 @@
               "points": 60
             },
             {
-              "canonical": "Coca-Cola Chất Xơ (Plus)",
-              "aliases": [
-                "coca cola chat xo plus",
-                "coca plus",
-                "coca trang",
-                "coca chat xo",
-                "coca cola chat xo",
-                "plus"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Compact",
               "aliases": [
                 "compact"
@@ -2638,17 +2596,6 @@
               "aliases": [
                 "monster mango loco",
                 "mango loco"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Monster Ultra (Trắng)",
-              "aliases": [
-                "monster ultra trang",
-                "monster trang",
-                "monster ultra",
-                "trang"
               ],
               "tier": "Rare",
               "points": 60
@@ -2750,6 +2697,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Monster Ultra",
+              "aliases": [
+                "monster ultra"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Coca-Cola Plus",
+              "aliases": [
+                "coca cola plus"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         },
@@ -2807,7 +2770,6 @@
               "points": 60,
               "count": 10,
               "picks": [
-                "C2 Trà Vải / Táo / Dưa Lưới",
                 "Good Mood",
                 "ICY (Đào / Nho / Chanh Muối)",
                 "Latte (Trà Sữa / Sữa Đào)",
@@ -2816,7 +2778,8 @@
                 "Nước Nha Đam Vfresh",
                 "Powerade",
                 "Sữa Đậu Nành Number 1 Soya",
-                "Trà Xanh Matcha C2"
+                "Trà Xanh Matcha C2",
+                "C2 Trà Vải"
               ]
             },
             {
@@ -3046,20 +3009,6 @@
               "points": 30
             },
             {
-              "canonical": "C2 Trà Vải / Táo / Dưa Lưới",
-              "aliases": [
-                "c2 tra vai tao dua luoi",
-                "c2 vai",
-                "c2 tao",
-                "c2 freeze",
-                "c2 tra vai",
-                "tao",
-                "dua luoi"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Good Mood",
               "aliases": [
                 "good mood",
@@ -3217,6 +3166,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "C2 Trà Vải",
+              "aliases": [
+                "c2 tra vai"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         }
@@ -3239,21 +3196,21 @@
             {
               "name": "Plankton",
               "points": 10,
-              "count": 3,
+              "count": 2,
               "picks": [
                 "Trà Thái Nguyên (Tân Cương)",
-                "Trà sen Tây Hồ",
-                "Trà Ô Long (Bảo Lộc / Mộc Châu)"
+                "Trà sen Tây Hồ"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 4,
               "picks": [
                 "Trà Shan Tuyết cổ thụ",
                 "Trà atiso (Đà Lạt)",
-                "Trà hoa nhài (Trà lài)"
+                "Trà hoa nhài (Trà lài)",
+                "Trà Ô Long (Bảo Lộc / Mộc Châu)"
               ]
             },
             {
@@ -3341,8 +3298,8 @@
                 "bao loc",
                 "moc chau"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Trà Shan Tuyết cổ thụ",
@@ -3651,7 +3608,7 @@
           "id": "vn_food_026",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món ăn nổi tiếng từ thịt bò trong ẩm thực Việt Nam",
-          "qualifiers": "Tính các món chính, món nướng, món nước chế biến từ thịt bò phổ biến tại VN",
+          "qualifiers": "Món chính, món nướng, món nước làm từ thịt bò",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -3682,7 +3639,6 @@
               "count": 14,
               "picks": [
                 "Bò 7 món",
-                "Bò bít tết (kiểu Việt)",
                 "Bò bóp thấu",
                 "Bò cuốn bánh tráng",
                 "Bò khô (Khô bò)",
@@ -3690,7 +3646,8 @@
                 "Bò nướng tảng",
                 "Bò sốt vang",
                 "Bò tái chanh",
-                "Bò xào hành cần"
+                "Bò xào hành cần",
+                "Bò xào thiên lý"
               ]
             },
             {
@@ -3801,16 +3758,6 @@
               "canonical": "Bò 7 món",
               "aliases": [
                 "bo 7 mon"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Bò bít tết (kiểu Việt)",
-              "aliases": [
-                "bo bit tet kieu viet",
-                "bo bit tet",
-                "kieu viet"
               ],
               "tier": "Schooler",
               "points": 30
@@ -4069,6 +4016,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bò bít tết",
+              "aliases": [
+                "bo bit tet"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -4085,11 +4040,11 @@
               "points": 10,
               "count": 5,
               "picks": [
-                "Cháo vịt (Gỏi vịt)",
                 "Cơm gà Hội An",
                 "Gà luộc lá chanh",
                 "Phở gà",
-                "Vịt quay (Vịt quay Lạng Sơn / Bắc Kinh)"
+                "Vịt quay (Vịt quay Lạng Sơn / Bắc Kinh)",
+                "Cháo vịt"
               ]
             },
             {
@@ -4160,16 +4115,6 @@
             }
           ],
           "answers": [
-            {
-              "canonical": "Cháo vịt (Gỏi vịt)",
-              "aliases": [
-                "chao vit goi vit",
-                "chao vit",
-                "goi vit"
-              ],
-              "tier": "Plankton",
-              "points": 10
-            },
             {
               "canonical": "Cơm gà Hội An",
               "aliases": [
@@ -4520,6 +4465,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Cháo vịt",
+              "aliases": [
+                "chao vit"
+              ],
+              "tier": "Plankton",
+              "points": 10
             }
           ]
         },
@@ -4529,7 +4482,7 @@
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món nhậu bình dân quen thuộc trên bàn nhậu Việt Nam",
           "qualifiers": "Tính các món ăn kèm khi uống bia/rượu phổ biến tại quán nhậu vỉa hè và nhà hàng VN",
-          "accepted_answers": 45,
+          "accepted_answers": 46,
           "tiers": [
             {
               "name": "Plankton",
@@ -4546,11 +4499,12 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 4,
               "picks": [
                 "Sụn gà rang muối",
                 "Đậu phụ lướt ván (Đậu rán tẩm hành)",
-                "ếch xào sả ớt / chiên bơ"
+                "Ếch xào sả ớt",
+                "Ếch chiên bơ"
               ]
             },
             {
@@ -4677,17 +4631,6 @@
                 "dau tam hanh",
                 "dau phu luot van",
                 "dau ran tam hanh"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
-              "canonical": "ếch xào sả ớt / chiên bơ",
-              "aliases": [
-                "ech xao sa ot chien bo",
-                "ech xao sa ot",
-                "ech chien bo",
-                "chien bo"
               ],
               "tier": "Too Clever",
               "points": 15
@@ -5020,6 +4963,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Ếch xào sả ớt",
+              "aliases": [
+                "ech xao sa ot"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Ếch chiên bơ",
+              "aliases": [
+                "ech chien bo"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -5034,13 +4993,12 @@
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 4,
               "picks": [
                 "Bánh bèo Huế",
                 "Bánh bột lọc Huế",
                 "Bún bò Huế",
-                "Cơm hến",
-                "Mè xửng"
+                "Cơm hến"
               ]
             },
             {
@@ -5056,7 +5014,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 11,
+              "count": 12,
               "picks": [
                 "Bánh khoái",
                 "Bánh nậm",
@@ -5150,8 +5108,8 @@
               "aliases": [
                 "me xung"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Schooler",
+              "points": 30
             },
             {
               "canonical": "Chè bột lọc heo quay",
@@ -5435,7 +5393,7 @@
           "id": "vn_food_030",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món ăn đặc sản nổi tiếng của miền Tây Nam Bộ (Đồng bằng sông Cửu Long)",
-          "qualifiers": "Tính các món ăn dân dã và đặc sản nổi tiếng của 13 tỉnh miền Tây (cũ)",
+          "qualifiers": "Món dân dã và đặc sản nổi tiếng của miền Tây",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -6348,35 +6306,37 @@
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một dòng nhạc, thể loại hoặc khái niệm quen thuộc trong văn hóa âm nhạc & Rap Việt",
           "qualifiers": "Tính các thể loại nhạc phổ biến tại Việt Nam hoặc thuật ngữ chuyên môn quen thuộc trong Rap/V-Pop",
-          "accepted_answers": 45,
+          "accepted_answers": 44,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "Ballad",
                 "Bolero",
                 "Indie",
                 "Rap / Hip-Hop",
-                "V-Pop"
+                "V-Pop",
+                "Pop"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "EDM / Vinahouse",
                 "Nhạc Trịnh",
                 "R&B",
-                "Underground"
+                "Underground",
+                "Rock (Rock Việt)"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 16,
+              "count": 15,
               "picks": [
                 "Acoustic",
                 "Cypher",
@@ -6393,7 +6353,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 12,
+              "count": 14,
               "picks": [
                 "Boombap",
                 "Drill",
@@ -6410,23 +6370,12 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 6,
+              "count": 4,
               "picks": [
                 "Bossa Nova",
                 "City Pop",
                 "Double Rhyme (Vần Đôi)",
-                "Fact-check / Battle Rap",
-                "Funk",
-                "Jazz"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 2,
-              "picks": [
-                "Interlude",
-                "Pre-chorus / Bridge"
+                "Fact-check / Battle Rap"
               ]
             }
           ],
@@ -6638,15 +6587,6 @@
               "points": 30
             },
             {
-              "canonical": "Rock Việt",
-              "aliases": [
-                "rock viet",
-                "rock"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
               "canonical": "Trap",
               "aliases": [
                 "trap"
@@ -6801,34 +6741,32 @@
               "aliases": [
                 "funk"
               ],
-              "tier": "Deep Cut",
-              "points": 85
+              "tier": "Rare",
+              "points": 60
             },
             {
               "canonical": "Jazz",
               "aliases": [
                 "jazz"
               ],
-              "tier": "Deep Cut",
-              "points": 85
+              "tier": "Rare",
+              "points": 60
             },
             {
-              "canonical": "Interlude",
+              "canonical": "Pop",
               "aliases": [
-                "interlude"
+                "pop"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Plankton",
+              "points": 10
             },
             {
-              "canonical": "Pre-chorus / Bridge",
+              "canonical": "Rock (Rock Việt)",
               "aliases": [
-                "pre chorus bridge",
-                "bridge",
-                "pre chorus"
+                "rock rock viet"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -6887,12 +6825,12 @@
                 "Gỏi cá nhệch",
                 "Gỏi lá Kon Tum",
                 "Gỏi mít non",
-                "Gỏi mực thái lan / Gỏi mực",
                 "Gỏi rau càng cua",
                 "Gỏi sầu đâu (An Giang)",
                 "Gỏi tiến vua",
                 "Gỏi tép đồng bông điên điển",
-                "Gỏi tôm thịt dưa leo"
+                "Gỏi tôm thịt dưa leo",
+                "Nộm da trâu (Tây Bắc)"
               ]
             },
             {
@@ -7136,16 +7074,6 @@
               "points": 60
             },
             {
-              "canonical": "Gỏi mực thái lan / Gỏi mực",
-              "aliases": [
-                "goi muc thai lan goi muc",
-                "goi muc",
-                "goi muc thai lan"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Gỏi rau càng cua",
               "aliases": [
                 "goi rau cang cua",
@@ -7256,6 +7184,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Gỏi mực",
+              "aliases": [
+                "goi muc"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         },
@@ -7287,7 +7223,7 @@
                 "Cháo hành (Cháo giải cảm)",
                 "Cháo hàu",
                 "Cháo lươn Nghệ An",
-                "Cháo ếch Singapore (phổ biến tại VN)"
+                "Cháo ếch Singapore"
               ]
             },
             {
@@ -7312,7 +7248,6 @@
               "points": 60,
               "count": 10,
               "picks": [
-                "Cháo bánh canh (Huế)",
                 "Cháo canh Quảng Bình",
                 "Cháo cá chép",
                 "Cháo cá khoai",
@@ -7321,7 +7256,8 @@
                 "Cháo lá dứa",
                 "Cháo nhum biển",
                 "Cháo ấu tẩu (Hà Giang)",
-                "Cháo ốc"
+                "Cháo ốc",
+                "Cháo bánh canh Huế"
               ]
             },
             {
@@ -7329,13 +7265,13 @@
               "points": 85,
               "count": 7,
               "picks": [
-                "Cháo bầu (Huế)",
                 "Cháo bột cá lóc",
                 "Cháo cá miền Tây (Cháo cá đắng)",
                 "Cháo cá tầm",
                 "Cháo nấm mối",
                 "Cháo rươi",
-                "Cháo sâm"
+                "Cháo sâm",
+                "Cháo bầu Huế"
               ]
             },
             {
@@ -7416,17 +7352,6 @@
               "aliases": [
                 "chao luon nghe an",
                 "chao luon"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
-              "canonical": "Cháo ếch Singapore (phổ biến tại VN)",
-              "aliases": [
-                "chao ech singapore pho bien tai vn",
-                "chao ech",
-                "chao ech singapore",
-                "pho bien tai vn"
               ],
               "tier": "Too Clever",
               "points": 15
@@ -7552,16 +7477,6 @@
               "points": 30
             },
             {
-              "canonical": "Cháo bánh canh (Huế)",
-              "aliases": [
-                "chao banh canh hue",
-                "chao banh canh",
-                "hue"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Cháo canh Quảng Bình",
               "aliases": [
                 "chao canh quang binh",
@@ -7638,16 +7553,6 @@
               "points": 60
             },
             {
-              "canonical": "Cháo bầu (Huế)",
-              "aliases": [
-                "chao bau hue",
-                "chao bau",
-                "hue"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Cháo bột cá lóc",
               "aliases": [
                 "chao bot ca loc"
@@ -7712,6 +7617,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Cháo ếch Singapore",
+              "aliases": [
+                "chao ech singapore"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Cháo bánh canh Huế",
+              "aliases": [
+                "chao banh canh hue"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Cháo bầu Huế",
+              "aliases": [
+                "chao bau hue"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         },
@@ -7786,7 +7715,7 @@
               "picks": [
                 "Bánh mì nhân bánh xèo / nem chua",
                 "Bánh mì thanh long",
-                "Bánh mì tinh than tre"
+                "Bánh mì than tre"
               ]
             },
             {
@@ -8092,14 +8021,6 @@
               "points": 85
             },
             {
-              "canonical": "Bánh mì tinh than tre",
-              "aliases": [
-                "banh mi tinh than tre"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Bánh mì hến",
               "aliases": [
                 "banh mi hen"
@@ -8114,6 +8035,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bánh mì than tre",
+              "aliases": [
+                "banh mi than tre"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         },
@@ -8121,36 +8050,39 @@
           "prompt_number": 5,
           "id": "vn_food_022",
           "category": "Ẩm thực Việt Nam",
-          "prompt": "Kể tên một loại rau xanh quen thuộc trong bữa ăn hằng ngày của người Việt",
-          "qualifiers": "Không tính rau thơm gia vị (hành, ngò, tía tô...); chỉ tính các loại rau ăn lá, rau củ nấu canh/xào/luộc",
-          "accepted_answers": 50,
+          "prompt": "Kể tên một loại rau hoặc củ quen thuộc trong bữa ăn hằng ngày của người Việt",
+          "qualifiers": "Rau ăn lá, củ, quả nấu canh, xào, luộc; không tính rau thơm gia vị (hành, ngò, tía tô...)",
+          "accepted_answers": 55,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "Bắp cải",
                 "Rau cải ngọt (Cải xanh)",
                 "Rau muống",
                 "Rau mồng tơi",
-                "Rau ngót"
+                "Rau ngót",
+                "Cà rốt"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 5,
               "picks": [
                 "Rau dền",
                 "Rau lang (Đọt khoai lang)",
-                "Rau đay"
+                "Rau đay",
+                "Khoai tây",
+                "Cà chua"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 20,
+              "count": 22,
               "picks": [
                 "Bí đao (Bí xanh)",
                 "Bí đỏ (Bí rợ)",
@@ -8647,6 +8579,46 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Cà rốt",
+              "aliases": [
+                "ca rot"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Khoai tây",
+              "aliases": [
+                "khoai tay"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Cà chua",
+              "aliases": [
+                "ca chua"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Dưa leo",
+              "aliases": [
+                "dua leo"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Cà tím",
+              "aliases": [
+                "ca tim"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -10554,7 +10526,7 @@
           "id": "vn_geo_023",
           "category": "Địa lý & Hành chính",
           "prompt": "Kể tên một di tích Quốc gia đặc biệt nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các di tích lịch sử, kiến trúc nghệ thuật, khảo cổ hoặc danh lam thắng cảnh cấp Quốc gia đặc biệt",
+          "qualifiers": "Di tích lịch sử, kiến trúc và danh lam thắng cảnh nổi tiếng được xếp hạng đặc biệt",
           "accepted_answers": 37,
           "tiers": [
             {
@@ -11429,7 +11401,7 @@
           "id": "vn_food_017",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món cơm đặc sản hoặc phổ biến tại Việt Nam",
-          "qualifiers": "Tính các món cơm có tên gọi riêng của ẩm thực Việt Nam",
+          "qualifiers": "Món cơm có tên gọi riêng, đặc sản vùng miền hoặc quen thuộc ở quán Việt",
           "accepted_answers": 36,
           "tiers": [
             {
@@ -13389,7 +13361,7 @@
           "category": "Địa lý & Hành chính",
           "prompt": "Kể tên một thành phố du lịch hoặc đô thị nổi tiếng ở Việt Nam (KHÔNG tính 6 thành phố trực thuộc Trung ương: Hà Nội, TP.HCM, Hải Phòng, Đà Nẵng, Huế, Cần Thơ)",
           "qualifiers": "Tính các thành phố/đô thị du lịch, kinh tế nổi tiếng thuộc tỉnh",
-          "accepted_answers": 47,
+          "accepted_answers": 46,
           "tiers": [
             {
               "name": "Plankton",
@@ -13417,7 +13389,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 15,
+              "count": 14,
               "picks": [
                 "Biên Hòa",
                 "Châu Đốc",
@@ -13624,14 +13596,6 @@
               "canonical": "Thái Nguyên",
               "aliases": [
                 "thai nguyen"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Thủ Dầu Một",
-              "aliases": [
-                "thu dau mot"
               ],
               "tier": "Schooler",
               "points": 30
@@ -14649,30 +14613,35 @@
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một ca khúc nhạc Việt kinh điển từng thống trị bảng xếp hạng (từ thời ITV, Zing MP3 đến Spotify)",
           "qualifiers": "Tính các bài hát V-Pop / Ballad / Indie nổi tiếng được đông đảo khán giả Việt thuộc lời",
-          "accepted_answers": 63,
+          "accepted_answers": 68,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 6,
+              "count": 9,
               "picks": [
                 "Chiếc Khăn Gió Ấm",
                 "Em Gái Mưa",
                 "Phía Sau Một Cô Gái",
                 "Sau Tất Cả",
                 "Vầng Trăng Khóc",
-                "Vợ Người Ta"
+                "Vợ Người Ta",
+                "Nơi Này Có Anh",
+                "Lạc Trôi",
+                "Hãy Trao Cho Anh"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 6,
               "picks": [
                 "Dấu Mưa",
                 "Giấc Mơ Trưa",
                 "Xe Đạp",
-                "Đôi Mắt"
+                "Đôi Mắt",
+                "Em Của Ngày Hôm Qua",
+                "Chúng Ta Của Hiện Tại"
               ]
             },
             {
@@ -15256,6 +15225,46 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Nơi Này Có Anh",
+              "aliases": [
+                "noi nay co anh"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Lạc Trôi",
+              "aliases": [
+                "lac troi"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Hãy Trao Cho Anh",
+              "aliases": [
+                "hay trao cho anh"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Em Của Ngày Hôm Qua",
+              "aliases": [
+                "em cua ngay hom qua"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Chúng Ta Của Hiện Tại",
+              "aliases": [
+                "chung ta cua hien tai"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -16354,27 +16363,28 @@
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món lẩu phổ biến ở Việt Nam",
           "qualifiers": "Tính các món lẩu đặc trưng của Việt Nam hoặc rất phổ biến tại quán lẩu Việt",
-          "accepted_answers": 35,
+          "accepted_answers": 36,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 4,
+              "count": 3,
               "picks": [
                 "Lẩu Thái",
                 "Lẩu hải sản",
-                "Lẩu mắm",
-                "Lẩu riêu cua bắp bò"
+                "Lẩu mắm"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 5,
               "picks": [
                 "Lẩu bò nhúng dấm",
                 "Lẩu cá kèo",
-                "Lẩu gà lá é"
+                "Lẩu gà lá é",
+                "Lẩu riêu cua bắp bò",
+                "Lẩu gà"
               ]
             },
             {
@@ -16465,8 +16475,8 @@
                 "lau rieu cua bap bo",
                 "lau rieu cua"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Lẩu bò nhúng dấm",
@@ -16735,6 +16745,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Lẩu gà",
+              "aliases": [
+                "lau ga"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -17683,7 +17701,7 @@
           "category": "Văn hóa & Đời sống",
           "prompt": "Kể tên một trò chơi bài, cờ hoặc trò giải trí tụ tập phổ biến dịp Tết ở Việt Nam",
           "qualifiers": "Tính các trò chơi nhóm phổ biến trong gia đình, bạn bè tại Việt Nam",
-          "accepted_answers": 38,
+          "accepted_answers": 40,
           "tiers": [
             {
               "name": "Plankton",
@@ -17700,18 +17718,19 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Cờ cá ngựa",
                 "Mậu binh (Binh xập xám)",
                 "Phỏm (Tá lả)",
-                "Sâm lốc"
+                "Sâm lốc",
+                "Poker"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 13,
+              "count": 14,
               "picks": [
                 "Bida (Bi-a)",
                 "Chắn (Đánh chắn)",
@@ -18101,6 +18120,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Ô ăn quan",
+              "aliases": [
+                "o an quan"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Poker",
+              "aliases": [
+                "poker"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -18108,8 +18143,8 @@
           "prompt_number": 6,
           "id": "vn_life_016",
           "category": "Đời sống Việt Nam",
-          "prompt": "Kể tên một loại nhạc chuông, âm thanh hoặc tiếng rao quen thuộc trên đường phố Việt Nam",
-          "qualifiers": "Tính những âm thanh đặc trưng hằng ngày ở khu dân cư, đường phố Việt Nam",
+          "prompt": "Kể tên một âm thanh hoặc tiếng rao quen thuộc trên đường phố Việt Nam",
+          "qualifiers": "Âm thanh quen thuộc hằng ngày ở khu dân cư và đường phố",
           "accepted_answers": 34,
           "tiers": [
             {
@@ -19506,20 +19541,20 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Chiếu lập học (Quang Trung)",
                 "Hình thư (thời Lý)",
                 "Hội thề Lũng Nhai",
-                "Hội thề Đông Quan"
+                "Hội thề Đông Quan",
+                "Bản yêu sách của nhân dân An Nam (1919)"
               ]
             },
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Bản yêu sách của nhân dân An Nam (1919)",
                 "Quân trung từ mệnh tập"
               ]
             }
@@ -19823,8 +19858,8 @@
                 "ban yeu sach cua nhan dan an nam",
                 "1919"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Deep Cut",
+              "points": 85
             },
             {
               "canonical": "Quân trung từ mệnh tập",
@@ -20235,15 +20270,6 @@
               "points": 85
             },
             {
-              "canonical": "Canh chuối đậu",
-              "aliases": [
-                "canh chuoi dau",
-                "oc nau chuoi dau"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Canh mít non",
               "aliases": [
                 "canh mit non"
@@ -20285,6 +20311,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Canh chuối đậu",
+              "aliases": [
+                "canh chuoi dau"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         },
@@ -20294,7 +20328,7 @@
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một tựa game Mobile, Webgame, Flash hoặc Java huyền thoại của giới trẻ Việt Nam",
           "qualifiers": "Tính các game trên điện thoại (Java, iOS, Android), Zing Me, Facebook, Gamevui hoặc game mini văn phòng",
-          "accepted_answers": 45,
+          "accepted_answers": 47,
           "tiers": [
             {
               "name": "Plankton",
@@ -20312,18 +20346,19 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Bắn Trứng Khủng Long (Dynomite)",
                 "Free Fire",
                 "Fruit Ninja",
-                "Pikachu"
+                "Pikachu",
+                "PUBG Mobile"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 15,
+              "count": 16,
               "picks": [
                 "Avatar (Teamobi)",
                 "Bắn Gà (Chicken Invaders)",
@@ -20361,9 +20396,9 @@
               "picks": [
                 "Assassin's Creed Brotherhood (Java)",
                 "Hoàng Tử Ba Tư (Prince of Persia Java)",
-                "Hugo (chơi qua điện thoại bàn trên TV)",
                 "Monster Legends",
-                "PokeWar"
+                "PokeWar",
+                "Hugo"
               ]
             },
             {
@@ -20750,17 +20785,6 @@
               "points": 85
             },
             {
-              "canonical": "Hugo (chơi qua điện thoại bàn trên TV)",
-              "aliases": [
-                "hugo choi qua dien thoai ban tren tv",
-                "hugo",
-                "vui cung hugo",
-                "choi qua dien thoai ban tren tv"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Monster Legends",
               "aliases": [
                 "monster legends"
@@ -20797,6 +20821,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Hugo",
+              "aliases": [
+                "hugo"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
+            },
+            {
+              "canonical": "PUBG Mobile",
+              "aliases": [
+                "pubg mobile"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Genshin Impact",
+              "aliases": [
+                "genshin impact"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -21214,7 +21262,6 @@
               "points": 30,
               "count": 17,
               "picks": [
-                "Bánh quy bơ (Danisa)",
                 "Hạnh nhân",
                 "Hạt mắc ca",
                 "Hạt điều rang muối",
@@ -21223,7 +21270,8 @@
                 "Kẹo mè xửng",
                 "Mứt chùm ruột",
                 "Mứt cà rốt",
-                "Mứt dâu tây"
+                "Mứt dâu tây",
+                "Mứt khoai lang"
               ]
             },
             {
@@ -21330,17 +21378,6 @@
               ],
               "tier": "Too Clever",
               "points": 15
-            },
-            {
-              "canonical": "Bánh quy bơ (Danisa)",
-              "aliases": [
-                "banh quy bo danisa",
-                "banh quy",
-                "banh quy bo",
-                "danisa"
-              ],
-              "tier": "Schooler",
-              "points": 30
             },
             {
               "canonical": "Hạnh nhân",
@@ -21609,6 +21646,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bánh quy bơ",
+              "aliases": [
+                "banh quy bo"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -21618,34 +21663,34 @@
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một câu chúc Tết truyền thống phổ biến của người Việt",
           "qualifiers": "Tính các câu chúc ngắn 4 chữ hoặc câu chúc quen thuộc dịp đầu năm mới",
-          "accepted_answers": 34,
+          "accepted_answers": 35,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "An khang thịnh vượng",
                 "Chúc mừng năm mới",
                 "Sức khỏe dồi dào",
                 "Tiền vô như nước",
-                "Vạn sự như ý"
+                "Vạn sự như ý",
+                "Phát tài phát lộc"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 2,
               "picks": [
                 "Mã đáo thành công",
-                "Phát tài phát lộc",
                 "Tấn tài tấn lộc"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 12,
+              "count": 13,
               "picks": [
                 "Cung chúc tân xuân",
                 "Công thành danh toại",
@@ -21662,7 +21707,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 8,
+              "count": 9,
               "picks": [
                 "Cát tường như ý",
                 "Khai xuân đại cát",
@@ -21671,7 +21716,8 @@
                 "Thăng quan tiến chức",
                 "Triệu điều bất ngờ",
                 "Tỷ sự như mơ",
-                "Đắc tài đắc lộc"
+                "Đắc tài đắc lộc",
+                "Tống cựu nghênh tân"
               ]
             },
             {
@@ -21688,9 +21734,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Tống cựu nghênh tân",
                 "Tứ thời bát tiết bình an"
               ]
             }
@@ -21750,8 +21795,8 @@
               "aliases": [
                 "phat tai phat loc"
               ],
-              "tier": "Too Clever",
-              "points": 15
+              "tier": "Plankton",
+              "points": 10
             },
             {
               "canonical": "Tấn tài tấn lộc",
@@ -21960,8 +22005,8 @@
               "aliases": [
                 "tong cuu nghenh tan"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
             },
             {
               "canonical": "Tứ thời bát tiết bình an",
@@ -21970,6 +22015,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Vạn sự hanh thông",
+              "aliases": [
+                "van su hanh thong"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         }
@@ -22585,18 +22638,6 @@
               "points": 30
             },
             {
-              "canonical": "Thành cổ Hà Nội (Cửa Bắc)",
-              "aliases": [
-                "thanh co ha noi cua bac",
-                "cua bac",
-                "thanh co ha noi",
-                "ha noi cua bac",
-                "ha noi"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
               "canonical": "Thành cổ Vinh",
               "aliases": [
                 "thanh co vinh",
@@ -22804,6 +22845,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Thành cổ Hà Nội (Cửa Bắc)",
+              "aliases": [
+                "thanh co ha noi cua bac"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -22811,9 +22860,9 @@
           "prompt_number": 3,
           "id": "vn_lang_010",
           "category": "Ngôn ngữ Việt Nam",
-          "prompt": "Kể tên một tên đệm hoặc tên gọi Hán-Việt cực kỳ phổ biến của người Việt Nam",
-          "qualifiers": "Tính các tên riêng 1 chữ (như Minh, Anh, Hương, Nam...) phổ biến trong tên người Việt",
-          "accepted_answers": 69,
+          "prompt": "Kể tên một cái tên một chữ rất phổ biến của người Việt Nam",
+          "qualifiers": "Tên gọi một chữ, không tính họ và tên đệm",
+          "accepted_answers": 72,
           "tiers": [
             {
               "name": "Plankton",
@@ -22843,7 +22892,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 35,
+              "count": 38,
               "picks": [
                 "An",
                 "Bình",
@@ -23447,6 +23496,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Duy",
+              "aliases": [
+                "duy"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Khoa",
+              "aliases": [
+                "khoa"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Tú",
+              "aliases": [
+                "tu"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -23455,8 +23528,8 @@
           "id": "vn_food_011",
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một đặc sản địa phương hay được mua làm quà khi đi du lịch ở Việt Nam",
-          "qualifiers": "Tính các món ăn, đồ khô, bánh kẹo gắn liền với tên một địa phương Việt Nam",
-          "accepted_answers": 35,
+          "qualifiers": "Món ăn, đồ khô, bánh kẹo và sản vật gắn với một địa phương",
+          "accepted_answers": 36,
           "tiers": [
             {
               "name": "Plankton",
@@ -23473,18 +23546,20 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 6,
               "picks": [
                 "Bánh pía Sóc Trăng",
                 "Kẹo cu đơ Hà Tĩnh",
                 "Nem chua Thanh Hóa",
-                "Thịt trâu gác bếp"
+                "Thịt trâu gác bếp",
+                "Nước mắm Phú Quốc",
+                "Cà phê Buôn Ma Thuột"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 9,
+              "count": 8,
               "picks": [
                 "Bánh tráng phơi sương Trảng Bàng",
                 "Chè Thái Nguyên",
@@ -23493,7 +23568,6 @@
                 "Hạt điều rang muối Bình Phước",
                 "Muối tôm Tây Ninh",
                 "Mứt dâu Đà Lạt",
-                "Nước mắm Phú Quốc",
                 "Ô mai Hàng Đường"
               ]
             },
@@ -23687,8 +23761,8 @@
                 "nuoc mam phu quoc",
                 "nuoc mam"
               ],
-              "tier": "Schooler",
-              "points": 30
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Ô mai Hàng Đường",
@@ -23846,6 +23920,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Cà phê Buôn Ma Thuột",
+              "aliases": [
+                "ca phe buon ma thuot"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -23855,7 +23937,7 @@
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một tựa game PC / quán Net từng làm mưa làm gió với thế hệ 9x–Gen Z Việt Nam",
           "qualifiers": "Tính các tựa game chơi trên máy tính (offline LAN hoặc game online quán Net) phổ biến tại Việt Nam",
-          "accepted_answers": 44,
+          "accepted_answers": 43,
           "tiers": [
             {
               "name": "Plankton",
@@ -23901,7 +23983,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 12,
+              "count": 11,
               "picks": [
                 "Alien Shooter",
                 "Contra",
@@ -23910,9 +23992,9 @@
                 "Need for Speed",
                 "Rồng Đen (Mortal Kombat)",
                 "StarCraft",
-                "Stardew Valley",
                 "Thiên Long Bát Bộ",
-                "Võ Lâm Chi Mộng"
+                "Võ Lâm Chi Mộng",
+                "Warcraft III"
               ]
             },
             {
@@ -24225,14 +24307,6 @@
               "points": 60
             },
             {
-              "canonical": "Stardew Valley",
-              "aliases": [
-                "stardew valley"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Thiên Long Bát Bộ",
               "aliases": [
                 "thien long bat bo",
@@ -24359,7 +24433,7 @@
           "category": "Địa lý & Hành chính",
           "prompt": "Kể tên một vịnh hoặc bãi biển nổi tiếng tại Việt Nam",
           "qualifiers": "Không tính tên tỉnh/thành đơn thuần trừ khi gắn với tên bãi biển hoặc vịnh",
-          "accepted_answers": 30,
+          "accepted_answers": 35,
           "tiers": [
             {
               "name": "Plankton",
@@ -24385,21 +24459,24 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 7,
+              "count": 10,
               "picks": [
                 "Biển Cửa Lò",
                 "Biển Hồ Tràm",
                 "Biển Kỳ Co",
                 "Biển Đồ Sơn",
-                "Bãi Sao (Phú Quốc)",
                 "Vịnh Cam Ranh",
-                "Vịnh Lăng Cô"
+                "Vịnh Lăng Cô",
+                "Bãi Sao",
+                "Biển Non Nước",
+                "Biển Cửa Đại",
+                "Bãi Sau Vũng Tàu"
               ]
             },
             {
               "name": "Rare",
               "points": 60,
-              "count": 8,
+              "count": 10,
               "picks": [
                 "Biển An Bàng",
                 "Biển Dốc Lết",
@@ -24408,7 +24485,9 @@
                 "Biển Thiên Cầm",
                 "Vịnh Bái Tử Long",
                 "Vịnh Vân Phong",
-                "Vịnh Xuân Đài"
+                "Vịnh Xuân Đài",
+                "Bãi Trường Phú Quốc",
+                "Bãi Dài Phú Quốc"
               ]
             },
             {
@@ -24530,16 +24609,6 @@
               "aliases": [
                 "bien do son",
                 "do son"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Bãi Sao (Phú Quốc)",
-              "aliases": [
-                "bai sao phu quoc",
-                "bai sao",
-                "phu quoc"
               ],
               "tier": "Schooler",
               "points": 30
@@ -24705,6 +24774,54 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bãi Sao",
+              "aliases": [
+                "bai sao"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Biển Non Nước",
+              "aliases": [
+                "bien non nuoc"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Biển Cửa Đại",
+              "aliases": [
+                "bien cua dai"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Bãi Sau Vũng Tàu",
+              "aliases": [
+                "bai sau vung tau"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Bãi Trường Phú Quốc",
+              "aliases": [
+                "bai truong phu quoc"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Bãi Dài Phú Quốc",
+              "aliases": [
+                "bai dai phu quoc"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         },
@@ -24714,36 +24831,38 @@
           "category": "Văn hóa & Đời sống",
           "prompt": "Kể tên một ngày lễ, ngày kỷ niệm lớn hoặc ngày Tết trong năm tại Việt Nam",
           "qualifiers": "Tính cả ngày nghỉ lễ chính thức, Tết cổ truyền âm lịch và các ngày kỷ niệm xã hội phổ biến",
-          "accepted_answers": 37,
+          "accepted_answers": 40,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 6,
+              "count": 7,
               "picks": [
                 "Giỗ Tổ Hùng Vương (10/3 âm lịch)",
                 "Ngày Giải phóng miền Nam 30/4",
                 "Ngày Quốc khánh 2/9",
                 "Ngày Quốc tế Lao động 1/5",
                 "Tết Nguyên Đán",
-                "Tết Trung thu"
+                "Tết Trung thu",
+                "Giáng sinh (Noel)"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Lễ Vu Lan (Rằm tháng 7)",
                 "Ngày Nhà giáo Việt Nam 20/11",
                 "Ngày Phụ nữ Việt Nam 20/10",
-                "Tết Đoan Ngọ (5/5 âm lịch)"
+                "Tết Đoan Ngọ (5/5 âm lịch)",
+                "Valentine"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 13,
+              "count": 14,
               "picks": [
                 "Lễ Phật Đản (Rằm tháng 4)",
                 "Ngày Quốc tế Phụ nữ 8/3",
@@ -24760,7 +24879,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 7,
+              "count": 8,
               "picks": [
                 "Ngày Báo chí Cách mạng Việt Nam 21/6",
                 "Ngày Cách mạng Tháng Tám 19/8",
@@ -24768,7 +24887,8 @@
                 "Ngày Gia đình Việt Nam 28/6",
                 "Ngày Giải phóng Thủ đô 10/10",
                 "Ngày Thành lập Đoàn TNCS Hồ Chí Minh 26/3",
-                "Tết Trùng Thất (7/7 âm lịch / Thất Tịch)"
+                "Tết Trùng Thất (7/7 âm lịch / Thất Tịch)",
+                "Tết Đông Chí"
               ]
             },
             {
@@ -24786,10 +24906,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Ngày Truyền thống Luật sư Việt Nam 10/10",
-                "Tết Đông Chí"
+                "Ngày Truyền thống Luật sư Việt Nam 10/10"
               ]
             }
           ],
@@ -25193,8 +25312,32 @@
                 "tet dong chi",
                 "dong chi"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Giáng sinh (Noel)",
+              "aliases": [
+                "giang sinh noel"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Valentine",
+              "aliases": [
+                "valentine"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Halloween",
+              "aliases": [
+                "halloween"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         }
@@ -25997,11 +26140,10 @@
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 4,
               "picks": [
                 "Có công mài sắt, có ngày nên kim",
                 "Học ăn, học nói, học gói, học mở",
-                "Thất bại là mẹ thành công",
                 "Uống nước nhớ nguồn",
                 "Ăn quả nhớ kẻ trồng cây"
               ]
@@ -26019,7 +26161,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 21,
+              "count": 22,
               "picks": [
                 "Bán anh em xa, mua láng giềng gần",
                 "Cái nết đánh chết cái đẹp",
@@ -26036,7 +26178,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 14,
+              "count": 15,
               "picks": [
                 "Chớp đông nhay nháy, gà gáy thì mưa",
                 "Cơn đằng đông vừa trông vừa chạy",
@@ -26064,9 +26206,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Cơm sôi nhỏ lửa một đời không khê",
                 "Trời đang nắng, cỏ gà trắng thì mưa"
               ]
             }
@@ -26093,8 +26234,8 @@
               "aliases": [
                 "that bai la me thanh cong"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Schooler",
+              "points": 30
             },
             {
               "canonical": "Uống nước nhớ nguồn",
@@ -26460,8 +26601,8 @@
               "aliases": [
                 "com soi nho lua mot doi khong khe"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
             },
             {
               "canonical": "Trời đang nắng, cỏ gà trắng thì mưa",
@@ -27636,12 +27777,12 @@
               "picks": [
                 "Guốc mộc",
                 "Khăn mỏ quạ",
-                "Khăn piêu (người Thái)",
                 "Áo chàm (người Tày/Nùng)",
-                "Áo cóm (người Thái)",
                 "Áo giao lĩnh",
                 "Áo viên lĩnh",
-                "Áo đối khâm"
+                "Áo đối khâm",
+                "Khăn piêu",
+                "Áo cóm"
               ]
             },
             {
@@ -27650,10 +27791,10 @@
               "count": 5,
               "picks": [
                 "Hài thêu",
-                "Khố (dân tộc Tây Nguyên)",
                 "Váy đụp",
                 "Áo mã tiên",
-                "Áo trực lĩnh"
+                "Áo trực lĩnh",
+                "Khố Tây Nguyên"
               ]
             },
             {
@@ -27777,32 +27918,12 @@
               "points": 60
             },
             {
-              "canonical": "Khăn piêu (người Thái)",
-              "aliases": [
-                "khan pieu nguoi thai",
-                "khan pieu",
-                "nguoi thai"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Áo chàm (người Tày/Nùng)",
               "aliases": [
                 "ao cham nguoi tay nung",
                 "ao cham",
                 "nguoi tay",
                 "nung"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Áo cóm (người Thái)",
-              "aliases": [
-                "ao com nguoi thai",
-                "ao com",
-                "nguoi thai"
               ],
               "tier": "Rare",
               "points": 60
@@ -27838,16 +27959,6 @@
               "canonical": "Hài thêu",
               "aliases": [
                 "hai theu"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Khố (dân tộc Tây Nguyên)",
-              "aliases": [
-                "kho dan toc tay nguyen",
-                "kho",
-                "dan toc tay nguyen"
               ],
               "tier": "Deep Cut",
               "points": 85
@@ -27895,6 +28006,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Khăn piêu",
+              "aliases": [
+                "khan pieu"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Áo cóm",
+              "aliases": [
+                "ao com"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Khố Tây Nguyên",
+              "aliases": [
+                "kho tay nguyen"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         }
@@ -28822,7 +28957,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 10,
+              "count": 11,
               "picks": [
                 "Chim vành khuyên",
                 "Cho con",
@@ -28851,9 +28986,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Bàn tay mẹ",
                 "Tiếng chào theo em"
               ]
             }
@@ -29227,8 +29361,8 @@
               "aliases": [
                 "ban tay me"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
             },
             {
               "canonical": "Tiếng chào theo em",
@@ -29247,7 +29381,7 @@
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một món ăn vặt đường phố quen thuộc ở Việt Nam",
           "qualifiers": "Tính các món ăn nhẹ bán ở vỉa hè, cổng trường, chợ đêm",
-          "accepted_answers": 36,
+          "accepted_answers": 38,
           "tiers": [
             {
               "name": "Plankton",
@@ -29274,7 +29408,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 10,
+              "count": 12,
               "picks": [
                 "Bánh gối",
                 "Bánh rán mặn",
@@ -29384,16 +29518,6 @@
               "canonical": "Bột chiên",
               "aliases": [
                 "bot chien"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
-              "canonical": "Ốc luộc",
-              "aliases": [
-                "oc luoc",
-                "oc hut",
-                "oc len xao dua"
               ],
               "tier": "Too Clever",
               "points": 15
@@ -29633,6 +29757,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Ốc luộc",
+              "aliases": [
+                "oc luoc"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Bắp nướng",
+              "aliases": [
+                "bap nuong"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Xiên que",
+              "aliases": [
+                "xien que"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -30847,34 +30995,36 @@
           "category": "Thiên nhiên Việt Nam",
           "prompt": "Kể tên một loài chim, côn trùng hoặc sinh vật nhỏ quen thuộc ở làng quê Việt Nam",
           "qualifiers": "Tính các loài sinh vật đồng quê gần gũi với tuổi thơ và văn hóa dân gian Việt Nam",
-          "accepted_answers": 50,
+          "accepted_answers": 53,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "Con chim sẻ",
                 "Con chuồn chuồn",
                 "Con cò (Cò trắng)",
                 "Con dế mèn",
-                "Con ve sầu"
+                "Con ve sầu",
+                "Con muỗi"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 4,
               "picks": [
                 "Con bìm bịp",
                 "Con cuốc (Chim cuốc)",
-                "Con đom đóm"
+                "Con đom đóm",
+                "Con ruồi"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 22,
+              "count": 23,
               "picks": [
                 "Con bướm",
                 "Con bọ ngựa",
@@ -31412,6 +31562,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Con muỗi",
+              "aliases": [
+                "con muoi"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Con ruồi",
+              "aliases": [
+                "con ruoi"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Con gián",
+              "aliases": [
+                "con gian"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -32315,7 +32489,7 @@
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một bài hát Rap Việt kinh điển (từ Underground, Cypher đến Rap Việt / Melodic Rap)",
           "qualifiers": "Tính các bản rap hoặc pop-rap tiếng Việt nổi tiếng của cộng đồng Hip-Hop & khán giả Việt",
-          "accepted_answers": 56,
+          "accepted_answers": 55,
           "tiers": [
             {
               "name": "Plankton",
@@ -32395,10 +32569,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 3,
+              "count": 2,
               "picks": [
                 "4321",
-                "Lừa Bịp Homie",
                 "N584"
               ]
             }
@@ -32848,14 +33021,6 @@
               "aliases": [
                 "4321",
                 "4 3 2 1"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Lừa Bịp Homie",
-              "aliases": [
-                "lua bip homie"
               ],
               "tier": "One in a Krillion",
               "points": 100
@@ -33559,35 +33724,37 @@
           "id": "vn_life_008",
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một loại xe cộ hoặc phương tiện giao thông quen thuộc tại Việt Nam (xưa và nay)",
-          "qualifiers": "Tính các phương tiện đường bộ, đường thủy, đường sắt phổ biến ở Việt Nam",
-          "accepted_answers": 39,
+          "qualifiers": "Phương tiện đường bộ, đường thủy, đường sắt và hàng không phổ biến ở Việt Nam",
+          "accepted_answers": 42,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Xe buýt",
                 "Xe máy (Xe gắn máy)",
                 "Xe đạp",
-                "Xích lô"
+                "Xích lô",
+                "Ô tô"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Thuyền thúng",
                 "Xe ba gác",
                 "Xe lam",
-                "Xe ôm"
+                "Xe ôm",
+                "Máy bay"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 11,
+              "count": 12,
               "picks": [
                 "Ghe bầu / Ghe tam bản",
                 "Phà",
@@ -33995,6 +34162,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Ô tô",
+              "aliases": [
+                "o to"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Máy bay",
+              "aliases": [
+                "may bay"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Xe tải",
+              "aliases": [
+                "xe tai"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         }
@@ -34030,12 +34221,13 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "B Ray",
                 "Low G",
                 "Rhymastic",
-                "tlinh"
+                "tlinh",
+                "Wowy"
               ]
             },
             {
@@ -34058,7 +34250,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 20,
+              "count": 19,
               "picks": [
                 "BigDaddy",
                 "Blacka",
@@ -34536,8 +34728,8 @@
                 "wowy",
                 "lao dai"
               ],
-              "tier": "Rare",
-              "points": 60
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Đạt Maniac",
@@ -36810,29 +37002,31 @@
           "category": "Âm nhạc Việt Nam",
           "prompt": "Kể tên một ca khúc nhạc Bolero / nhạc vàng kinh điển được yêu thích tại Việt Nam",
           "qualifiers": "Tính các bản nhạc trữ tình Bolero, nhạc vàng quen thuộc trên sân khấu và karaoke Việt Nam",
-          "accepted_answers": 46,
+          "accepted_answers": 48,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "Duyên phận",
                 "Sầu tím thiệp hồng",
                 "Vùng lá me bay",
                 "Về đâu mái tóc người thương",
-                "Đắp mộ cuộc tình"
+                "Đắp mộ cuộc tình",
+                "Lỡ bước sang ngang"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Chuyến tàu hoàng hôn",
                 "Gõ cửa trái tim",
                 "Nửa đêm ngoài phố",
-                "Thành phố buồn"
+                "Thành phố buồn",
+                "Ngày xưa Hoàng Thị"
               ]
             },
             {
@@ -37266,6 +37460,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Lỡ bước sang ngang",
+              "aliases": [
+                "lo buoc sang ngang"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Ngày xưa Hoàng Thị",
+              "aliases": [
+                "ngay xua hoang thi"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         }
@@ -39147,8 +39357,8 @@
           "prompt_number": 5,
           "id": "vn_pop_016",
           "category": "Điện ảnh & Truyền hình",
-          "prompt": "Kể tên một MC hoặc Biên tập viên truyền hình nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các người dẫn chương trình nổi tiếng trên VTV, HTV và các gameshow lớn",
+          "prompt": "Kể tên một MC, biên tập viên hoặc bình luận viên truyền hình nổi tiếng của Việt Nam",
+          "qualifiers": "MC, BTV, BLV trên VTV, HTV và các gameshow lớn",
           "accepted_answers": 50,
           "tiers": [
             {
@@ -40098,7 +40308,7 @@
           "category": "Ẩm thực Việt Nam",
           "prompt": "Kể tên một thức uống đặc trưng hoặc phổ biến tại quán nước Việt Nam",
           "qualifiers": "Tính đồ uống không cồn và có cồn truyền thống/phổ biến tại Việt Nam",
-          "accepted_answers": 34,
+          "accepted_answers": 38,
           "tiers": [
             {
               "name": "Plankton",
@@ -40114,17 +40324,19 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 5,
               "picks": [
                 "Bạc xỉu",
                 "Cà phê muối",
-                "Cà phê trứng"
+                "Cà phê trứng",
+                "Cà phê đen đá",
+                "Bia"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 8,
+              "count": 10,
               "picks": [
                 "Bia hơi Hà Nội",
                 "Nước dừa",
@@ -40133,13 +40345,15 @@
                 "Sinh tố bơ",
                 "Sữa đậu nành",
                 "Trà chanh",
-                "Trà tắc"
+                "Trà tắc",
+                "Nước cam",
+                "Trà đào"
               ]
             },
             {
               "name": "Rare",
               "points": 60,
-              "count": 11,
+              "count": 12,
               "picks": [
                 "Cà phê cốt dừa",
                 "Nước mơ ngâm",
@@ -40169,9 +40383,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Cà phê vợt",
                 "Nước lá vằng"
               ]
             }
@@ -40462,8 +40675,8 @@
                 "ca phe vot",
                 "ca phe kho"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
             },
             {
               "canonical": "Nước lá vằng",
@@ -40473,6 +40686,38 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Cà phê đen đá",
+              "aliases": [
+                "ca phe den da"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Bia",
+              "aliases": [
+                "bia"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Nước cam",
+              "aliases": [
+                "nuoc cam"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Trà đào",
+              "aliases": [
+                "tra dao"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         }
@@ -40837,7 +41082,7 @@
           "id": "vn_genz_013",
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một bản hit V-Pop kinh điển gắn liền với ký ức học sinh 9x–Gen Z Việt Nam",
-          "qualifiers": "Tính các ca khúc nhạc trẻ Việt Nam nổi tiếng rộng rãi từ cuối thập niên 2000 đến nay",
+          "qualifiers": "Các bài nhạc trẻ nổi tiếng từ cuối những năm 2000 đến nay",
           "accepted_answers": 48,
           "tiers": [
             {
@@ -40882,7 +41127,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 15,
+              "count": 16,
               "picks": [
                 "Anh Không Đòi Quà",
                 "Anh Nhà Ở Đâu Thế",
@@ -40912,10 +41157,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Cánh Hoa Vụt Mất",
-                "Dù Cho Mai Về Sau"
+                "Cánh Hoa Vụt Mất"
               ]
             }
           ],
@@ -41305,8 +41549,8 @@
               "aliases": [
                 "du cho mai ve sau"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Rare",
+              "points": 60
             }
           ]
         },
@@ -42066,8 +42310,8 @@
           "id": "vn_life_006",
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một loại tiền giấy hoặc tiền xu từng lưu hành ở Việt Nam (từ năm 1975 đến nay)",
-          "qualifiers": "Ghi mệnh giá cụ thể kèm đơn vị (đồng hoặc hào)",
-          "accepted_answers": 32,
+          "qualifiers": "Mệnh giá ghi rõ đồng hoặc hào",
+          "accepted_answers": 30,
           "tiers": [
             {
               "name": "Plankton",
@@ -42130,15 +42374,6 @@
                 "30 đồng",
                 "5 hào",
                 "50.000 đồng giấy cotton"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 2,
-              "picks": [
-                "5 xu",
-                "Tờ 100 đồng lưu niệm 65 năm Ngân hàng Nhà nước"
               ]
             }
           ],
@@ -42431,23 +42666,6 @@
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "5 xu",
-              "aliases": [
-                "5 xu"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Tờ 100 đồng lưu niệm 65 năm Ngân hàng Nhà nước",
-              "aliases": [
-                "to 100 dong luu niem 65 nam ngan hang nha nuoc",
-                "100 dong luu niem"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -42456,8 +42674,8 @@
           "id": "vn_his_006",
           "category": "Lịch sử Việt Nam",
           "prompt": "Kể tên một quốc hiệu chính thức của Việt Nam qua các thời kỳ lịch sử",
-          "qualifiers": "Tính từ thời Văn Lang đến Cộng hòa Xã hội Chủ nghĩa Việt Nam",
-          "accepted_answers": 16,
+          "qualifiers": "Từ thời Văn Lang đến Cộng hòa Xã hội Chủ nghĩa Việt Nam",
+          "accepted_answers": 15,
           "tiers": [
             {
               "name": "Plankton",
@@ -42507,14 +42725,6 @@
                 "Quốc gia Việt Nam",
                 "Việt Nam Cộng hòa",
                 "Đế quốc Việt Nam"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 1,
-              "picks": [
-                "Tĩnh Hải quân"
               ]
             }
           ],
@@ -42642,14 +42852,6 @@
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "Tĩnh Hải quân",
-              "aliases": [
-                "tinh hai quan"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -42658,7 +42860,7 @@
           "id": "vn_lang_006",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một thể thơ phổ biến trong văn học Việt Nam",
-          "qualifiers": "Tính cả thể thơ truyền thống dân tộc, thơ Đường luật và thơ hiện đại",
+          "qualifiers": "Gồm thể thơ dân tộc, thơ Đường luật và thơ hiện đại",
           "accepted_answers": 22,
           "tiers": [
             {
@@ -42938,8 +43140,8 @@
           "id": "vn_lang_005",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một từ láy tiếng Việt dùng để miêu tả tâm trạng, cảm xúc hoặc dáng vẻ con người",
-          "qualifiers": "Phải là từ láy 2 tiếng chuẩn tiếng Việt (láy âm đầu, láy vần hoặc láy toàn bộ)",
-          "accepted_answers": 49,
+          "qualifiers": "Từ láy 2 tiếng chuẩn: láy âm đầu, láy vần hoặc láy toàn bộ",
+          "accepted_answers": 47,
           "tiers": [
             {
               "name": "Plankton",
@@ -42966,18 +43168,18 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 14,
+              "count": 12,
               "picks": [
                 "Bối rối",
                 "Chăm chỉ",
                 "Dịu dàng",
-                "Giận dữ",
                 "Hớn hở",
                 "Lúng túng",
-                "Lười biếng",
                 "Mạnh mẽ",
                 "Ngại ngùng",
-                "Nhút nhát"
+                "Nhút nhát",
+                "Rụt rè",
+                "Tươi tắn"
               ]
             },
             {
@@ -43110,14 +43312,6 @@
               "points": 30
             },
             {
-              "canonical": "Giận dữ",
-              "aliases": [
-                "gian du"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
               "canonical": "Hớn hở",
               "aliases": [
                 "hon ho"
@@ -43129,14 +43323,6 @@
               "canonical": "Lúng túng",
               "aliases": [
                 "lung tung"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Lười biếng",
-              "aliases": [
-                "luoi bieng"
               ],
               "tier": "Schooler",
               "points": 30
@@ -43420,7 +43606,7 @@
           "id": "vn_pop_008",
           "category": "Âm nhạc Việt Nam",
           "prompt": "Kể tên một bài hát V-Pop đình đám từng đạt trăm triệu lượt xem hoặc thành 'hit quốc dân' (từ 2010 đến nay)",
-          "qualifiers": "Tính các ca khúc nhạc trẻ Việt Nam phát hành từ 2010 đến nay",
+          "qualifiers": "Các bài nhạc trẻ Việt phát hành từ 2010 đến nay",
           "accepted_answers": 51,
           "tiers": [
             {
@@ -43924,7 +44110,7 @@
           "id": "vn_nat_007",
           "category": "Thiên nhiên Việt Nam",
           "prompt": "Kể tên một loài hoa nổi tiếng gắn liền với các mùa hoa du lịch ở Việt Nam",
-          "qualifiers": "Tính các loài hoa có mùa nở rộ nổi tiếng thu hút du khách tại Việt Nam",
+          "qualifiers": "Loài hoa có mùa nở rộ thu hút khách du lịch ở Việt Nam",
           "accepted_answers": 41,
           "tiers": [
             {
@@ -44469,7 +44655,7 @@
           "category": "Phim ảnh & Văn hóa Mạng VN",
           "prompt": "Kể tên một từ lóng (slang) Gen Z Việt Nam phổ biến trên TikTok, Facebook và Threads",
           "qualifiers": "Tính các từ lóng tiếng Việt hoặc từ vay mượn tiếng Anh được giới trẻ Việt dùng phổ biến trên mạng",
-          "accepted_answers": 49,
+          "accepted_answers": 48,
           "tiers": [
             {
               "name": "Plankton",
@@ -44546,9 +44732,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Bùng binh (Mối quan hệ rối rắm)",
                 "Cột sống (Cuộc sống)"
               ]
             }
@@ -44966,16 +45151,6 @@
               "points": 85
             },
             {
-              "canonical": "Bùng binh (Mối quan hệ rối rắm)",
-              "aliases": [
-                "bung binh moi quan he roi ram",
-                "bung binh",
-                "moi quan he roi ram"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
               "canonical": "Cột sống (Cuộc sống)",
               "aliases": [
                 "cot song cuoc song",
@@ -44992,7 +45167,7 @@
           "id": "vn_lit_005",
           "category": "Văn học Việt Nam",
           "prompt": "Kể tên một tác phẩm nổi tiếng của nhà văn Nguyễn Nhật Ánh",
-          "qualifiers": "Tính truyện dài, truyện ngắn hoặc tập truyện đã xuất bản của Nguyễn Nhật Ánh",
+          "qualifiers": "Truyện dài, truyện ngắn hay tập truyện của Nguyễn Nhật Ánh",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -45408,7 +45583,7 @@
           "id": "vn_pop_010",
           "category": "Điện ảnh & Truyền hình",
           "prompt": "Kể tên một đạo diễn điện ảnh nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các đạo diễn phim chiếu rạp Việt Nam (trong nước và gốc Việt làm phim tại VN)",
+          "qualifiers": "Đạo diễn phim chiếu rạp, gồm cả người gốc Việt làm phim ở Việt Nam",
           "accepted_answers": 35,
           "tiers": [
             {
@@ -45465,7 +45640,7 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 7,
+              "count": 8,
               "picks": [
                 "Hải Ninh",
                 "Hồng Sến",
@@ -45473,15 +45648,15 @@
                 "Nguyễn Hữu Mười",
                 "Phạm Văn Khoa",
                 "Trương Minh Quý",
-                "Việt Linh"
+                "Việt Linh",
+                "Aaron Toronto"
               ]
             },
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Aaron Toronto",
                 "Đào Bá Sơn"
               ]
             }
@@ -45758,8 +45933,8 @@
               "aliases": [
                 "aaron toronto"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Deep Cut",
+              "points": 85
             },
             {
               "canonical": "Đào Bá Sơn",
@@ -45776,7 +45951,7 @@
           "id": "vn_spo_005",
           "category": "Thể thao Việt Nam",
           "prompt": "Kể tên một môn võ cổ truyền hoặc môn thể thao thế mạnh của Việt Nam tại SEA Games / ASIAD",
-          "qualifiers": "Tính các môn võ thuật và môn thể thao Việt Nam thường xuyên giành huy chương vàng",
+          "qualifiers": "Các môn võ và môn thể thao Việt Nam hay giành huy chương vàng",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -46224,7 +46399,7 @@
           "id": "vn_geo_021",
           "category": "Địa lý & Hạ tầng",
           "prompt": "Kể tên một cảng biển lớn tại Việt Nam",
-          "qualifiers": "Tính các cảng biển thương mại, cảng container, cảng nước sâu tại Việt Nam",
+          "qualifiers": "Cảng thương mại, cảng container, cảng nước sâu",
           "accepted_answers": 30,
           "tiers": [
             {
@@ -47846,7 +48021,7 @@
           "id": "vn_cul_005",
           "category": "Văn hóa & Đời sống",
           "prompt": "Kể tên một loại hình nghệ thuật sân khấu hoặc diễn xướng dân gian truyền thống của Việt Nam",
-          "qualifiers": "Tính cả hát dân ca, sân khấu cổ truyền và múa rối",
+          "qualifiers": "Gồm dân ca, sân khấu cổ truyền và múa rối",
           "accepted_answers": 32,
           "tiers": [
             {
@@ -48219,7 +48394,7 @@
           "id": "vn_life_005",
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một điểm du lịch hoặc công trình biểu tượng nổi tiếng tại TP. Hồ Chí Minh hoặc Hà Nội",
-          "qualifiers": "Tính các công trình kiến trúc, di tích, quảng trường, chợ, phố đi bộ cụ thể",
+          "qualifiers": "Công trình, di tích, quảng trường, chợ, phố đi bộ cụ thể",
           "accepted_answers": 39,
           "tiers": [
             {
@@ -48672,8 +48847,8 @@
           "id": "vn_his_005",
           "category": "Lịch sử Việt Nam",
           "prompt": "Kể tên một kinh đô hoặc cố đô trong lịch sử Việt Nam",
-          "qualifiers": "Tính các kinh đô chính thức của các nhà nước và triều đại trên lãnh thổ Việt Nam",
-          "accepted_answers": 20,
+          "qualifiers": "Kinh đô chính thức của các nhà nước và triều đại trên đất Việt",
+          "accepted_answers": 19,
           "tiers": [
             {
               "name": "Plankton",
@@ -48709,10 +48884,10 @@
               "points": 60,
               "count": 4,
               "picks": [
-                "Hoàng Đế (Quy Nhơn / Đồ Bàn)",
                 "Luy Lâu",
                 "Phượng Hoàng Trung Đô",
-                "Vạn An"
+                "Vạn An",
+                "Thành Hoàng Đế (Tây Sơn)"
               ]
             },
             {
@@ -48724,16 +48899,15 @@
                 "Lũng Khê",
                 "Trà Kiệu (Simhapura)",
                 "Tống Bình",
-                "Vijaya",
-                "Đồng Dương (Indrapura)"
+                "Đồng Dương (Indrapura)",
+                "Đồ Bàn (Vijaya)"
               ]
             },
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "An Nam Đô hộ phủ (La Thành)",
                 "Vạn Lại - Yên Trường"
               ]
             }
@@ -48816,18 +48990,6 @@
               "points": 30
             },
             {
-              "canonical": "Hoàng Đế (Quy Nhơn / Đồ Bàn)",
-              "aliases": [
-                "hoang de quy nhon do ban",
-                "thanh hoang de",
-                "do ban",
-                "hoang de",
-                "quy nhon"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Luy Lâu",
               "aliases": [
                 "luy lau"
@@ -48888,15 +49050,6 @@
               "points": 85
             },
             {
-              "canonical": "Vijaya",
-              "aliases": [
-                "vijaya",
-                "do ban"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Đồng Dương (Indrapura)",
               "aliases": [
                 "dong duong indrapura",
@@ -48907,16 +49060,6 @@
               "points": 85
             },
             {
-              "canonical": "An Nam Đô hộ phủ (La Thành)",
-              "aliases": [
-                "an nam do ho phu la thanh",
-                "la thanh",
-                "an nam do ho phu"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
               "canonical": "Vạn Lại - Yên Trường",
               "aliases": [
                 "van lai yen truong",
@@ -48925,6 +49068,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Thành Hoàng Đế (Tây Sơn)",
+              "aliases": [
+                "thanh hoang de tay son"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Đồ Bàn (Vijaya)",
+              "aliases": [
+                "do ban vijaya"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         }
@@ -48941,8 +49100,8 @@
           "id": "vn_lang_004",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một từ địa phương miền Trung (Nghệ Tĩnh, Quảng Bình, Huế, Quảng Nam...)",
-          "qualifiers": "Tính từ vựng đặc trưng của phương ngữ Bắc Trung Bộ hoặc Nam Trung Bộ",
-          "accepted_answers": 49,
+          "qualifiers": "Từ vựng của Bắc Trung Bộ hoặc Nam Trung Bộ",
+          "accepted_answers": 45,
           "tiers": [
             {
               "name": "Plankton",
@@ -48987,7 +49146,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 16,
+              "count": 14,
               "picks": [
                 "Biểu (Bảo)",
                 "Bổ (Ngã)",
@@ -48996,20 +49155,18 @@
                 "Cươi (Sân)",
                 "Cụng (Cũng)",
                 "Eng (Anh)",
-                "Lụt (Ngập lụt)",
                 "Mấn (Váy)",
-                "Mắc cỡ (Xấu hổ)"
+                "Mắc cỡ (Xấu hổ)",
+                "Mụ (Bà)"
               ]
             },
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 10,
+              "count": 8,
               "picks": [
                 "Bứt (Hái / Nhổ)",
                 "Chặt (Đông đúc / Chắc chắn)",
-                "Gây gổ",
-                "Khẽ",
                 "Mù u / Cà ná",
                 "Nhè",
                 "Rù rì / Nói nhỏ",
@@ -49311,16 +49468,6 @@
               "points": 60
             },
             {
-              "canonical": "Lụt (Ngập lụt)",
-              "aliases": [
-                "lut ngap lut",
-                "lut",
-                "ngap lut"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Mấn (Váy)",
               "aliases": [
                 "man vay",
@@ -49371,14 +49518,6 @@
               "points": 60
             },
             {
-              "canonical": "Tùm lum",
-              "aliases": [
-                "tum lum"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Đàng (Đường)",
               "aliases": [
                 "dang duong",
@@ -49416,23 +49555,6 @@
                 "chat",
                 "dong duc",
                 "chac chan"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Gây gổ",
-              "aliases": [
-                "gay go",
-                "ca khia"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Khẽ",
-              "aliases": [
-                "khe"
               ],
               "tier": "Deep Cut",
               "points": 85
@@ -49910,7 +50032,7 @@
           "id": "vn_nat_006",
           "category": "Thiên nhiên Việt Nam",
           "prompt": "Kể tên một loài cây gỗ quý hoặc cây biểu tượng gắn liền với làng quê và rừng Việt Nam",
-          "qualifiers": "Tính các loài cây thân gỗ đặc trưng trong văn hóa, làng quê hoặc rừng tự nhiên Việt Nam",
+          "qualifiers": "Cây thân gỗ quen thuộc ở làng quê, rừng hoặc trong văn hóa Việt",
           "accepted_answers": 45,
           "tiers": [
             {
@@ -51426,7 +51548,7 @@
           "id": "vn_pop_009",
           "category": "Điện ảnh & Truyền hình",
           "prompt": "Kể tên một diễn viên hoặc nghệ sĩ hài nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các diễn viên điện ảnh, truyền hình, sân khấu kịch, hài nổi tiếng",
+          "qualifiers": "Diễn viên điện ảnh, truyền hình, sân khấu kịch và hài",
           "accepted_answers": 52,
           "tiers": [
             {
@@ -51941,8 +52063,8 @@
           "id": "vn_spo_004",
           "category": "Thể thao Việt Nam",
           "prompt": "Kể tên một sân vận động lớn tại Việt Nam",
-          "qualifiers": "Tính các sân vận động bóng đá/điền kinh có tên riêng tại các tỉnh thành Việt Nam",
-          "accepted_answers": 32,
+          "qualifiers": "Sân vận động bóng đá hoặc điền kinh có tên riêng ở các tỉnh thành",
+          "accepted_answers": 31,
           "tiers": [
             {
               "name": "Plankton",
@@ -51998,9 +52120,8 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 7,
+              "count": 6,
               "picks": [
-                "Cột Cờ (Hà Nội)",
                 "Sân vận động Buôn Ma Thuột",
                 "Sân vận động Bà Rịa",
                 "Sân vận động Bình Phước",
@@ -52236,17 +52357,6 @@
               ],
               "tier": "Rare",
               "points": 60
-            },
-            {
-              "canonical": "Cột Cờ (Hà Nội)",
-              "aliases": [
-                "cot co ha noi",
-                "san cot co",
-                "cot co",
-                "ha noi"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
             },
             {
               "canonical": "Sân vận động Buôn Ma Thuột",
@@ -54301,7 +54411,7 @@
           "id": "vn_life_004",
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một tờ báo, tạp chí hoặc kênh truyền hình nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các cơ quan báo chí chính thống, báo điện tử và kênh truyền hình phổ biến",
+          "qualifiers": "Báo giấy, báo điện tử và kênh truyền hình quen thuộc",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -54744,7 +54854,7 @@
           "id": "vn_his_004",
           "category": "Lịch sử Việt Nam",
           "prompt": "Kể tên một trận đánh hoặc chiến dịch lịch sử nổi tiếng của Việt Nam",
-          "qualifiers": "Tính từ thời phong kiến đến các cuộc kháng chiến thế kỷ XX",
+          "qualifiers": "Từ thời phong kiến đến các cuộc kháng chiến thế kỷ XX",
           "accepted_answers": 30,
           "tiers": [
             {
@@ -55560,7 +55670,7 @@
           "id": "vn_spo_003",
           "category": "Thể thao Việt Nam",
           "prompt": "Kể tên một vận động viên nổi tiếng của Việt Nam KHÔNG phải cầu thủ bóng đá",
-          "qualifiers": "Tính các VĐV ở các môn khác (bơi, điền kinh, bắn súng, cầu lông, cờ vua, thể dục dụng cụ, cử tạ...)",
+          "qualifiers": "Vận động viên các môn khác: bơi, điền kinh, bắn súng, cầu lông, cờ vua, cử tạ...",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -56049,7 +56159,7 @@
           "id": "vn_geo_017",
           "category": "Địa lý & Hạ tầng",
           "prompt": "Kể tên một nhà máy thủy điện lớn tại Việt Nam",
-          "qualifiers": "Tính các công trình thủy điện đang vận hành trên lãnh thổ Việt Nam",
+          "qualifiers": "Nhà máy thủy điện đang vận hành ở Việt Nam",
           "accepted_answers": 31,
           "tiers": [
             {
@@ -56431,8 +56541,8 @@
           "id": "vn_biz_005",
           "category": "Kinh tế & Thương hiệu",
           "prompt": "Kể tên một hãng hàng không hoặc hãng xe khách / vận tải nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các hãng hàng không, hãng xe khách liên tỉnh, hãng taxi phổ biến tại Việt Nam",
-          "accepted_answers": 32,
+          "qualifiers": "Hãng bay, nhà xe khách liên tỉnh và hãng taxi quen thuộc",
+          "accepted_answers": 31,
           "tiers": [
             {
               "name": "Plankton",
@@ -56502,9 +56612,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Air Mekong (đã ngừng bay)",
                 "Hải Âu Aviation (Thủy phi cơ)"
               ]
             }
@@ -56786,16 +56895,6 @@
               "points": 85
             },
             {
-              "canonical": "Air Mekong (đã ngừng bay)",
-              "aliases": [
-                "air mekong da ngung bay",
-                "air mekong",
-                "da ngung bay"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
               "canonical": "Hải Âu Aviation (Thủy phi cơ)",
               "aliases": [
                 "hai au aviation thuy phi co",
@@ -56813,7 +56912,7 @@
           "id": "vn_geo_018",
           "category": "Địa lý & Thiên nhiên",
           "prompt": "Kể tên một bán đảo, mũi đất hoặc đầm phá nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các bán đảo, mũi biển, đầm, phá tự nhiên nổi tiếng",
+          "qualifiers": "Bán đảo, mũi biển, đầm và phá tự nhiên nổi tiếng",
           "accepted_answers": 33,
           "tiers": [
             {
@@ -57198,8 +57297,8 @@
           "id": "vn_pop_017",
           "category": "Văn hóa đại chúng",
           "prompt": "Kể tên một giải thưởng lớn về nghệ thuật, âm nhạc, điện ảnh hoặc thể thao tại Việt Nam",
-          "qualifiers": "Tính các giải thưởng thường niên hoặc định kỳ uy tín tại Việt Nam",
-          "accepted_answers": 36,
+          "qualifiers": "Giải thưởng thường niên hoặc định kỳ có uy tín ở Việt Nam",
+          "accepted_answers": 35,
           "tiers": [
             {
               "name": "Plankton",
@@ -57269,10 +57368,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Giải thưởng Bông Lúa Vàng (Cải lương)",
-                "Giải thưởng Kovalevskaia (Việt Nam)"
+                "Giải thưởng Bông Lúa Vàng (Cải lương)"
               ]
             }
           ],
@@ -57604,17 +57702,6 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
-            },
-            {
-              "canonical": "Giải thưởng Kovalevskaia (Việt Nam)",
-              "aliases": [
-                "giai thuong kovalevskaia viet nam",
-                "kovalevskaia",
-                "giai thuong kovalevskaia",
-                "viet nam"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -57623,7 +57710,7 @@
           "id": "vn_biz_009",
           "category": "Kinh tế & Đời sống",
           "prompt": "Kể tên một chuỗi cà phê, trà sữa hoặc nhà hàng/rạp chiếu phim phổ biến tại Việt Nam",
-          "qualifiers": "Tính các chuỗi có nhiều chi nhánh trên khắp Việt Nam",
+          "qualifiers": "Chuỗi có nhiều chi nhánh khắp Việt Nam",
           "accepted_answers": 50,
           "tiers": [
             {
@@ -59018,8 +59105,8 @@
           "id": "vn_lang_003",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một từ địa phương miền Nam (Nam Bộ) khác với cách gọi phổ biến ở miền Bắc",
-          "qualifiers": "Tính danh từ, động từ, tính từ đặc trưng phương ngữ Nam Bộ",
-          "accepted_answers": 50,
+          "qualifiers": "Danh từ, động từ, tính từ đặc trưng của phương ngữ Nam Bộ",
+          "accepted_answers": 49,
           "tiers": [
             {
               "name": "Plankton",
@@ -59048,9 +59135,8 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 17,
+              "count": 16,
               "picks": [
-                "Bò bía / Gỏi cuốn",
                 "Bệnh (Ốm)",
                 "Cúp điện (Mất điện)",
                 "Dép lào (Dép tông)",
@@ -59059,7 +59145,8 @@
                 "Khổ qua",
                 "Kiếm (Tìm)",
                 "Kẹt xe (Tắc đường)",
-                "Ly (Cốc)"
+                "Ly (Cốc)",
+                "Mập (Béo)"
               ]
             },
             {
@@ -59206,16 +59293,6 @@
               ],
               "tier": "Too Clever",
               "points": 15
-            },
-            {
-              "canonical": "Bò bía / Gỏi cuốn",
-              "aliases": [
-                "bo bia goi cuon",
-                "bo bia",
-                "goi cuon"
-              ],
-              "tier": "Schooler",
-              "points": 30
             },
             {
               "canonical": "Bệnh (Ốm)",
@@ -60085,7 +60162,7 @@
           "id": "vn_nat_003",
           "category": "Thiên nhiên Việt Nam",
           "prompt": "Kể tên một loài cá nước ngọt hoặc cá biển quen thuộc trong bữa cơm người Việt",
-          "qualifiers": "Tính các loài cá hay dùng để kho, chiên, nấu canh, nướng trong ẩm thực Việt",
+          "qualifiers": "Loài cá hay dùng để kho, chiên, nấu canh, nướng",
           "accepted_answers": 45,
           "tiers": [
             {
@@ -60549,7 +60626,7 @@
           "id": "vn_genz_031",
           "category": "Phim ảnh & Văn hóa Mạng VN",
           "prompt": "Kể tên một câu nói viral, meme bất hủ hoặc câu cửa miệng nổi tiếng trên mạng xã hội Việt Nam",
-          "qualifiers": "Tính các câu thoại, meme hoặc khẩu ngữ từng lan truyền rộng rãi trên Facebook, TikTok, YouTube Việt Nam",
+          "qualifiers": "Câu thoại, meme hoặc câu cửa miệng từng lan rộng trên Facebook, TikTok, YouTube",
           "accepted_answers": 47,
           "tiers": [
             {
@@ -61555,7 +61632,7 @@
           "category": "Lịch sử & Văn hóa",
           "prompt": "Kể tên một vị vua hoặc chúa thời nhà Lý hoặc nhà Trần",
           "qualifiers": "Chỉ tính các vị hoàng đế thuộc hai triều đại nhà Lý (1009–1225) và nhà Trần (1225–1400)",
-          "accepted_answers": 23,
+          "accepted_answers": 22,
           "tiers": [
             {
               "name": "Plankton",
@@ -61616,10 +61693,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Dương Nhật Lễ (nhà Trần)",
-                "Lý Nguyên Hoàng (Lý Thẩm - phế đế)"
+                "Dương Nhật Lễ (nhà Trần)"
               ]
             }
           ],
@@ -61810,17 +61886,6 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
-            },
-            {
-              "canonical": "Lý Nguyên Hoàng (Lý Thẩm - phế đế)",
-              "aliases": [
-                "ly nguyen hoang ly tham phe de",
-                "ly tham",
-                "ly nguyen hoang",
-                "ly tham phe de"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -61829,7 +61894,7 @@
           "id": "vn_edu_003",
           "category": "Đời sống học đường",
           "prompt": "Kể tên một đồ vật quen thuộc có trong lớp học phổ thông tại Việt Nam",
-          "qualifiers": "Tính các vật dụng, nội thất, đồ dùng học tập đặc trưng của phòng học Việt Nam",
+          "qualifiers": "Vật dụng, nội thất, đồ dùng học tập đặc trưng của phòng học Việt Nam",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -61848,10 +61913,10 @@
               "points": 15,
               "count": 4,
               "picks": [
-                "5 điều Bác Hồ dạy",
                 "Cây thước gỗ dài của giáo viên",
                 "Sổ đầu bài",
-                "Ảnh Bác Hồ"
+                "Ảnh Bác Hồ",
+                "Bảng 5 điều Bác Hồ dạy"
               ]
             },
             {
@@ -61864,11 +61929,11 @@
                 "Bảng nội quy lớp học",
                 "Bục giảng",
                 "Cửa sổ chớp / Cửa kính",
-                "Khẩu hiệu 'Tiên học lễ, hậu học văn'",
                 "Loa phát thanh lớp học",
                 "Quạt trần",
                 "Thùng rác / Chổi quét lớp",
-                "Thời khóa biểu"
+                "Thời khóa biểu",
+                "Tivi / Máy chiếu"
               ]
             },
             {
@@ -61949,15 +62014,6 @@
               "points": 10
             },
             {
-              "canonical": "5 điều Bác Hồ dạy",
-              "aliases": [
-                "5 dieu bac ho day",
-                "nam dieu bac ho day"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
               "canonical": "Cây thước gỗ dài của giáo viên",
               "aliases": [
                 "cay thuoc go dai cua giao vien",
@@ -62025,15 +62081,6 @@
                 "cua so",
                 "cua so chop",
                 "cua kinh"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Khẩu hiệu 'Tiên học lễ, hậu học văn'",
-              "aliases": [
-                "khau hieu tien hoc le hau hoc van",
-                "tien hoc le hau hoc van"
               ],
               "tier": "Schooler",
               "points": 30
@@ -62267,6 +62314,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bảng 5 điều Bác Hồ dạy",
+              "aliases": [
+                "bang 5 dieu bac ho day"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Bảng khẩu hiệu (Tiên học lễ, hậu học văn)",
+              "aliases": [
+                "bang khau hieu tien hoc le hau hoc van"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -62275,7 +62338,7 @@
           "id": "vn_genz_014",
           "category": "Văn hóa mạng & Đời sống",
           "prompt": "Kể tên một trang web, mạng xã hội hoặc nền tảng giải trí trực tuyến gắn bó với giới trẻ Việt Nam",
-          "qualifiers": "Tính cả các nền tảng đang phổ biến lẫn huyền thoại một thời (từ 9x đến Gen Z)",
+          "qualifiers": "Gồm cả nền tảng đang hot lẫn huyền thoại một thời (từ 9x đến Gen Z)",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -63895,7 +63958,7 @@
           "id": "vn_cul_003",
           "category": "Văn hóa & Đời sống",
           "prompt": "Kể tên một làng nghề thủ công truyền thống nổi tiếng của Việt Nam",
-          "qualifiers": "Tính tên làng nghề kèm hoặc không kèm sản phẩm đặc trưng",
+          "qualifiers": "Nêu tên làng nghề, có thể kèm sản phẩm đặc trưng",
           "accepted_answers": 35,
           "tiers": [
             {
@@ -64761,7 +64824,7 @@
           "id": "vn_nat_005",
           "category": "Địa lý & Thiên nhiên",
           "prompt": "Kể tên một ngọn thác nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các thác nước tự nhiên nổi tiếng ở miền Bắc, miền Trung, Tây Nguyên và miền Nam",
+          "qualifiers": "Thác tự nhiên nổi tiếng ở miền Bắc, miền Trung, Tây Nguyên và miền Nam",
           "accepted_answers": 32,
           "tiers": [
             {
@@ -65185,7 +65248,7 @@
           "id": "vn_pop_015",
           "category": "Văn hóa đại chúng",
           "prompt": "Kể tên một Hoa hậu nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các người đẹp từng đăng quang Hoa hậu Việt Nam, Hoa hậu Hoàn vũ VN, Miss World VN, Miss Grand VN...",
+          "qualifiers": "Người đẹp từng đăng quang Hoa hậu Việt Nam, Hoàn vũ VN, Miss World VN, Miss Grand VN",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -65631,7 +65694,7 @@
           "id": "vn_biz_007",
           "category": "Kinh tế & Đời sống",
           "prompt": "Kể tên một nông sản, thủy sản hoặc mặt hàng xuất khẩu chủ lực hàng đầu của Việt Nam",
-          "qualifiers": "Tính các nhóm hàng xuất khẩu tỷ đô nổi tiếng của Việt Nam trên thị trường thế giới",
+          "qualifiers": "Nhóm hàng xuất khẩu tỷ đô nổi tiếng của Việt Nam",
           "accepted_answers": 39,
           "tiers": [
             {
@@ -66071,29 +66134,33 @@
           "id": "vn_genz_006",
           "category": "Truyện tranh & Hoạt hình",
           "prompt": "Kể tên một bộ manga, manhwa hoặc manhua hành động / võ thuật / đấu trí nổi tiếng với độc giả Gen Z Việt Nam",
-          "qualifiers": "Tính các tác phẩm hành động, võ thuật, hệ thống, murim hoặc tâm lý giật gân",
-          "accepted_answers": 41,
+          "qualifiers": "Truyện hành động, võ thuật, hệ thống, murim hoặc tâm lý giật gân",
+          "accepted_answers": 45,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 7,
               "picks": [
                 "Attack on Titan",
                 "Chainsaw Man",
                 "Jujutsu Kaisen",
                 "One-Punch Man",
-                "Solo Leveling"
+                "Solo Leveling",
+                "One Piece",
+                "Naruto"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 5,
               "picks": [
                 "Baki",
                 "Berserk",
-                "JoJo's Bizarre Adventure"
+                "JoJo's Bizarre Adventure",
+                "Dragon Ball",
+                "Thám tử lừng danh Conan (Detective Conan)"
               ]
             },
             {
@@ -66502,6 +66569,38 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "One Piece",
+              "aliases": [
+                "one piece"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Naruto",
+              "aliases": [
+                "naruto"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Dragon Ball",
+              "aliases": [
+                "dragon ball"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Thám tử lừng danh Conan (Detective Conan)",
+              "aliases": [
+                "tham tu lung danh conan detective conan"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -66510,8 +66609,8 @@
           "id": "vn_life_014",
           "category": "Đời sống & Công nghệ",
           "prompt": "Kể tên một ứng dụng di động hoặc nền tảng số phổ biến hàng đầu tại Việt Nam",
-          "qualifiers": "Tính các app/nền tảng dùng hằng ngày (nhắn tin, thanh toán, gọi xe, mua sắm, dịch vụ công, giải trí)",
-          "accepted_answers": 47,
+          "qualifiers": "App dùng hằng ngày: nhắn tin, thanh toán, gọi xe, mua sắm, dịch vụ công, giải trí",
+          "accepted_answers": 48,
           "tiers": [
             {
               "name": "Plankton",
@@ -66557,7 +66656,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 12,
+              "count": 13,
               "picks": [
                 "Ahamove",
                 "BusMap",
@@ -66987,6 +67086,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bluezone",
+              "aliases": [
+                "bluezone"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         },
@@ -66995,8 +67102,8 @@
           "id": "vn_geo_020",
           "category": "Địa lý & Đô thị",
           "prompt": "Kể tên một tuyến đường, phố lớn nổi tiếng tại Hà Nội (KHÔNG tính phố bắt đầu bằng chữ 'Hàng')",
-          "qualifiers": "Không chấp nhận các phố 36 phố phường bắt đầu bằng chữ 'Hàng'",
-          "accepted_answers": 41,
+          "qualifiers": "Không tính các phố trong khu 36 phố phường bắt đầu bằng chữ 'Hàng'",
+          "accepted_answers": 42,
           "tiers": [
             {
               "name": "Plankton",
@@ -67041,7 +67148,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 15,
+              "count": 16,
               "picks": [
                 "Phố Lý Quốc Sư",
                 "Phố Lương Ngọc Quyến",
@@ -67443,6 +67550,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Phố Lê Duẩn",
+              "aliases": [
+                "pho le duan"
+              ],
+              "tier": "Rare",
+              "points": 60
             }
           ]
         }
@@ -67459,7 +67574,7 @@
           "id": "vn_pop_005",
           "category": "Âm nhạc Việt Nam",
           "prompt": "Kể tên một nhạc sĩ Việt Nam nổi tiếng (nhạc đỏ, tiền chiến, nhạc Trịnh, trữ tình hoặc V-Pop)",
-          "qualifiers": "Tính các tác giả sáng tác ca khúc nổi tiếng tại Việt Nam",
+          "qualifiers": "Các tác giả có ca khúc nổi tiếng ở Việt Nam",
           "accepted_answers": 47,
           "tiers": [
             {
@@ -68381,7 +68496,7 @@
           "id": "vn_genz_030",
           "category": "Phim ảnh & Văn hóa Mạng VN",
           "prompt": "Kể tên một nhân vật nổi tiếng trong phim điện ảnh, phim truyền hình hoặc Táo Quân Việt Nam",
-          "qualifiers": "Tính các nhân vật hư cấu để lại dấu ấn đậm nét với khán giả Việt Nam",
+          "qualifiers": "Nhân vật hư cấu để lại dấu ấn đậm với khán giả Việt Nam",
           "accepted_answers": 49,
           "tiers": [
             {
@@ -69869,7 +69984,7 @@
           "id": "vn_spo_002",
           "category": "Thể thao Việt Nam",
           "prompt": "Kể tên một câu lạc bộ bóng đá từng thi đấu tại giải V-League",
-          "qualifiers": "Tính cả các CLB đang thi đấu và các CLB cũ trong lịch sử V-League",
+          "qualifiers": "Gồm cả CLB đang thi đấu và CLB cũ trong lịch sử V-League",
           "accepted_answers": 33,
           "tiers": [
             {
@@ -69929,13 +70044,13 @@
               "picks": [
                 "An Giang",
                 "Bình Phước",
-                "Công an TP.HCM (xưa)",
                 "Hà Nội ACB",
                 "Hòa Phát Hà Nội",
                 "Kiên Giang",
                 "Navibank Sài Gòn",
                 "XM Xuân Thành Sài Gòn",
-                "Đắk Lắk"
+                "Đắk Lắk",
+                "Công an TP.HCM"
               ]
             },
             {
@@ -70177,17 +70292,6 @@
               "points": 85
             },
             {
-              "canonical": "Công an TP.HCM (xưa)",
-              "aliases": [
-                "cong an tp hcm xua",
-                "catphcm",
-                "cong an tp hcm",
-                "xua"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Hà Nội ACB",
               "aliases": [
                 "ha noi acb",
@@ -70252,6 +70356,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Công an TP.HCM",
+              "aliases": [
+                "cong an tp hcm"
+              ],
+              "tier": "Deep Cut",
+              "points": 85
             }
           ]
         },
@@ -70260,7 +70372,7 @@
           "id": "vn_geo_015",
           "category": "Địa lý & Hạ tầng",
           "prompt": "Kể tên một tuyến quốc lộ hoặc tuyến đường cao tốc nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính tên tuyến quốc lộ (QL...) hoặc cao tốc có tên gọi phổ biến tại Việt Nam",
+          "qualifiers": "Tên quốc lộ (QL...) hoặc cao tốc quen thuộc ở Việt Nam",
           "accepted_answers": 40,
           "tiers": [
             {
@@ -71188,7 +71300,7 @@
           "id": "vn_genz_002",
           "category": "Âm nhạc & Giải trí Gen Z",
           "prompt": "Kể tên một nghệ sĩ Indie, Underground hoặc ca sĩ/rapper Gen Z nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính ca sĩ, rapper, nhạc sĩ hoặc ban nhạc indie phổ biến với khán giả trẻ VN",
+          "qualifiers": "Ca sĩ, rapper, nhạc sĩ hoặc ban nhạc indie được khán giả trẻ biết đến",
           "accepted_answers": 45,
           "tiers": [
             {
@@ -72406,7 +72518,7 @@
           "id": "vn_life_002",
           "category": "Đời sống Việt Nam",
           "prompt": "Kể tên một món đồ hay xuất hiện ở quán trà đá vỉa hè Việt Nam",
-          "qualifiers": "Tính đồ ăn kèm, thức uống và vật dụng đặc trưng của quán trà đá vỉa hè",
+          "qualifiers": "Đồ ăn kèm, thức uống và vật dụng đặc trưng của quán trà đá vỉa hè",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -72841,7 +72953,7 @@
           "id": "vn_his_002",
           "category": "Lịch sử Việt Nam",
           "prompt": "Kể tên một vị vua hoặc hoàng đế trong lịch sử Việt Nam",
-          "qualifiers": "Tính theo miếu hiệu, thụy hiệu, niên hiệu hoặc tên húy phổ biến",
+          "qualifiers": "Gọi theo miếu hiệu, thụy hiệu, niên hiệu hoặc tên húy phổ biến",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -73263,7 +73375,7 @@
           "id": "vn_lang_002",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một từ tiếng Việt mượn từ tiếng Pháp (dùng phổ biến trong đời sống hằng ngày)",
-          "qualifiers": "Tính các từ Việt hóa đã đi vào từ điển và lời nói hằng ngày (như xà phòng, bánh mì pa-tê...)",
+          "qualifiers": "Từ Việt hóa đã vào từ điển và lời nói hằng ngày (như xà phòng, bánh mì pa-tê...)",
           "accepted_answers": 49,
           "tiers": [
             {
@@ -73810,7 +73922,7 @@
           "id": "vn_nat_009",
           "category": "Thiên nhiên & Thời tiết",
           "prompt": "Kể tên một hiện tượng thời tiết, kiểu gió hoặc mùa vụ đặc trưng tại Việt Nam",
-          "qualifiers": "Tính các hiện tượng khí hậu, gió mùa và mùa tự nhiên quen thuộc ở các vùng miền VN",
+          "qualifiers": "Hiện tượng khí hậu, gió mùa và mùa tự nhiên quen thuộc ở các vùng miền",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -74292,7 +74404,7 @@
           "id": "vn_spo_007",
           "category": "Thể thao & Esports",
           "prompt": "Kể tên một đội tuyển Esports (Thể thao điện tử) nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các đội tuyển Việt Nam ở các bộ môn LMHT (VCS), Liên Quân Mobile (AOG), PUBG, Valorant, Tốc Chiến...",
+          "qualifiers": "Đội tuyển Việt Nam ở LMHT (VCS), Liên Quân (AOG), PUBG, Valorant, Tốc Chiến...",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -75268,8 +75380,8 @@
           "id": "vn_cul_013",
           "category": "Văn hóa & Nghệ thuật",
           "prompt": "Kể tên một dòng tranh dân gian truyền thống hoặc loại hình mỹ thuật cổ của Việt Nam",
-          "qualifiers": "Tính các dòng tranh dân gian, nghệ thuật trang trí, điêu khắc truyền thống Việt Nam",
-          "accepted_answers": 36,
+          "qualifiers": "Dòng tranh dân gian, nghệ thuật trang trí và điêu khắc truyền thống",
+          "accepted_answers": 35,
           "tiers": [
             {
               "name": "Plankton",
@@ -75295,7 +75407,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 10,
+              "count": 9,
               "picks": [
                 "Nghệ thuật khảm trai (Cẩn ốc xà cừ)",
                 "Tranh cát",
@@ -75305,7 +75417,6 @@
                 "Tranh thêu tay (Thêu XQ / Quất Động)",
                 "Tranh trúc chỉ (Huế)",
                 "Tranh tứ bình",
-                "Tranh Đông Hồ đám cưới chuột / Vinh hoa",
                 "Tranh đá quý (Lục Yên)"
               ]
             },
@@ -75485,17 +75596,6 @@
               "canonical": "Tranh tứ bình",
               "aliases": [
                 "tranh tu binh"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Tranh Đông Hồ đám cưới chuột / Vinh hoa",
-              "aliases": [
-                "tranh dong ho dam cuoi chuot vinh hoa",
-                "dam cuoi chuot",
-                "tranh dong ho dam cuoi chuot",
-                "vinh hoa"
               ],
               "tier": "Schooler",
               "points": 30
@@ -75698,7 +75798,7 @@
           "id": "vn_cul_014",
           "category": "Văn hóa & Tín ngưỡng",
           "prompt": "Kể tên một linh vật hoặc biểu tượng văn hóa truyền thống của Việt Nam",
-          "qualifiers": "Tính các linh vật thần thoại, biểu tượng kiến trúc và biểu tượng văn hóa dân tộc VN",
+          "qualifiers": "Gồm linh vật thần thoại, biểu tượng kiến trúc và biểu tượng văn hóa dân tộc",
           "accepted_answers": 37,
           "tiers": [
             {
@@ -76143,7 +76243,7 @@
           "id": "vn_life_021",
           "category": "Du lịch Việt Nam",
           "prompt": "Kể tên một trải nghiệm du lịch hoặc cung đường phượt nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các hoạt động, tour, tuyến phượt đặc trưng thu hút du khách trong và ngoài nước",
+          "qualifiers": "Hoạt động, tour hoặc cung đường phượt thu hút khách trong và ngoài nước",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -76660,7 +76760,7 @@
           "id": "vn_life_022",
           "category": "Ẩm thực & Tuổi thơ",
           "prompt": "Kể tên một loại bánh kẹo đóng gói tuổi thơ quen thuộc của thế hệ 8x, 9x, 2k Việt Nam",
-          "qualifiers": "Tính các loại bánh kẹo, snack bán ở tiệm tạp hóa gắn liền với tuổi thơ Việt Nam",
+          "qualifiers": "Bánh kẹo, snack bán ở tiệm tạp hóa, gắn với tuổi thơ",
           "accepted_answers": 48,
           "tiers": [
             {
@@ -77237,16 +77337,15 @@
           "category": "Văn hóa & Đọc sách",
           "prompt": "Kể tên một bộ truyện tranh, truyện thiếu nhi hoặc tạp chí tuổi thơ nổi tiếng ở Việt Nam",
           "qualifiers": "Tính tác phẩm Việt Nam hoặc bộ truyện phát hành bản tiếng Việt gắn liền với tuổi thơ người Việt",
-          "accepted_answers": 43,
+          "accepted_answers": 33,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 4,
               "picks": [
                 "7 Viên Ngọc Rồng (Dragon Ball)",
                 "Doraemon (Đôrêmon)",
-                "Kính vạn hoa",
                 "Thám tử lừng danh Conan",
                 "Thần đồng Đất Việt"
               ]
@@ -77259,36 +77358,33 @@
                 "Dũng sĩ Hesman",
                 "Dế Mèn phiêu lưu ký",
                 "Long Thần Tướng",
-                "Tý Quậy"
+                "Tý Quậy (Tí Quậy)"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 15,
+              "count": 12,
               "picks": [
-                "Báo Hoa Học Trò",
-                "Báo Mực Tím",
-                "Báo Nhi Đồng",
                 "Inuyasha",
                 "Jindo (Đường dẫn đến khung thành)",
                 "Naruto",
                 "Nhóc Maruko",
                 "One Piece (Đảo Hải Tặc)",
                 "Shin - Cậu bé bút chì",
-                "Thủy thủ Mặt Trăng"
+                "Thủy thủ Mặt Trăng",
+                "Truyện cổ tích Việt Nam (Tranh truyện)",
+                "Trạng Quỷnh",
+                "Tsubasa (Giấc mơ sân cỏ)"
               ]
             },
             {
               "name": "Rare",
               "points": 60,
-              "count": 12,
+              "count": 7,
               "picks": [
-                "Báo Thiếu niên Tiền phong",
                 "Cậu bé rồng",
-                "Cửa sổ tâm hồn (Hạt giống tâm hồn)",
                 "Dấu ấn Rồng thiêng",
-                "Góc sân và khoảng trời",
                 "Hiệp sĩ giấy",
                 "Học sinh chân kinh",
                 "Ninja Loạn Thị",
@@ -77299,10 +77395,9 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 5,
+              "count": 4,
               "picks": [
                 "Bad Luck (Nguyễn Huỳnh Bảo Châu)",
-                "Báo Họa Mi",
                 "Siêu nhân Mami",
                 "Tạp chí Truyện tranh Trẻ",
                 "Đội thiếu niên du kích Đình Bảng"
@@ -77336,14 +77431,6 @@
                 "doraemon doremon",
                 "doremon",
                 "doraemon"
-              ],
-              "tier": "Plankton",
-              "points": 10
-            },
-            {
-              "canonical": "Kính vạn hoa",
-              "aliases": [
-                "kinh van hoa"
               ],
               "tier": "Plankton",
               "points": 10
@@ -77389,42 +77476,6 @@
               ],
               "tier": "Too Clever",
               "points": 15
-            },
-            {
-              "canonical": "Tý Quậy",
-              "aliases": [
-                "ty quay"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
-              "canonical": "Báo Hoa Học Trò",
-              "aliases": [
-                "bao hoa hoc tro",
-                "hoa hoc tro",
-                "hoc tro"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Báo Mực Tím",
-              "aliases": [
-                "bao muc tim",
-                "muc tim"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
-              "canonical": "Báo Nhi Đồng",
-              "aliases": [
-                "bao nhi dong",
-                "nhi dong"
-              ],
-              "tier": "Schooler",
-              "points": 30
             },
             {
               "canonical": "Inuyasha",
@@ -77541,14 +77592,6 @@
               "points": 30
             },
             {
-              "canonical": "Báo Thiếu niên Tiền phong",
-              "aliases": [
-                "bao thieu nien tien phong"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Cậu bé rồng",
               "aliases": [
                 "cau be rong"
@@ -77557,27 +77600,9 @@
               "points": 60
             },
             {
-              "canonical": "Cửa sổ tâm hồn (Hạt giống tâm hồn)",
-              "aliases": [
-                "cua so tam hon hat giong tam hon",
-                "hat giong tam hon",
-                "cua so tam hon"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Dấu ấn Rồng thiêng",
               "aliases": [
                 "dau an rong thieng"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Góc sân và khoảng trời",
-              "aliases": [
-                "goc san va khoang troi"
               ],
               "tier": "Rare",
               "points": 60
@@ -77625,35 +77650,11 @@
               "points": 60
             },
             {
-              "canonical": "Tuổi thơ dữ dội",
-              "aliases": [
-                "tuoi tho du doi"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Tủ sách Tuổi Hoa",
-              "aliases": [
-                "tu sach tuoi hoa"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Bad Luck (Nguyễn Huỳnh Bảo Châu)",
               "aliases": [
                 "bad luck nguyen huynh bao chau",
                 "bad luck",
                 "nguyen huynh bao chau"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Báo Họa Mi",
-              "aliases": [
-                "bao hoa mi"
               ],
               "tier": "Deep Cut",
               "points": 85
@@ -77697,6 +77698,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Tý Quậy (Tí Quậy)",
+              "aliases": [
+                "ty quay ti quay"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -77705,7 +77714,7 @@
           "id": "vn_art_001",
           "category": "Nghệ thuật Việt Nam",
           "prompt": "Kể tên một họa sĩ, nhà điêu khắc hoặc kiến trúc sư nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các danh họa, nghệ sĩ tạo hình, kiến trúc sư Việt Nam từ thời Mỹ thuật Đông Dương đến nay",
+          "qualifiers": "Danh họa, nghệ sĩ tạo hình, kiến trúc sư từ thời Mỹ thuật Đông Dương đến nay",
           "accepted_answers": 35,
           "tiers": [
             {
@@ -78082,7 +78091,7 @@
           "id": "vn_cul_012",
           "category": "Văn hóa & Kiến trúc",
           "prompt": "Kể tên một bảo tàng nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các bảo tàng lịch sử, nghệ thuật, quân sự, chuyên ngành mở cửa tham quan tại VN",
+          "qualifiers": "Bảo tàng lịch sử, nghệ thuật, quân sự, chuyên ngành đang mở cửa",
           "accepted_answers": 32,
           "tiers": [
             {
@@ -78990,7 +78999,7 @@
           "id": "vn_life_017",
           "category": "Đời sống & Y tế",
           "prompt": "Kể tên một bệnh viện lớn, nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các bệnh viện công lập tuyến trung ương, tuyến tỉnh và bệnh viện tư nhân lớn tại VN",
+          "qualifiers": "Bệnh viện công tuyến trung ương, tuyến tỉnh và bệnh viện tư lớn",
           "accepted_answers": 42,
           "tiers": [
             {
@@ -79494,7 +79503,7 @@
           "id": "vn_life_018",
           "category": "Văn hóa & Du lịch",
           "prompt": "Kể tên một khu du lịch, công viên giải trí hoặc tổ hợp nghỉ dưỡng nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các công viên chủ đề, khu du lịch sinh thái, khu nghỉ dưỡng có tên riêng nổi tiếng",
+          "qualifiers": "Công viên chủ đề, khu du lịch sinh thái, khu nghỉ dưỡng có tên riêng",
           "accepted_answers": 37,
           "tiers": [
             {
@@ -79946,17 +79955,16 @@
           "category": "Kinh tế & Thời trang",
           "prompt": "Kể tên một thương hiệu thời trang, giày dép hoặc mỹ phẩm nội địa (Local Brand) nổi tiếng của Việt Nam",
           "qualifiers": "Tính các thương hiệu Việt Nam trong ngành thời trang, giày dép, phụ kiện, mỹ phẩm",
-          "accepted_answers": 48,
+          "accepted_answers": 44,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 4,
               "picks": [
                 "Ananas",
                 "Biti's (Biti's Hunter)",
                 "Canifa",
-                "Cocoon (Mỹ phẩm thuần chay)",
                 "Coolmate"
               ]
             },
@@ -79974,7 +79982,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 17,
+              "count": 18,
               "picks": [
                 "An Phước",
                 "Bita's",
@@ -79991,7 +79999,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 16,
+              "count": 15,
               "picks": [
                 "5TheWay",
                 "Bad Habits",
@@ -80008,21 +80016,18 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 4,
+              "count": 2,
               "picks": [
-                "Bông Bạch Tuyết",
                 "Khatoco",
-                "Lana (Mỹ phẩm Lana)",
-                "Nhà Bè (NBC)"
+                "May Nhà Bè (NBC)"
               ]
             },
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Curnon (Đồng hồ)",
-                "M.O.I Cosmetics"
+                "Curnon (Đồng hồ)"
               ]
             }
           ],
@@ -80051,16 +80056,6 @@
               "canonical": "Canifa",
               "aliases": [
                 "canifa"
-              ],
-              "tier": "Plankton",
-              "points": 10
-            },
-            {
-              "canonical": "Cocoon (Mỹ phẩm thuần chay)",
-              "aliases": [
-                "cocoon my pham thuan chay",
-                "cocoon",
-                "my pham thuan chay"
               ],
               "tier": "Plankton",
               "points": 10
@@ -80362,14 +80357,6 @@
               "points": 60
             },
             {
-              "canonical": "Thorakao",
-              "aliases": [
-                "thorakao"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
               "canonical": "Thái Tuấn (Lụa Thái Tuấn)",
               "aliases": [
                 "thai tuan lua thai tuan",
@@ -80380,39 +80367,9 @@
               "points": 60
             },
             {
-              "canonical": "Bông Bạch Tuyết",
-              "aliases": [
-                "bong bach tuyet"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Khatoco",
               "aliases": [
                 "khatoco"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Lana (Mỹ phẩm Lana)",
-              "aliases": [
-                "lana my pham lana",
-                "lana",
-                "my pham lana"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
-              "canonical": "Nhà Bè (NBC)",
-              "aliases": [
-                "nha be nbc",
-                "may nha be",
-                "nha be",
-                "nbc",
-                "be nbc"
               ],
               "tier": "Deep Cut",
               "points": 85
@@ -80428,13 +80385,20 @@
               "points": 100
             },
             {
-              "canonical": "M.O.I Cosmetics",
+              "canonical": "May Nhà Bè (NBC)",
               "aliases": [
-                "m o i cosmetics",
-                "moi"
+                "may nha be nbc"
               ],
-              "tier": "One in a Krillion",
-              "points": 100
+              "tier": "Deep Cut",
+              "points": 85
+            },
+            {
+              "canonical": "Yame",
+              "aliases": [
+                "yame"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         }
@@ -80451,7 +80415,7 @@
           "id": "vn_his_013",
           "category": "Lịch sử & Văn hóa",
           "prompt": "Kể tên một cụm tháp Chăm cổ tại Việt Nam",
-          "qualifiers": "Tính các tháp hoặc khu đền tháp Chăm Pa còn tồn tại ở miền Trung Việt Nam",
+          "qualifiers": "Tháp hoặc cụm đền tháp Chăm Pa còn lại ở miền Trung",
           "accepted_answers": 25,
           "tiers": [
             {
@@ -80825,8 +80789,8 @@
           "id": "vn_edu_002",
           "category": "Đời sống học đường",
           "prompt": "Kể tên một môn học chính khóa ở bậc tiểu học, THCS hoặc THPT tại Việt Nam",
-          "qualifiers": "Tính theo chương trình GDPT 2006 và GDPT 2018 của Bộ Giáo dục và Đào tạo",
-          "accepted_answers": 33,
+          "qualifiers": "Gồm cả chương trình cũ (2006) và mới (2018)",
+          "accepted_answers": 32,
           "tiers": [
             {
               "name": "Plankton",
@@ -80897,9 +80861,8 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Chào cờ / Sinh hoạt lớp",
                 "Tiếng dân tộc thiểu số"
               ]
             }
@@ -81204,16 +81167,6 @@
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "Chào cờ / Sinh hoạt lớp",
-              "aliases": [
-                "chao co sinh hoat lop",
-                "sinh hoat lop",
-                "chao co"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             },
             {
               "canonical": "Tiếng dân tộc thiểu số",
@@ -81664,8 +81617,8 @@
           "id": "vn_biz_003",
           "category": "Giáo dục & Kinh tế",
           "prompt": "Kể tên một trường đại học nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các trường đại học công lập và tư thục tại Việt Nam",
-          "accepted_answers": 46,
+          "qualifiers": "Cả trường công lập và tư thục",
+          "accepted_answers": 50,
           "tiers": [
             {
               "name": "Plankton",
@@ -81682,46 +81635,47 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Đại học Công nghệ Thông tin (UIT)",
                 "Đại học Khoa học Tự nhiên (HCMUS / HUS)",
                 "Đại học Kinh tế TP.HCM (UEH)",
-                "Đại học Y Hà Nội"
+                "Đại học Y Hà Nội",
+                "Đại học Quốc gia Hà Nội (VNU)"
               ]
             },
             {
               "name": "Schooler",
               "points": 30,
-              "count": 13,
+              "count": 15,
               "picks": [
                 "Học viện Công nghệ Bưu chính Viễn thông (PTIT)",
                 "Đại học Công nghệ - ĐHQGHN (UET)",
                 "Đại học Cần Thơ",
                 "Đại học Huế",
                 "Đại học Khoa học Xã hội và Nhân văn",
-                "Đại học Luật Hà Nội / TP.HCM",
                 "Đại học RMIT Việt Nam",
                 "Đại học Sư phạm Hà Nội",
                 "Đại học Sư phạm TP.HCM",
-                "Đại học Tôn Đức Thắng (TDTU)"
+                "Đại học Tôn Đức Thắng (TDTU)",
+                "Đại học VinUni"
               ]
             },
             {
               "name": "Rare",
               "points": 60,
-              "count": 13,
+              "count": 14,
               "picks": [
                 "Học viện Báo chí và Tuyên truyền (AJC)",
                 "Học viện Ngoại giao (DAV)",
                 "Học viện Ngân hàng",
                 "Học viện Tài chính (AOF)",
-                "Đại học Công nghiệp (HaUI / IUH)",
                 "Đại học Duy Tân",
                 "Đại học Giao thông Vận tải",
                 "Đại học Hoa Sen",
                 "Đại học Kiến trúc",
-                "Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE)"
+                "Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE)",
+                "Đại học Thương mại (TMU)"
               ]
             },
             {
@@ -81909,21 +81863,6 @@
               "points": 30
             },
             {
-              "canonical": "Đại học Luật Hà Nội / TP.HCM",
-              "aliases": [
-                "dai hoc luat ha noi tp hcm",
-                "hlu",
-                "ulaw",
-                "dai hoc luat",
-                "dai hoc luat ha noi",
-                "tp hcm",
-                "luat ha noi tp hcm",
-                "luat ha noi"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
               "canonical": "Đại học RMIT Việt Nam",
               "aliases": [
                 "dai hoc rmit viet nam",
@@ -82035,19 +81974,6 @@
                 "hoc vien tai chinh aof",
                 "hoc vien tai chinh",
                 "aof"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Đại học Công nghiệp (HaUI / IUH)",
-              "aliases": [
-                "dai hoc cong nghiep haui iuh",
-                "haui",
-                "iuh",
-                "cong nghiep",
-                "dai hoc cong nghiep",
-                "cong nghiep haui iuh"
               ],
               "tier": "Rare",
               "points": 60
@@ -82252,6 +82178,54 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Đại học Luật Hà Nội",
+              "aliases": [
+                "dai hoc luat ha noi"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Đại học Luật TP.HCM",
+              "aliases": [
+                "dai hoc luat tp hcm"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Đại học Công nghiệp Hà Nội (HaUI)",
+              "aliases": [
+                "dai hoc cong nghiep ha noi haui"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Đại học Công nghiệp TP.HCM (IUH)",
+              "aliases": [
+                "dai hoc cong nghiep tp hcm iuh"
+              ],
+              "tier": "Rare",
+              "points": 60
+            },
+            {
+              "canonical": "Đại học Quốc gia Hà Nội (VNU)",
+              "aliases": [
+                "dai hoc quoc gia ha noi vnu"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Đại học Quốc gia TP.HCM (VNU-HCM)",
+              "aliases": [
+                "dai hoc quoc gia tp hcm vnu hcm"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -82260,16 +82234,15 @@
           "id": "vn_biz_004",
           "category": "Kinh tế & Công nghệ",
           "prompt": "Kể tên một tập đoàn lớn hoặc doanh nghiệp công nghệ hàng đầu của Việt Nam",
-          "qualifiers": "Tính các tập đoàn đa ngành, công nghệ, viễn thông, bán lẻ, công nghiệp có trụ sở tại Việt Nam",
-          "accepted_answers": 46,
+          "qualifiers": "Đa ngành, công nghệ, viễn thông, bán lẻ, công nghiệp, trụ sở tại Việt Nam",
+          "accepted_answers": 47,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 4,
+              "count": 3,
               "picks": [
                 "FPT",
-                "VNG (Zalo)",
                 "Viettel",
                 "Vingroup (VinFast)"
               ]
@@ -82277,11 +82250,13 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 5,
               "picks": [
                 "Hòa Phát",
                 "Masan Group",
-                "Thế Giới Di Động (MWG)"
+                "Thế Giới Di Động (MWG)",
+                "VNG (Zalo)",
+                "Vinhomes"
               ]
             },
             {
@@ -82361,8 +82336,8 @@
                 "vng",
                 "zalo"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Viettel",
@@ -82750,6 +82725,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Vinhomes",
+              "aliases": [
+                "vinhomes"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -82758,20 +82741,21 @@
           "id": "vn_his_009",
           "category": "Lịch sử & Kiến trúc",
           "prompt": "Kể tên một lăng tẩm vua Nguyễn hoặc công trình kiến trúc nổi tiếng trong Quần thể di tích Cố đô Huế",
-          "qualifiers": "Tính các lăng vua, điện, cổng, cung, chùa thuộc cụm di tích Cố đô Huế",
-          "accepted_answers": 34,
+          "qualifiers": "Lăng vua, điện, cổng, cung, chùa trong cụm di tích Cố đô Huế",
+          "accepted_answers": 35,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 6,
+              "count": 7,
               "picks": [
                 "Chùa Thiên Mụ",
                 "Lăng Khải Định",
                 "Lăng Minh Mạng",
                 "Lăng Tự Đức",
                 "Ngọ Môn",
-                "Điện Thái Hòa"
+                "Điện Thái Hòa",
+                "Đại Nội (Kinh thành Huế)"
               ]
             },
             {
@@ -83127,6 +83111,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Đại Nội (Kinh thành Huế)",
+              "aliases": [
+                "dai noi kinh thanh hue"
+              ],
+              "tier": "Plankton",
+              "points": 10
             }
           ]
         },
@@ -83135,8 +83127,8 @@
           "id": "vn_his_010",
           "category": "Lịch sử & Khoa học",
           "prompt": "Kể tên một nhà khoa học, bác sĩ, nhà giáo hoặc danh nhân văn hóa nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các nhân vật lịch sử và hiện đại có đóng góp lớn cho khoa học, y học, giáo dục, văn hóa VN",
-          "accepted_answers": 43,
+          "qualifiers": "Nhân vật lịch sử và hiện đại có đóng góp lớn cho khoa học, y học, giáo dục, văn hóa",
+          "accepted_answers": 46,
           "tiers": [
             {
               "name": "Plankton",
@@ -83146,18 +83138,21 @@
                 "Chu Văn An",
                 "Hải Thượng Lãn Ông (Lê Hữu Trác)",
                 "Lương Thế Vinh",
-                "Ngô Bảo Châu"
+                "Nguyễn Du"
               ]
             },
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 7,
               "picks": [
                 "Lê Quý Đôn",
                 "Trần Đại Nghĩa",
                 "Tuệ Tĩnh",
-                "Tôn Thất Tùng"
+                "Tôn Thất Tùng",
+                "Ngô Bảo Châu",
+                "Nguyễn Trãi",
+                "Hồ Xuân Hương"
               ]
             },
             {
@@ -83251,8 +83246,8 @@
                 "ngo bao chau",
                 "gs ngo bao chau"
               ],
-              "tier": "Plankton",
-              "points": 10
+              "tier": "Too Clever",
+              "points": 15
             },
             {
               "canonical": "Lê Quý Đôn",
@@ -83568,6 +83563,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Nguyễn Du",
+              "aliases": [
+                "nguyen du"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Nguyễn Trãi",
+              "aliases": [
+                "nguyen trai"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Hồ Xuân Hương",
+              "aliases": [
+                "ho xuan huong"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         }
@@ -83583,8 +83602,8 @@
           "prompt_number": 1,
           "id": "vn_biz_001",
           "category": "Kinh tế & Thương hiệu",
-          "prompt": "Kể tên một thương hiệu Việt Nam nổi tiếng trong lĩnh vực thực phẩm, đồ uống hoặc tiêu dùng nhanh (FMCG)",
-          "qualifiers": "Tính các thương hiệu có nguồn gốc từ Việt Nam (kể cả đã bán cổ phần)",
+          "prompt": "Kể tên một thương hiệu Việt Nam nổi tiếng trong lĩnh vực thực phẩm, đồ uống hoặc hàng tiêu dùng",
+          "qualifiers": "Thương hiệu gốc Việt, kể cả đã bán cổ phần",
           "accepted_answers": 47,
           "tiers": [
             {
@@ -84095,7 +84114,7 @@
           "id": "vn_nat_004",
           "category": "Địa lý & Thiên nhiên",
           "prompt": "Kể tên một hang động tự nhiên nổi tiếng tại Việt Nam",
-          "qualifiers": "Tính các hang động mở cửa tham quan hoặc nổi tiếng về địa chất tại Việt Nam",
+          "qualifiers": "Hang động mở cửa tham quan hoặc nổi tiếng về địa chất",
           "accepted_answers": 32,
           "tiers": [
             {
@@ -84995,7 +85014,7 @@
           "id": "vn_biz_006",
           "category": "Kinh tế & Đời sống",
           "prompt": "Kể tên một chuỗi siêu thị, cửa hàng tiện lợi hoặc trung tâm thương mại phổ biến tại Việt Nam",
-          "qualifiers": "Tính cả thương hiệu nội địa và thương hiệu quốc tế hoạt động rộng rãi tại Việt Nam",
+          "qualifiers": "Cả thương hiệu nội địa và quốc tế đang hoạt động rộng rãi tại Việt Nam",
           "accepted_answers": 41,
           "tiers": [
             {
@@ -85441,7 +85460,7 @@
           "category": "Truyện tranh & Hoạt hình",
           "prompt": "Kể tên một bộ truyện tranh (manga, manhwa hoặc truyện tranh Việt/Đài) gắn liền với tuổi thơ học sinh Việt Nam",
           "qualifiers": "Tính các bộ truyện tranh từng được xuất bản hoặc đọc rộng rãi tại Việt Nam",
-          "accepted_answers": 48,
+          "accepted_answers": 46,
           "tiers": [
             {
               "name": "Plankton",
@@ -85468,7 +85487,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 13,
+              "count": 12,
               "picks": [
                 "Attack on Titan",
                 "Bleach",
@@ -85485,7 +85504,7 @@
             {
               "name": "Rare",
               "points": 60,
-              "count": 15,
+              "count": 14,
               "picks": [
                 "Doraemon Học Toán",
                 "Dấu Ấn Rồng Thiêng",
@@ -85693,14 +85712,6 @@
               "points": 30
             },
             {
-              "canonical": "Tí Quậy",
-              "aliases": [
-                "ti quay"
-              ],
-              "tier": "Schooler",
-              "points": 30
-            },
-            {
               "canonical": "Vua Trò Chơi",
               "aliases": [
                 "vua tro choi",
@@ -85802,15 +85813,6 @@
               "aliases": [
                 "my hero academia",
                 "hoc vien sieu anh hung"
-              ],
-              "tier": "Rare",
-              "points": 60
-            },
-            {
-              "canonical": "Siêu Quậy Teppi",
-              "aliases": [
-                "sieu quay teppi",
-                "teppi"
               ],
               "tier": "Rare",
               "points": 60
@@ -86476,7 +86478,7 @@
           "id": "vn_geo_019",
           "category": "Địa lý & Đô thị",
           "prompt": "Kể tên một con đường hoặc đại lộ lớn nổi tiếng tại TP. Hồ Chí Minh",
-          "qualifiers": "Tính các tuyến đường, đại lộ thật tại TP. Hồ Chí Minh",
+          "qualifiers": "Đường, đại lộ có thật tại TP. Hồ Chí Minh",
           "accepted_answers": 38,
           "tiers": [
             {
@@ -86923,8 +86925,8 @@
           "id": "vn_pop_004",
           "category": "Âm nhạc Việt Nam",
           "prompt": "Kể tên một ca sĩ hoặc rapper nổi tiếng của Việt Nam",
-          "qualifiers": "Tính các nghệ sĩ solo hoạt động nổi bật tại Việt Nam (mọi dòng nhạc)",
-          "accepted_answers": 59,
+          "qualifiers": "Nghệ sĩ solo nổi bật tại Việt Nam, mọi dòng nhạc",
+          "accepted_answers": 60,
           "tiers": [
             {
               "name": "Plankton",
@@ -86941,12 +86943,14 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 6,
               "picks": [
                 "HIEUTHUHAI",
                 "Hoàng Thùy Linh",
                 "Soobin (Soobin Hoàng Sơn)",
-                "Tùng Dương"
+                "Tùng Dương",
+                "Tóc Tiên",
+                "Jack (J97)"
               ]
             },
             {
@@ -86986,14 +86990,13 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 8,
+              "count": 7,
               "picks": [
                 "Kimmese",
                 "Nguyên Thảo",
                 "Ngọc Đại",
                 "Obito",
                 "Thái Thanh",
-                "Thắng (Ngọt)",
                 "Thịnh Suy",
                 "Trường Vũ"
               ]
@@ -87455,17 +87458,6 @@
               "points": 85
             },
             {
-              "canonical": "Thắng (Ngọt)",
-              "aliases": [
-                "thang ngot",
-                "vu dinh trong thang",
-                "thang",
-                "ngot"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Thịnh Suy",
               "aliases": [
                 "thinh suy"
@@ -87496,6 +87488,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Tóc Tiên",
+              "aliases": [
+                "toc tien"
+              ],
+              "tier": "Too Clever",
+              "points": 15
+            },
+            {
+              "canonical": "Jack (J97)",
+              "aliases": [
+                "jack j97"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -89384,8 +89392,8 @@
           "id": "vn_spo_001",
           "category": "Thể thao Việt Nam",
           "prompt": "Kể tên một cầu thủ bóng đá Việt Nam (nam hoặc nữ, xưa hoặc nay)",
-          "qualifiers": "Tính các cầu thủ từng khoác áo Đội tuyển Quốc gia hoặc U23 Việt Nam",
-          "accepted_answers": 44,
+          "qualifiers": "Cầu thủ từng khoác áo đội tuyển quốc gia hoặc U23 Việt Nam",
+          "accepted_answers": 45,
           "tiers": [
             {
               "name": "Plankton",
@@ -89402,12 +89410,13 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 4,
+              "count": 5,
               "picks": [
                 "Huỳnh Như",
                 "Nguyễn Hoàng Đức",
                 "Nguyễn Xuân Son (Rafaelson)",
-                "Đoàn Văn Hậu"
+                "Đoàn Văn Hậu",
+                "Vũ Văn Thanh"
               ]
             },
             {
@@ -89415,7 +89424,6 @@
               "points": 30,
               "count": 14,
               "picks": [
-                "Bùi Tiến Dũng (Thủ môn / Trung vệ)",
                 "Lê Huỳnh Đức",
                 "Lương Xuân Trường",
                 "Nguyễn Filip",
@@ -89424,7 +89432,8 @@
                 "Nguyễn Văn Quyết",
                 "Nguyễn Văn Toàn",
                 "Phan Văn Đức",
-                "Phạm Tuấn Hải"
+                "Phạm Tuấn Hải",
+                "Phạm Văn Quyến"
               ]
             },
             {
@@ -89549,17 +89558,6 @@
               ],
               "tier": "Too Clever",
               "points": 15
-            },
-            {
-              "canonical": "Bùi Tiến Dũng (Thủ môn / Trung vệ)",
-              "aliases": [
-                "bui tien dung thu mon trung ve",
-                "bui tien dung",
-                "thu mon",
-                "trung ve"
-              ],
-              "tier": "Schooler",
-              "points": 30
             },
             {
               "canonical": "Lê Huỳnh Đức",
@@ -89859,6 +89857,22 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Bùi Tiến Dũng",
+              "aliases": [
+                "bui tien dung"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Vũ Văn Thanh",
+              "aliases": [
+                "vu van thanh"
+              ],
+              "tier": "Too Clever",
+              "points": 15
             }
           ]
         },
@@ -89867,8 +89881,8 @@
           "id": "vn_geo_014",
           "category": "Địa lý & Hạ tầng",
           "prompt": "Kể tên một sân bay (cảng hàng không) đang hoạt động tại Việt Nam",
-          "qualifiers": "Tính cả cảng hàng không quốc tế và nội địa tại Việt Nam",
-          "accepted_answers": 25,
+          "qualifiers": "Cả sân bay quốc tế lẫn nội địa",
+          "accepted_answers": 22,
           "tiers": [
             {
               "name": "Plankton",
@@ -89885,10 +89899,9 @@
             {
               "name": "Too Clever",
               "points": 15,
-              "count": 3,
+              "count": 2,
               "picks": [
                 "Sân bay Côn Đảo (Cỏ Ống)",
-                "Sân bay Long Thành",
                 "Sân bay Vân Đồn"
               ]
             },
@@ -89926,15 +89939,6 @@
               "picks": [
                 "Sân bay Cà Mau",
                 "Sân bay Rạch Giá"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 2,
-              "picks": [
-                "Sân bay Gia Bình",
-                "Sân bay Phan Thiết"
               ]
             }
           ],
@@ -89999,15 +90003,6 @@
                 "co ong",
                 "con dao co ong",
                 "dao"
-              ],
-              "tier": "Too Clever",
-              "points": 15
-            },
-            {
-              "canonical": "Sân bay Long Thành",
-              "aliases": [
-                "san bay long thanh",
-                "long thanh"
               ],
               "tier": "Too Clever",
               "points": 15
@@ -90189,24 +90184,6 @@
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "Sân bay Gia Bình",
-              "aliases": [
-                "san bay gia binh",
-                "gia binh"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Sân bay Phan Thiết",
-              "aliases": [
-                "san bay phan thiet",
-                "phan thiet"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         }
@@ -90592,20 +90569,21 @@
           "prompt_number": 2,
           "id": "vn_genz_001",
           "category": "Âm nhạc & Giải trí Gen Z",
-          "prompt": "Kể tên một ca sĩ V-Pop thế hệ 8x–9x gắn liền với tuổi thơ 9x–Gen Z Việt Nam",
-          "qualifiers": "Tính các ca sĩ solo nổi tiếng thời ITV, Zing MP3, Làn Sóng Xanh đến nay",
-          "accepted_answers": 48,
+          "prompt": "Kể tên một ca sĩ V-Pop gắn với tuổi thơ của thế hệ 8x, 9x",
+          "qualifiers": "Ca sĩ solo nổi tiếng từ thời ITV, Zing MP3, Làn Sóng Xanh đến nay",
+          "accepted_answers": 51,
           "tiers": [
             {
               "name": "Plankton",
               "points": 10,
-              "count": 5,
+              "count": 6,
               "picks": [
                 "Bích Phương",
                 "Noo Phước Thịnh",
                 "Soobin Hoàng Sơn",
                 "Sơn Tùng M-TP",
-                "Đông Nhi"
+                "Đông Nhi",
+                "Mỹ Tâm"
               ]
             },
             {
@@ -90621,7 +90599,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 17,
+              "count": 19,
               "picks": [
                 "Bùi Anh Tuấn",
                 "Bảo Thy",
@@ -91071,6 +91049,30 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Mỹ Tâm",
+              "aliases": [
+                "my tam"
+              ],
+              "tier": "Plankton",
+              "points": 10
+            },
+            {
+              "canonical": "Hồ Ngọc Hà",
+              "aliases": [
+                "ho ngoc ha"
+              ],
+              "tier": "Schooler",
+              "points": 30
+            },
+            {
+              "canonical": "Tóc Tiên",
+              "aliases": [
+                "toc tien"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -91079,7 +91081,7 @@
           "id": "vn_geo_001",
           "category": "Địa lý & Hành chính",
           "prompt": "Kể tên một tỉnh hoặc thành phố trực thuộc Trung ương của Việt Nam hiện nay (sau đợt sáp nhập năm 2025)",
-          "qualifiers": "Tính theo danh mục chính thức 34 đơn vị hành chính cấp tỉnh từ tháng 7/2025",
+          "qualifiers": "Theo danh mục chính thức 34 đơn vị cấp tỉnh từ tháng 7/2025",
           "accepted_answers": 34,
           "tiers": [
             {
@@ -91996,9 +91998,9 @@
           "prompt_number": 5,
           "id": "vn_life_001",
           "category": "Đời sống Việt Nam",
-          "prompt": "Kể tên một món đồ vật quen thuộc trong ngôi nhà Việt Nam thời bao cấp hoặc thập niên 1980–1990",
-          "qualifiers": "Tính đồ gia dụng, phương tiện, thiết bị sinh hoạt phổ biến giai đoạn 1975–1999",
-          "accepted_answers": 40,
+          "prompt": "Kể tên một món đồ quen thuộc trong nhà người Việt thời bao cấp (thập niên 1980–1990)",
+          "qualifiers": "Đồ gia dụng, phương tiện, thiết bị sinh hoạt giai đoạn 1975–1999",
+          "accepted_answers": 41,
           "tiers": [
             {
               "name": "Plankton",
@@ -92026,7 +92028,7 @@
             {
               "name": "Schooler",
               "points": 30,
-              "count": 12,
+              "count": 13,
               "picks": [
                 "Bàn là con gà (Bàn ủi than)",
                 "Chiếu cói",
@@ -92458,6 +92460,14 @@
               ],
               "tier": "One in a Krillion",
               "points": 100
+            },
+            {
+              "canonical": "Xe máy Honda Dream",
+              "aliases": [
+                "xe may honda dream"
+              ],
+              "tier": "Schooler",
+              "points": 30
             }
           ]
         },
@@ -92467,7 +92477,7 @@
           "category": "Lịch sử Việt Nam",
           "prompt": "Kể tên một triều đại phong kiến trong lịch sử Việt Nam",
           "qualifiers": "Tính các triều đại tự chủ từ thế kỷ X đến năm 1945 (và thời kỳ Hồng Bàng, Âu Lạc, Tiền Lý)",
-          "accepted_answers": 22,
+          "accepted_answers": 19,
           "tiers": [
             {
               "name": "Plankton",
@@ -92516,21 +92526,11 @@
             {
               "name": "Deep Cut",
               "points": 85,
-              "count": 4,
+              "count": 3,
               "picks": [
-                "Chúa Nguyễn",
                 "Chúa Trịnh",
                 "Họ Khúc",
-                "Thời Hai Bà Trưng"
-              ]
-            },
-            {
-              "name": "One in a Krillion",
-              "points": 100,
-              "count": 2,
-              "picks": [
-                "Chúa Bầu",
-                "Nhà Mạc ở Cao Bằng"
+                "Chúa Nguyễn Đàng Trong"
               ]
             }
           ],
@@ -92694,15 +92694,6 @@
               "points": 60
             },
             {
-              "canonical": "Chúa Nguyễn",
-              "aliases": [
-                "chua nguyen",
-                "dang trong"
-              ],
-              "tier": "Deep Cut",
-              "points": 85
-            },
-            {
               "canonical": "Chúa Trịnh",
               "aliases": [
                 "chua trinh",
@@ -92721,32 +92712,12 @@
               "points": 85
             },
             {
-              "canonical": "Thời Hai Bà Trưng",
+              "canonical": "Chúa Nguyễn Đàng Trong",
               "aliases": [
-                "thoi hai ba trung",
-                "trung nu vuong"
+                "chua nguyen dang trong"
               ],
               "tier": "Deep Cut",
               "points": 85
-            },
-            {
-              "canonical": "Chúa Bầu",
-              "aliases": [
-                "chua bau",
-                "vu van mat"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Nhà Mạc ở Cao Bằng",
-              "aliases": [
-                "nha mac o cao bang",
-                "mac cao bang",
-                "mac o cao bang"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
             }
           ]
         },
@@ -92755,8 +92726,8 @@
           "id": "vn_lang_001",
           "category": "Ngôn ngữ Việt Nam",
           "prompt": "Kể tên một thành ngữ hoặc tục ngữ tiếng Việt có nhắc đến tên một con vật",
-          "qualifiers": "Phải là câu thành ngữ/tục ngữ phổ biến của người Việt, có chứa tên loài động vật",
-          "accepted_answers": 50,
+          "qualifiers": "Câu thành ngữ, tục ngữ quen thuộc của người Việt, có tên một loài vật",
+          "accepted_answers": 49,
           "tiers": [
             {
               "name": "Plankton",
@@ -92833,10 +92804,9 @@
             {
               "name": "One in a Krillion",
               "points": 100,
-              "count": 2,
+              "count": 1,
               "picks": [
-                "Cò gỗ mổ cò thật",
-                "Cú có gai"
+                "Cò gỗ mổ cò thật"
               ]
             }
           ],
@@ -93233,15 +93203,6 @@
               "canonical": "Cò gỗ mổ cò thật",
               "aliases": [
                 "co go mo co that"
-              ],
-              "tier": "One in a Krillion",
-              "points": 100
-            },
-            {
-              "canonical": "Cú có gai",
-              "aliases": [
-                "cu co gai",
-                "cu keu ma an"
               ],
               "tier": "One in a Krillion",
               "points": 100

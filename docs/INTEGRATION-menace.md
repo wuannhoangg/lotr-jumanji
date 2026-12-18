@@ -24,7 +24,7 @@ Agent `menace`, đợt 6 (DESIGN-V8E mục 5). Không sửa hình quái (`monste
 
 ## Kiểm (bản cuối)
 - `node --check src/menace.js src/world.js`: đạt.
-- Ảnh GPU (d3d11, Playwright, `scratchpad/menace-shot.mjs`): bấm Bắt đầu, bỏ hộp thoại, `__world.dive(5, {kind, monster:{monster:key}})`, rồi `react(false)` (lao) và `react(true)` (co rúm). Ảnh: `E:\paperring\shots\menace\final\` (17 quái và boss, 6 khung mỗi con), `final2\` (lao đã chỉnh khoảng dừng), ghép để xem: `final\grid1..5.png`, `final2\check1..2.png`.
+- Ảnh GPU (d3d11, Playwright, `scratchpad/menace-shot.mjs`): bấm Bắt đầu, bỏ hộp thoại, `__world.dive(5, {kind, monster:{monster:key}})`, rồi `react(false)` (lao) và `react(true)` (co rúm). Ảnh: `<thư mục làm việc>\shots\menace\final\` (17 quái và boss, 6 khung mỗi con), `final2\` (lao đã chỉnh khoảng dừng), ghép để xem: `final\grid1..5.png`, `final2\check1..2.png`.
 - Phủ: 13 quái thường (teapotbeast, bookbiter, lanternghost, yeti, skeleton, drake, balrog, dragon, nazgul, gollum, mimic, cavespider, ghost) và 4 boss (rootking, shadowmother, frosttitan, eyeofnight).
 - Console và pageerror: 0 lỗi ở cả 17 lần chạy (`final\runs.jsonl`, trường `nerr`).
 - Thời gian khung phía JS (`world._frame`, đo bằng cách bọc hàm, 160 khung, quái rồng): tắt menace ~0.53–0.60 ms, bật ~0.65–0.74 ms, tức +0.1 đến 0.15 ms. GPU không đo riêng. rAF ghim 60 Hz nên FPS không phản ánh được chênh lệch.

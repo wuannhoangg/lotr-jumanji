@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lobby test</title>
+<link rel="stylesheet" href="../styles.css">
+<style>html,body{height:100%;margin:0;overflow:auto} body{background:#e9dcc2;display:flex;align-items:center;justify-content:center} #root{width:100%}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+// Fake data page for src/lobby.js. ?view=host|host-ok|guest-enter|guest-seats|guest-ready|chip-ok|chip-retry|chip-lost  &lang=en
+import '../src/device.js';
+import { openHostLobby, openGuestLobby, renderStatusChip } from '../src/lobby.js';
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') === 'en' ? 'en' : 'vi';
+const view = q.get('view') || 'host';
+const root = document.getElementById('root');
+const H = (name) => ({ seat: 0, kind: 'host', name, state: 'ready', ready: true, connected: true, rtt: null, hold: 0 });
+const G = (seat, name, state, extra = {}) => ({ seat, kind: 'guest', name, state, ready: state === 'ready', connected: state !== 'disconnected', rtt: state === 'disconnected' ? null : 38, hold: 0, ...extra });
+const E = { seat: null, kind: 'empty', name: '', state: 'empty', ready: false, connected: false, rtt: null, hold: 0 };
+const sess = {
+  host: { canStart: false, why: 'offline', seats: [H('Quân'), G(1, 'Linh', 'ready'), G(2, 'Bảo', 'disconnected', { hold: 31 }), E] },
+  'host-ok': { canStart: true, why: null, seats: [H('Quân'), G(1, 'Linh', 'ready', { rtt: 142 }), G(2, 'Bảo', 'ready', { rtt: 410 }), E] },
+  'guest-seats': { canStart: false, why: 'notready', seats: [H('Quân'), G(1, 'Linh', 'joined'), G(2, 'Bảo', 'ready'), E] },
+  'guest-ready': { canStart: false, why: 'notready', seats: [H('Quân'), G(1, 'Linh', 'ready'), G(2, 'Bảo', 'ready'), E] },
+};
+window.__log = [];
+const log = (s) => { window.__log.push(s); };
+const ctx = { lang, code: 'K7M2P', onStart: () => log('start'), onLeave: () => log('leave'), onKick: (s) => log('kick' + s), onReady: (v) => log('ready' + v), onCopy: (k, ok) => log('copy-' + k + '-' + ok),
+  onJoin: (c) => { log('join-' + c); return new Promise((r) => setTimeout(r, 300)); }, onRetry: () => log('retry') };
+if (view === 'host' || view === 'host-ok') window.__lobby = openHostLobby(root, { ...ctx, session: sess[view], url: 'http://localhost:8124/?join=K7M2P' });
+else if (view === 'guest-enter') window.__lobby = openGuestLobby(root, { ...ctx, code: q.get('code') || '' });
+else if (view === 'guest-seats' || view === 'guest-ready') window.__lobby = openGuestLobby(root, { ...ctx, session: sess[view], mySeat: 1 });
+else if (view.startsWith('chip')) {
+  const chip = renderStatusChip(document.body, ctx);
+  chip.update(view === 'chip-ok' ? { state: 'connected', rtt: 42 } : view === 'chip-retry' ? { state: 'reconnecting', attempt: 3, max: 9, retryIn: 4, trying: false } : { state: 'lost', attempt: 9, max: 9 });
+  window.__chip = chip;
+}
+</script>
+</body>
+</html>

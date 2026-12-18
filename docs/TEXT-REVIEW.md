@@ -3,7 +3,7 @@
 ## Phạm vi
 - Đã rà: `src/story.js` (lời dẫn 10 vùng, 16 thẻ nguy hiểm, lời mở, thắng, thua), `src/i18n.js` (câu giao diện), `src/races.js`, `src/heroes.js` (RACES_EXTRA), `src/biomes.js` (mô tả 12 vùng), `src/monsters2.js` (mô tả quái đợt 2), `RULES.md`, `README.md`.
 - Đã rà nhưng giữ nguyên: phụ đề `src/cinematic.js`, mô tả quái/boss trong `src/monsters.js`, `src/monsters2.js` (phần còn lại), `src/bosses.js` (BOSS_INFO).
-- Chưa có để rà: `src/bestiary.js`, `src/monsters3.js`, `E:\paperring\out\bestiary_design.json` (thời điểm viết báo cáo chưa có file JSON, chỉ có `bestiary_design.raw.txt`). Cần chạy lại humanizer sau khi các file này có.
+- Chưa có để rà: `src/bestiary.js`, `src/monsters3.js`, `<thư mục làm việc>\out\bestiary_design.json` (thời điểm viết báo cáo chưa có file JSON, chỉ có `bestiary_design.raw.txt`). Cần chạy lại humanizer sau khi các file này có.
 - Không đụng: khoá, id, tên hàm, placeholder (`{n}`, `${...}`, `{who}`), logic, `src/data/*`.
 
 ## Tiêu chí
@@ -45,7 +45,7 @@
   - `biomes.js`: 12 mô tả vùng (vi).
   - `monsters2.js`: 2 chuỗi (kỵ sói bản 2, vi và en).
   - `README.md`: 2 đoạn (giới thiệu, bảng cấu trúc). `RULES.md`: 1 đoạn (mục tiêu).
-- Kiểm tra: `node --check` cho mọi `src/*.js` đều qua. Chụp trang bắt đầu (`E:\paperring\shots\humanizer\start.png`): chữ không tràn, dấu đúng, mô tả tộc xuống dòng gọn trong ô.
+- Kiểm tra: `node --check` cho mọi `src/*.js` đều qua. Chụp trang bắt đầu (`<thư mục làm việc>\shots\humanizer\start.png`): chữ không tràn, dấu đúng, mô tả tộc xuống dòng gọn trong ô.
 
 ## Chưa sửa và lý do
 - Tên riêng từ Tolkien đã có trong mã: "Thung Lũng Rivendell", "Quán Trọ Bree", "Cầu Khazad-dûm", "Nazgûl", "Balrog", "Gollum", "Mumak", v.v. Không thêm tên mới và không đổi tên có sẵn, vì tên thuộc khoá/nhận diện và nằm ngoài phạm vi được giao. Nên hỏi chủ dự án có muốn đổi sang tên tự đặt (vd. "Thung Lũng Yên Tĩnh") để tránh rủi ro bản quyền và đúng quy ước CLAUDE.md không.
@@ -70,7 +70,7 @@
 - `src/bosses.js` (BOSS_INFO, 10 boss có blurb): đã rà, giữ.
 - `src/cinematic.js`: 6 phim, 18 dòng phụ đề vi và en: đã rà, giữ (xem mục chưa sửa).
 - `src/story.js`, `src/biomes.js`: tên vùng và lối đi, chỉ đổi chính tả thống nhất "thủy".
-- `E:\paperring\out\text_v8.json` (bản nháp qwen4): chưa dùng làm nguồn. Phần gợi ý có chữ Anh lẫn vào tiếng Việt ("Cầu cũ vững, traversing an era") và một số câu không khớp luật.
+- `<thư mục làm việc>\out\text_v8.json` (bản nháp qwen4): chưa dùng làm nguồn. Phần gợi ý có chữ Anh lẫn vào tiếng Việt ("Cầu cũ vững, traversing an era") và một số câu không khớp luật.
 
 ## Số liệu lượt 2
 - Chuỗi đã sửa: khoảng 105.
@@ -83,7 +83,7 @@
   - Nhiễm mực: 2 lượt tới của chính người đó, Bóng Tối +1 ở đầu mỗi lượt.
   - Phục Kích Kép: câu thêm là câu khó, trượt câu đó thì +1 Bóng Tối.
   - Ngã ba bị khoá: đi nhánh có hại và dài nhất.
-- Kiểm tra: `node --check` cho `bestiary.js`, `biomes.js`, `story.js`, `monsters2.js`, `bosses.js`, `cinematic.js`, `monsters.js`, `monsters3.js` đều qua. `bestiary.js` nạp được: 16 hiệu ứng, 117 cặp thường và 15 boss. Ảnh trang bắt đầu `E:\paperring\shots\humanizer\pass2-start.png`: không lỗi giao diện, không lỗi console.
+- Kiểm tra: `node --check` cho `bestiary.js`, `biomes.js`, `story.js`, `monsters2.js`, `bosses.js`, `cinematic.js`, `monsters.js`, `monsters3.js` đều qua. `bestiary.js` nạp được: 16 hiệu ứng, 117 cặp thường và 15 boss. Ảnh trang bắt đầu `<thư mục làm việc>\shots\humanizer\pass2-start.png`: không lỗi giao diện, không lỗi console.
 
 ## 10 ví dụ trước và sau (lượt 2)
 1. Khó Tăng Dần (vi), trước: "Trả lời sai khiến câu hỏi kế tiếp của cả nhóm tăng thêm 1 bậc độ khó." sau: "Trả lời sai: câu hỏi kế tiếp của cả nhóm được chọn từ những câu khó nhất (một lần)."

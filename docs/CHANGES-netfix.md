@@ -1,6 +1,6 @@
 # Sửa chat và voice sau review (netfix)
 
-Đầu vào: `E:\paperring\out\review_net_1.md` (net.js, chat.js) và `review_net_2.md` (voice.js). Mỗi điểm được đối chiếu với code; chỉ sửa điểm đúng. File đã sửa: `src/net.js`, `src/chat.js` (không đổi), `src/voice.js`. `src/main.js` không sửa.
+Đầu vào: `<thư mục làm việc>\out\review_net_1.md` (net.js, chat.js) và `review_net_2.md` (voice.js). Mỗi điểm được đối chiếu với code; chỉ sửa điểm đúng. File đã sửa: `src/net.js`, `src/chat.js` (không đổi), `src/voice.js`. `src/main.js` không sửa.
 
 ## Đã sửa
 
@@ -41,7 +41,7 @@ voice.js
 
 ## Chạy test (thật, sau sửa lần cuối)
 
-Thư mục: `E:\paperring\tmp\netchat\`. Server `http://127.0.0.1:8765` đang chạy.
+Thư mục: `<thư mục làm việc>\tmp\netchat\`. Server `http://127.0.0.1:8765` đang chạy.
 
 - `node --check src/net.js src/chat.js src/voice.js`: OK.
 - `node unit.mjs`: 22 PASS.

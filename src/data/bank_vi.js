@@ -5,7 +5,7 @@
 //   D = Deep cut, K = One in a Krillion. Đáp án cách nhau bằng ";", tên gọi khác cách nhau bằng "|".
 // Sau sáp nhập tỉnh năm 2025 (63 -> 34 tỉnh, thành), tên tỉnh CŨ vẫn được chấp nhận.
 export default String.raw`
-# Kể tên một tỉnh hoặc thành phố của Việt Nam (tên cũ trước 2025 cũng được) ~ 34 đơn vị mới hoặc 63 đơn vị cũ
+# Kể tên một tỉnh hoặc thành phố của Việt Nam (tên cũ trước 2025 cũng được) ~ Từ 1/7/2025 còn 34 tỉnh, thành; trước đó là 63
 P: Hà Nội; TP Hồ Chí Minh|Hồ Chí Minh|Sài Gòn|HCM|TPHCM; Đà Nẵng; Hải Phòng; Huế|Thừa Thiên Huế; Cần Thơ; Khánh Hòa|Nha Trang; Lâm Đồng|Đà Lạt; Quảng Ninh
 S: Nghệ An; Thanh Hóa; Đồng Nai; Bình Dương; Bà Rịa Vũng Tàu|Vũng Tàu; Kiên Giang; An Giang; Quảng Nam; Lào Cai; Hải Dương; Nam Định; Thái Bình; Ninh Bình; Bắc Ninh; Quảng Bình; Bình Định; Phú Yên; Đắk Lắk; Gia Lai; Cà Mau; Hà Giang; Sơn La; Điện Biên; Tây Ninh; Long An; Tiền Giang; Bến Tre; Vĩnh Long; Đồng Tháp; Sóc Trăng; Bạc Liêu; Hà Tĩnh; Quảng Trị; Quảng Ngãi; Bình Thuận; Ninh Thuận; Kon Tum; Thái Nguyên; Phú Thọ; Vĩnh Phúc; Hưng Yên; Hòa Bình; Lạng Sơn; Cao Bằng; Tuyên Quang; Yên Bái
 R: Bắc Giang; Bắc Kạn; Hà Nam; Lai Châu; Trà Vinh; Hậu Giang; Bình Phước; Đắk Nông
@@ -33,28 +33,27 @@ S: Lý Sơn; Phú Quý; Cù Lao Chàm|Hòn Lao; Cô Tô; Nam Du; Bạch Long Vĩ
 R: Hòn Sơn; Thổ Chu; Quan Lạn; Cồn Cỏ; Bình Ba; Bình Hưng; Ngọc Vừng; Vân Đồn|Cái Bầu; Hòn Khoai; Hòn Mun
 D: Hòn Ngư; Minh Châu; Thanh Lân; Điệp Sơn; Hòn Dấu; Cù Lao Xanh; Hòn Nội; Hòn Thơm; Hòn Mê
 K: Hòn Chuối; Hòn Đá Bạc; Song Tử Tây; Hòn Gió
-# Kể tên một vị vua nhà Nguyễn
-P: Gia Long; Bảo Đại; Minh Mạng|Minh Mệnh; Tự Đức
+# Kể tên một vị vua nhà Nguyễn ~ Từ Gia Long đến Bảo Đại
+P: Gia Long|Nguyễn Ánh; Bảo Đại; Minh Mạng|Minh Mệnh; Tự Đức
 S: Hàm Nghi; Duy Tân; Khải Định; Thành Thái; Thiệu Trị
 R: Đồng Khánh
 D: Dục Đức; Hiệp Hòa; Kiến Phúc
-T: Nguyễn Ánh; Nguyễn Huệ|Quang Trung
-# Kể tên một triều đại hoặc nhà nước phong kiến trong lịch sử Việt Nam
+# Kể tên một triều đại hoặc nhà nước phong kiến trong lịch sử Việt Nam ~ Từ thời Hùng Vương đến trước 1945
 P: nhà Lý; nhà Trần; nhà Nguyễn; nhà Lê|Hậu Lê|Lê sơ
 S: nhà Hồ; nhà Đinh; nhà Tiền Lê; nhà Tây Sơn; nhà Mạc; nhà Ngô
 R: nhà Lê trung hưng; Hồng Bàng|Văn Lang; Âu Lạc|nhà Thục; nhà Tiền Lý|Vạn Xuân; nhà Hậu Trần
-D: họ Khúc; nhà Triệu|Nam Việt; Lê mạt
+D: họ Khúc; nhà Triệu|Nam Việt
 # Kể tên một danh tướng hoặc anh hùng chống ngoại xâm của Việt Nam
 P: Trần Hưng Đạo|Trần Quốc Tuấn; Quang Trung|Nguyễn Huệ; Lê Lợi; Hai Bà Trưng|Trưng Trắc|Trưng Nhị; Võ Nguyên Giáp; Ngô Quyền
 S: Lý Thường Kiệt; Bà Triệu|Triệu Thị Trinh; Lý Bí|Lý Nam Đế; Nguyễn Trãi; Trần Quang Khải; Phạm Ngũ Lão; Trần Bình Trọng; Lê Hoàn; Đinh Bộ Lĩnh; Nguyễn Trung Trực; Hoàng Hoa Thám
 R: Mai Thúc Loan; Phùng Hưng; Trần Khánh Dư; Lê Lai; Bùi Thị Xuân; Trương Định; Phan Đình Phùng; Tôn Thất Thuyết; Triệu Quang Phục; Yết Kiêu; Dã Tượng; Trần Nhật Duật
-D: Khúc Thừa Dụ; Dương Đình Nghệ; Lê Phụng Hiểu; Đinh Lễ; Nguyễn Chích; Trần Quang Diệu; Lý Tự Trọng; Trần Thủ Độ
-K: Lê Khôi; Nguyễn Xí; Trần Nguyên Hãn
+D: Khúc Thừa Dụ; Dương Đình Nghệ; Lê Phụng Hiểu; Đinh Lễ; Nguyễn Chích; Trần Quang Diệu; Lý Tự Trọng
+K: Nguyễn Xí; Trần Nguyên Hãn
 # Kể tên một lễ hội hoặc ngày Tết truyền thống ở Việt Nam
 P: Tết Nguyên Đán|Tết; Trung Thu|Tết Trung Thu; Giỗ Tổ Hùng Vương|lễ hội Đền Hùng
 S: lễ hội chùa Hương; hội Lim; hội Gióng; Tết Đoan Ngọ; Tết Hàn thực; lễ Vu Lan; Katê; Ok Om Bok; lễ hội Bà Chúa Xứ; Festival Huế
 R: Chol Chnam Thmay; lễ hội Lồng Tồng; lễ hội Gầu Tào; lễ hội đâm trâu; lễ hội Cầu Ngư|Nghinh Ông; khai ấn đền Trần; lễ hội Yên Tử; chọi trâu Đồ Sơn; đua ghe ngo; lễ hội Phủ Dầy; lễ hội Côn Sơn Kiếp Bạc
-D: lễ hội Nàng Hai; lễ cấp sắc; lễ hội Ramưwan|Ramadan Chăm; Tết Nhảy; lễ hội Kéo Ngủ; lễ hội Tịch điền; lễ hội đền Bà Triệu; lễ hội Cầu Bông
+D: lễ hội Nàng Hai; lễ cấp sắc; lễ hội Ramưwan|Ramadan Chăm; Tết Nhảy; lễ hội Tịch điền; lễ hội đền Bà Triệu; lễ hội Cầu Bông
 K: lễ hội Hoa Ban; lễ hội Lảu Then; lễ Pồn Pôông
 # Kể tên một trong 54 dân tộc của Việt Nam
 P: Kinh|Việt; H'Mông|Mông|Hmong; Thái; Tày; Mường; Khmer; Chăm; Hoa
@@ -62,17 +61,17 @@ S: Nùng; Dao; Ê Đê|Êđê|Rhade; Gia Rai|Jrai; Ba Na|Bahnar
 R: Sán Dìu; Cơ Ho|K'Ho; Xơ Đăng; Hrê; Mnông|M'Nông; Thổ; Stiêng|X'tiêng; Khơ Mú|Khmu; Bru Vân Kiều|Vân Kiều; Cơ Tu; Giáy; Tà Ôi; Mạ; Sán Chay|Cao Lan; Ra Glai|Raglai; Lào; Hà Nhì; Chu Ru; Lô Lô
 D: Giẻ Triêng; Co; Chơ Ro; Xinh Mun; Kháng; La Chí; Phù Lá; La Hủ; La Ha; Pà Thẻn; Chứt; Lự; Mảng; Cờ Lao; Bố Y; Cống; Ngái; Si La; Pu Péo
 K: Rơ Măm; Brâu; Ơ Đu
-# Kể tên một di sản Việt Nam được UNESCO ghi danh (vật thể, phi vật thể, tư liệu hoặc khu dự trữ sinh quyển)
+# Kể tên một di sản Việt Nam được UNESCO ghi danh (vật thể, phi vật thể, tư liệu hoặc khu dự trữ sinh quyển) ~ Gồm cả di sản thiên nhiên, văn hóa vật thể và phi vật thể
 P: vịnh Hạ Long; phố cổ Hội An|Hội An; cố đô Huế|quần thể di tích cố đô Huế; Phong Nha Kẻ Bàng|Phong Nha; quan họ|dân ca quan họ
 S: thánh địa Mỹ Sơn|Mỹ Sơn; Hoàng thành Thăng Long; thành nhà Hồ; Tràng An; nhã nhạc cung đình Huế|nhã nhạc; cồng chiêng Tây Nguyên|không gian văn hóa cồng chiêng; ca trù; hội Gióng; đờn ca tài tử; hát xoan
 R: ví giặm|dân ca ví giặm; tín ngưỡng thờ cúng Hùng Vương; kéo co; thờ Mẫu Tam phủ; bài chòi; thực hành Then; xòe Thái; mộc bản triều Nguyễn; bia tiến sĩ Văn Miếu|bia tiến sĩ; châu bản triều Nguyễn; Cần Giờ; Cát Tiên; quần đảo Cát Bà|Cát Bà
-D: thơ văn trên kiến trúc cung đình Huế; mộc bản chùa Vĩnh Nghiêm; nghệ thuật làm gốm Chăm; châu thổ sông Hồng; Tây Nghệ An; Kiên Giang|khu dự trữ sinh quyển Kiên Giang; Cù Lao Chàm; mũi Cà Mau; Langbiang; Yên Tử Vĩnh Nghiêm Côn Sơn Kiếp Bạc
-K: Kon Hà Nừng; Hoàng hoa sứ trình đồ
+D: thơ văn trên kiến trúc cung đình Huế; mộc bản chùa Vĩnh Nghiêm; Tây Nghệ An; Kiên Giang|khu dự trữ sinh quyển Kiên Giang; Cù Lao Chàm; mũi Cà Mau; Langbiang
+K: Hoàng hoa sứ trình đồ
 # Kể tên một loại trái cây được trồng phổ biến ở Việt Nam
 P: xoài; chuối; sầu riêng; thanh long; mít; dừa; cam; bưởi; vải; nhãn; dưa hấu
-S: chôm chôm; măng cụt; ổi; đu đủ; mãng cầu|na; vú sữa; khế; mận|roi; hồng xiêm|sapôchê|sa pô chê; sấu; chanh dây; quýt; hồng; bơ
+S: chôm chôm; măng cụt; ổi; đu đủ; mãng cầu|na; vú sữa; khế; mận|roi; hồng xiêm|sapôchê|sa pô chê; sấu; chanh; chanh dây; quýt; hồng; bơ
 R: bòn bon; dâu da; cóc; me; chùm ruột; sơ ri; thị; bình bát; lêkima|trứng gà; dâu tằm; mận hậu; táo mèo; nho Ninh Thuận|nho
-D: sim; gùi; trâm; mắc cọp; cà na; quách; bần; hồng quân; dâu da xoan; chay; trứng cá|cherry Việt
+D: sim; gùi; trâm; mắc cọp; cà na; bần; dâu da xoan; chay; trứng cá|cherry Việt
 K: quả móc mật; quả dổi; quả dọc
 # Kể tên một loại bánh truyền thống của Việt Nam
 P: bánh chưng; bánh mì; bánh xèo; bánh cuốn; bánh tét; bánh bao; bánh trung thu
@@ -84,8 +83,7 @@ K: bánh gù; bánh nổ; bánh ống lá dứa
 P: đàn bầu; đàn tranh; sáo trúc|sáo; trống; cồng chiêng|cồng|chiêng
 S: đàn nguyệt; đàn nhị; đàn đá; t'rưng|đàn t'rưng; khèn|khèn Mông; đàn tì bà; phách; mõ; đàn tam thập lục
 R: đàn đáy; đàn tính; kèn bầu; sênh tiền; đàn klông pút|klông pút; đàn sến; đàn tam; kèn lá; đàn môi; tiêu
-D: đàn goong; ta in; trống paranưng; kèn saranai; đàn chapi; tù và; đinh pá; cò ke
-K: k'ni; ống nứa đinh tút
+D: đàn goong; trống paranưng; kèn saranai; đàn chapi; tù và; đinh pá
 # Kể tên một tác phẩm văn học Việt Nam
 P: Truyện Kiều|Đoạn trường tân thanh; Dế Mèn phiêu lưu ký; Tắt đèn; Chí Phèo; Lão Hạc; Số đỏ
 S: Lục Vân Tiên; Vợ nhặt; Đất rừng phương Nam; Nỗi buồn chiến tranh; Tôi thấy hoa vàng trên cỏ xanh; Mắt biếc; Vợ chồng A Phủ; Hai đứa trẻ; Chinh phụ ngâm; Rừng xà nu; Những ngôi sao xa xôi; Chiếc thuyền ngoài xa
@@ -96,7 +94,7 @@ K: Hoa tiên; Phạm Công Cúc Hoa; Nhị độ mai
 P: Nguyễn Du; Hồ Xuân Hương; Nam Cao; Tố Hữu; Xuân Diệu; Nguyễn Nhật Ánh; Tô Hoài
 S: Huy Cận; Hàn Mặc Tử; Nguyễn Tuân; Ngô Tất Tố; Vũ Trọng Phụng; Thạch Lam; Kim Lân; Nguyễn Đình Chiểu; Bà Huyện Thanh Quan; Nguyễn Khuyến; Tú Xương|Trần Tế Xương; Tản Đà; Chế Lan Viên; Xuân Quỳnh; Nguyễn Bính
 R: Lưu Quang Vũ; Bảo Ninh; Nguyễn Huy Thiệp; Nguyễn Minh Châu; Đoàn Thị Điểm; Đặng Trần Côn; Nguyễn Gia Thiều; Cao Bá Quát; Nguyễn Công Trứ; Hồ Biểu Chánh; Sơn Nam; Đoàn Giỏi; Nguyễn Ngọc Tư; Quang Dũng; Phạm Tiến Duật; Thế Lữ; Nhất Linh; Khái Hưng; Lưu Trọng Lư
-D: Ma Văn Kháng; Bằng Việt; Hoàng Ngọc Phách; Phạm Thái; Nguyễn Hữu Hào; Lê Quý Đôn; Nguyễn Khắc Viện; Vũ Bằng; Phùng Quán; Trần Đăng Khoa; Y Phương
+D: Ma Văn Kháng; Bằng Việt; Hoàng Ngọc Phách; Phạm Thái; Lê Quý Đôn; Nguyễn Khắc Viện; Vũ Bằng; Phùng Quán; Trần Đăng Khoa; Y Phương
 K: Hồ Dzếnh; Đinh Hùng; Bích Khê
 # Kể tên một món chè
 P: chè đậu xanh; chè đậu đen|chè đỗ đen; chè ba màu; chè bưởi; chè khúc bạch; chè Thái; chè trôi nước
@@ -120,14 +118,14 @@ K: đèo Bụt Sơn; đèo Long Đại; đèo Kẽm Trống
 P: Cúc Phương; Cát Tiên; Phong Nha Kẻ Bàng; Bạch Mã; Ba Vì
 S: Tam Đảo; Côn Đảo; Phú Quốc; Ba Bể; Hoàng Liên; Yok Đôn; Bidoup Núi Bà; U Minh Thượng; Tràm Chim; Cát Bà; Bái Tử Long
 R: U Minh Hạ; Mũi Cà Mau; Xuân Thủy; Pù Mát; Vũ Quang; Bến En; Chư Yang Sin; Chư Mom Ray; Kon Ka Kinh; Lò Gò Xa Mát; Bù Gia Mập; Núi Chúa
-D: Phước Bình; Xuân Sơn; Du Già Cao nguyên đá Đồng Văn|Du Già; Phia Oắc Phia Đén; Tà Đùng; Sông Thanh; Phong Điền; Xuân Liên
+D: Phước Bình; Xuân Sơn; Du Già; Phia Oắc Phia Đén; Tà Đùng; Sông Thanh; Phong Điền; Xuân Liên
 # Kể tên một bãi biển ở Việt Nam
 P: Mỹ Khê; Nha Trang|bãi biển Nha Trang; Vũng Tàu|Bãi Sau|Bãi Trước; Sầm Sơn; Mũi Né; Đồ Sơn
 S: Cửa Lò; Lăng Cô; Non Nước; An Bàng; Bãi Dài; Bãi Sao; Kỳ Co; Quy Nhơn; Hồ Tràm; Long Hải; Cửa Đại; Bãi Cháy; Thuận An
-R: Thiên Cầm; Nhật Lệ; Vĩnh Hy; Ninh Chữ; Dốc Lết; Bãi Xép; Trà Cổ; Hải Tiến; Quỳnh Nghĩa; Hải Hòa; Mỹ Khê Quảng Ngãi; Tuy Phong
+R: Thiên Cầm; Nhật Lệ; Vĩnh Hy; Ninh Chữ; Dốc Lết; Bãi Xép; Trà Cổ; Hải Tiến; Quỳnh Nghĩa; Hải Hòa
 D: Hòn Rơm; Bãi Môn; Bãi Ông Lang; Kê Gà; Cửa Tùng; Cảnh Dương; Bình Tiên; Phương Mai
-K: Bãi Rạng; Hòn Bà; Bãi Nồm
-# Kể tên một con cầu nổi tiếng ở Việt Nam
+K: Bãi Rạng; Hòn Bà
+# Kể tên một cây cầu nổi tiếng ở Việt Nam
 P: cầu Long Biên; cầu Rồng; cầu Vàng; cầu Cần Thơ; cầu Mỹ Thuận; cầu Nhật Tân; cầu Trường Tiền
 S: cầu Thăng Long; cầu Chương Dương; cầu sông Hàn; cầu Thủ Thiêm; cầu Phú Mỹ; cầu Bãi Cháy; cầu Rạch Miễu; cầu Thê Húc; Chùa Cầu|cầu Nhật Bản; cầu Ánh Sao; cầu Vĩnh Tuy
 R: cầu Hàm Luông; cầu Vàm Cống; cầu Cao Lãnh; cầu Trần Thị Lý; cầu Thuận Phước; cầu Cổ Chiên; cầu Tân Vũ Lạch Huyện; cầu Kiền; cầu Bính; cầu Tình Yêu; cầu Bình Lợi; cầu Mống; cầu Ông Lãnh
@@ -135,10 +133,10 @@ D: cầu Mỹ Lợi; cầu Hoàng Văn Thụ; cầu Đông Trù; cầu Hàm Rồ
 K: cầu Hiền Lương; cầu Thanh Trì; cầu Rạch Chiếc
 # Kể tên một chợ nổi ở miền Tây
 P: Cái Răng; Cái Bè
-S: Ngã Bảy|Phụng Hiệp; Long Xuyên; Phong Điền; Ngã Năm
-R: Trà Ôn; Châu Đốc; Cà Mau|chợ nổi Gành Hào
+S: Ngã Bảy|Phụng Hiệp; Phong Điền; Ngã Năm
+R: Trà Ôn
 D: Vĩnh Thuận; Phước Thới
-# Kể tên một con phố bắt đầu bằng chữ "Hàng" ở phố cổ Hà Nội
+# Kể tên một con phố bắt đầu bằng chữ "Hàng" ở phố cổ Hà Nội ~ Khu phố quanh hồ Hoàn Kiếm, tên gọi theo nghề buôn bán xưa
 P: Hàng Bạc; Hàng Đào; Hàng Gai; Hàng Mã; Hàng Bông; Hàng Buồm; Hàng Ngang
 S: Hàng Đường; Hàng Bè; Hàng Bồ; Hàng Chiếu; Hàng Mắm; Hàng Thiếc; Hàng Lược; Hàng Cót; Hàng Gà; Hàng Da; Hàng Trống; Hàng Bài; Hàng Khay; Hàng Quạt
 R: Hàng Điếu; Hàng Bút; Hàng Than; Hàng Cân; Hàng Thùng; Hàng Muối; Hàng Hòm; Hàng Vải; Hàng Đồng; Hàng Chĩnh; Hàng Tre; Hàng Chai; Hàng Bún; Hàng Đậu; Hàng Mành; Hàng Giấy; Hàng Nón; Hàng Chuối
@@ -147,14 +145,14 @@ D: Hàng Rươi; Hàng Phèn; Hàng Cháo; Hàng Hành; Hàng Cá; Hàng Bột
 P: rau mùi|ngò|ngò rí; húng quế; tía tô; hành lá|hành; rau răm; sả
 S: kinh giới; thì là; ngò gai|mùi tàu; húng lủi|húng bạc hà; diếp cá|rau diếp cá; lá lốt; lá chanh; hẹ
 R: rau đắng; lá mơ; lá é; húng chó; lá giang; ngò tây
-D: mắc khén; lá móc mật; rau dăm|húng Láng; lá nhàu; lá sung; rau càng cua
+D: mắc khén; rau dăm|húng Láng; lá nhàu; lá sung; rau càng cua
 K: hạt dổi; lá đinh lăng; rau sắng
 # Kể tên một thức uống truyền thống hoặc đặc trưng của Việt Nam
 P: cà phê sữa đá|cà phê sữa; trà đá; nước mía; trà chanh; cà phê trứng
 S: bạc xỉu; cà phê muối; nước sâm; rượu cần; nước dừa; sữa đậu nành; trà sen; chè xanh|trà xanh; nước rau má; sinh tố bơ; rượu nếp
 R: rượu ngô; nước sấu; sương sáo; rượu Bàu Đá; rượu Gò Đen; rượu mơ; rượu Làng Vân; cà phê cốt dừa; trà atisô|atiso; nước chanh muối
 D: rượu Kim Sơn; rượu San Lùng; rượu Mẫu Sơn; nước mủ trôm; rượu Phú Lễ; trà shan tuyết; cà phê chồn|cà phê phân chồn
-K: nước lá vối; rượu Xuân Thạnh; trà dây
+K: nước lá vối
 # Kể tên một ngôi chùa nổi tiếng ở Việt Nam
 P: chùa Một Cột; chùa Bái Đính; chùa Thiên Mụ; chùa Trấn Quốc; chùa Hương
 S: chùa Bút Tháp; chùa Dâu; chùa Keo; chùa Tây Phương; chùa Vĩnh Nghiêm; chùa Ba Vàng; chùa Linh Ứng; chùa Tam Chúc; chùa Dơi; chùa Thầy; chùa Trúc Lâm|Thiền viện Trúc Lâm; chùa Phật Tích
@@ -165,8 +163,8 @@ K: chùa Phổ Minh; chùa Đọi Sơn
 P: Tấm Cám; Sọ Dừa; Thạch Sanh; Cây khế|Ăn khế trả vàng; Thánh Gióng; Sơn Tinh Thủy Tinh
 S: Con Rồng cháu Tiên|Lạc Long Quân Âu Cơ; Bánh chưng bánh giầy; Sự tích dưa hấu|Mai An Tiêm; Cây tre trăm đốt; Sự tích Hồ Gươm; Sự tích trầu cau; Chử Đồng Tử; Sự tích chú Cuội|Chú Cuội; Mỵ Châu Trọng Thủy|An Dương Vương
 R: Sự tích cây vú sữa; Sự tích Hòn Vọng Phu|Hòn Vọng Phu; Nàng tiên ốc; Thầy bói xem voi; Cóc kiện trời; Trí khôn của ta đây; Đeo nhạc cho mèo; Sự tích con muỗi; Sự tích chim quốc
-D: Sự tích con khỉ; Tú Uyên Giáng Kiều; Từ Thức gặp tiên; Sự tích ông Táo|Táo quân; Lý Ông Trọng
-K: Sự tích cái chổi; Sự tích con dã tràng; Sự tích chim đa đa
+D: Sự tích con khỉ; Từ Thức gặp tiên; Sự tích ông Táo|Táo quân; Lý Ông Trọng
+K: Sự tích con dã tràng; Sự tích chim đa đa
 # Kể tên một trò chơi dân gian Việt Nam
 P: ô ăn quan; kéo co; nhảy dây; bịt mắt bắt dê; thả diều; trốn tìm; đá cầu
 S: rồng rắn lên mây; mèo đuổi chuột; đánh khăng; chơi chuyền; nhảy bao bố; cướp cờ; đi cà kheo; ném còn; đánh quay|đánh cù; bắn bi; nhảy lò cò; đánh đáo
@@ -174,33 +172,31 @@ R: chồng nụ chồng hoa; kéo cưa lừa xẻ; đập niêu; oẳn tù tì; 
 D: đánh trỏng; đánh phết; thả đỉa ba ba; chơi ống thụt; đuổi bắt
 K: chơi u; đánh trận giả; cờ người
 # Kể tên một loài động vật quý hiếm có ở Việt Nam
-P: hổ|hổ Đông Dương; voi|voi châu Á; gấu ngựa|gấu; tê tê; sao la
-S: voọc chà vá chân nâu|voọc chà vá; bò tót; rùa Hồ Gươm|cụ rùa; sếu đầu đỏ; báo hoa mai; vượn đen má trắng; voọc Cát Bà|voọc đầu vàng; công; cá sấu Xiêm
+P: hổ|hổ Đông Dương; voi|voi châu Á; gấu ngựa|gấu; tê tê
+S: voọc chà vá chân nâu|voọc chà vá; bò tót; rùa Hồ Gươm|cụ rùa; sếu đầu đỏ; báo hoa mai; vượn đen má trắng; voọc Cát Bà|voọc đầu vàng; công; cá sấu Xiêm; sao la
 R: mang Trường Sơn; voọc mông trắng; voọc mũi hếch; vượn cao vít; gà lôi lam mào trắng; gấu chó; mèo gấm; rái cá; trâu rừng; nai cà tông; cheo cheo
 D: voọc chà vá chân xám; voọc chà vá chân đen; cầy vằn; bò xám; hươu vàng; trĩ sao; gà tiền mặt đỏ; cá cóc Tam Đảo; thỏ vằn Trường Sơn
-K: mang lớn; cầy Tây Nguyên; khướu Ngọc Linh
+K: mang lớn
 # Kể tên một thương hiệu do người Việt sáng lập
 P: Vinamilk; Viettel; VinFast; Trung Nguyên; Biti's; FPT; Vietnam Airlines
 S: Vietjet; Thế Giới Di Động; Bia Sài Gòn|Sabeco; Vingroup; MoMo; Zalo; Bkav; Hòa Phát; Highlands Coffee; Kinh Đô; Phúc Long; PNJ
 R: Thaco|Trường Hải; Vinacafe; Masan; Doji; The Coffee House; Kangaroo; Sunhouse; Điện Quang; Rạng Đông; Thiên Long; Mai Linh; Petrolimex; Tiki; Bamboo Airways; Chinsu
 D: Hồng Hà; Vissan; Bitexco; Vinasoy; Cholimex; Bình Tiên
-T: Hảo Hảo|Acecook; Shopee; Lazada
 # Kể tên một loại xôi
 P: xôi gấc; xôi xéo; xôi lạc|xôi đậu phộng; xôi gà; xôi mặn
 S: xôi đỗ|xôi đậu xanh; xôi vò; xôi ngũ sắc; xôi lá cẩm|xôi nếp cẩm; xôi bắp|xôi ngô; xôi dừa; xôi sầu riêng; xôi mít
-R: xôi khúc; xôi chiên phồng; xôi lá dứa; xôi đậu đen; xôi thịt kho; xôi pate; xôi trứng
-D: xôi trứng kiến; xôi xíu mại; xôi cúc; xôi bồ câu; xôi nếp nương
-K: xôi ếch; xôi chim
-# Kể tên một người đỗ trạng nguyên trong lịch sử Việt Nam
+R: xôi khúc; xôi chiên phồng; xôi lá dứa; xôi đậu đen; xôi thịt kho; xôi pate
+D: xôi trứng kiến; xôi xíu mại; xôi cúc
+# Kể tên một người đỗ trạng nguyên trong lịch sử Việt Nam ~ Người đỗ đầu kỳ thi Đình
 P: Mạc Đĩnh Chi; Lương Thế Vinh; Nguyễn Hiền
 S: Nguyễn Bỉnh Khiêm; Đào Sư Tích; Nguyễn Trực
 R: Vũ Kiệt; Nguyễn Quang Bật; Nguyễn Đăng Đạo; Giáp Hải; Phạm Đôn Lễ; Nguyễn Kỳ
 D: Trương Xán
 T: Lê Văn Thịnh
-# Kể tên một vịnh hoặc đầm phá ở Việt Nam
+# Kể tên một vịnh hoặc đầm phá ở Việt Nam ~ Đầm phá là vùng nước ven biển, ngăn với biển bởi dải cát
 P: vịnh Hạ Long; vịnh Nha Trang; vịnh Lan Hạ
 S: vịnh Bái Tử Long; vịnh Cam Ranh; vịnh Vân Phong; phá Tam Giang; đầm Thị Nại; vịnh Vĩnh Hy; vịnh Xuân Đài; đầm Ô Loan
-R: vịnh Đà Nẵng; vịnh Chân Mây; đầm Lập An; đầm Cầu Hai; đầm Nại; vịnh Diễn Châu; vịnh Bắc Bộ; vịnh Thái Lan; đầm Trà Ổ; đầm Nước Mặn
-D: vịnh Quy Nhơn; vịnh Phan Thiết; đầm Thủy Triều; đầm Sen; vịnh Rạch Giá; đầm Đông Hồ
+R: vịnh Đà Nẵng; vịnh Chân Mây; đầm Lập An; đầm Cầu Hai; đầm Nại; vịnh Diễn Châu; vịnh Bắc Bộ; đầm Trà Ổ; đầm Nước Mặn
+D: vịnh Quy Nhơn; đầm Sen; vịnh Rạch Giá
 K: đầm Châu Trúc; vịnh Dung Quất; vịnh Gành Rái
 `;

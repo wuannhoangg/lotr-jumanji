@@ -21,21 +21,24 @@ export function start(game, params) {
     const a = p.answers[Math.floor(Math.random() * p.answers.length)]; return a.names[0];
   };
   // Lane kind from the hint text the fork page shows (vi and en tags of T.forkTag).
-  const LANE = [['Rất nguy hiểm', 'deadly'], ['Very dangerous', 'deadly'], ['Tử:', 'deadly'], ['Deadly:', 'deadly'], ['Có hại', 'peril'], ['Harmful', 'peril'], ['Có lợi', 'boon'], ['Helpful', 'boon'], ['Đường dài, an toàn', 'safe'], ['Long, safe', 'safe']];
+  const LANE = [['Rất nguy hiểm', 'deadly'], ['Very dangerous', 'deadly'], ['Tử Địa:', 'deadly'], ['Deadly:', 'deadly'], ['Có hại', 'peril'], ['Harmful', 'peril'], ['Có lợi', 'boon'], ['Helpful', 'boon'], ['Đường dài, an toàn', 'safe'], ['Long, safe', 'safe']];
   const laneKind = (t) => LANE.find(([k]) => t.includes(k))?.[1] || 'safe';
   // Returns true when it clicked a choice button of a choice page (the page has .choice wrappers).
   const pickChoice = (panel) => {
     const wraps = [...panel.querySelectorAll('.choice')]; if (!wraps.length) return false;
     const title = panel.querySelector('h2')?.textContent || '';
+    const texts = wraps.map((w) => w.querySelector('button')?.textContent || '');
     let idx = Math.floor(Math.random() * wraps.length);
-    if (/Cổng Hi Sinh|Sacrifice Gate/.test(title)) { idx = Math.random() < 0.8 ? 1 : 0; m.gates[idx ? 'dare' : 'stay']++; }
+    if (texts.some((t) => /Thử thách giấy:|Paper Trial:/i.test(t))) { idx = 0; }
+    else if (/Cổng Hi Sinh|Sacrifice Gate/.test(title)) { idx = Math.random() < 0.8 ? 1 : 0; m.gates[idx ? 'dare' : 'stay']++; }
     else if (/Trao nhẫn|pass the ring/i.test(title)) { idx = Math.random() < 0.8 ? 0 : 1 + Math.floor(Math.random() * Math.max(1, wraps.length - 1)); if (idx > 0) m.ringPasses++; }
-    else if (/Ngã ba|Fork in the road/.test(title)) { const hint = wraps[idx].querySelector('.lanehint')?.textContent || ''; m.lanes[laneKind(hint)]++; }
+    else if (/Ngã ba|Fork in the road|^Fork:/.test(title)) { const hint = wraps[idx].querySelector('.lanehint')?.textContent || ''; m.lanes[laneKind(hint)]++; }
     m.choices++;
     const b = wraps[idx]?.querySelector('button'); if (b && !b.disabled) b.click();
     return !!b;
   };
   let lastPanel = '';
+  let mgSince = 0; const MG_PATIENCE_MS = Math.max(4000, 12000 / Math.max(1, +(params.get('speed') || 1)));
   setInterval(() => {
     if (m.done) return;
     if (game.st?.players) {
@@ -58,7 +61,15 @@ export function start(game, params) {
       lastPanel = '';
       const tier = panel.querySelector('.tier'); if (tier) { const t = [...tier.classList].find((c) => c.startsWith('t-')); if (t && !tier.dataset.seen) { tier.dataset.seen = 1; m.tiers[t.slice(2)] = (m.tiers[t.slice(2)] || 0) + 1; } }
       if (pickChoice(panel)) return;
-      const b = [...panel.querySelectorAll('button')].find((x) => !x.disabled); if (b) return b.click();
+      if (panel.querySelector('.mg-stage')) {
+        // The bot cannot play a minigame (v9 event modes can force one, and puzzle games have no clock): after a while
+        // the page is answered as a miss through the debug hook, so the run never hangs.
+        mgSince = mgSince || Date.now();
+        if (Date.now() - mgSince > MG_PATIENCE_MS && game.abortPages) { mgSince = 0; return game.abortPages(); }
+        const mb = [...panel.querySelectorAll('.mg-stage button')].find((x) => !x.disabled);
+        if (mb) return mb.click();
+      } else mgSince = 0;
+      const b = [...panel.querySelectorAll('button:not(.sheet-grip)')].find((x) => !x.disabled); if (b) return b.click();
     }
     const roll = $('#rollBtn'); if (roll && !roll.disabled && !$('#hud').hidden) { m.turns++; roll.click(); }
   }, +(params.get('tick') || 120));

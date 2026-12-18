@@ -34,11 +34,11 @@ applyRise(this, a, { delay: 0.55 });   // import { applyRise } from './rise.js'
 Áp dụng cho mọi quái và boss xuất hiện. Quái dựng từ `buildMonster*` / `buildBoss` đã nằm bẹp sẵn (`open: 0`), nên không cần reset thêm. Quái mới `buildMonster3` dùng cùng cách. Chọn quái cho ô: thêm các khoá của `MONSTER3_KEYS` vào bảng `SIGN_MON`, `TRAP_MON`, `PERIL_MON`, `DEADLY_MON` và `buildMonster3` trong nhánh `_stageMonster` (nhánh kiểm tra `MONSTER3_KEYS.includes(key)`, giống `MONSTER2_KEYS`).
 
 ## Kiểm chứng hiệu ứng
-- Ảnh chuỗi khung: `E:\paperring\shots\monsters3\rise-m1-t0_35.png` (skeleton còn nằm bẹp), `rise-m1-t0_75.png` (skeleton đã đứng, yeti đứng trước).
+- Ảnh chuỗi khung: `<thư mục làm việc>\shots\monsters3\rise-m1-t0_35.png` (skeleton còn nằm bẹp), `rise-m1-t0_75.png` (skeleton đã đứng, yeti đứng trước).
 - Số liệu: `window.__snd` ghi lại các lời gọi `flap` (rời đất) và `step` (chạm đất).
 - Chưa kiểm trong game thật (chưa gắn vào `dive`).
 
-## Đánh giá quái đợt 3 (xem cận cảnh ở `E:\paperring\shots\monsters3\`)
+## Đánh giá quái đợt 3 (xem cận cảnh ở `<thư mục làm việc>\shots\monsters3\`)
 | key | đánh giá | ghi chú |
 |---|---|---|
 | lanternghost | tốt | đèn giấy, hai mắt sáng; tua đuôi nhỏ |

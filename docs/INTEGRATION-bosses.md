@@ -3,7 +3,7 @@
 ## Đã làm
 - `src/bosses.js`: 10 boss giấy, dựng bằng papercraft (`P2.drawnPiece` + `world.card`), mỗi boss 4 đến 6 thẻ giấy ở các độ sâu khác nhau (z âm = sau, dương = trước), tay/đuôi/tơ có trục xoay riêng.
 - `test/bosses.html`: trang thử (importmap giống `index.html`, không import `world.js`/`main.js`).
-- Ảnh: `E:\paperring\shots\bosses\` (`grid-final.png` là toàn bộ 10 boss, `f4-*.png` là cận cảnh từng boss, góc 52 độ).
+- Ảnh: `<thư mục làm việc>\shots\bosses\` (`grid-final.png` là toàn bộ 10 boss, `f4-*.png` là cận cảnh từng boss, góc 52 độ).
 
 ## API (đúng hợp đồng `DESIGN-V8B.md`)
 ```js
@@ -22,7 +22,7 @@ const h = buildBoss(world, 'magmaking', k);  // hinge: h.group, h.set(1, delay),
 - `fromDrawing` giữ mảnh liên thông lớn nhất, nên mỗi thẻ được vẽ liên thông (các phần rời là thẻ riêng).
 - Kích thước thẻ: `res` 36 px mỗi đơn vị; boss nặng nhất khoảng 14 x 13 đơn vị. Chưa đo thời gian in (`printCard`) khi dựng cả 10 boss trong game: nên đo khi gắn vào (đề xuất: dựng lười, chỉ khi boss xuất hiện).
 - Test chạy headless nên frame rất chậm: `?pre=300` chạy trước 5 giây mô phỏng để chụp đã bật lên xong.
-- Không chép ảnh tham khảo vào dự án (chỉ xem `C:\Users\admin\HCMUT\GameDev\pics\boss`, `ART_REQUESTS\inbox\B_boss_lairs`). Không sửa `CREDITS.md` (chỉ `assets3d` sửa file đó).
+- Không chép ảnh tham khảo vào dự án (chỉ xem `<dự án Unity cũ>\pics\boss`, `ART_REQUESTS\inbox\B_boss_lairs`). Không sửa `CREDITS.md` (chỉ `assets3d` sửa file đó).
 - Cảnh báo "fromDrawing ... cut" là cảnh báo bình thường của papercraft; nếu thấy, box `half`/`h` của thẻ đó nhỏ hơn hình vẽ.
 - Lỗi 404 trong console của trang thử là `favicon.ico`, không ảnh hưởng.
 

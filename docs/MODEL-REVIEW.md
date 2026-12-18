@@ -1,6 +1,6 @@
 # Rà soát mô hình giấy (monsters3, bản 8)
 
-Nguồn ảnh: lưới `E:\paperring\shots\monsters\shot_full.png` (quái cũ), `E:\paperring\shots\creatures\grid_final.png` (quái đợt 2), `E:\paperring\shots\bosses\grid-final.png` (boss), `E:\paperring\shots\heroes\r1-row.png` (anh hùng), và ảnh cận cảnh chụp lại trong `E:\paperring\shots\monsters3\`.
+Nguồn ảnh: lưới `<thư mục làm việc>\shots\monsters\shot_full.png` (quái cũ), `<thư mục làm việc>\shots\creatures\grid_final.png` (quái đợt 2), `<thư mục làm việc>\shots\bosses\grid-final.png` (boss), `<thư mục làm việc>\shots\heroes\r1-row.png` (anh hùng), và ảnh cận cảnh chụp lại trong `<thư mục làm việc>\shots\monsters3\`.
 
 Mức độ: tốt = đọc đúng con vật ở khoảng cách camera game; tạm = đọc được nhưng yếu; yếu = không đọc được hoặc giống con khác.
 Phạm vi: các ảnh lưới chụp ở xa, nên đánh giá chi tiết chỉ là sơ bộ. Chưa chụp cận cảnh từng quái đợt 2 và boss.
@@ -23,14 +23,14 @@ Phạm vi: các ảnh lưới chụp ở xa, nên đánh giá chi tiết chỉ l
 ## Anh hùng (heroes.js), xem heroes/r1-row (ảnh rất xa)
 - Chủng tộc đọc được ở khoảng cách này, nhưng chi tiết chưa xem được.
 - elf, dwarf: đã nhắc là yếu (chưa chỉnh).
-- foxkin (tộc hồ ly): đã đổi đuôi xuống sát đất (`src/heroes.js`, hàm `foxkin`). Ảnh `E:\paperring\shots\monsters3\foxkin2.png`: đuôi vẫn đọc như cánh/tay ở vai và hông, chưa đạt. Cần vòng sau: nối đuôi vào pivot `tails` đúng hông và bớt đường cong.
+- foxkin (tộc hồ ly): đã đổi đuôi xuống sát đất (`src/heroes.js`, hàm `foxkin`). Ảnh `<thư mục làm việc>\shots\monsters3\foxkin2.png`: đuôi vẫn đọc như cánh/tay ở vai và hông, chưa đạt. Cần vòng sau: nối đuôi vào pivot `tails` đúng hông và bớt đường cong.
 
 ## Đã làm trong đợt này
 - Đuôi foxkin (một phần, xem trên).
 - Không sửa thêm mô hình cũ nào. Các mục yếu còn lại ghi ở trên để vòng sau.
 
 ## Sau sửa (agent modelfix, bản 8): đánh giá lại thật
-Ảnh trước/sau: `E:\paperring\shots\modelfix\` (xem `docs/CHANGES-modelfix.md`). Đánh giá dưới đây đọc từ ảnh cận cảnh (góc 52 độ, dist 11 ở khung 700 px; dist 36 cho cả hàng). Chưa kiểm ở đúng cỡ 60 đến 90 px trong game; ở cỡ hàng (dist 36, 1280x800) các tộc cao khoảng 45 px và vẫn nhận ra chủng tộc.
+Ảnh trước/sau: `<thư mục làm việc>\shots\modelfix\` (xem `docs/CHANGES-modelfix.md`). Đánh giá dưới đây đọc từ ảnh cận cảnh (góc 52 độ, dist 11 ở khung 700 px; dist 36 cho cả hàng). Chưa kiểm ở đúng cỡ 60 đến 90 px trong game; ở cỡ hàng (dist 36, 1280x800) các tộc cao khoảng 45 px và vẫn nhận ra chủng tộc.
 
 ### Anh hùng (heroes.js)
 - foxkin: TẠM+ (trước: TẠM). Đuôi là một dải to, cong, rơi xuống đất phía sau bên trái, chóp trắng; tách khỏi tay (tay là tay áo cam, cổ tay kem). Còn thô: thân và đầu chưa có chi tiết mới.
@@ -76,7 +76,7 @@ Phạm vi: các ảnh lưới chụp ở xa, nên đánh giá chi tiết chỉ l
 
 Yêu cầu chủ dự án: quái "hơi hiền", cần nhìn dữ hơn. Mọi quái và boss được sửa mặt (lông mày giận, mắt hẹp đồng tử khe, hàng nanh), thêm gai, vết nứt, và đổi màu sang tông tối có điểm nóng. Tên hàm, khoá, API hinge và kích thước hộp giữ nguyên. Helper dùng chung: `src/faces.js`.
 
-Cách chấm: nhìn lưới `E:\paperring\shots\faces\` (mỗi ô là một quái, camera vừa khung, không phải ảnh trong game). DỮ = đọc được là quái hung ác ngay. TẠM+ = có chi tiết dữ nhưng dáng vẫn hiền. TẠM = chưa đủ dữ hoặc khó đọc ở khoảng cách xa. CHƯA = chưa sửa (không còn mục nào ở mức này). Chưa kiểm ở cỡ 60 đến 90 px trong game.
+Cách chấm: nhìn lưới `<thư mục làm việc>\shots\faces\` (mỗi ô là một quái, camera vừa khung, không phải ảnh trong game). DỮ = đọc được là quái hung ác ngay. TẠM+ = có chi tiết dữ nhưng dáng vẫn hiền. TẠM = chưa đủ dữ hoặc khó đọc ở khoảng cách xa. CHƯA = chưa sửa (không còn mục nào ở mức này). Chưa kiểm ở cỡ 60 đến 90 px trong game.
 
 Lưới: `m1-after.png` (monsters.js), `m2-final.png` (monsters2.js), `m3-final.png` (monsters3.js), `boss-after.png` (boss; trước: `boss-before.png`), `m1-before.png`, `m2-before.png`, `m3-before.png`.
 

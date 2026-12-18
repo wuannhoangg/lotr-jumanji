@@ -8,3 +8,34 @@ package-lock.json
 *.tmp
 Thumbs.db
 .DS_Store
+
+# Bí mật, khóa, chứng chỉ (không bao giờ đưa lên repo)
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+credentials*.json
+id_rsa*
+
+# Cấu hình Claude Code riêng theo máy (xóa dòng .claude/skills/ nếu muốn theo dõi lại bộ skill)
+.claude/settings.local.json
+.claude/settings.json
+.claude/skills/
+.mcp.json
+CLAUDE.local.md
+
+# Thư mục làm việc, ảnh chụp, log của worker
+_shots/
+_pw/
+_merge/
+_vet/
+_logs/
+scratchpad/
+*.har
+
+# Báo cáo nội bộ có đường dẫn máy (xóa dòng này nếu muốn công bố)
+docs/merge-v9/
+docs/audit-vi/

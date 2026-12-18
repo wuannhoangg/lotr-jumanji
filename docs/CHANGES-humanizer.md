@@ -9,7 +9,7 @@ Chỉ sửa chữ hiển thị, không đổi khoá, id, logic hay tên hàm. Ch
 - `src/monsters2.js`: mô tả kỵ sói bản 2 (vi, en).
 - `README.md`, `RULES.md`: giới thiệu, mục tiêu; số vùng trong bảng cấu trúc.
 
-Kiểm tra: `node --check` cho mọi `src/*.js` qua; ảnh trang bắt đầu `E:\paperring\shots\humanizer\start.png` không lỗi giao diện.
+Kiểm tra: `node --check` cho mọi `src/*.js` qua; ảnh trang bắt đầu `<thư mục làm việc>\shots\humanizer\start.png` không lỗi giao diện.
 
 ## Lượt 2 (humanizer2)
 - `src/bestiary.js`: 16 mô tả hiệu ứng (vi, en) viết lại cho khớp `resolveEffect`; khoảng 68 lời dẫn quái (vi và en) đổi các cụm sáo ("sẵn sàng", "chực", "thách", "mời", "hứa hẹn", "báo hiệu"). Không đổi khoá, id, luật.

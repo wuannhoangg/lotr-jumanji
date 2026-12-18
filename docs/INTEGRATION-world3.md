@@ -34,7 +34,7 @@ Không đổi `v`; bản save không có `seen` vẫn chạy (sương dựng l�
   `pw.tile = loopToId`. Hàm chỉ làm hoạt hình: PHẢI gọi `R.applyMove/relocate` về `loopTo` ở phía luật. Gợi ý trong `rollTurn` sau `world.movePawn` và `R.applyMove(... plan.to ...)`:
   `const lt = NODES[plan.to].loopTo; if (lt != null) { await world.loopBack(pid, plan.to, lt); R.relocate(st, pid, lt); }` (board3/main chưa nối; chưa nối nên chưa có lệnh gọi trong game).
 
-## 3. Kiểm tra (GPU d3d11, Chrome headless, 1280x800) — ảnh trong `E:/paperring/shots/world3/`
+## 3. Kiểm tra (GPU d3d11, Chrome headless, 1280x800) — ảnh trong `<thư mục làm việc>/shots/world3/`
 - Đầu ván / sau vài lượt: `before-1.png` (bản cũ: cả vùng mở) so với `after-1.png`, `a01-start.png`, `a02-after3.png`, `a03-after8.png` (thấy ~3 ô, còn lại là mây/sương).
 - Nút rẽ và 3 quân: `b01-fork-focus.png` (3 ô trên mỗi nhánh), `b03-p1-active.png`, `b04-p0-active.png` (hai quân hai nhánh: quân xa bị ẩn).
 - Bot `?auto` nhiều vùng: `auto-3.png`, `auto-5.png`; bot 46 lượt trên bàn mới: 0 lỗi. Resume: `r01-resumed.png` (seen khớp 15/15). Thắng: `r03-celebrate-b.png`.

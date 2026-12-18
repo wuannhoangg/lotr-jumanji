@@ -146,3 +146,521 @@ body.cine-on #hud, body.cine-on #panel, body.cine-on #story, body.cine-on #monTa
 .setup .seedrow p { grid-column: 1 / -1; margin:2px 0 0; }
 /* Phone: the seed box and the region count stack; otherwise the nowrap region label squeezes the seed box to a sliver. */
 @media (max-width: 560px) { .setup .seedrow { grid-template-columns: 1fr; } }
+
+/* v10: Papercraft Minigames panel & 10 Paper Trials Arcade */
+#panel.mg-wide { width: min(760px, 94vw); padding: 58px 16px 16px; }
+#panel.mg-wide .sheet { padding: 14px 18px 16px; }
+.mg-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(58,41,28,.24); }
+.mg-head-text { flex: 1; min-width: 0; }
+.mg-head h2 { margin: 0 0 3px; font-size: 21px; line-height: 1.2; }
+.mg-head .mg-sub { margin: 0; font-size: 13.5px; opacity: .85; line-height: 1.35; }
+.mg-head .mg-ctrl { margin: 4px 0 0; font-size: 12px; font-style: italic; opacity: .72; }
+.wax-seal { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: #fff6e6;
+  background: radial-gradient(circle at 35% 30%, #d46944, var(--accent) 62%, #7e3319);
+  box-shadow: inset 0 1px 2px rgba(255,245,230,.4), 0 2px 6px rgba(58,41,28,.32);
+  border: 2px solid rgba(255,245,230,.35); }
+.mg-stage { width: 100%; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(201,169,122,.12); border: 1px solid rgba(58,41,28,.16); border-radius: 6px; padding: 10px; overflow: hidden; }
+.mg-stage canvas { max-width: 100%; height: auto; display: block; border-radius: 4px; }
+
+/* Start screen Arcade button & overlay */
+.setup .arcadeBtn { width: 100%; margin-top: 8px; font-weight: 700; background: #efe2c6; color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(180,83,47,.45), 0 2px 0 rgba(58,41,28,.22); }
+.setup .arcadeBtn:hover { background: #f8eed9; }
+.arcade-overlay { z-index: 26; }
+.arcade-sheet { width: min(860px, 96vw); max-height: 92vh; overflow: auto; padding: 18px 20px; }
+.arcade-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px dashed rgba(58,41,28,.22); }
+.arcade-top h2 { margin: 0; font-size: 24px; }
+.arcade-top .arcade-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.arcade-diff { display: inline-flex; gap: 4px; align-items: center; margin-right: 6px; }
+.arcade-diff button { padding: 5px 10px; font-size: 12.5px; }
+.arcade-cat { margin: 14px 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.arcade-cat::after { content: ''; flex: 1; height: 1px; background: rgba(58,41,28,.18); }
+.arcade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+.arcade-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 12px 13px; border-radius: 6px;
+  background: #fffaf0; border: 1px solid rgba(58,41,28,.22); box-shadow: 0 2px 0 rgba(58,41,28,.14); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.arcade-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 4px 12px rgba(58,41,28,.18); }
+.arcade-card-head { display: flex; align-items: center; gap: 9px; }
+.arcade-card .wax-seal { width: 32px; height: 32px; font-size: 14px; }
+.arcade-card b { font-size: 15px; line-height: 1.2; color: var(--ink); }
+.arcade-card p { margin: 0; font-size: 12.5px; line-height: 1.38; opacity: .82; flex: 1; }
+.arcade-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.arcade-tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(201,169,122,.32); color: var(--ink); font-weight: 700; }
+.arcade-play { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.arcade-res { text-align: center; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.arcade-res .row { justify-content: center; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  #panel.mg-wide { width: 100vw; top: 8%; padding: 8px; }
+  .mg-head { gap: 8px; }
+  .mg-head h2 { font-size: 18px; }
+  .wax-seal { width: 34px; height: 34px; font-size: 15px; }
+  .mg-stage { min-height: 220px; padding: 6px; }
+  .arcade-sheet { padding: 14px 12px; max-height: 95vh; }
+  .arcade-grid { grid-template-columns: 1fr; }
+}
+
+/* === v10 responsive ===
+   Foundation for phone / tablet / desktop. src/device.js sets data-device (phone|tablet|desktop), data-orient (portrait|landscape)
+   and data-input (touch|mouse) on <html>. Everything below is added on top of the older rules; desktop (data-device=desktop) keeps the old look.
+   Phone = touch with the short side under 600 px, or any window narrower than 600 px. Tablet = touch with the short side 600 px or more. */
+:root {
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  --dvh: 1vh; /* src/device.js overwrites this with 1% of the real visible height; 100dvh below is the primary path */
+}
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#scene { width: 100%; height: 100vh; height: calc(var(--dvh, 1vh) * 100); touch-action: none; outline: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+@supports (height: 100dvh) { #scene { height: 100dvh; } }
+button, select, summary, .racechip, .arcade-card, .die { touch-action: manipulation; }
+#hud, #hud *:not(input), .pcard, .die { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#hud .log { user-select: text; -webkit-user-select: text; }
+#panel, .overlay { overscroll-behavior: contain; }
+#panel .sheet, .setup, .arcade-sheet, .storysheet { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.setup, .storysheet, #panelBody, .pcard, .arcade-card, .racedesc { overflow-wrap: break-word; min-width: 0; }
+input, textarea { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+.setup input, .setup select, #panel input { font-size: max(16px, 1em); } /* 16px stops iOS Safari from zooming the page on focus */
+.setup input[type=checkbox] { font-size: inherit; }
+@media (prefers-reduced-motion: reduce) { #panel, #pageflash, .storysheet { transition: none !important; animation: none !important; } }
+
+/* --- touch: every interactive control is at least 44x44 CSS px --- */
+html[data-input="touch"] button, html[data-input="touch"] select, html[data-input="touch"] summary { min-height: 44px; }
+html[data-input="touch"] button { min-width: 44px; }
+html[data-input="touch"] .setup input:not([type=checkbox]):not([type=file]), html[data-input="touch"] #panel input:not([type=checkbox]) { min-height: 44px; }
+html[data-input="touch"] .setup input[type=file] { min-height: 44px; padding: 8px 10px; max-width: 100%; }
+html[data-input="touch"] .setup input[type=checkbox] { width: 24px; height: 24px; flex: none; }
+html[data-input="touch"] .setup label.cinetoggle { min-height: 44px; flex-direction: row; align-items: center; }
+html[data-input="touch"] .setup details > summary { min-height: 44px; display: flex; align-items: center; }
+html[data-input="touch"] .racechip { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+html[data-input="touch"] .racechips { gap: 6px; }
+html[data-input="touch"] .arcade-diff button { padding: 6px 12px; }
+html[data-input="touch"] button.ghost, html[data-input="touch"] #hud .tools button { display: inline-flex; align-items: center; justify-content: center; }
+html[data-input="touch"] button:hover:not(:disabled) { transform: none; } /* no sticky hover lift after a tap */
+html[data-input="touch"] #panelBody .choice button { min-height: 48px; }
+
+/* --- tablet: close to desktop, bigger controls (the 44 px floor above) and a wider panel --- */
+html[data-device="tablet"] #panel { width: min(520px, 48vw); }
+html[data-device="tablet"] #panel.mg-wide { width: min(760px, 94vw); }
+html[data-device="tablet"] .setup { width: min(640px, 96vw); }
+html[data-device="tablet"] #hud .top, html[data-device="tablet"] #hud .bottom { left: calc(12px + var(--sal)); right: calc(12px + var(--sar)); }
+html[data-device="tablet"] #hud .top { top: calc(12px + var(--sat)); }
+html[data-device="tablet"] #hud .bottom { bottom: calc(12px + var(--sab)); }
+
+/* --- phone, both orientations --- */
+html[data-device="phone"] .overlay { padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
+html[data-device="phone"] .setup { width: 100%; max-width: 640px; height: 100%; max-height: 100%; }
+html[data-device="phone"] .setup-scroll { padding: 14px 14px 8px; overflow-x: hidden; }
+html[data-device="phone"] .setup-foot { padding: 8px 14px 10px; }
+html[data-device="phone"] .setup h1 { font-size: clamp(24px, 7.4vw, 30px); line-height: 1.15; }
+html[data-device="phone"] .setup .sub { font-size: 15px; }
+html[data-device="phone"] .setup label, html[data-device="phone"] .setup details, html[data-device="phone"] .setup select, html[data-device="phone"] .setup input { font-size: 15px; }
+html[data-device="phone"] .setup input, html[data-device="phone"] .setup select { font-size: max(16px, 1em); }
+html[data-device="phone"] .setup select, html[data-device="phone"] .setup input:not([type=checkbox]) { max-width: 100%; }
+html[data-device="phone"] .setup .credits { margin: 12px 0 12px; }
+/* v10: the main button lives in .setup-foot, outside the scrolling part (no sticky or order tricks any more). */
+html[data-device="phone"] .setup-foot #startBtn { min-height: 52px; font-size: 20px; }
+html[data-device="phone"] .setup .arcadeBtn { margin-top: 10px; min-height: 48px; }
+html[data-device="phone"] .setup .small, html[data-device="phone"] .small { font-size: 14px; opacity: .85; }
+html[data-device="phone"] .setup .prow input { min-width: 0; }
+html[data-device="phone"] .prow select { max-width: 40%; }
+html[data-device="phone"] .racechips { margin-left: 0; }
+html[data-device="phone"] .racedesc { margin-left: 0; font-size: 14px; line-height: 1.4; }
+html[data-device="phone"] .racechip { font-size: 14px; }
+html[data-device="phone"] .setup input.link { font-size: 14px; }
+html[data-device="phone"] .setup details.online .row { flex-wrap: wrap; }
+html[data-device="phone"] .loadline, html[data-device="phone"] .waitline, html[data-device="phone"] .netstatus { font-size: 14px; }
+html[data-device="phone"] .storysheet { width: 100%; max-height: 100%; overflow: auto; font-size: 16px; line-height: 1.5; }
+html[data-device="phone"] .arcade-sheet { width: 100%; max-height: 100%; padding: 14px 12px 14px; }
+html[data-device="phone"] .arcade-card p, html[data-device="phone"] .arcade-play, html[data-device="phone"] .arcade-tag, html[data-device="phone"] .arcade-diff button { font-size: 14px; }
+html[data-device="phone"] .arcade-top h2 { font-size: 21px; }
+html[data-device="phone"] .mg-head .mg-sub, html[data-device="phone"] .mg-head .mg-ctrl { font-size: 14px; }
+html[data-device="phone"] .montag { left: calc(8px + var(--sal)); max-width: calc(100vw - 16px - var(--sal) - var(--sar)); padding: 8px 12px; }
+html[data-device="phone"] .montag b { font-size: 16px; } html[data-device="phone"] .montag span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* HUD */
+html[data-device="phone"] #hud .top { top: calc(8px + var(--sat)); left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); gap: 8px; }
+html[data-device="phone"] .chip { padding: 8px 12px; min-width: 0; flex: 1 1 0; }
+html[data-device="phone"] #chapter { font-size: 14px; line-height: 1.25; margin-bottom: 4px; }
+html[data-device="phone"] .shadow .lbl { font-size: 14px; } html[data-device="phone"] .shadow i { width: 15px; height: 15px; }
+html[data-device="phone"] .clockline { font-size: 14px; margin-top: 4px; }
+html[data-device="phone"] #hud .tools { flex: none; } html[data-device="phone"] #hud .tools button { width: 46px; height: 46px; padding: 0; font-size: 20px; }
+html[data-device="phone"] .pcard { font-size: 14px; padding: 6px 10px; min-width: 0; }
+html[data-device="phone"] .pcard .small, html[data-device="phone"] .pcard .race { font-size: 14px; }
+html[data-device="phone"] .msg { font-size: 14px; }
+html[data-device="phone"] #turn { font-size: 15px; font-weight: 700; }
+html[data-device="phone"] #hud .log { display: none; }
+/* Quiz / event panel */
+html[data-device="phone"] #panelBody h2 { font-size: 20px; } html[data-device="phone"] #panelBody h2.q { font-size: 21px; }
+html[data-device="phone"] #panelBody .story { font-size: 16px; }
+html[data-device="phone"] .answer { font-size: 18px; }
+html[data-device="phone"] .warn, html[data-device="phone"] .badge { font-size: 14px; }
+html[data-device="phone"] .srow { font-size: 14px; grid-template-columns: 96px 1fr; }
+html[data-device="phone"] #panelBody .big, html[data-device="phone"] #panelBody .ghost { margin: 6px 6px 0 0; }
+html[data-device="phone"] button.shout { font-size: 22px; padding: 14px 16px; letter-spacing: .04em; white-space: normal; }
+html[data-device="phone"] #panel.mg-wide .sheet { padding: 10px 10px 12px; }
+html[data-device="phone"] .mg-head h2 { font-size: 18px; }
+html[data-device="phone"] .mg-stage { min-height: 200px; padding: 6px; }
+
+/* phone, portrait: bottom sheet panel, players in a row, big roll button in the thumb zone */
+html[data-device="phone"][data-orient="portrait"] #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 70vh; max-height: calc(var(--dvh, 1vh) * 58); padding: 0 8px calc(8px + var(--sab)); justify-content: flex-end; transform: translateY(105%); }
+html[data-device="phone"][data-orient="portrait"] #panel.open { transform: none; }
+html[data-device="phone"][data-orient="portrait"] #panel .sheet { max-height: calc(var(--dvh, 1vh) * 58 - 8px - var(--sab)); border-radius: 12px 12px 6px 6px; padding: 14px 14px 16px; }
+html[data-device="phone"][data-orient="portrait"] #panel.mg-wide { width: 100%; max-height: calc(var(--dvh, 1vh) * 88); padding: 0 6px calc(6px + var(--sab)); }
+html[data-device="phone"][data-orient="portrait"] #panel.mg-wide .sheet { max-height: calc(var(--dvh, 1vh) * 88 - 6px - var(--sab)); }
+@supports (height: 100dvh) {
+  html[data-device="phone"][data-orient="portrait"] #panel { max-height: 58dvh; }
+  html[data-device="phone"][data-orient="portrait"] #panel .sheet { max-height: calc(58dvh - 8px - var(--sab)); }
+  html[data-device="phone"][data-orient="portrait"] #panel.mg-wide { max-height: 88dvh; }
+  html[data-device="phone"][data-orient="portrait"] #panel.mg-wide .sheet { max-height: calc(88dvh - 6px - var(--sab)); }
+}
+html[data-device="phone"][data-orient="portrait"] #hud .bottom { left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); bottom: calc(8px + var(--sab)); flex-direction: column; align-items: stretch; gap: 6px; }
+html[data-device="phone"][data-orient="portrait"] .players { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; touch-action: pan-x; }
+html[data-device="phone"][data-orient="portrait"] .players::-webkit-scrollbar { display: none; }
+html[data-device="phone"][data-orient="portrait"] .pcard { flex: 0 0 auto; max-width: 78vw; }
+html[data-device="phone"][data-orient="portrait"] .rollbox { margin: 0; width: 100%; min-width: 0; padding: 8px 12px 10px; }
+html[data-device="phone"][data-orient="portrait"] .rollrow { margin: 6px 0 4px; gap: 12px; }
+html[data-device="phone"][data-orient="portrait"] .die { width: 56px; height: 56px; font-size: 28px; flex: none; }
+html[data-device="phone"][data-orient="portrait"] #rollBtn { flex: 1; min-height: 56px; font-size: 20px; }
+html[data-device="phone"][data-orient="portrait"] .msg { min-height: 0; }
+html[data-device="phone"][data-orient="portrait"] .montag { top: calc(128px + var(--sat)); } html[data-device="phone"][data-orient="portrait"] .montag span { -webkit-line-clamp: 2; }
+
+/* phone, landscape: board on the left, panel on the right, compact HUD, roll button on the right (thumb) */
+html[data-device="phone"][data-orient="landscape"] #panel { top: 0; bottom: 0; right: 0; left: auto; width: min(52vw, 480px); padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) 8px; }
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide { width: min(74vw, 760px); padding: calc(6px + var(--sat)) calc(6px + var(--sar)) calc(6px + var(--sab)) 6px; }
+html[data-device="phone"][data-orient="landscape"] #panel .sheet { padding: 10px 14px 12px; }
+html[data-device="phone"][data-orient="landscape"] #panelBody h2 { margin: 2px 0 6px; }
+html[data-device="phone"][data-orient="landscape"] #hud .top { top: calc(6px + var(--sat)); left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); }
+html[data-device="phone"][data-orient="landscape"] .chip { padding: 6px 10px; max-width: 46vw; }
+html[data-device="phone"][data-orient="landscape"] #chapter { margin-bottom: 2px; }
+html[data-device="phone"][data-orient="landscape"] .shadow i { width: 13px; height: 13px; }
+html[data-device="phone"][data-orient="landscape"] .clockline { margin-top: 2px; }
+html[data-device="phone"][data-orient="landscape"] #hud .bottom { left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); bottom: calc(6px + var(--sab)); justify-content: space-between; }
+html[data-device="phone"][data-orient="landscape"] .players { gap: 4px; max-width: 42vw; }
+html[data-device="phone"][data-orient="landscape"] .pcard { padding: 4px 8px; }
+html[data-device="phone"][data-orient="landscape"] .pcard:not(.on) .small:not(.fallenLine) { display: none; }
+html[data-device="phone"][data-orient="landscape"] .rollbox { margin: 0 0 0 auto; width: 220px; min-width: 0; padding: 6px 10px 8px; }
+html[data-device="phone"][data-orient="landscape"] .rollrow { margin: 4px 0 2px; gap: 10px; }
+html[data-device="phone"][data-orient="landscape"] .die { width: 48px; height: 48px; font-size: 24px; flex: none; }
+html[data-device="phone"][data-orient="landscape"] #rollBtn { flex: 1; min-height: 48px; font-size: 18px; }
+html[data-device="phone"][data-orient="landscape"] .msg { min-height: 0; }
+html[data-device="phone"][data-orient="landscape"] .montag { top: calc(88px + var(--sat)); max-width: 40vw; }
+/* setup screen, landscape: two columns so the short height scrolls less */
+html[data-device="phone"][data-orient="landscape"] .setup { max-width: 820px; }
+html[data-device="phone"][data-orient="landscape"] .setup-scroll { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: start; padding: 12px 14px 4px; }
+html[data-device="phone"][data-orient="landscape"] .setup-scroll > * { grid-column: 1 / -1; min-width: 0; }
+html[data-device="phone"][data-orient="landscape"] .setup-scroll > label:not(:has(input[type=file])) { grid-column: auto; }
+html[data-device="phone"][data-orient="landscape"] .setup h1 { font-size: 24px; margin: 0; }
+html[data-device="phone"][data-orient="landscape"] .setup .sub { margin-bottom: 4px; }
+html[data-device="phone"][data-orient="landscape"] .setup-foot { padding: 6px 14px 6px; }
+html[data-device="phone"][data-orient="landscape"] .setup-foot #startBtn { min-height: 48px; font-size: 18px; }
+html[data-device="phone"][data-orient="landscape"] .arcade-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 380px) {
+  html[data-device="phone"] .setup-scroll { padding: 12px 10px 6px; }
+  html[data-device="phone"] .setup-foot { padding: 6px 10px 8px; }
+  html[data-device="phone"] #hud .tools { gap: 4px; } html[data-device="phone"] #hud .tools button { width: 44px; height: 44px; }
+  html[data-device="phone"] .arcade-top .arcade-actions { width: 100%; }
+}
+
+/* soft keyboard: src/device.js sets --kb-inset (px covered by the keyboard) and --vvh (visible viewport height); data-kb="open" while it is up.
+   The panel lifts above the keyboard and shrinks to the space that is left, so the answer box is never hidden. */
+html[data-device="phone"] #panel { bottom: var(--kb-inset, 0px); transition: transform .35s ease, bottom .15s ease; }
+html[data-device="phone"][data-kb="open"] #panel .sheet { max-height: calc(var(--vvh, 100dvh) - 12px - var(--sat)); }
+html[data-device="phone"][data-kb="open"][data-orient="portrait"] #panel { max-height: calc(var(--vvh, 100dvh) - 12px - var(--sat)); padding-bottom: 8px; }
+html[data-device="phone"][data-kb="open"] #hud .bottom { display: none; }
+
+/* desktop: a real wide start screen (two balanced columns; h1, subtitle, language row and credits span both). In-game HUD and the right-hand panel are untouched. */
+html[data-device="desktop"] .setup { width: min(1000px, 94vw); }
+html[data-device="desktop"] .setup-scroll { column-count: 2; column-gap: 40px; column-fill: balance; padding: 18px 24px 8px; }
+html[data-device="desktop"] .setup-scroll > * { break-inside: avoid; }
+html[data-device="desktop"] .setup-scroll > :nth-child(-n+3), html[data-device="desktop"] .setup-scroll > .credits { column-span: all; }
+html[data-device="desktop"] .setup-foot { padding: 10px 24px 16px; }
+html[data-device="desktop"] .setup h1 { margin-top: 0; }
+@media (max-width: 899px) and (min-width: 600px) { /* narrow desktop window: back to one column */
+  html[data-device="desktop"] .setup { width: min(560px, 96vw); }
+  html[data-device="desktop"] .setup-scroll { column-count: 1; padding: 14px 16px 6px; }
+  html[data-device="desktop"] .setup-foot { padding: 8px 16px 12px; }
+}
+
+/* === v10 menu ===
+   Main menu, settings, guide, stats, confirm dialogs, the setup screen frame (.setup-scroll + .setup-foot) and the bottom-sheet grip.
+   Same paper look; the device attributes come from src/device.js. */
+:focus-visible { outline: 3px solid #1f3d6b; outline-offset: 2px; }
+.setup-scroll input:focus-visible, .menu-modal input:focus-visible { outline-offset: 0; }
+/* setup frame: the sheet is a column, only .setup-scroll scrolls, the start button stays in .setup-foot */
+.setup { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.setup-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 8px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.setup-foot { flex: none; display: flex; gap: 8px; align-items: stretch; padding: 10px 16px 12px; border-top: 1px dashed rgba(58,41,28,.22); position: relative; z-index: 1; }
+.setup-foot #startBtn { position: static; flex: 1; width: auto; margin: 0; box-shadow: 0 3px 0 rgba(58,41,28,.25); }
+.setup-foot .backBtn { flex: none; margin: 0; white-space: nowrap; }
+
+/* main menu */
+.menu-overlay { background: rgba(58,41,28,.28); }
+.menu-sheet { width: min(480px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 14px; animation: menu-in .38s ease-out both; overscroll-behavior: contain; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ring-breath { 50% { transform: scale(1.06) rotate(10deg); } }
+.menu-head { text-align: center; }
+.menu-ring { width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%; border: 8px solid var(--accent); box-shadow: inset 0 0 0 2px rgba(255,248,236,.45), 0 3px 0 rgba(58,41,28,.22); animation: ring-breath 5s ease-in-out infinite; }
+.menu-title { margin: 0; font-size: clamp(26px, 5vw, 34px); line-height: 1.15; }
+.menu-tag { margin: 8px 0 0; font-style: italic; font-size: 15px; opacity: .85; line-height: 1.4; }
+.menu-list { display: flex; flex-direction: column; gap: 8px; }
+.menu-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; background: #fffaf0; border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(58,41,28,.22), 0 2px 0 rgba(58,41,28,.2); transition: transform .12s ease, background .12s ease; }
+.menu-btn:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+.menu-btn.primary { background: var(--accent); color: #fff8ec; box-shadow: 0 3px 0 rgba(58,41,28,.3); }
+.menu-btn.primary:hover:not(:disabled) { background: #c25f38; }
+.mb-ico { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; background: rgba(201,169,122,.38); }
+.menu-btn.primary .mb-ico { background: rgba(255,248,236,.24); }
+.mb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mb-label { font-size: 17px; line-height: 1.2; }
+.mb-hint { font-size: 13px; opacity: .8; line-height: 1.3; }
+.mb-go { flex: none; font-size: 24px; line-height: 1; opacity: .5; }
+.menu-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.menu-langs { display: flex; gap: 6px; }
+.menu-langs button { padding: 6px 12px; font-size: 14px; }
+.menu-ver, .menu-keys { opacity: .7; }
+html[data-input="touch"] .menu-keys { display: none; }
+html[data-input="touch"] .menu-langs button { min-height: 44px; }
+
+/* dialogs */
+.menu-mask { z-index: 30; background: rgba(58,41,28,.5); animation: menu-fade .2s both; }
+.menu-modal { width: min(540px, 100%); max-height: 100%; overflow: auto; padding: 20px 20px 14px; animation: menu-in .26s ease-out both; overscroll-behavior: contain; }
+.menu-modal:focus { outline: none; }
+.menu-modal-title { margin: 0 0 10px; font-size: 22px; line-height: 1.2; }
+.menu-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(58,41,28,.22); }
+.menu-modal-foot .big { width: auto; margin: 0; }
+.menu-confirm { width: min(440px, 100%); }
+.menu-confirm-text { margin: 0; font-size: 16px; line-height: 1.5; }
+
+/* settings */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; border-bottom: 1px dotted rgba(58,41,28,.22); }
+.set-lab { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-lab small { opacity: .75; font-size: 13px; line-height: 1.3; }
+.set-ctl { flex: none; max-width: 100%; }
+.vol { display: flex; align-items: center; gap: 8px; }
+.vol input[type=range] { width: 150px; padding: 0; min-height: 44px; accent-color: var(--accent); background: transparent; border: 0; }
+.vol-out { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.switch { min-width: 76px; min-height: 40px; border-radius: 20px; padding: 6px 16px; background: #e6d6b8; font-weight: 700; }
+.switch.on { background: var(--ink); color: var(--paper); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.seg-b { padding: 7px 12px; min-height: 40px; background: #e6d6b8; }
+.seg-b.on { background: var(--ink); color: var(--paper); }
+.set-reload { padding: 8px 0 2px; } .set-reload .big { width: 100%; }
+html[data-input="touch"] .switch, html[data-input="touch"] .seg-b { min-height: 44px; }
+@media (max-width: 520px) {
+  .set-row:has(.seg), .set-row.set-vol { flex-direction: column; align-items: stretch; gap: 6px; }
+  .set-row:has(.seg) .set-ctl, .set-row.set-vol .set-ctl { width: 100%; }
+  .seg { display: flex; width: 100%; justify-content: stretch; } .seg-b { flex: 1 1 0; min-width: 0; padding: 7px 6px; }
+  .vol { width: 100%; } .vol input[type=range] { flex: 1; width: auto; min-width: 0; }
+  .menu-modal-foot > button { flex: 1 1 auto; }
+}
+
+/* guide: six flip cards */
+.gcards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; perspective: 900px; margin-top: 6px; }
+.gcard { display: flex; padding: 0; background: transparent; box-shadow: none; text-align: left; border-radius: 8px; min-height: 136px; color: var(--ink); }
+.gcard:hover:not(:disabled) { transform: none; }
+.gcard-in { flex: 1; display: grid; transform-style: preserve-3d; transition: transform .5s ease; }
+.gcard.flipped .gcard-in { transform: rotateY(180deg); }
+.gface { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 8px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.gf-front { background: #fffaf0; border: 1px solid rgba(58,41,28,.25); box-shadow: 0 2px 0 rgba(58,41,28,.18); }
+.gf-front b { font-size: 16px; line-height: 1.25; } .gf-front small { margin-top: auto; opacity: .7; font-size: 13px; }
+.gf-back { background: #f3e3c4; border: 1px solid var(--accent); transform: rotateY(180deg); }
+.gf-back b { font-size: 14px; color: var(--accent); } .gtext { font-size: 14.5px; line-height: 1.4; }
+.gnum { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff8ec; display: grid; place-items: center; font-weight: 700; }
+@media (max-width: 480px) { .gcards { grid-template-columns: 1fr; } .gcard { min-height: 0; } }
+
+/* stats */
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-tile { background: #fffaf0; border: 1px solid rgba(58,41,28,.2); border-radius: 6px; padding: 10px 8px; text-align: center; }
+.stat-tile b { display: block; font-size: 22px; line-height: 1.2; } .stat-tile small { font-size: 13px; opacity: .8; line-height: 1.3; display: block; }
+.stat-tile b.tier { display: inline-block; font-size: 15px; transform: none; padding: 3px 8px; margin-bottom: 4px; }
+.stat-h { margin: 14px 0 6px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.sbar-row { display: grid; grid-template-columns: 128px 1fr 2.4em; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+.sbar { height: 10px; background: rgba(58,41,28,.12); border-radius: 5px; overflow: hidden; }
+.sbar i { display: block; height: 100%; background: var(--c); min-width: 0; }
+.sbar-n { text-align: right; font-variant-numeric: tabular-nums; }
+.stat-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.stat-list li { padding: 6px 0 6px 10px; border-left: 4px solid #7a6f66; border-bottom: 1px dotted rgba(58,41,28,.2); }
+.stat-list li.won { border-left-color: #3d7a4a; }
+.stat-empty { margin: 8px 0; font-style: italic; line-height: 1.5; }
+@media (max-width: 480px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } .sbar-row { grid-template-columns: 100px 1fr 2.2em; } }
+
+/* bottom sheet grip (phone, portrait only) */
+.sheet-grip { display: none; }
+html[data-device="phone"][data-orient="portrait"] .sheet-grip { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: -12px 0 -2px; padding: 0; background: transparent; box-shadow: none; }
+html[data-device="phone"][data-orient="portrait"] .sheet-grip span { width: 46px; height: 5px; border-radius: 3px; background: rgba(58,41,28,.38); }
+html[data-device="phone"][data-orient="portrait"] #panel.collapsed #panelBody { display: none; }
+html[data-device="phone"][data-orient="portrait"] #panel.collapsed .sheet { max-height: none; padding-bottom: 0; overflow: hidden; }
+
+/* phone: big buttons in the thumb zone (portrait), two columns (landscape) */
+html[data-device="phone"] .menu-overlay { align-items: stretch; }
+html[data-device="phone"] .menu-sheet { width: 100%; max-width: 560px; margin: 0 auto; height: 100%; justify-content: space-between; padding: 18px 14px 10px; gap: 10px; }
+html[data-device="phone"] .menu-head { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+html[data-device="phone"] .menu-title { font-size: clamp(26px, 8vw, 34px); }
+html[data-device="phone"] .menu-list { gap: 6px; flex: none; }
+html[data-device="phone"] .menu-btn { min-height: 52px; padding: 6px 12px; }
+html[data-device="phone"] .mb-hint { font-size: 14px; }
+html[data-device="phone"] .mb-ico { width: 34px; height: 34px; }
+@media (max-height: 700px) and (orientation: portrait) { html[data-device="phone"] .menu-ring { display: none; } html[data-device="phone"] .menu-tag { font-size: 14px; } }
+html[data-device="phone"][data-orient="landscape"] .menu-sheet { max-width: 880px; display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; gap: 8px 18px; padding: 10px 14px 8px; }
+html[data-device="phone"][data-orient="landscape"] .menu-head { grid-row: 1; grid-column: 1; }
+html[data-device="phone"][data-orient="landscape"] .menu-list { grid-row: 1; grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-self: center; }
+html[data-device="phone"][data-orient="landscape"] .menu-foot { grid-row: 2; grid-column: 1 / -1; }
+html[data-device="phone"][data-orient="landscape"] .menu-ring, html[data-device="phone"][data-orient="landscape"] .menu-tag { display: none; }
+html[data-device="phone"][data-orient="landscape"] .menu-btn { min-height: 48px; padding: 4px 10px; gap: 8px; }
+html[data-device="phone"][data-orient="landscape"] .mb-ico { width: 28px; height: 28px; font-size: 14px; }
+html[data-device="phone"][data-orient="landscape"] .mb-label { font-size: 15px; }
+html[data-device="phone"][data-orient="landscape"] .mb-go { display: none; }
+html[data-device="phone"][data-orient="landscape"] .menu-modal { max-height: 100%; }
+html[data-device="phone"] .menu-modal { padding: 16px 14px 12px; }
+html[data-device="tablet"] .menu-sheet { width: min(520px, 100%); }
+html[data-device="desktop"] .menu-sheet { width: 520px; max-height: 94vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet, .menu-modal, .menu-mask, .menu-ring { animation: none !important; }
+  .gcard-in, .menu-btn { transition: none !important; }
+  .menu-btn:hover:not(:disabled) { transform: none; }
+}
+
+/* desktop (two-column setup): the sheet itself scrolls and the foot sticks to its bottom, so the columns can balance to the full content height
+   (columns inside a height-capped box would fill the box and split labels from their controls). */
+@media (min-width: 900px) {
+  html[data-device="desktop"] .setup { display: block; overflow: auto; }
+  html[data-device="desktop"] .setup-scroll { overflow: visible; }
+  html[data-device="desktop"] .setup-foot { position: sticky; bottom: 0; background: var(--paper); }
+}
+
+/* phone, portrait: the panel already repeats the monster's name and blurb, so the tag (which covered the monster's head) is hidden */
+html[data-device="phone"][data-orient="portrait"] .montag { display: none !important; }
+/* menu: language row alone, centred */
+.menu-foot { justify-content: center; }
+@media (orientation: landscape) and (max-height: 500px) { .gcards { grid-template-columns: repeat(3, 1fr); } .gcard { min-height: 96px; } }
+html[data-device="phone"][data-orient="landscape"] .menu-modal { width: min(760px, 100%); }
+
+/* === v9 ui-sweep: the monster card and the event page said the same thing; while a page is open only the page speaks === */
+body:has(#panel.open) .montag { display: none !important; }
+/* phone: the 10 boxes are the Shadow meter; its name wrapped over three lines in the narrow card, so it stays in the aria-label/title only */
+html[data-device="phone"] .shadow .lbl { display: none; }
+
+/* === v9 ui-sweep: nothing is "cut off" any more: scrolling is visible, exit buttons stay, short windows get compact layouts === */
+/* 1. Scrollbars that stay visible (Chromium: classic bar; Firefox: thin) and a soft edge where more content waits below/above. */
+.menu-sheet, .menu-modal, .setup, .setup-scroll, #panel .sheet, .arcade-sheet, .storysheet, .mgcw-clues { --sb-thumb: #b39a6c; --sb-track: rgba(58,41,28,.1); }
+.menu-sheet::-webkit-scrollbar, .menu-modal::-webkit-scrollbar, .setup::-webkit-scrollbar, .setup-scroll::-webkit-scrollbar, #panel .sheet::-webkit-scrollbar, .arcade-sheet::-webkit-scrollbar, .storysheet::-webkit-scrollbar, .mgcw-clues::-webkit-scrollbar { width: 10px; height: 10px; }
+.menu-sheet::-webkit-scrollbar-track, .menu-modal::-webkit-scrollbar-track, .setup::-webkit-scrollbar-track, .setup-scroll::-webkit-scrollbar-track, #panel .sheet::-webkit-scrollbar-track, .arcade-sheet::-webkit-scrollbar-track, .storysheet::-webkit-scrollbar-track, .mgcw-clues::-webkit-scrollbar-track { background: var(--sb-track); border-radius: 6px; }
+.menu-sheet::-webkit-scrollbar-thumb, .menu-modal::-webkit-scrollbar-thumb, .setup::-webkit-scrollbar-thumb, .setup-scroll::-webkit-scrollbar-thumb, #panel .sheet::-webkit-scrollbar-thumb, .arcade-sheet::-webkit-scrollbar-thumb, .storysheet::-webkit-scrollbar-thumb, .mgcw-clues::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 6px; border: 2px solid var(--paper); min-height: 36px; }
+html[data-input="touch"] .menu-sheet::-webkit-scrollbar, html[data-input="touch"] .menu-modal::-webkit-scrollbar, html[data-input="touch"] .setup-scroll::-webkit-scrollbar, html[data-input="touch"] #panel .sheet::-webkit-scrollbar, html[data-input="touch"] .arcade-sheet::-webkit-scrollbar, html[data-input="touch"] .storysheet::-webkit-scrollbar { width: 6px; }
+@supports not selector(::-webkit-scrollbar) {
+  .menu-sheet, .menu-modal, .setup, .setup-scroll, #panel .sheet, .arcade-sheet, .storysheet, .mgcw-clues { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+}
+.menu-sheet, .menu-modal, .setup-scroll, #panel .sheet, .arcade-sheet, .storysheet {
+  background-image:
+    linear-gradient(var(--paper) 30%, rgba(246,239,226,0)),
+    linear-gradient(rgba(246,239,226,0), var(--paper) 70%),
+    radial-gradient(farthest-side at 50% 0, rgba(58,41,28,.3), rgba(58,41,28,0)),
+    radial-gradient(farthest-side at 50% 100%, rgba(58,41,28,.3), rgba(58,41,28,0)),
+    radial-gradient(rgba(58,41,28,.04) 1px, transparent 1px);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 34px, 100% 34px, 100% 14px, 100% 14px, 5px 5px;
+  background-position: 0 0, 0 100%, 0 0, 0 100%, 0 0;
+  background-attachment: local, local, scroll, scroll, scroll;
+}
+/* 2. The exit buttons of every dialog stay at the bottom of the box while its text scrolls. */
+.menu-modal { --mm-px: 20px; --mm-pb: 14px; }
+html[data-device="phone"] .menu-modal { --mm-px: 14px; --mm-pb: 12px; }
+.menu-modal-foot { position: sticky; bottom: calc(-1 * var(--mm-pb)); z-index: 3; background: var(--paper); margin: 14px calc(-1 * var(--mm-px)) calc(-1 * var(--mm-pb)); padding: 12px var(--mm-px) var(--mm-pb); }
+.menu-modal-foot::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: linear-gradient(rgba(246,239,226,0), var(--paper)); pointer-events: none; }
+/* 3. Main menu on a short window: no ring, smaller title, 44px rows, so all seven entries and the language row fit from 560px up. */
+@media (max-height: 700px) {
+  html:not([data-device="phone"]) .menu-ring, html:not([data-device="phone"]) .menu-tag { display: none; }
+  html:not([data-device="phone"]) .menu-sheet { gap: 8px; padding: 12px 18px 8px; }
+  html:not([data-device="phone"]) .menu-title { font-size: 24px; }
+  html:not([data-device="phone"]) .menu-list { gap: 6px; }
+  html:not([data-device="phone"]) .menu-btn { min-height: 44px; padding-block: 3px; }
+  html:not([data-device="phone"]) .mb-ico { width: 30px; height: 30px; font-size: 15px; }
+  html:not([data-device="phone"]) .menu-foot { gap: 6px; }
+}
+/* 4. Game setup on a short window: the race notes go (the chip title keeps the skill), tighter padding. */
+@media (max-height: 700px) {
+  .racedesc { display: none; }
+  .setup h1 { font-size: 22px; margin: 0; }
+  html[data-device] .setup-scroll { padding: 8px 14px 4px; }
+  html[data-device] .setup-foot { padding: 8px 14px 10px; }
+  .setup label { margin: 4px 0; }
+  .setup .pentry { margin-bottom: 4px; }
+}
+/* 5. Stats and other dialogs: fewer rows when short. */
+@media (max-height: 700px) {
+  .stat-list li:nth-child(n+5) { display: none; }
+  .menu-modal { padding-top: 14px; }
+  .menu-modal-title { font-size: 19px; margin-bottom: 6px; }
+}
+/* 6. Paper trials on a short window: the page header shrinks and the HUD buttons step aside, so the board gets the height. */
+@media (max-height: 720px) {
+  #panel.mg-wide { padding-top: 10px; padding-bottom: 8px; }
+  #panel.mg-wide .sheet { padding: 8px 12px 10px; }
+  #panel.mg-wide .mg-head { margin-bottom: 6px; padding-bottom: 6px; gap: 8px; }
+  #panel.mg-wide .mg-head .wax-seal { width: 32px; height: 32px; font-size: 15px; }
+  #panel.mg-wide .mg-head .mg-sub { display: none; }
+  #panel.mg-wide .mg-head h2 { font-size: 18px; margin: 0; }
+  .mg-stage { min-height: 0; padding: 6px; }
+  html:not([data-device="phone"]) body:has(#panel.mg-wide.open) #hud .tools { visibility: hidden; }
+}
+
+/* v9: online lobby (src/lobby.js builds the inside; the sheet itself is .lby) */
+.lobbyRoot { position: fixed; inset: 0; z-index: 22; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(58,41,28,.35); overscroll-behavior: contain; }
+.lobbyRoot.top { z-index: 60; }
+html[data-device="phone"] .lobbyRoot { padding: 0; align-items: stretch; }
+body.cine-on .lobbyRoot { visibility: hidden; }
+
+/* === v9 phone-fix: sticky action row, landscape panels, short phones ===
+   .actbar wraps the one main button (or the Submit / Give up row) of a page (main.js dockActions). Elsewhere it is invisible to layout. */
+.actbar { display: contents; }
+html[data-device="phone"] #panel .sheet { --sheet-px: 14px; --sheet-pb: 16px; }
+html[data-device="phone"][data-orient="landscape"] #panel .sheet { --sheet-pb: 12px; }
+html[data-device="phone"] .actbar { display: block; position: sticky; bottom: calc(-1 * var(--sheet-pb)); z-index: 3; background: var(--paper);
+  margin: 8px calc(-1 * var(--sheet-px)) calc(-1 * var(--sheet-pb)); padding: 8px var(--sheet-px) calc(var(--sheet-pb) + 2px); box-shadow: 0 -10px 10px -2px var(--paper); }
+html[data-device="phone"] .actbar .row { gap: 8px; }
+html[data-device="phone"] .actbar .big, html[data-device="phone"] .actbar .ghost { margin: 0 8px 0 0; }
+html[data-device="phone"] .actbar .row .big, html[data-device="phone"] .actbar .row .ghost { margin: 0; flex: 1 1 0; min-width: 0; }
+/* the dashed inner frame is absolutely placed in the scrolling box, so it slid over the text when scrolling: gone on phones */
+html[data-device="phone"] #panel .sheet::after, html[data-device="phone"] .menu-modal::after, html[data-device="phone"] .arcade-sheet::after { display: none; }
+/* short phones (320x640, 360x640): the question page leaves more room for the stage */
+@media (max-height: 700px) {
+  html[data-device="phone"][data-orient="portrait"] #panelBody h2.q { font-size: 20px; line-height: 1.25; margin: 4px 0 6px; }
+  html[data-device="phone"][data-orient="portrait"] #panelBody .hint { font-size: 14px; line-height: 1.35; margin: 0 0 4px; }
+  html[data-device="phone"][data-orient="portrait"] #panelBody .answer { font-size: 18px; padding: 8px 10px; margin: 6px 0 2px; }
+  html[data-device="phone"][data-orient="portrait"] #panel .sheet { padding-top: 10px; }
+}
+/* phone landscape: while a page is open the panel owns the right side, so the dice box (under it) is hidden; the camera shifts left (world.js) */
+html[data-device="phone"][data-orient="landscape"] body:has(#panel.open) .rollbox { visibility: hidden; pointer-events: none; }
+/* phone landscape, paper trials: one frame only (no sheet frame, no stage box), the whole height, the crossword in two columns */
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide { padding: calc(4px + var(--sat)) calc(4px + var(--sar)) calc(4px + var(--sab)) 4px; }
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .sheet { padding: 6px 10px 8px; --sheet-pb: 8px; --sheet-px: 10px; }
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head { margin-bottom: 4px; padding-bottom: 4px; }
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-ctrl { display: none; }
+html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-stage { border: 0; background: transparent; padding: 0; min-height: 0; justify-content: flex-start; overflow: visible; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-wrap { max-width: none; padding: 6px 10px; border-width: 1px; box-shadow: none; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row; gap: 6px 14px; align-items: start; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-grid { grid-column: 1; grid-row: 1 / span 2; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-dock { grid-column: 2; grid-row: 1; position: static; box-shadow: none; padding: 0; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-clues { grid-column: 2; grid-row: 2; max-height: 110px; grid-template-columns: 1fr; }
+html[data-device="phone"][data-orient="landscape"] .mgcw-kb { max-width: none; }
+/* lobby: the connection chip (top centre) must not sit on the room title */
+html[data-device="phone"] body:has(.lby-chip) .lby { padding-top: calc(46px + var(--sat)); }
+
+/* === v9 short desktop/laptop windows (<= 600 high) === */
+/* setup: each player's race chips become one scrolling row, so four players fit without hiding "Play online" and "Paper film" */
+@media (max-height: 600px) {
+  html:not([data-device="phone"]) .racechips { flex-wrap: nowrap; overflow-x: auto; margin-top: 4px; padding-bottom: 4px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+  html:not([data-device="phone"]) .racechip { flex: none; }
+  html:not([data-device="phone"]) .setup .prow { margin-bottom: 0; }
+  /* Paper-trials hall (the .arcade-sheet from the menu): same shrink as the in-game panel (#panel.mg-wide) */
+  .arcade-sheet { padding: 10px 14px; }
+  .arcade-sheet .arcade-top { margin-bottom: 4px; padding-bottom: 6px; }
+  .arcade-sheet .mg-head { margin-bottom: 4px; padding-bottom: 4px; gap: 8px; }
+  .arcade-sheet .mg-head .wax-seal { width: 30px; height: 30px; font-size: 14px; }
+  .arcade-sheet .mg-head h2 { font-size: 18px; margin: 0; }
+  .arcade-sheet .mg-head .mg-sub, .arcade-sheet .mg-head .mg-ctrl { display: none; }
+  .arcade-sheet .mg-stage { min-height: 0; padding: 4px; }
+  .arcade-sheet .mgt-canvas { --mgt-h: clamp(150px, calc(100dvh - 318px), 352px); }
+}

@@ -5,7 +5,7 @@
 - `src/pieces.js`: không sửa (mọi hình quái nằm trong `monsters.js`, dùng cùng API papercraft).
 - `world.js`, `main.js`: không sửa.
 - `test/monsters.html`: trang thử (scene tối giản, không import `world.js` để không dính lỗi `story.js` đang sửa).
-- Ảnh chụp: `E:\paperring\shots\monsters\` (shot_v1, shot_a, shot_b, shot_c, shot_full).
+- Ảnh chụp: `<thư mục làm việc>\shots\monsters\` (shot_v1, shot_a, shot_b, shot_c, shot_full).
 
 ## API
 ```js
