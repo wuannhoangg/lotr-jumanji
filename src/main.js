@@ -24,12 +24,12 @@ const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
 const params = new URLSearchParams(location.search);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('paperring.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('paperring.' + k, JSON.stringify(v)); } catch {} } };
 
-// Lưu ván: mỗi đầu lượt (chỉ chơi một máy, không online). Xoá khi hết ván. v4: bàn theo ván (st.regions, st.boardSeed); v3 là bàn cũ.
+// Lưu ván: mỗi đầu lượt (chỉ chơi một máy, không online). Xoá khi hết ván. v5: có đồng hồ (st.clock) và độ khó (st.difficulty); v4 bị bỏ qua.
 function saveGame() {
   if (net || params.has('auto') || !st || st.over || !cfg) return;
-  store.set('save', { v: 4, lang, ts: Date.now(), cfg: { timer: cfg.timer, challenge: cfg.challenge, players: cfg.players.map((p) => ({ name: p.name, color: p.color, race: p.race, effect: raceOf(p.race).effect || null, owner: 'local' })) }, st: { ...st, _pendingShift: undefined } });
+  store.set('save', { v: 5, lang, ts: Date.now(), cfg: { timer: cfg.timer, challenge: cfg.challenge, difficulty: cfg.difficulty, timeLimit: cfg.timeLimit ?? null, players: cfg.players.map((p) => ({ name: p.name, color: p.color, race: p.race, effect: raceOf(p.race).effect || null, owner: 'local' })) }, st: { ...st, seen: world?.fog?.exportSeen?.(), _pendingShift: undefined } });
 }
-const readSave = () => { const s = store.get('save', null); return s && s.v === 4 && s.st && Array.isArray(s.st.players) && s.cfg ? s : null; };
+const readSave = () => { const s = store.get('save', null); return s && s.v === 5 && s.st && Array.isArray(s.st.players) && s.cfg ? s : null; };
 
 // v6 and older could keep an AI-judge API key in this browser; the judge is offline now, so drop it.
 try { localStorage.removeItem('paperring.judge'); } catch {}
@@ -39,11 +39,26 @@ let net = null, turnLive = false;
 const netKind = params.get('net') === 'local' ? 'local' : 'peer';
 const banks = {};
 const RARE_UP = ['rare', 'deep', 'krillion'];
+// v9: đồng hồ cả ván. Tự động = số vùng × phút theo độ khó (Dễ 7, Thường 5, Khó 4), làm tròn lên bội 5.
+const DIFF_MIN = { 1: 7, 2: 5, 3: 4 };
+const autoMinutes = (regions, d) => Math.ceil((regions * DIFF_MIN[d]) / 5) * 5;
+/** st.clock: limit and left in seconds (limit 0 = no limit; used still counts for the end page). warn: bit 1 = 5 min sent, 2 = 1 min. */
+const makeClock = (regions, d, tl) => { const mins = tl == null ? autoMinutes(regions, d) : Math.max(0, +tl | 0); return { limit: mins * 60, left: mins * 60, used: 0, warn: 0 }; };
+const mmss = (s) => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const freeRaceIn = (list) => RACE_KEYS.find((k) => !list.includes(k)) || defaultRace(list.length);
 // v8: the heroes, monsters and bosses are paper figures (heroes.js / monsters.js / monsters2.js / bosses.js); no .glb to wait for.
 const cineOn = () => !net && store.get('cine', true) && (!params.has('auto') || params.has('cine'));
 /** Play a cutscene if this device should show it (offline only; the bot skips them unless &cine). */
-const cine = (id, names = {}) => (cineOn() ? playCutscene(world, id, { lang, names }) : null);
+// Phim dùng tộc, màu và người giữ nhẫn thật của ván (cinematic.js partyOf / holder).
+// v9: cineBusy > 0 while a film plays (the game clock waits). After the game is over only the end films play.
+const cine = (id, names = {}, extra = {}) => {
+  if (!cineOn() || (st?.over && id !== 'defeat' && id !== 'victory')) return null;
+  cineBusy++;
+  return playCutscene(world, id, {
+    lang, names, ...extra,
+    races: st?.players?.map((p) => p.race), colors: st?.players?.map((p) => p.color), holder: st?.ring?.holder ?? 0,
+  }).finally(() => { cineBusy--; });
+};
 
 // ---------------------------------------------------------------- setup -----------------------------------------
 function setupScreen() {
@@ -69,6 +84,21 @@ function setupScreen() {
   const redraw = () => { list.innerHTML = ''; players.forEach((p, i) => list.append(row(p, i))); addBtn.hidden = players.length + (net?.guests?.size || 0) >= 4 || net?.role === 'guest'; };
   const addBtn = h('button', { class: 'ghost', onclick: () => { players.push({ name: (lang === 'vi' ? 'Người chơi ' : 'Player ') + (players.length + 1), race: freeRaceIn(players.map((p) => p.race)) }); redraw(); } }, T.add);
   const ch = h('input', { type: 'number', min: 0, max: 6, value: store.get('challenge', 0) }), tm = h('input', { type: 'number', min: 0, max: 120, value: store.get('timer', 45) });
+  // v9: độ khó (1 Dễ, 2 Thường, 3 Khó) và thời gian cả ván (auto = theo độ khó và số vùng; 0 = không giới hạn). URL: ?diff=, ?timer=PHÚT.
+  const dInit = [1, 2, 3].includes(+params.get('diff')) ? +params.get('diff') : [1, 2, 3].includes(store.get('diff', 2)) ? store.get('diff', 2) : 2;
+  const diffSel = h('select', { id: 'diffSel', onchange: () => updHint() }, ...T.diffNames.map((n, i) => h('option', { value: String(i + 1) }, n)));
+  diffSel.value = String(dInit);
+  const tlInit = params.has('timer') ? String(Math.max(0, +params.get('timer') || 0)) : params.has('auto') ? '0' : String(store.get('tlimit', 'auto'));
+  const tlVals = ['auto', '0', '15', '20', '30', '45', '60', '90']; if (!tlVals.includes(tlInit)) tlVals.splice(2, 0, tlInit);
+  const tlSel = h('select', { id: 'tlSel', onchange: () => updHint() }, ...tlVals.map((v) => h('option', { value: v }, v === 'auto' ? T.timeAuto : v === '0' ? T.timeNone : T.timeMin(+v))));
+  tlSel.value = tlInit;
+  const timeHint = h('p', { class: 'small', id: 'timeHint' });
+  // Gợi ý dưới ô thời gian: với "Tự động", phút theo số vùng (rmin..rmax) và độ khó đang chọn.
+  const updHint = () => {
+    const d = +diffSel.value, lo = Math.max(5, Math.min(12, +rminIn.value || 5)), hi = Math.max(lo, Math.min(12, +rmaxIn.value || 12));
+    timeHint.textContent = tlSel.value === 'auto' ? T.timeAutoNote(DIFF_MIN[d], lo, hi, autoMinutes(lo, d), autoMinutes(hi, d))
+      : tlSel.value === '0' ? T.timeNoneNote : T.timeFixed(+tlSel.value);
+  };
   const info = h('p', { class: 'small' }, T.loading);
   const file = h('input', { type: 'file', accept: '.json,application/json', onchange: async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); imported = Q.importAny(j); info.textContent = T.imported(imported.length); } catch (err) { info.textContent = String(err); } } });
   loadBanks().then(() => { info.textContent = bankLine(); });
@@ -107,6 +137,7 @@ function setupScreen() {
       await joinRoom(c, who, lobby); attachNetChat(net, who); status.textContent = T.joined(formatRoomCode(c)); startBtn.hidden = true;
       // The host gives a guest its race (first free one); the chips here would look selectable but do nothing.
       list.querySelectorAll('.racechip').forEach((b) => { b.disabled = true; });
+      diffSel.disabled = tlSel.disabled = true;   // v9: the host sets the difficulty and the game time
     }
     catch (e) { hostBtn.disabled = joinBtn.disabled = false; status.textContent = e.message === 'notfound' ? T.noRoom : T.netErr(e.message); }
   } }, T.joinRoom);
@@ -127,7 +158,9 @@ function setupScreen() {
       for (const s of seats) if (!s.race) s.race = freeRaceIn(seats.map((x) => x.race).filter(Boolean));
       const rmin = Math.max(5, Math.min(12, +rminIn.value || 5)), rmax = Math.max(rmin, Math.min(12, +rmaxIn.value || 12));
       store.set('rmin', rmin); store.set('rmax', rmax);
-      cfg = { seed: seedFrom(seedIn.value), rmin, rmax, players: seats.map((p, i) => ({ ...p, color: COLORS[i], effect: raceOf(p.race).effect || null })), challenge: +ch.value || 0, timer: +tm.value || 0 };
+      const difficulty = +diffSel.value || 2, timeLimit = tlSel.value === 'auto' ? null : +tlSel.value || 0;
+      if (!params.has('auto')) { store.set('diff', difficulty); store.set('tlimit', tlSel.value); }
+      cfg = { seed: seedFrom(seedIn.value), rmin, rmax, players: seats.map((p, i) => ({ ...p, color: COLORS[i], effect: raceOf(p.race).effect || null })), challenge: +ch.value || 0, timer: +tm.value || 0, difficulty, timeLimit };
       world?.sound.unlock(); el.hidden = true; await start();
     } }, T.start);
   const sv = net ? null : readSave();
@@ -136,7 +169,7 @@ function setupScreen() {
   if (sv) {
     let chapter = 1, total = sv.st.regions?.length || REGIONS.length;
     try {
-      const b = buildBoard(sv.st.regions, sv.st.boardSeed);
+      const b = buildBoard(sv.st.regions, sv.st.boardSeed, { difficulty: sv.st.difficulty });
       const maxPos = Math.max(...sv.st.players.map((p) => p.pos));
       chapter = (b.NODES[maxPos]?.region ?? 0) + 1; total = b.REGIONS.length;
     } catch { try { chapter = chapterAt(Math.max(...sv.st.players.map((p) => p.pos))) + 1; } catch {} }
@@ -146,11 +179,13 @@ function setupScreen() {
     lang = sv.lang === 'en' ? 'en' : 'vi'; store.set('lang', lang); T = UI[lang]; cfg = sv.cfg;
     world?.sound.unlock(); el.hidden = true; await start(sv);
   } }, UI[sv.lang === 'en' ? 'en' : 'vi'].resume(resumeArgs)), h('p', { class: 'small' }, UI[sv.lang === 'en' ? 'en' : 'vi'].resumeNote));
+  rminIn.addEventListener('input', updHint); rmaxIn.addEventListener('input', updHint); updHint();
   el.append(h('div', { class: 'sheet setup' },
     h('h1', {}, T.title), h('p', { class: 'sub' }, T.sub),
     h('div', { class: 'langs' }, h('span', {}, T.lang + ': '), ...['vi', 'en'].map((l) => h('button', { class: l === lang ? 'on' : 'ghost', disabled: net ? '' : null, onclick: () => { store.set('players', players); lang = l; store.set('lang', l); netChat?.setLang(); setupScreen(); } }, l === 'vi' ? 'Tiếng Việt' : 'English'))),
     h('h3', {}, T.players), list, addBtn, startBtn,
-    h('label', {}, T.challenge, ch), h('label', {}, T.timer, tm), seedRow,
+    h('label', {}, T.challenge, ch), h('label', {}, T.timer, tm),
+    h('label', {}, T.diff, diffSel), h('label', {}, T.timeLabel, tlSel), timeHint, seedRow,
     resumeBtn, cineLabel, h('label', {}, T.import, file), info, stats, online,
     h('p', { class: 'small credits' }, T.creditsLine)));
   redraw();
@@ -182,12 +217,14 @@ async function start(saved = null) {
     netChat?.setZ(9); netChat?.setLang();
   }
   if (!saved) cfg.regions = pickRegions(cfg.seed, { min: cfg.rmin, max: cfg.rmax });
-  st = saved ? saved.st : R.createGame({ players: cfg.players, challenge: cfg.challenge, seed: cfg.seed, regions: cfg.regions, boardSeed: cfg.seed });
+  st = saved ? saved.st : R.createGame({ players: cfg.players, challenge: cfg.challenge, seed: cfg.seed, regions: cfg.regions, boardSeed: cfg.seed, difficulty: cfg.difficulty });
+  if (!saved) { st.difficulty = cfg.difficulty; st.clock = makeClock(st.regions.length, cfg.difficulty, cfg.timeLimit); }
+  st.clock ??= { limit: 0, left: 0, used: 0, warn: 0 };   // a save without a clock: no limit
   R.boardOf(st); world.resetBoard();   // the board of this game is current (REGIONS, NODES...), and the 3D board is rebuilt for it
-  if (net?.role === 'host') net.room.broadcast({ t: 'board', regions: st.regions, seed: st.boardSeed });
+  if (net?.role === 'host') net.room.broadcast({ t: 'board', regions: st.regions, seed: st.boardSeed, difficulty: st.difficulty });
   // createGame already puts the ring on the Hobbit (or player 0).
   const hobbit = saved ? null : st.players.find((p) => p.race === 'hobbit');
-  world.setPlayers(st.players); world.reveal(st.revealed, true); world.setActive(st.turn || 0); syncRing();
+  world.fog?.importSeen?.(saved?.st?.seen); world.setPlayers(st.players); world.reveal(st.revealed, true); world.setActive(st.turn || 0); syncRing();
   for (const q of st.players) if (q.fallen) world.markFallen(q.id);   // a saved game: the fallen are gravestones again
   for (const pid of [...world.riders.keys()]) world.clearRider(pid);
   if (saved) for (const r of st.riders || []) world.placeRider(r.target, r.tile);
@@ -204,7 +241,7 @@ function drawHud() {
   if (isHost()) net.room.broadcast({ t: 'st', st: { ...st, _pendingShift: undefined } });
   const p = st.players[st.turn], ci = chapterAt(p.pos);
   $('#chapter').textContent = `${T.chapter} ${ci + 1}/${REGIONS.length} · ${REGIONS[ci][lang].name}`;
-  world.music.setChapter(ci); if (st.shadow > (drawHud.sh ?? 0)) world.music.shadowUp(); drawHud.sh = st.shadow; world.music.setShadow(st.shadow);
+  world.music.setChapter(ci); if (st.shadow > (drawHud.sh ?? 0)) world.music.shadowUp(); drawHud.sh = st.shadow; world.music.setShadow(Math.max(st.shadow, clockTense() ? 6 : 0));   // v9: the last 5 minutes sound tense
   const grid = $('#shadow'); grid.innerHTML = ''; grid.append(h('span', { class: 'lbl' }, T.shadow));
   for (let i = 0; i < R.SHADOW_MAX; i++) grid.append(h('i', { class: i < st.shadow ? 'ink' : '' }));
   const pl = $('#players'); pl.innerHTML = '';
@@ -216,7 +253,43 @@ function drawHud() {
   }
   $('#turn').textContent = T.turn(p.name);
   $('#rollBtn').textContent = T.roll;
+  drawClock();
 }
+// ---- v9: đồng hồ cả ván. Host giữ st.clock; máy khách nhận 'clk' và st. Tạm dừng khi có phim, khi màn bắt đầu hiện, và khi ván đã kết thúc.
+const TIME_X = Math.max(1, +params.get('timerx') || 1);   // debug only: ?timerx=30 runs the clock 30 times faster
+let clockMark = 0, clockSent = 0, cineBusy = 0, turnBusy = false, overShown = false;
+const clockTense = () => !!(st?.clock?.limit && st.clock.left < 300);
+function drawClock() {
+  const el = $('#clock'); if (!el) return;
+  const c = st?.clock;
+  if (!c) { el.hidden = true; return; }
+  el.hidden = false;
+  if (!c.limit) { el.textContent = `${T.clockFree} · ${mmss(c.used)}`; el.className = 'clockline'; return; }
+  el.textContent = T.clockLeft(mmss(c.left));
+  el.className = 'clockline' + (c.left < 60 ? ' blink' : '') + (c.left < Math.max(300, c.limit * 0.2) ? ' low' : '');
+}
+function clockTick() {
+  const now = performance.now(), raw = clockMark ? Math.min(60000, now - clockMark) : 0; clockMark = now;
+  const c = st?.clock;
+  if (!c || st.over || (net && net.role === 'guest') || cineBusy > 0 || !$('#setup').hidden) return;
+  const dt = (raw / 1000) * TIME_X;
+  c.used += dt;
+  if (c.limit) {
+    c.left = Math.max(0, c.left - dt);
+    if (c.limit > 300 && !(c.warn & 1) && c.left <= 300) { c.warn |= 1; msg(T.clock5); }
+    if (!(c.warn & 2) && c.left <= 60) { c.warn |= 2; msg(T.clock1); }
+    if (c.left <= 0) return timeUp();
+  }
+  drawClock();
+  if (isHost() && now - clockSent >= 1000) { clockSent = now; net.room.broadcast({ t: 'clk', left: c.left, used: c.used }); }
+}
+/** Out of time before the Mountain: the whole company loses. Open pages close (they answer with their fallback). */
+function timeUp() {
+  st.clock.left = 0; st.over = { win: false, reason: 'time' };
+  abortPages(); panelClose(); msg(T.clockOver); drawClock(); drawHud();
+  if (!turnBusy) gameOver();   // otherwise the running turn reaches endTurn, which ends the game
+}
+setInterval(clockTick, 250);
 function msg(s) { if (isHost()) net.room.broadcast({ t: 'msg', s }); const el = $('#msg'); el.textContent = s; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); log(s); }
 function log(s) { const l = $('#log'); l.prepend(h('div', {}, s)); while (l.children.length > 40) l.lastChild.remove(); }
 function enableRoll(on) {
@@ -258,7 +331,7 @@ function probe(pid, steps) {
 }
 
 async function rollTurn() {
-  if (!st || st.over || !turnLive) return; enableRoll(false);
+  if (!st || st.over || !turnLive) return; enableRoll(false); turnBusy = true;
   const pid = st.turn, p = st.players[pid];
   world.setActive(pid);
   if (p.fallen) { msg(T.fallenSkip(p.name)); return endTurn(); }
@@ -290,6 +363,7 @@ async function rollTurn() {
   endTurn();
 }
 async function endTurn() {
+  turnBusy = false;
   // Nobody holds the ring and every living companion stands at the Mountain: the ring can no longer come back.
   if (!st.over && st.ring.holder == null && st.players.every((q) => q.fallen || q.pos === LAST)) st.over = { lose: true };
   if (st.over?.all) msg(T.allFallen);
@@ -345,7 +419,7 @@ function seedFrom(text) {
   return (x >>> 0) || 1;
 }
 /** Guest: the host's board (same regions and layout seed, so the same map). */
-function applyBoard(regions, seed) { R.boardOf({ regions, boardSeed: seed }); world?.resetBoard?.(); }
+function applyBoard(regions, seed, difficulty) { R.boardOf({ regions, boardSeed: seed, difficulty }); world?.resetBoard?.(); }
 const ROLE_OF = { trial: 'trial', peril: 'peril', trap: 'trap', deadly: 'deadly' };
 /** The monster of an event on region ri: trial/peril/trap/deadly -> a roster monster; gate -> the region's boss (fixed
  *  per game by the layout seed); doom -> the last region's boss. Haven, boon and nazgul spaces have none. */
@@ -596,14 +670,18 @@ async function doom(pid) {
   st._pendingShift = [{ pid, s: R.planShift(st, pid, -3) }]; R.addShadow(st, 1); drawHud();
 }
 async function gameOver() {
+  if (overShown) return; overShown = true;
   enableRoll(false); store.set('save', null);
-  window.__game.over = { win: !!st.over.win, scores: st.players.map((q) => q.depth) };
-  await cine(st.over.win ? 'victory' : 'defeat', { who: st.players[st.over.pid ?? 0]?.name ?? '' });
+  const timeout = st.over.reason === 'time';
+  window.__game.over = { win: !!st.over.win, reason: st.over.reason || null, scores: st.players.map((q) => q.depth), used: Math.round(st.clock?.used || 0), limit: st.clock?.limit || 0, difficulty: st.difficulty ?? 2 };
+  await cine(st.over.win ? 'victory' : 'defeat', { who: st.players[st.over.pid ?? 0]?.name ?? '' }, { reason: st.over.reason });
   if (st.over.win) { world.celebrate(); world.music.win(); const w = st.players[st.over.pid]; await story(T.win, TEXT[lang].win(w.name) + '\n\n' + scoreLine(), { end: true }); }
-  else { world.music.lose(); await story(T.lose, TEXT[lang].lose + '\n\n' + scoreLine(), { end: true }); }
+  else { world.music.lose(); await story(timeout ? T.timeOut : T.lose, (timeout ? T.timeOutText : TEXT[lang].lose) + '\n\n' + scoreLine(), { end: true }); }
   if (!params.has('auto')) location.reload();
 }
-const scoreLine = () => st.players.map((q) => `${q.name}: ${q.depth} m`).join(' · ');
+const scoreLine = () => st.players.map((q) => `${q.name}: ${q.depth} m`).join(' · ') + '\n\n' + statLine();
+/** End page: time used (of the limit, when there is one) and the difficulty. */
+const statLine = () => `${T.usedTime}: ${mmss(st.clock?.used || 0)}${st.clock?.limit ? ' / ' + mmss(st.clock.limit) : ''} · ${T.diffLabel}: ${T.diffNames[(st.difficulty ?? 2) - 1]}`;
 
 // ---------------------------------------------------------------- panel UI --------------------------------------
 // Every interactive page is a renderer in UIS. ui(kind, args, actor) shows it to everyone; only the device that owns
@@ -670,12 +748,12 @@ const UIS = {
   },
   result({ prompt, r, effect, short }, o) {
     const go = once(o), tier = r.tier, pts = Q.POINTS[tier];
-    const rows = short ? [] : Q.sheet(prompt, 6).map((x) => h('div', { class: 'srow t-' + x.tier }, h('b', {}, T.tierName[x.tier]), h('span', { class: 'small' }, x.count ? T.ofCount(x.count) : ''), h('span', {}, x.names.join(', ') || '…')));
+    // Only the depth tier is shown after an answer, never the sheet of answers (owner's request, v8 round 6).
     const [btn] = lock(o, h('button', { class: 'big', onclick: () => go() }, T.next));
     fill(h('div', { class: 'tier t-' + tier }, T.tierName[tier]), h('p', { class: 'answerEcho' }, r.input ? `“${r.input}”` : '—'),
       r.matched && r.matched !== r.input ? h('p', { class: 'small' }, T.matched(r.matched) + (r.exact ? '' : ' ' + T.fuzzy)) : '',
       h('p', {}, T.tierNote[tier]), pts ? h('p', { class: 'depth' }, T.depth(pts)) : '', effect ? h('p', { class: 'effect' }, effect) : '',
-      rows.length ? h('details', { open: '' }, h('summary', {}, T.sheet), ...rows) : '', btn, waitLine(o));
+      btn, waitLine(o));
     if (o.live) btn.focus();
   },
 };
@@ -690,10 +768,22 @@ const VALID = {
 };
 let uiSeq = 0; const waiting = new Map();
 const ownerOf = (pid) => (pid == null ? 'local' : cfg.players[pid]?.owner || 'local');
+const fallbackOf = (kind, args) => (kind === 'choice' ? FALLBACK.choice(args) : kind === 'ask' ? FALLBACK.ask(args) : kind === 'pick' ? false : undefined);
+// v9: local pages still waiting for a click (resolve -> fallback). abortPages() answers them all when the time runs out.
+const openPages = new Map();
+function abortPages() {
+  for (const [fin, fb] of [...openPages]) fin(fb());
+  for (const [id, w] of [...waiting]) { waiting.delete(id); w.res(fallbackOf(w.kind, w.args)); }
+}
 function ui(kind, args, actor = st?.turn) {
+  if (st?.over) return Promise.resolve(fallbackOf(kind, args));   // no new page once the game is over
   const owner = isHost() ? ownerOf(actor) : 'local';
   if (isHost()) net.room.broadcast({ t: 'ui', kind, args, live: false, who: actor ?? null }, owner === 'local' ? undefined : owner);
-  if (owner === 'local') return new Promise((res) => UIS[kind](args, { live: true, done: res }));
+  if (owner === 'local') return new Promise((res) => {
+    const fin = (v) => { openPages.delete(fin); res(v); };
+    openPages.set(fin, () => fallbackOf(kind, args));
+    UIS[kind](args, { live: true, done: fin });
+  });
   const id = ++uiSeq;
   UIS[kind](args, { live: false, wait: actor });
   net.room.send(owner, { t: 'ui', id, kind, args, live: true });
@@ -707,6 +797,7 @@ function choice(title, options, { big, actor, fallback, hints } = {}) {
 }
 function result(prompt, r, effect, { short, actor } = {}) { return ui('result', { prompt, r: { tier: r.tier, input: r.input, matched: r.matched, exact: r.exact }, effect, short }, actor); }
 function story(title, text, { end } = {}) {
+  if (st?.over && !end) return Promise.resolve();   // the game is over (time ran out): only the end page is shown
   if (isHost()) net.room.broadcast({ t: 'story', title, text, end: !!end });
   return new Promise((res) => {
     const el = $('#story'); el.hidden = false; el.innerHTML = '';
@@ -723,7 +814,7 @@ async function ask(prompt, pid, { title, exclude = [], allowSkip = false } = {})
   let res;
   if (gaveUp || !s) res = { tier: 'miss', input: s, skipped: gaveUp === 'skip' };
   else res = Q.lookup(prompt, s) || learned(prompt, s) || modelHit(prompt, s) || await judgeUnlisted(prompt, s);
-  if (!res.skipped) recordAnswer(prompt, res);
+  if (!res.skipped && !st?.over) recordAnswer(prompt, res);
   return res;
 }
 /** Elf: the first letter and word count of one correct answer of rank Schooler or Rare. */
@@ -804,11 +895,12 @@ async function guestHandle(m) {
       netChat?.setZ(9); netChat?.setLang();
       cfg = { timer: m.timer, players: [] }; net.started = true; $('#setup').hidden = true; $('#hud').hidden = false; $('#rollBtn').disabled = true; return;
     case 'w': if (WORLD_METHODS.includes(m.m)) return world[m.m](...(Array.isArray(m.a) ? m.a : [])); return;
-    case 'board': applyBoard(m.regions, m.seed); return;
-    case 'st': if (m.st?.regions) applyBoard(m.st.regions, m.st.boardSeed); st = m.st; drawHud(); return;
+    case 'board': applyBoard(m.regions, m.seed, m.difficulty); return;
+    case 'st': if (m.st?.regions) applyBoard(m.st.regions, m.st.boardSeed, m.st.difficulty); st = m.st; drawHud(); return;
+    case 'clk': if (st?.clock && Number.isFinite(+m.left) && Number.isFinite(+m.used)) { st.clock.left = +m.left; st.clock.used = +m.used; drawClock(); } return;
     case 'msg': msg(String(m.s)); return;
     case 'die': return showDie(m.n | 0);
-    case 'story': story(String(m.title), String(m.text)).then(() => { if (m.end) location.reload(); }); return;
+    case 'story': story(String(m.title), String(m.text), { end: !!m.end }).then(() => { if (m.end) location.reload(); }); return;
     case 'storyClose': { const el = $('#story'); if (!el.hidden) el.querySelector('button')?.click(); return; }
     case 'panel': return m.open ? panelOpen() : panelClose();
     case 'ui': if (Object.hasOwn(UIS, m.kind)) UIS[m.kind](m.args, m.live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }) } : { live: false, wait: m.who }); return;

@@ -17,7 +17,12 @@ export const CUTSCENES = ['intro', 'moria', 'ringfall', 'sacrifice', 'victory', 
 const DEF_PARTY = [['hobbit', '#3d6fb4'], ['elf', '#b8553a'], ['dwarf', '#5a8a3a'], ['wizard', '#d9a33a']];
 function partyOf(opts) {
   const races = Array.isArray(opts.races) ? opts.races : [], colors = Array.isArray(opts.colors) ? opts.colors : [];
-  return DEF_PARTY.map(([r, c], i) => ({ race: races[i] || r, color: colors[i] || c }));
+  // Số người theo ván thật (2-4 người); không truyền thì giữ đội mặc định 4 người.
+  const n = Math.max(races.length, colors.length) || DEF_PARTY.length;
+  return Array.from({ length: n }, (_, i) => {
+    const [r, c] = DEF_PARTY[i % DEF_PARTY.length];
+    return { race: races[i] || r, color: colors[i] || c };
+  });
 }
 
 const OX = -420;                                  // cảnh nằm xa bàn (x = 0) và sân khấu nhánh (x = 420)
@@ -61,6 +66,14 @@ const LINES = {
     [0.9, 3.2, 'Con mắt trên tháp mở ra.', 'The eye on the tower opens.'],
     [3.8, 6.4, 'Bóng tối tràn qua từng trang giấy.', 'Darkness spills across every page.'],
     [6.8, 8.4, 'Lần này, không ai giữ được nhẫn.', 'This time, no one keeps the ring.'],
+  ],
+};
+// v9: defeat khi hết giờ (opts.reason === 'time'): đồng hồ cát cạn trước khi tới Núi Lửa.
+const TIME_LINES = {
+  defeat: [
+    [0.9, 3.2, 'Hạt cát cuối cùng rơi xuống đáy bình.', 'The last grain of sand falls to the bottom.'],
+    [3.8, 6.4, 'Đường còn dài, nhưng đêm không chờ ai.', 'The road was still long, but the night waits for no one.'],
+    [6.8, 8.4, 'Lần này, nhẫn chưa kịp về tay núi lửa.', 'This time, the ring never reached the mountain.'],
   ],
 };
 
@@ -412,7 +425,7 @@ function ensureStyle() {
 #cine .bar{position:absolute;left:0;right:0;background:#050403;height:0}
 #cine .top{top:0}#cine .bot{bottom:0}
 #cine .fade{position:absolute;inset:0;opacity:0;pointer-events:none}
-#cine .sub{position:absolute;left:8%;right:8%;bottom:13vh;text-align:center;color:#f6ecd4;text-shadow:0 1px 4px #000,0 0 2px #000;transition:opacity .35s;opacity:0;pointer-events:none}
+#cine .sub{position:absolute;left:8%;right:8%;bottom:13vh;text-align:center;color:#f6ecd4;background:rgba(18,12,6,.62);padding:.45em 1em;border-radius:6px;text-shadow:0 1px 3px #000,0 0 2px #000;transition:opacity .35s;opacity:0;pointer-events:none}
 #cine .sub.on{opacity:1}
 #cine .sub .main{font-size:clamp(16px,2.1vw,24px);line-height:1.35}
 #cine .sub .alt{font-size:clamp(12px,1.4vw,16px);opacity:.78;margin-top:.3em;font-style:italic}
@@ -454,7 +467,7 @@ export function startCutscene(world, id, opts = {}) {
   if (!def) return null;
   if (active) return active;
   const lang = opts.lang || 'vi';
-  const lines = LINES[id].map(([a, b, vi, en]) => ({ t0: a, t1: b, vi: vi.replace('{who}', opts.names?.who || WHO.vi), en: en.replace('{who}', opts.names?.who || WHO.en) }));
+  const lines = (opts.reason === 'time' && TIME_LINES[id] ? TIME_LINES[id] : LINES[id]).map(([a, b, vi, en]) => ({ t0: a, t1: b, vi: vi.replace('{who}', opts.names?.who || WHO.vi), en: en.replace('{who}', opts.names?.who || WHO.en) }));
   const party = partyOf(opts);
   const S = { party, hi: Math.min(party.length - 1, Math.max(0, opts.holder | 0)), lang };
 

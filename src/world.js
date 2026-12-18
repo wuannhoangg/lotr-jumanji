@@ -15,10 +15,12 @@ import { buildBoss, BOSS_KEYS, BOSS_INFO } from './bosses.js';
 import { buildMonster, MONSTER_KEYS, MONSTER_INFO } from './monsters.js';
 import { buildMonster3 } from './monsters3.js';
 import { riseUp } from './rise.js';
+import { applyMenace } from './menace.js';
 import { MONSTER_SOURCE, NAMES } from './bestiary.js';
 // Name and blurb of a stage monster that the caller gave no info for (nazgul, the Eye at the doom space): never show the raw key.
 const fallbackInfo = (mon) => { const i = MONSTER2_INFO[mon] || MONSTER_INFO[mon] || {}, n = NAMES[mon] || {}; return { vi: i.vi || n.vi || mon, en: i.en || n.en || mon, blurb_vi: i.blurb_vi || '', blurb_en: i.blurb_en || '' }; };
 import { currentBoard } from './board.js';
+import { Fog, groundBox } from './fog.js';
 
 const STEP = 3.6;                               // distance between two spaces on a straight run (board.js)
 const GROUND_W = 196;                           // printed ground sheet width (x from -98 to 98)
@@ -106,7 +108,8 @@ export class World {
     this._resize(); window.addEventListener('resize', () => this._resize());
     canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, 40, 170); e.preventDefault(); } }, { passive: false });
     this.boardSig = boardSig();
-    this._buildGround(); this._buildFog(); this._buildStage();
+    const fq = new URLSearchParams(location.search); this.fogSteps = fq.has('fog') ? Math.max(0, Math.min(99, Math.floor(+fq.get('fog') || 0))) : 3;   // how many spaces ahead a pawn sees (?fog=N)
+    this._buildGround(); this.fog = new Fog(this, this.fogSteps); this.fog.rebuild(); this._buildStage();
     this.renderer.setAnimationLoop(() => this._frame());
   }
   _resize() {
@@ -123,7 +126,7 @@ export class World {
 
   // ---- ground: one printed sheet, one biome band per region, roads drawn as smooth ribbons along every edge --------
   _buildGround() {
-    const W = GROUND_W, Z0 = 14, Z1 = REGIONS[REGIONS.length - 1].zEnd - 10, H = Z0 - Z1, ppu = this.lowfx ? 4 : 6;
+    const { W, Z0, Z1 } = groundBox(), H = Z0 - Z1, ppu = this.lowfx ? 4 : 6;
     const c = document.createElement('canvas'); c.width = Math.round(W * ppu); c.height = Math.round(H * ppu);
     const g = c.getContext('2d');
     g.setTransform(ppu, 0, 0, ppu, (W / 2) * ppu, Z0 * ppu);   // (x, -z) in world units -> canvas px
@@ -156,36 +159,12 @@ export class World {
     this.scene.add(m); this.groundMesh = m;
   }
 
-  // ---- fog: an opaque mist sheet with a scalloped near edge, and a row of standing cloud cards ------------------
-  _buildFog() {
-    const grp = this.fog = new THREE.Group(); this.scene.add(grp);
-    const pts = []; const W = 240, D = 140;
-    for (let x = -W / 2; x <= W / 2; x += 1.2) pts.push([x, Math.sin(x * 0.9) * 0.5 + Math.sin(x * 0.31) * 0.9]);
-    pts.push([W / 2, D], [-W / 2, D]);
-    const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-    const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);   // shape y -> world -z (ahead)
-    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); const R = rng(3);
-    g.fillStyle = '#e4e0d8'; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${200 + R() * 40 | 0},${200 + R() * 40 | 0},${205 + R() * 40 | 0},0.35)`; g.beginPath(); g.arc(R() * 512, R() * 512, 10 + R() * 40, 0, 7); g.fill(); }
-    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(1 / 24, 1 / 24);
-    const nrm = this.paper.normalMap.clone(); nrm.needsUpdate = true;
-    this.fogMat = paperMaterial({ map, normalMap: nrm, normalScale: 0.6 });
-    const sheet = new THREE.Mesh(geo, this.fogMat); sheet.position.y = 3.2; sheet.receiveShadow = true;
-    grp.add(sheet);
-    this.clouds = [];
-    for (let k = 0; k < 15; k++) {
-      const [cp, paint] = PC.cloud(rng(40 + k), { w: 7 + (k % 3) * 2, h: 3 + (k % 2) });
-      const m = this.card(cp, paint, { back: 'mirror', seed: 40 + k, effects: 0, pxPerUnit: 28 });
-      m.position.set(-77 + k * 11 + (k % 2) * 3, 2.6, 0.4 + (k % 3) * 0.6); m.rotation.x = -0.35;
-      m.userData.phase = k * 1.3; grp.add(m); this.clouds.push(m);
-    }
-    grp.position.z = 0; this.fogZ = 0;
-  }
+  // ---- fog: see fog.js (mist mask over the ground, hidden spaces, paper clouds) ------------------------------------------
 
   /** Build the world for the current board (board.js setBoard) when it differs from the one on screen: new ground,
    *  tiles and dressing are made lazily by reveal(). Returns true when it rebuilt. Pawns, riders and the ring are cleared. */
   resetBoard() {
-    const sig = boardSig(); if (sig === this.boardSig) return false;
+    const sig = boardSig(); if (sig === this.boardSig) { this.fog.reset(); this.pawns.forEach((p) => { p.group.visible = true; }); return false; }   // same map again: only the fog starts over
     this.boardSig = sig;
     for (const t of this.tiles) if (t) { this.scene.remove(t); this._disposeTree(t); }
     for (const it of this.dressing) { this.scene.remove(it.group); this._disposeTree(it.group); }
@@ -195,7 +174,7 @@ export class World {
     if (this.ringObj?.parent) this.ringObj.parent.remove(this.ringObj);
     this.tiles = []; this.dressing = []; this.hinges = []; this.built = new Set(); this._tileMats = {};
     this.riders = new Map(); this.pawns = []; this.revealed = -1; this.focus = null; this._via = [];
-    this._buildGround();
+    this._buildGround(); this.fog.reset();
     return true;
   }
   /** Dispose the geometries, materials and painted canvas textures under `root`; paper textures and `keepMats`
@@ -231,7 +210,7 @@ export class World {
       this.scene.remove(it.group); this._disposeTree(it.group); gone.add(it.h); return false;
     });
     if (gone.size) this.hinges = this.hinges.filter((h) => !gone.has(h));
-    this.built.delete(ri);
+    this.built.delete(ri); this.fog?.forgetRegion(ri);
     return true;
   }
 
@@ -289,52 +268,6 @@ export class World {
     holder.userData = { i: id, shown: false, anim: 0 }; holder.visible = false;
     this.scene.add(holder); this.tiles[id] = holder;
   }
-  /** Build a whole region: every tile (all branches, join, tail) and its biome dressing. Called by reveal(). */
-  _buildRegion(ri) {
-    if (this.built.has(ri)) return; this.built.add(ri);
-    const reg = REGIONS[ri], biome = biomeFor(ri), R = rng(900 + ri * 17);
-    for (const id of reg.nodes) this._tileCard(id);
-    // road samples inside the region, for clearance checks
-    const road = [];
-    for (const e of EDGES) {
-      if (NODES[e.from].region !== ri && NODES[e.to].region !== ri) continue;
-      for (const p of e.points) road.push(p);
-    }
-    const placed = [];
-    if (biome && BIO.pickDress && BIO.buildDressPiece) {
-      let n = 0, tries = 0;
-      while (n < DRESS_COUNT && tries < DRESS_COUNT * 16) {
-        tries++;
-        const d = BIO.pickDress(biome, R);
-        const nodeId = reg.nodes[Math.floor(R() * reg.nodes.length)], N = NODES[nodeId];
-        const z = N.z + (R() - 0.5) * 3.5;
-        const side = R() < 0.5 ? -1 : 1;
-        const off = d.offset[0] + R() * (d.offset[1] - d.offset[0]);
-        let x = N.x + side * off;
-        if (x < -88 || x > 88) x = N.x - side * off;
-        if (x < -90 || x > 90) continue;
-        let bad = false;
-        for (const id of reg.nodes) { const M = NODES[id]; if (Math.abs(M.z - z) < 6 && Math.hypot(M.x - x, M.z - z) < 4.8) { bad = true; break; } }
-        if (bad) continue;
-        for (const p of road) { if (Math.abs(p[1] - z) < 6 && Math.hypot(p[0] - x, p[1] - z) < 3.5) { bad = true; break; } }
-        if (bad) continue;
-        for (const q of placed) { if (Math.abs(q[1] - z) < 6 && Math.hypot(q[0] - x, q[1] - z) < 4.0) { bad = true; break; } }
-        if (bad) continue;
-        const sc = d.scaleRange[0] + R() * (d.scaleRange[1] - d.scaleRange[0]);
-        const h = BIO.buildDressPiece(this, d.piece, R, { at: new THREE.Vector3(x, 0, z), yaw: (R() - 0.5) * 0.7, scale: sc });
-        if (!h) continue;
-        this.scene.add(h.group);
-        this.dressing.push({ h, group: h.group, region: ri, tile: nodeId });
-        this.hinges.push(h);
-        placed.push([x, z]); n++;
-      }
-    }
-    if (ri === REGIONS.length - 1 && PC.doomMount) {   // the Fire Mountain behind the last space
-      const [pts, paint] = PC.doomMount(); const m = this.card(pts, paint, { back: 'kraft', seed: 777 }); m.scale.setScalar(1.7);
-      const p = tilePos(LAST); const h = hinge(m, { at: new THREE.Vector3(p.x + 1, 0, p.z - 8), open: 0, size: 1 }); h.update(0); h.group.visible = false;
-      this.scene.add(h.group); this.dressing.push({ h, group: h.group, region: ri, tile: LAST, big: true }); this.hinges.push(h);
-    }
-  }
   /** Give the scene the sky, sky-light and fog colour of a region's biome. */
   _applyBiome(ri) {
     const b = biomeFor(ri); if (!b) return;
@@ -345,36 +278,13 @@ export class World {
     }
     if (this.fogMat && b.fog) this.fogMat.color.set(b.fog);
   }
-  /** Reveal regions 0..r (r = region index, clamped): whole regions are built (all lanes), tiles flip, dress rises, fog rolls back. */
+  /** Sync the fog with the pawns (API kept from the region-based version: n = region index, clamped; instant = no animation).
+   *  Only spaces within fogSteps of a pawn, plus the ones seen before, are drawn (fog.js). */
   reveal(n, instant = false) {
     const r = Math.max(0, Math.min(REGIONS.length - 1, Math.floor(n)));
-    for (let ri = 0; ri <= r; ri++) this._buildRegion(ri);
-    let d = 0;
-    for (let ri = 0; ri <= r; ri++) for (const id of REGIONS[ri].nodes) {
-      const t = this.tiles[id]; if (!t || t.userData.shown) continue;
-      t.userData.shown = true; t.visible = true; t.userData.anim = instant ? 1 : -d * 0.06; d++;
-      if (instant) { t.position.y = 0.08; t.children[0].rotation.x = -Math.PI / 2; }
-    }
-    for (const it of this.dressing) {
-      if (it.region <= r && !it.group.visible) {
-        it.group.visible = true;
-        if (instant) it.h.reset(1); else { it.h.set(1, 0.15 + d * 0.04 + Math.random() * 0.3); it.h.onStart = () => this.sound.flap({ size: 0.6, up: true, distance: 4 }); }
-        d++;
-      }
-    }
     this.revealed = Math.max(this.revealed, r);
-    // Keep only the current and the previous region on the GPU (plus any region a pawn still stands in): the camera
-    // looks ahead, so older regions are behind it. autoDispose = false keeps every region built (full-board FPS test).
-    if (this.autoDispose !== false) {
-      const keep = new Set([r, r - 1]);
-      for (const pw of this.pawns) { const n = pw && pw.tile != null ? NODES[pw.tile] : null; if (n) keep.add(n.region); }
-      for (let ri = 0; ri < r; ri++) if (!keep.has(ri) && this.built.has(ri)) this.disposeRegion(ri);
-    }
-    this._applyBiome(r);
-    // fog sits between the last revealed region and the next one
-    const last = REGIONS[r];
-    this.fogTarget = r >= REGIONS.length - 1 ? last.zEnd - 18 : last.zEnd - STEP / 2;
-    if (instant) this.fog.position.z = this.fogTarget;
+    if (!this.pawns.length) { if (this.fog.biomeR < 0) { this.fog.biomeR = r; this._applyBiome(r); } return; }
+    this.fog.update(instant);
   }
 
   // ---- pawns, riders, ring, fallen -------------------------------------------------------------------------------
@@ -399,6 +309,7 @@ export class World {
     for (const p of this.pawns) this.scene.remove(p.group);
     this.pawns = players.map((pl, i) => this.makePawn({ ...pl, id: pl.id ?? i, n: players.length }));
     this._via = players.map(() => ({}));
+    this.fog.seedPaths(players); this.fog.update(true);   // a resumed game: the road already walked is known
     if (!this.marker) {
       const geo = new THREE.RingGeometry(0.95, 1.25, 40); geo.rotateX(-Math.PI / 2);
       this.marker = new THREE.Mesh(geo, paperMaterial({ color: '#fff3c4', emissive: '#ffd26a', emissiveIntensity: 0.6 })); this.marker.position.y = 0.26; this.scene.add(this.marker);
@@ -455,10 +366,11 @@ export class World {
     if (!f && typeof forkId === 'number' && FORKS[forkId]) f = forkAt(FORKS[forkId].id);
     if (!f) return;
     const reg = REGIONS[NODES[f.id].region], join = reg.joinId;
-    const seen = new Set([f.id, join]), q = [f.id];
+    // frame the fork and the branches as far as they are SEEN: hidden spaces never widen the view (fog.js)
+    const seen = new Set([f.id]), q = [f.id];
     for (let h = 0; h < q.length; h++) {
       for (const nx of NODES[q[h]].next) {
-        if (seen.has(nx)) continue;
+        if (seen.has(nx) || !this.fog.seen.has(nx)) continue;
         seen.add(nx);
         if (nx === join) continue;
         q.push(nx);
@@ -485,7 +397,7 @@ export class World {
   _slot(tile, k, n) { const p = tilePos(tile); if ((tile === START || tile === LAST) && n > 1) p.x += (k - (n - 1) / 2) * 1.5; p.y = 0.22; return p; }
   /** Make player k active: the camera starts following their pawn along their lane (and zoom back to the normal distance). */
   setActive(k) {
-    this.active = k;
+    this.active = k; this.fog.syncPawns();
     if (this.mode === 'board') {
       this.cam.dist = this.defaultDist;
       if (this.pawns[k]) this.cam.want.copy(this._followTarget(k));
@@ -505,7 +417,7 @@ export class World {
         const e = Math.min(1, t); pw.group.position.lerpVectors(from, a, e); pw.group.position.y = a.y + Math.sin(e * Math.PI) * 1.1;
         pw.card.rotation.y = Math.sin(e * Math.PI) * 0.25;
         pw.card.userData.hop?.(e);
-        if (t >= 1) { this.sound.step({ surface: 'path', foot: seg % 2, distance: 1 }); from = a.clone(); t = 0; seg++; pw.tile = path[seg - 1]; if (k === this.active) this.cam.want.copy(this._followTarget(k)); if (seg >= pts.length) { pw.hop = null; pw.card.rotation.y = 0; pw.card.userData.hop?.(null); res(); } }
+        if (t >= 1) { this.sound.step({ surface: 'path', foot: seg % 2, distance: 1 }); from = a.clone(); t = 0; seg++; pw.tile = path[seg - 1]; this.fog.update(); if (k === this.active) this.cam.want.copy(this._followTarget(k)); if (seg >= pts.length) { pw.hop = null; pw.card.rotation.y = 0; pw.card.userData.hop?.(null); res(); } }
       };
     });
   }
@@ -539,7 +451,7 @@ export class World {
   }
   /** One stage monster or boss. src = MONSTER_SOURCE[key] ('monsters' | 'monsters2' | 'monsters3' | 'bosses'). It is built by
    *  its builder, lies flat on the ground and stands up (rise.js riseUp). Returns a hinge-like object (group, set, update). */
-  _stageMonster(key, src, tile) {
+  _stageMonster(key, src, tile, kind = '') {
     const at = new THREE.Vector3(-2.6, 0, -1.6);
     const build = { monsters: buildMonster, monsters2: buildMonster2, monsters3: buildMonster3, bosses: buildBoss }[src];
     let a = build ? build(this, key, tile) : null;
@@ -551,6 +463,7 @@ export class World {
     riseUp(this, a, { delay: 0.55 });
     a.onStart = () => this.sound.flap({ size: 1, up: true });
     this.stageItems.add(a.group); this.stageHinges.push(a);
+    applyMenace(this, a, { key, boss: src === 'bosses', kind });   // menace.js: bigger, glowing eyes, shadow, attack/cower
     return a;
   }
   /** Name, effect and blurb of the monster on the stage (HTML tag #monTag, hidden when there is none).
@@ -600,7 +513,7 @@ export class World {
     else if (kind === 'doom') { mon = 'eyeofnight'; src = 'bosses'; }
     this.creature = null; this.monster = null;
     if (mon) {
-      this.creature = this._stageMonster(mon, src, tile);
+      this.creature = this._stageMonster(mon, src, tile, kind);
     } else {   // a haven or a boon: a friendly hall and lanterns
       const fac = bkey === 'goldriver' ? PC.goldTree : (bkey === 'sky' || bkey === 'hills') ? PC.hall : PC.tower;
       const [pts, paint] = fac(rng(9));
@@ -627,6 +540,12 @@ export class World {
   react(good) {
     this.music?.[good ? 'good' : 'bad']();
     if (!this.creature) { if (this.hero) this._bounce(this.hero.group, 0.6); return; }
+    const men = this.creature.menace;   // menace.js: right answer = cower, wrong answer = lunge at the hero
+    if (men) {
+      if (good) { men.cower(); this.sound.flap({ size: 1, up: false }); this._bounce(this.hero.group, 0.8); }
+      else { men.attack(this.hero?.group); this.sound.flap({ size: 1, up: true }); }
+      return;
+    }
     if (good) { this.creature.set(0, 0.1); this.sound.flap({ size: 1, up: false }); this._bounce(this.hero.group, 0.8); }
     else { const g = this.creature.group, z0 = g.position.z; this._anim(0.6, (e) => { g.position.z = z0 + Math.sin(e * Math.PI) * 2.2; g.position.x = -1.2 + Math.sin(e * Math.PI) * 1.4; }); this.sound.flap({ size: 1, up: true }); }
   }
@@ -641,7 +560,7 @@ export class World {
     this._flash(false); await wait(350);
   }
   celebrate() {
-    this.reveal(REGIONS.length - 1); this.fogTarget = REGIONS[REGIONS.length - 1].zEnd - 18;
+    this.fog.revealAll();   // the mist lifts over the whole board
     for (const it of this.dressing) this._bounce(it.group, 0.4 + Math.random() * 0.6);
   }
 
@@ -668,6 +587,7 @@ export class World {
   _placeCam() {
     const c = this.cam, off = new THREE.Vector3(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)).multiplyScalar(c.dist);
     this.camera.position.copy(c.target).add(off); this.camera.lookAt(c.target);
+    const sh = this.camShake; if (sh && this.t < sh.until) { const k = (sh.until - this.t) / sh.dur; this.camera.position.x += (Math.random() - 0.5) * 2 * sh.amp * k; this.camera.position.y += (Math.random() - 0.5) * 2 * sh.amp * k; }   // menace.js rung
   }
   _frame() {
     this.clock.update(); const dt = Math.min(0.1, this.clock.getDelta()); this.t += dt;
@@ -680,8 +600,7 @@ export class World {
     }
     for (const pw of this.pawns) { if (pw.hop) pw.hop(dt); pw.card.userData.tick?.(dt, this.t); }
     this.anims = this.anims.filter((a) => { a.t += dt; const e = Math.min(1, a.t / a.dur); a.fn(e); if (e >= 1) { a.res(); return false; } return true; });
-    if (this.fogTarget != null) this.fog.position.z += (this.fogTarget - this.fog.position.z) * Math.min(1, dt * 1.6);
-    for (const c of this.clouds) c.position.y = 2.6 + Math.sin(this.t * 0.8 + c.userData.phase) * 0.25;
+    this.fog.step(dt * SPEED, this.t);
     if (this.mode === 'board' && !this.camLock) this.cam.target.lerp(this.cam.want, Math.min(1, dt * 2.5));
     if (this.marker && this.pawns[this.active]) { const p = this.pawns[this.active].group.position; this.marker.position.set(p.x, 0.26, p.z); this.marker.scale.setScalar(1 + Math.sin(this.t * 4) * 0.06); this.marker.visible = this.mode === 'board'; }
     if (this.ringObj && this.ringObj.parent && this.ringObj.parent !== this.scene) this.ringObj.rotation.y = this.t * 1.6;

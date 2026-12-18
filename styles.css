@@ -107,6 +107,13 @@ body.diving #hud .bottom * { pointer-events: none; }
 .waitline { font-style: italic; opacity: 0.8; }
 button:disabled { opacity: 0.45; cursor: default; }
 
+/* v9: đồng hồ ván (HUD trong khung chương), độ khó và thời gian ở màn hình bắt đầu */
+.clockline { margin-top: 6px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.clockline.low { color: #a33; }
+.clockline.blink { animation: clockblink 1s steps(2, start) infinite; }
+@keyframes clockblink { to { visibility: hidden; } }
+#timeHint { margin: -4px 0 6px; }
+
 /* v8: chủng tộc, ngã ba, ô mới, ngã */
 .pentry { margin-bottom: 4px; }
 .prow select { font: inherit; padding: 6px 8px; border: 1px solid rgba(58,41,28,.35); border-radius: 6px; background: #fffaf0; color: var(--ink); max-width: 45%; }

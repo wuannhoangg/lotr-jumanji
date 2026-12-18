@@ -350,6 +350,44 @@ export const CHAPTERS = [
 // Region catalogue by biome key (board.js picks keys from biomes.js; the same tree is varied by seed).
 export const CHAPTER_BY_KEY = Object.fromEntries(CHAPTERS.map((c) => [c.key, c]));
 
+// Generic branch names for the forest layout (board.js takes region-specific names from the trees above first, then these).
+// kind -> [{ vi:{name,hint}, en:{name,hint} }]. A loop branch (see board.js) borrows a `safe` or `boon` name and hint on purpose.
+const NM = (vn, vh, en, eh) => ({ vi: { name: vn, hint: vh }, en: { name: en, hint: eh } });
+export const BRANCH_NAMES = {
+  safe: [
+    NM('Lối Vòng Yên Tĩnh', '', 'Quiet Loop Road', ''), NM('Đường Mòn Ven Đồi', '', 'Hillside Track', ''),
+    NM('Con Đường Của Gió', '', "Wind's Own Road", ''), NM('Lối Mòn Bướm Giấy', '', 'Paper Butterfly Trail', ''),
+    NM('Bờ Suối Thấp', '', 'Low Brook Bank', ''), NM('Đường Vòng Xa', '', 'Far Bend', ''),
+    NM('Lối Cũ Của Người Đưa Thư', '', "Postman's Old Lane", ''), NM('Hành Lang Rêu', '', 'Mossy Walk', ''),
+    NM('Đường Cỏ Dài', '', 'Long Grass Way', ''), NM('Lối Đi Sương Sớm', '', 'Morning Mist Path', ''),
+  ],
+  boon: [
+    NM('Vườn Nghỉ Chân', 'Có lợi: nghỉ ngơi, được thưởng', 'Resting Garden', 'Good: rest and reward'),
+    NM('Bếp Lửa Bên Đường', 'Có lợi: nghỉ ngơi, được thưởng', 'Roadside Hearth', 'Good: rest and reward'),
+    NM('Mái Hiên Dừng Chân', 'Có lợi: nghỉ ngơi', 'Shelter Eaves', 'Good: rest'),
+    NM('Hiên Đèn Lồng', 'Có lợi: nghỉ ngơi, được thưởng', 'Lantern Porch', 'Good: rest and reward'),
+    NM('Giếng Nước Mát', 'Có lợi: được thưởng', 'Cool Well', 'Good: reward'),
+    NM('Quán Nhỏ Cuối Dốc', 'Có lợi: nghỉ ngơi, được thưởng', "Little Inn at the Slope's End", 'Good: rest and reward'),
+  ],
+  peril: [
+    NM('Hẻm Gai', 'Có hại: bẫy và kẻ đuổi', 'Thorn Alley', 'Harmful: traps and pursuers'),
+    NM('Đường Tắt Lắm Bẫy', 'Có hại: nhiều bẫy', 'Trapped Shortcut', 'Harmful: many traps'),
+    NM('Khe Gió Rít', 'Có hại: bẫy và kẻ đuổi', 'Howling Gap', 'Harmful: traps and pursuers'),
+    NM('Bãi Bùn Lầy', 'Có hại: bẫy, thưởng cuối đường', 'Mud Flats', 'Harmful: traps, reward at the end'),
+    NM('Lối Sói Giấy', 'Có hại: kẻ đuổi', 'Paper Wolf Run', 'Harmful: pursuers'),
+    NM('Dốc Đá Lở', 'Có hại: bẫy và quái', 'Scree Slope', 'Harmful: traps and monsters'),
+    NM('Rãnh Tối', 'Có hại: nhiều thử thách', 'Dark Gully', 'Harmful: many trials'),
+    NM('Cầu Gỗ Mục', 'Có hại: bẫy, thưởng cuối đường', 'Rotten Plank Bridge', 'Harmful: traps, reward at the end'),
+  ],
+  deadly: [
+    NM('Vực Cắt Giấy', 'Tử: ngắn, thưởng lớn, có cổng hi sinh', 'Papercut Chasm', 'Deadly: short, big reward, sacrifice gate'),
+    NM('Hố Bóng Tối', 'Tử: rất ngắn, thưởng lớn, có cổng hi sinh', 'Shadow Pit', 'Deadly: very short, big reward, sacrifice gate'),
+    NM('Cầu Treo Mỏng', 'Tử: cầu hẹp, có cổng hi sinh', 'Thin Rope Bridge', 'Deadly: narrow bridge, sacrifice gate'),
+    NM('Khe Đá Hẹp', 'Tử: ngắn, thưởng lớn, có cổng hi sinh', 'Narrow Rift', 'Deadly: short, big reward, sacrifice gate'),
+    NM('Mép Vực', 'Tử: rất ngắn, có cổng hi sinh', 'Cliff Edge', 'Deadly: very short, sacrifice gate'),
+  ],
+};
+
 // Danger cards, read when a pawn lands on a trial space (the board's "decoder" shows a sign and a number of steps).
 export const DANGER = [
   { sign: 'eye', n: 2, vi: 'Mí mắt trên tháp hé ra một khe. Nó đang tìm ai còn chần chừ.', en: 'An eyelid cracks open on the tower. It is looking for whoever is still dawdling.' },
@@ -375,10 +413,14 @@ export const TEXT = {
     intro: 'Trên gác mái có một chiếc hộp gỗ cũ. Bên trong là bàn cờ giấy, một hạt xúc xắc tám mặt và mẩu giấy viết tay: “Đừng bắt đầu nếu không định đi tới cùng.”',
     win: (n) => `${n} thả chiếc nhẫn giấy vào miệng Núi Lửa. Trang sách bùng sáng, gió thổi bay mọi tấm bìa, và cả nhóm lại thấy mình ngồi quanh bàn học.`,
     lose: 'Mười vết mực đã lấp kín Lưới Bóng Tối. Con Mắt thấy cả nhóm, và cuốn sách khép lại. Chiếc hộp lại nằm im trên gác mái, đợi người chơi kế tiếp.',
+    loopTitle: 'Con đường tự cuộn lại',
+    loop: (n) => `${n} đi mãi theo con đường dài. Đến chỗ mép giấy cong lên, một gốc cây quen thuộc hiện ra: con đường đã tự gấp lại và đặt ${n} xuống nơi mình từng đứng. Quãng đường vừa đi thành công cốc.`,
   },
   en: {
     intro: 'In the attic sits an old wooden box. Inside: a paper board, an eight-sided die, and a note in handwriting: "Do not begin unless you mean to finish."',
     win: (n) => `${n} drops the paper ring into the mouth of the Fire Mountain. The page flares, the wind scatters every card, and the group finds itself back at the desk.`,
     lose: 'Ten ink marks fill the Shadow Grid. The Eye has found the whole group, and the book snaps shut. The box goes back to sleep in the attic, waiting for the next players.',
+    loopTitle: 'The road folds back',
+    loop: (n) => `${n} follows the long road until the paper edge curls up and a familiar tree stump appears: the road has folded itself back and set ${n} down where they once stood. All that way was for nothing.`,
   },
 };

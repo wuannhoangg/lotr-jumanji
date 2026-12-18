@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { hinge } from 'papercraft/lib/paperkit-3d.js';
+import { brow, slitEye, fang, fangRow, spike, crack } from './faces.js';
 
 const D = P2.draw2;
 const RES = 36;
@@ -73,9 +74,10 @@ function rootkingParts() {
       }
       p.poly(BARK_D, [[-4.6, 0.2], [-3.6, 2.4], [-2.6, 6.0], [-2.8, 9.0], [-3.5, 10.4], [-1.0, 10.8], [-0.8, 4.0]]);
       p.ell(HOLE, -1.25, 8.6, 0.95, 0.62); p.ell(HOLE, 1.25, 8.6, 0.95, 0.62);
-      p.ell(AMBER, -1.25, 8.6, 0.5, 0.3, 'print'); p.ell(AMBER, 1.25, 8.6, 0.5, 0.3, 'print');
+      slitEye(g, ink, -1.25, 8.6, 0.5, 0.36, AMBER, -1, HOLE); slitEye(g, ink, 1.25, 8.6, 0.5, 0.36, AMBER, 1, HOLE);
+      brow(g, ink, -1.25, 9.6, 1.1, -1, '#0f0a06', 0.14); brow(g, ink, 1.25, 9.6, 1.1, 1, '#0f0a06', 0.14);
       p.rect(HOLE, -1.7, 6.5, 3.4, 0.6, 0.3);
-      for (const x of [-1.3, -0.5, 0.3, 1.1]) p.poly(CREAM, [[x - 0.22, 6.6], [x + 0.22, 6.6], [x, 6.1]]);
+      g.fillStyle = ink(CREAM); for (const x of [-1.3, -0.5, 0.3, 1.1]) fang(g, x, 6.6, 0.22, 0.6, -1);
       p.ell(BARK_D, 0, 4.6, 1.7, 2.0);
       p.ell('#2b1d12', 0, 4.6, 1.45, 1.75, 'print');
       p.ell(AMBER, 0, 4.6, 0.95, 1.2, 'print');
@@ -124,15 +126,16 @@ function brineParts() {
       for (const [x, y] of [[1.0, 2.8], [2.6, 2.2], [4.2, 2.1], [5.6, 3.0], [6.6, 4.4]]) p.ell(TEAL_L, x, y, 0.14, 0.11, 'print');
     } },
     { name: 'body', half: 6.2, h: 9.4, z: 0, pivot: [0, 0], glow: (g) => {
-      for (const s of SIDES) gl(g, '#ffd04a', s * 1.8, 8.9, 0.3, 0.27);
+      for (const s of SIDES) gl(g, '#ff3a1a', s * 1.8, 8.9, 0.3, 0.27);
     }, draw: (g, ink) => {
       const p = painter(g, ink);
       for (const s of SIDES) p.tube(SHELL_D, [[s * 1.6, 6.4], [s * 2.0, 8.0], [s * 1.8, 8.8]], [0.22, 0.17, 0.14]);
       p.ell(SHELL_D, 0, 4.9, 4.8, 2.4);
       p.ell(SHELL, 0, 5.4, 4.2, 2.0);
+      g.fillStyle = ink(SHELL_D); spike(g, -3.6, 6.0, -2.6, 6.4, -4.6, 8.0); spike(g, 2.6, 6.4, 3.6, 6.0, 4.6, 8.0);
       p.tube(SHELL_D, [[-3.0, 5.8], [0, 6.4], [3.0, 5.8]], [0.08, 0.08, 0.08], 'print');
       for (const [x, y] of [[-3.1, 5.0], [-1.4, 6.1], [1.6, 6.2], [3.2, 5.1], [0.2, 4.4]]) p.ell(BARNACLE, x, y, 0.24, 0.2, 'print');
-      for (const s of SIDES) p.ell(EYE, s * 1.8, 8.9, 0.38, 0.36);
+      for (const s of SIDES) { slitEye(g, ink, s * 1.8, 8.9, 0.38, 0.34, '#ff3a1a', s, '#1a1212'); brow(g, ink, s * 1.8, 9.5, 0.7, s, '#1a1212', 0.1); }
       p.ell('#3a1a22', 0, 3.2, 2.5, 1.2, 'print');
       for (const x of [-1.8, -0.9, 0, 0.9, 1.8]) p.poly(TEETH, [[x - 0.2, 3.9], [x + 0.2, 3.9], [x, 3.4]], 'print');
       for (const x of [-1.5, 0, 1.5]) p.poly(TEETH, [[x - 0.2, 2.5], [x + 0.2, 2.5], [x, 2.9]], 'print');
@@ -196,6 +199,7 @@ function shadowmotherParts() {
       const p = painter(g, ink);
       p.poly(GOWN, [[-3.2, 0.4], [3.2, 0.4], [4.2, 3.4], [3.0, 6.6], [2.2, 8.2], [-2.2, 8.2], [-3.0, 6.6], [-4.2, 3.4]]);
       p.poly(GOWN_D, [[-0.4, 8.0], [0.4, 8.0], [1.0, 0.6], [-0.9, 0.6]], 'print');
+      crack(g, ink, [[2.2, 3.6], [2.8, 4.8], [2.0, 5.8]], 0.05, GOWN_D);
       for (const s of SIDES) {
         p.tube(HAIR, [[s * 1.3, 9.6], [s * 2.6, 7.4], [s * 3.6, 4.0], [s * 4.4, 1.0]], [0.85, 0.65, 0.5, 0.25]);
         p.tube(HAIR_D, [[s * 1.0, 8.8], [s * 2.2, 6.2], [s * 2.8, 3.0]], [0.4, 0.3, 0.18], 'print');
@@ -206,8 +210,9 @@ function shadowmotherParts() {
       p.poly(LEAF_L, [[-0.6, 11.7], [0, 12.9], [0.6, 11.7]], 'print');
       p.ell(SKIN, 0, 9.6, 1.35, 1.5);
       p.ell(HAIR_D, 0, 10.8, 1.5, 0.9, 'print');
-      for (const s of SIDES) p.tube(CELL_D, [[s * 0.7 - 0.34, 9.62], [s * 0.7, 9.46], [s * 0.7 + 0.34, 9.62]], [0.06, 0.06, 0.06], 'print');   // mắt khép hờ
-      p.tube(CELL_D, [[-0.5, 9.0], [-0.2, 8.8], [0.2, 8.8], [0.5, 9.0]], [0.05, 0.05, 0.05, 0.05], 'print');                        // nụ cười buồn
+      for (const s of SIDES) { slitEye(g, ink, s * 0.7, 9.5, 0.3, 0.2, '#e8ff5a', s, CELL_D); brow(g, ink, s * 0.7, 9.98, 0.5, s, CELL_D, 0.06); }   // mắt mở hẹp, mày giận
+      g.fillStyle = ink('#3a0c14', 'print'); D.poly(g, [[-0.5, 9.1], [0.5, 9.1], [0.3, 8.6], [-0.3, 8.6]]);                          // miệng gầm
+      g.fillStyle = ink('#fff4e0', 'print'); fang(g, -0.22, 9.1, 0.07, 0.32, -1); fang(g, 0.22, 9.1, 0.07, 0.32, -1);
       for (const [x, y] of [[-1.3, 6.2], [1.3, 6.2], [0, 7.3], [0, 5.2]]) {
         p.ell(CELL, x, y, 0.8, 0.8); p.ell(CELL_D, x, y, 0.58, 0.58, 'print');
       }
@@ -287,8 +292,8 @@ function mirrorqueenParts() {
       p.poly(GEM, [[-0.4, 12.8], [0.4, 12.8], [0, 13.4]], 'print');
       for (const s of SIDES) p.rect(VIOLET, s * 0.7 - 0.36, 9.2, 0.72, 0.1, 0.05, 'print');
       p.rect(LIP, -0.3, 8.7, 0.6, 0.22, 0.1);
-      p.rect(VIOLET, -0.7, 9.6, 0.5, 0.1, 0.04, 'print');
-      p.rect(VIOLET, 0.2, 9.6, 0.5, 0.1, 0.04, 'print');
+      g.fillStyle = ink('#2a0a12', 'print'); D.poly(g, [[-0.4, 8.7], [0.4, 8.7], [0.0, 8.3]]);
+      g.fillStyle = ink('#fff4e0', 'print'); fang(g, -0.3, 8.7, 0.08, 0.26, -1); fang(g, 0.3, 8.7, 0.08, 0.26, -1);
     } },
     { name: 'armL', half: 8.0, h: 8.6, z: 1.2, pivot: [-3.8, 6.8], glow: (g) => {
       gl(g, GEM, -6.6, 1.6, 0.4, 0.4);
