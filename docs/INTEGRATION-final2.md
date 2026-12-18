@@ -46,11 +46,19 @@ Lỗi sửa được trong/ sau bước này:
 
 Chạy bằng `E:/paperring/tmp/gp3/bots.mjs` (Playwright, Chrome headless SwiftShader, 960×600, `?lowfx&speed=20&tick=40`, skill 0.6, chờ `window.__metrics.done`), kết quả trong `E:/paperring/shots/gp3/bot_dev.json`:
 
-<<STEP3>>
+| cấu hình | cách chạy | kết quả ván | lượt | thời gian ván (`ms`) | thời gian tường | thang điểm | nhánh `safe/boon/peril/deadly` | cổng `ở lại/liều` | trao nhẫn | lựa chọn | người ngã | tộc | lỗi trang |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| vi 2 người | `?auto&lang=vi&players=2&skill=0.6&lowfx&speed=20`, 960×600, tick 40 (`bot_dev.json`) | **thắng**, điểm [325, 410] | 36 | 615,7 s (615.742 ms) | 643,9 s | rare 6, krillion 2, schooler 3, miss 1 (13 câu) | 10 / 18 / 21 / 0 | 0 / 0 | 6 | 101 | 0 | hobbit, elf | **0** |
+| vi 4 người | `?auto&lang=vi&players=4&skill=0.6&lowfx&speed=20`, 800×500, tick 30 (`bot_dev2vi4.json`) | **thắng**, điểm [695, 445, 415, 360] | 81 | 992,1 s (992.106 ms) | 1044,2 s | rare 14, krillion 4, schooler 6, deep 3, tooclever 2, plankton 2, miss 7 (41 câu) | 58 / 47 / 51 / 16 | 0 / 1 | 10 | 240 | 0 | hobbit, elf, dwarf, wizard | **0** |
+| en 2 người (Krillion Daily Dive) | `?auto&lang=en&players=2&skill=0.6&lowfx&speed=20`, 800×500, tick 30 (`bot_dev2en2.json`) | **thắng**, điểm [435, 85] | 29 | 408,3 s (408.264 ms) | 470,7 s | deep 4, rare 2, schooler 1, miss 3 (11 câu) | 8 / 9 / 9 / 5 | 0 / 0 | 1 | 35 | 1 | hobbit, elf | **0** |
+
+- Cả 3 cấu hình đều **thắng trọn ván**, `window.__metrics.errors` rỗng và 0 `pageerror`/`console.error`. Tổng số câu bot trả lời: 13 + 41 + 11 = 65; tổng lựa chọn UI: 101 + 240 + 35 = 376; bot có đi cả nhánh Tử địa (16 lần ở vi4, 5 lần ở en2, 0 ngã ở vi4/vi2, 1 ngã ở en2), Cổng Hi Sinh (vi4 liều 1 lần), trao nhẫn (6 + 10 + 1 = 17 lần). Số đếm thang điểm có thể ít hơn `answers` 1–3 câu vì câu cuối ở Núi Lửa/trang kết thúc không đi qua thẻ `.tier`.
+- Đợt chạy đầu (cùng script, `--timeout 1000000`, 960×600, tick 40): `vi2` xong (số ở bảng trên); `vi4` và `en2` chạm trần 1000 s khi **vẫn đang tiến triển bình thường** (0 lỗi): `vi4` 81 lượt, 42 câu, 264 lựa chọn, đang ở vùng 6/11, vòng 21, Bóng tối 0; `en2` 56 lượt, 29 câu, 141 lựa chọn, đang ở **vùng 11/11 Núi Lửa** ("Fire Mountain"), vòng 28, Bóng tối 4, 18 lần nhánh Tử địa. Vì vậy đã chạy lại riêng `vi4` và `en2` với `--timeout 3000000` và cửa sổ 800×500 (nhanh hơn ~35%): cả hai xong trọn ván như bảng (ván `vi4` mới 81 lượt / 992 s; ván `en2` mới 29 lượt / 408 s — mỗi lần tải là bàn ngẫu nhiên mới nên số lượt khác lần trước).
+- `bot_dev.json` lưu cả 3 lần chạy đầu; `bot_dev2vi4.json`, `bot_dev2en2.json` lưu lần chạy lại; `bot_single.json` lưu ván trên bản 1 file (mục Bước 5).
 
 - Ghi chú: lần chạy đầu (`?auto&speed=5`, 1280×800, hậu kỳ bật, không `lowfx`) bị quá thời gian ở 36 lượt/682 s (ván chưa xong, 0 lỗi) vì SwiftShader render ~1,6 fps và máy đang bận; đây là giới hạn tốc độ render CPU chứ không phải bot kẹt (trang vẫn đang chạy tiếp: `panelKind: choice`, "Ngã ba: chọn đường đi"). Vì vậy các ván trọn được chạy với `?lowfx&speed=20`, tick 40, 960×600.
 - Bot bấm UI thật: chọn nhánh ở ngã ba (đếm theo nhãn gợi ý, có cả nhãn tiếng Anh), Cổng Hi Sinh liều 80%, trao nhẫn giữ 80%, trả lời câu hỏi theo `skill`.
-- Số `ms` trong bảng là thời gian ván do `window.__metrics` ghi; `giây (tường)` là thời gian chạy thật của script (đã sửa lỗi chia 100 thay vì 1000 trong `bots.mjs`; `bot_dev.json` giữ nguyên số script in ra ở lần chạy này).
+- Số `ms` trong bảng là thời gian ván do `window.__metrics` ghi (từ lúc bấm bắt đầu đến khi hết ván); "thời gian tường" là thời gian chạy thật của script. `bots.mjs` lúc đầu tính `seconds = elapsed / 10 / 10` (chia 100, in ra số lớn gấp 10 lần thực); đã sửa thành `/ 100 / 10` trước khi chạy lại `vi4`/`en2` và ván `dist`. Riêng `bot_dev.json` (3 lần chạy đầu) được vá lại: `seconds` = số thật, `secondsRaw` = số script in ra lúc đó, kèm trường `note`.
 - Không phải lần nào bot cũng gặp Cổng Hi Sinh/nhánh Tử địa: `gates`/`lanes.deadly` có thể bằng 0 khi bot đi toàn nhánh an toàn.
 
 ### Bước 4 — Kiểm thử kỹ thuật, FPS và dọn vùng
@@ -82,10 +90,17 @@ Chạy bằng `E:/paperring/tmp/gp3/bots.mjs` (Playwright, Chrome headless Swift
 
 - Đã xoá: `test/` (các trang thử cũ, có `models.html` trỏ tới `src/models.js` đã bỏ), `tools/build_solver.mjs` (nguồn krillion-solver không giấy phép, đã bỏ từ bản 7/8), `.playwright-mcp/` (ảnh chụp tạm), `dist/paper-ring-no-solver.html` (bản cũ 17/12).
 - `tools/build_single.mjs`: không còn tham chiếu `.glb`/model/solver (đã sửa chú thích đầu file; kiểm bằng script: `build_single` chứa 0 lần `.glb`, `model`, `solver`, `GLTF`, `assets3d`). Bản `dist` cũng vậy: 0 lần `.glb`, `GLTF`, `bank_en_solver`, `assets3d`, `krillion-solver`, `paper-ring-no-solver`, `paperring.ensrc`, `src/models.js`, không còn `importmap`/`src/main.js` rời. (Chỉ còn tên hàm xuất `fromSolverRows` và chuỗi id cũ `source:"solver"` trong `src/quiz.js` — là mã nhập JSON ngoài, không phải dữ liệu hay model.)
-- `npm i --no-save esbuild` (không có `package.json`; npm chỉ tạo `node_modules/`, không tạo `package.json`/`package-lock.json`) → `node tools/build_single.mjs` → `dist/paper-ring.html` **2.154.897 byte (2,06 MiB)**, gồm toàn bộ JS game, CSS, font Noto Serif, PeerJS. Đã xoá `node_modules/` sau khi build (`node_modules`, `package-lock.json`, `package.json` đều không còn).
+- `npm i --no-save esbuild` (không có `package.json`; npm chỉ tạo `node_modules/`, không tạo `package.json`/`package-lock.json`) → `node tools/build_single.mjs` → `dist/paper-ring.html` **2.154.897 byte (2,06 MiB)** (lúc 09:27), gồm toàn bộ JS game, CSS, font Noto Serif, PeerJS. Đã xoá `node_modules/` sau khi build (`node_modules`, `package-lock.json`, `package.json` đều không còn lúc 09:54).
+- **Lưu ý làm việc song song**: trong lúc tôi làm, agent khác (`wire`) vẫn sửa cùng thư mục này: commit `fd50243` lúc 10:02 (gồm các thay đổi của tôi tới lúc đó), sau đó sửa thêm `src/main.js`, `i18n.js`, `rules.js`, `story.js`, `world.js`, `monsters3.js`, `bestiary.js`, `styles.css`, `tools/shot.mjs`, thêm `docs/INTEGRATION-wire.md`, cài lại esbuild và **build lại `dist/paper-ring.html` lúc 10:49 (2.211.079 byte)** từ mã mới hơn, tạo `node_modules/` (11,3 MB) lúc 10:48 và `.git/` lúc 10:02. Ván bot trên bản 1 file ở trên chạy trên bản build 09:27 của tôi (trang nạp lúc ~10:28, trước lần build lại 10:49). Tôi không xoá `node_modules/` của `wire` vì họ đang dùng; `dist/paper-ring.html` hiện tại (2,11 MB) là bản build của `wire` từ mã hiện hành. Các bản vá của `wire` (dừng lại ở Cổng Hi Sinh trên nhánh Tử địa trong `planRoll`, nhãn "Tiếp tục ván" đọc đúng tổng số vùng của bàn đã lưu, tên mặc định theo ngôn ngữ, dọn ghế khách rời phòng, CSS) không đụng tới các hiệu ứng tộc/dọn vùng/nhặt nhẫn đã kiểm ở trên; kiểm lại trên mã hiện hành lúc 10:51: `node --check` 31/31 file `src/**/*.js` đạt, `node tools/test_board.mjs` 322 bàn "all checks passed", `node tools/test_rules.mjs 300` "all checks passed". Chưa chạy lại ván bot trọn ván trên bản `dist` mới nhất của `wire`.
 - Bot trên bản 1 file qua http (`http://127.0.0.1:8765/dist/paper-ring.html?...`):
 
-<<STEP5BOT>>
+`node E:/paperring/tmp/gp3/bots.mjs --base "http://127.0.0.1:8765/dist/paper-ring.html" --tag single --only vi2 --lowfx --speed 20 --w 800 --h 500 --tick 30 --timeout 2000000` → `bot_single.json`, ảnh `bot-single-vi2.png`.
+
+| cấu hình | kết quả | lượt | thời gian ván (`ms`) | thời gian tường | thang điểm | nhánh `safe/boon/peril/deadly` | cổng `ở lại/liều` | trao nhẫn | lựa chọn | người ngã | tộc | lỗi trang |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `dist/paper-ring.html`, tiếng Việt 2 người | **thắng**, điểm [535, 720] | 61 | 1297,8 s (1.297.752 ms) | 1331,0 s | rare 13, schooler 4, deep 2, tooclever 2, plankton 1, miss 4 (29 câu) | 48 / 33 / 33 / 0 | 0 / 2 | 6 | 182 | 1 | hobbit, elf | **0** |
+
+Bản 1 file nạp và chơi trọn ván bình thường qua http, không lỗi trang, không lỗi console; bot có đi Cổng Hi Sinh (liều 2 lần — cả 2 lần đều không làm ai ngã), 1 người ngã ở Tử địa.
 
 ### Bước 6 — Tài liệu
 
@@ -112,7 +127,7 @@ Chạy bằng `E:/paperring/tmp/gp3/bots.mjs` (Playwright, Chrome headless Swift
 
 ## 3. Kích thước file (sau dọn dẹp, không kể `node_modules`)
 
-Tổng repo: **10,23 MB, 102 file** (kể cả `dist/paper-ring.html` và `data-src/`).
+Đo lúc 10:52, **không kể** `.git/` (2,05 MB, `wire` tạo lúc 10:02) và `node_modules/` (11,3 MB esbuild, `wire` cài lúc 10:48): tổng **10,27 MB, 105 file** (kể cả `dist/paper-ring.html` và `data-src/`). Vài file `docs/` và `styles.css` còn được agent khác thêm/sửa sau thời điểm này nên số đếm có thể lệch nhẹ.
 
 | nhóm | kích thước | số file |
 |---|---|---|
@@ -120,7 +135,7 @@ Tổng repo: **10,23 MB, 102 file** (kể cả `dist/paper-ring.html` và `data-
 | trong đó `src/data/` | 0,92 MB | 7 |
 | `vendor/` (three.js, papercraft, PeerJS) | 2,32 MB | 7 |
 | `assets/fonts/` (Noto Serif + OFL) | 0,06 MB | 7 |
-| `docs/` | 0,20 MB | 24 |
+| `docs/` | 0,23 MB | 27 |
 | `tools/` | 0,11 MB | 15 |
 | `licenses/` | 0,02 MB | 6 |
 | `data-src/` | 3,77 MB | 2 |
@@ -130,20 +145,20 @@ Mã nguồn chính (`src/*.js`):
 
 | file | KB | file | KB | file | KB |
 |---|---|---|---|---|---|
-| `main.js` | 60,9 | `biomes.js` | 56,7 | `bestiary.js` | 55,4 |
-| `bosses.js` | 53,4 | `monsters3.js` | 48,5 | `world.js` | 46,0 |
+| `main.js` | 62,0 | `biomes.js` | 56,7 | `bestiary.js` | 55,4 |
+| `bosses.js` | 53,4 | `monsters3.js` | 48,5 | `world.js` | 46,5 |
 | `monsters2.js` | 45,8 | `heroes.js` | 33,9 | `cinematic.js` | 29,0 |
-| `story.js` | 28,9 | `monsters.js` | 28,4 | `voice.js` | 20,4 |
-| `board.js` | 20,3 | `pieces.js` | 20,0 | `i18n.js` | 19,4 |
-| `rules.js` | 17,7 | `net.js` | 16,1 | `quiz.js` | 14,0 |
+| `monsters.js` | 28,4 | `story.js` | 28,3 | `voice.js` | 20,4 |
+| `board.js` | 20,3 | `pieces.js` | 20,0 | `i18n.js` | 19,3 |
+| `rules.js` | 18,0 | `net.js` | 16,1 | `quiz.js` | 14,0 |
 | `music.js` | 7,9 | `chat.js` | 7,7 | `rise.js` | 6,7 |
 | `judge.js` | 4,7 | `autoplay.js` | 4,5 | `races.js` | 3,7 |
 
 `src/data/`: `bank_en_krillion.js` 534,0 KB · `bank_vi_gemini.js` 249,3 KB · `judge_model.js` 75,2 KB · `bank_vi_genz.js` 45,9 KB · `bank_vi.js` 23,3 KB · `bank_lotr.js` 5,6 KB · `bank_vi_youtube.js` 5,2 KB.
 
-Gốc repo: `CLAUDE.md` 24,6 KB · `styles.css` 13,6 KB · `RULES.md` 11,3 KB · `TODO.md` 7,6 KB · `README.md` 6,1 KB · `CREDITS.md` 5,1 KB · `index.html` 1,6 KB · `.gitignore` 0,1 KB · `DATA-VI.md` 14,0 KB.
+Gốc repo: `CLAUDE.md` 24,6 KB · `DATA-VI.md` 14,0 KB · `styles.css` 13,8 KB · `RULES.md` 11,3 KB · `TODO.md` 7,6 KB · `README.md` 6,1 KB · `CREDITS.md` 5,1 KB · `index.html` 1,6 KB · `.gitignore` 0,1 KB.
 
-`dist/paper-ring.html`: 2.154.897 byte (2,06 MiB). `vendor/`: `three.core.js` 1440,2 KB, `paperkit-3d.js` 88,2 KB, `peerjs.min.js` 84,9 KB, `paperkit-2d.js` 71,6 KB, `paper-sound.js` 28,2 KB, `paper-motion.js` 21,9 KB, `three.module.js` 643,5 KB.
+`dist/paper-ring.html`: bản tôi build lúc 09:27 là 2.154.897 byte (2,06 MiB); bản hiện tại lúc 10:52 (do `wire` build lại lúc 10:49) là 2.211.079 byte (2,11 MiB). `vendor/`: `three.core.js` 1440,2 KB, `three.module.js` 643,5 KB, `paperkit-3d.js` 88,2 KB, `peerjs.min.js` 84,9 KB, `paperkit-2d.js` 71,6 KB, `paper-sound.js` 28,2 KB, `paper-motion.js` 21,9 KB.
 
 ## 4. Chạy lại kiểm thử
 

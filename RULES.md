@@ -1,6 +1,6 @@
 # Luật chơi (bản 8)
 
-Mục tiêu: đưa chiếc nhẫn giấy qua các vùng đất tới Núi Lửa. Người giữ nhẫn phải trả lời câu cuối và hô "JUMANJI!" trước khi Lưới Bóng Tối đầy 10 ô. Cả đội thắng hoặc thua cùng nhau. Điểm "độ sâu" (mét) cho biết ai đi sâu nhất.
+Mục tiêu: đưa chiếc nhẫn giấy qua các vùng đất tới Núi Lửa. Người giữ nhẫn phải trả lời câu cuối và bấm nút hô "Hô to: Giấy không rách, bóng không thắng!" trước khi Lưới Bóng Tối đầy 10 ô. Cả đội thắng hoặc thua cùng nhau. Điểm "độ sâu" (mét) cho biết ai đi sâu nhất.
 
 ## Bàn cờ: các vùng và cây quyết định
 - Mỗi ván có **5 đến 12 vùng** (mặc định ngẫu nhiên 5–12; chọn được ở màn hình bắt đầu), lấy từ 12 vùng đất (`src/biomes.js`): Đồi Xanh, Rừng Già, Đỉnh Gió, Hầm Mỏ, Sông Vàng, Đầm Lầy, Sa Mạc Thuỷ Tinh, Núi Tuyết, Bờ Biển, Rừng Già Nhiệt Đới, Trời Cao, Núi Lửa. Vùng đầu luôn là Đồi Xanh, vùng cuối luôn là Núi Lửa.
@@ -52,12 +52,12 @@ Nhánh dài thường an toàn/có lợi; nhánh ngắn thường có hại/tử
 | Hiểm cảnh | Cả nhóm cùng trả lời, lần lượt từ người đáp xuống; mỗi người một câu khác nhau. Ai đạt Cá bầy trở lên thì đóng góp 1; còn ai Trượt thì Bóng tối +1 mỗi người (Hobbit/Pháp sư giảm theo tộc). Nếu tất cả vượt qua, cả nhóm tiến 2 bước. |
 | Tử Địa | Một câu khó, cần Hiếm trở lên. Trượt thì ngã xuống, trừ khi có thánh vật (dùng 1) hoặc là Lùn lần đầu. |
 | Cổng Hi Sinh | Cuối nhánh Tử địa. Gặp boss của vùng. (a) Ở lại giữ cổng: bạn ngã, mọi người còn sống khác trong vùng chưa qua ô gộp được chuyển tới đoạn đuôi, Bóng tối −2 (−3 nếu trong đội có Tịch Căn Mộc Nhân). (b) Liều một câu: Hiếm trở lên thì qua cổng và nhận 1 thánh vật. Trượt thì Bóng tối +2 và lùi về ngã ba gần nhất của nhánh. |
-| Núi Lửa (doom) | Ô cuối cùng. Chỉ người giữ nhẫn mới trả lời câu cuối; Hiếm trở lên thì thắng (hô "JUMANJI!"), trượt thì lùi 3 bước và Bóng tối +1. Người không giữ nhẫn tới đây thì chờ. |
+| Núi Lửa (doom) | Ô cuối cùng. Chỉ người giữ nhẫn mới trả lời câu cuối; Hiếm trở lên thì thắng (bấm nút hô "Hô to: Giấy không rách, bóng không thắng!"), trượt thì lùi 3 bước và Bóng tối +1. Người không giữ nhẫn tới đây thì chờ. |
 
 ## Quái và boss (bestiary)
 - Mỗi vùng có kho quái riêng (9–11 con, gồm quái giấy của `monsters.js`, `monsters2.js`, `monsters3.js` và boss của `bosses.js`). Trước mỗi sự kiện ở ô Thử thách / Hiểm cảnh / Bẫy / Tử Địa, một quái trong kho xuất hiện trên sân khấu tròn, kèm tên, lời dẫn và **hiệu ứng** của nó.
 - Ô Cổng Hi Sinh gặp **boss** của vùng (chọn cố định theo hạt giống ván); Núi Lửa gặp boss cuối (Con Mắt Bóng Đêm).
-- 16 hiệu ứng quái (`EFFECTS` trong `src/bestiary.js`): đẩy lùi, mất lượt, làm rơi nhẫn, đổi chỗ, kéo đồng đội, tăng Bóng tối, mục giấy (mỗi lượt +1 Bóng tối), tăng độ khó câu sau, bẫy dễ, đồng hồ cát, cá cược gấp đôi, câm gợi ý, phục kích thêm câu khó, đèn lồng (thưởng), dây buộc đội, khoá ngã rẽ. Hiệu ứng thay đổi kết quả trả lời (Bóng tối, bước tiến/lùi) tuỳ đúng/sai.
+- 16 hiệu ứng quái (`EFFECTS` trong `src/bestiary.js`): đẩy lùi, mất lượt, làm rơi nhẫn, đổi chỗ, kéo đồng đội, tăng Bóng tối, mục giấy (mỗi lượt +1 Bóng tối), tăng độ khó câu sau, bẫy dễ, đồng hồ cát, cá cược gấp đôi, câm gợi ý, phục kích thêm câu khó, đèn lồng (thưởng), dây buộc đội, khoá ngã rẽ. **Với hiệu ứng quái, mọi đáp án được chấp nhận (từ Sinh vật phù du trở lên) đều là "đúng"; chỉ Trượt mới là "sai".** Hiệu ứng đổi Bóng tối và bước tiến/lùi theo đúng/sai đó. Phần thưởng và độ khó câu vẫn theo hạng của đáp án. Phục kích (`ambush_chain`) hỏi thêm một câu khó (rút theo độ khó, không theo hạng) và chỉ Trượt câu đó mới cộng thêm Bóng tối.
 
 ## Độ hiếm của đáp án (kiểu Krillion)
 | Hạng | Độ sâu | Hiệu ứng mặc định (hiệu ứng quái có thể thay) |

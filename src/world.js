@@ -15,7 +15,9 @@ import { buildBoss, BOSS_KEYS, BOSS_INFO } from './bosses.js';
 import { buildMonster, MONSTER_KEYS, MONSTER_INFO } from './monsters.js';
 import { buildMonster3 } from './monsters3.js';
 import { riseUp } from './rise.js';
-import { MONSTER_SOURCE } from './bestiary.js';
+import { MONSTER_SOURCE, NAMES } from './bestiary.js';
+// Name and blurb of a stage monster that the caller gave no info for (nazgul, the Eye at the doom space): never show the raw key.
+const fallbackInfo = (mon) => { const i = MONSTER2_INFO[mon] || MONSTER_INFO[mon] || {}, n = NAMES[mon] || {}; return { vi: i.vi || n.vi || mon, en: i.en || n.en || mon, blurb_vi: i.blurb_vi || '', blurb_en: i.blurb_en || '' }; };
 import { currentBoard } from './board.js';
 
 const STEP = 3.6;                               // distance between two spaces on a straight run (board.js)
@@ -538,14 +540,14 @@ export class World {
   /** One stage monster or boss. src = MONSTER_SOURCE[key] ('monsters' | 'monsters2' | 'monsters3' | 'bosses'). It is built by
    *  its builder, lies flat on the ground and stands up (rise.js riseUp). Returns a hinge-like object (group, set, update). */
   _stageMonster(key, src, tile) {
-    const at = src === 'bosses' ? new THREE.Vector3(-2.2, 0, -2.6) : new THREE.Vector3(-2.6, 0, -1.6);
+    const at = new THREE.Vector3(-2.6, 0, -1.6);
     const build = { monsters: buildMonster, monsters2: buildMonster2, monsters3: buildMonster3, bosses: buildBoss }[src];
     let a = build ? build(this, key, tile) : null;
     if (!a) {   // no builder for this key: the old papercraft fallback shape
       const name = FALLBACK_PC[key] || 'rider';
       const m = this._creature(name, tile); m.scale.setScalar(name === 'doomMount' ? 0.9 : 1.45);
       a = hinge(m, { at, yaw: 0.3, open: 0, size: 1 }); a.update(0);
-    } else { a.group.position.copy(at); a.group.rotation.y = 0.3; if (src === 'bosses') a.group.scale.setScalar(0.6); }   // bosses are ~13 units tall: 0.6 keeps the head in frame, near the biggest monsters
+    } else { a.group.position.copy(at); a.group.rotation.y = 0.3; if (src === 'bosses') a.group.scale.setScalar(0.5); }   // bosses are ~13 units tall: 0.5 keeps the head out of the event tag (top-left), near the biggest monsters
     riseUp(this, a, { delay: 0.55 });
     a.onStart = () => this.sound.flap({ size: 1, up: true });
     this.stageItems.add(a.group); this.stageHinges.push(a);
@@ -609,7 +611,7 @@ export class World {
     const hero = this.heroFigure(race, color || '#3d6fb4', STAGE_HERO_H); poseFigure(hero);
     const hh = popper(hero, { at: new THREE.Vector3(2.4, 0, 3.0), yaw: -0.15 }); hh.set(1, 0.3);
     this.stageItems.add(hh.group); this.stageHinges.push(hh); this.hero = hh;
-    this._monsterTag(mon ? { key: mon, ...(info || { vi: mon, en: mon, blurb_vi: '', blurb_en: '' }) } : null);
+    this._monsterTag(mon ? { key: mon, ...(info || fallbackInfo(mon)) } : null);
     // 3) cut to the stage
     this.mode = 'stage'; document.body.classList.add('diving');
     fitShadow(this.lights, STAGE);

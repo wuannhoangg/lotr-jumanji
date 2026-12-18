@@ -18,7 +18,7 @@ export const CHAPTERS = [
       vi: { name: 'Lối Làng', hint: 'Khởi hành' }, en: { name: 'Village Lane', hint: 'Setting out' },
       then: [
         { len: 6, kind: 'safe',
-          vi: { name: 'Đường Lớn Đồi Xanh', hint: 'An toàn, đường dài' }, en: { name: 'Great Hill Road', hint: 'Safe, long road' }, then: [] },
+          vi: { name: 'Đường Lớn Đồi Xanh', hint: '' }, en: { name: 'Great Hill Road', hint: '' }, then: [] },
         { len: 7, kind: 'boon',
           vi: { name: 'Cánh Đồng Cỏ Mềm', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Soft Meadow', hint: 'Good: rest and reward' },
           then: [
@@ -40,7 +40,7 @@ export const CHAPTERS = [
       vi: { name: 'Lối Mòn Rừng Già', hint: 'Trước ngã ba đầu tiên' }, en: { name: 'Old Forest Trail', hint: 'Before the first fork' },
       then: [
         { len: 7, kind: 'safe',
-          vi: { name: 'Lối Mòn Trong Rừng', hint: 'An toàn, đường dài' }, en: { name: 'Forest Path', hint: 'Safe, long road' },
+          vi: { name: 'Lối Mòn Trong Rừng', hint: '' }, en: { name: 'Forest Path', hint: '' },
           then: [
             { len: 2, kind: 'safe',
               vi: { name: 'Bờ Dương Xỉ', hint: 'An toàn, ngắn' }, en: { name: 'Fern Bank', hint: 'Safe, short' }, then: [] },
@@ -70,10 +70,10 @@ export const CHAPTERS = [
       vi: { name: 'Sườn Đỉnh Gió', hint: 'Trước ngã ba' }, en: { name: 'Windward Slope', hint: 'Before the fork' },
       then: [
         { len: 6, kind: 'safe',
-          vi: { name: 'Sườn Đồi Phía Bắc', hint: 'An toàn, đường dài' }, en: { name: 'North Slope', hint: 'Safe, long road' },
+          vi: { name: 'Sườn Đồi Phía Bắc', hint: '' }, en: { name: 'North Slope', hint: '' },
           then: [
             { len: 5, kind: 'safe',
-              vi: { name: 'Thung Lũng Rivendell', hint: 'An toàn, đường dài' }, en: { name: 'Restful Valley', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Thung Lũng Rivendell', hint: '' }, en: { name: 'Restful Valley', hint: '' }, then: [] },
             { len: 3, kind: 'boon',
               vi: { name: 'Vườn Đá Cổ', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Old Stone Garden', hint: 'Good: rest and reward' }, then: [] },
           ] },
@@ -101,7 +101,7 @@ export const CHAPTERS = [
           vi: { name: 'Kho Bạc Lùn Bỏ Hoang', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Abandoned Treasury', hint: 'Good: rest and reward' },
           then: [
             { len: 5, kind: 'safe',
-              vi: { name: 'Hầm Đá Lối Chính', hint: 'An toàn, đường dài' }, en: { name: 'Main Gallery', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Hầm Đá Lối Chính', hint: '' }, en: { name: 'Main Gallery', hint: '' }, then: [] },
             { len: 2, kind: 'boon',
               vi: { name: 'Suối Tinh Thể', hint: 'Có lợi: ngắn, được thưởng' }, en: { name: 'Crystal Spring', hint: 'Good: short, reward' }, then: [] },
           ] },
@@ -126,7 +126,7 @@ export const CHAPTERS = [
       vi: { name: 'Bìa Rừng Vàng', hint: 'Trước ngã ba' }, en: { name: 'Golden Fringe', hint: 'Before the fork' },
       then: [
         { len: 4, kind: 'safe',
-          vi: { name: 'Đường Bạc Bên Rừng', hint: 'An toàn, đường dài' }, en: { name: 'Silver Trail', hint: 'Safe, long road' },
+          vi: { name: 'Đường Bạc Bên Rừng', hint: '' }, en: { name: 'Silver Trail', hint: '' },
           then: [
             { len: 7, kind: 'safe',
               vi: { name: 'Ven Sông Lặng', hint: 'An toàn, rất dài' }, en: { name: 'Still Riverbank', hint: 'Safe, very long' }, then: [] },
@@ -139,7 +139,7 @@ export const CHAPTERS = [
             { len: 4, kind: 'peril',
               vi: { name: 'Thuyền Xuôi Dòng', hint: 'Có hại: dòng nước và kẻ đuổi' }, en: { name: 'Downstream Boats', hint: 'Harmful: current and pursuers' }, then: [] },
             { len: 7, kind: 'safe',
-              vi: { name: 'Lối Rừng Phía Đông', hint: 'An toàn, đường dài' }, en: { name: 'East Wood Road', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Lối Rừng Phía Đông', hint: '' }, en: { name: 'East Wood Road', hint: '' }, then: [] },
           ] },
       ],
     },
@@ -154,10 +154,10 @@ export const CHAPTERS = [
       vi: { name: 'Chân Cao Nguyên', hint: 'Trước ngã ba' }, en: { name: 'Highland Foot', hint: 'Before the fork' },
       then: [
         { len: 7, kind: 'safe',
-          vi: { name: 'Đồng Cỏ Vàng', hint: 'An toàn, đường dài' }, en: { name: 'Golden Plains', hint: 'Safe, long road' },
+          vi: { name: 'Đồng Cỏ Vàng', hint: '' }, en: { name: 'Golden Plains', hint: '' },
           then: [
             { len: 5, kind: 'safe',
-              vi: { name: 'Sườn Cỏ Cao', hint: 'An toàn, đường dài' }, en: { name: 'High Meadow', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Sườn Cỏ Cao', hint: '' }, en: { name: 'High Meadow', hint: '' }, then: [] },
             { len: 2, kind: 'boon',
               vi: { name: 'Trại Ngựa', hint: 'Có lợi: ngắn, được thưởng' }, en: { name: 'Horse Camp', hint: 'Good: short, reward' }, then: [] },
           ] },
@@ -184,7 +184,7 @@ export const CHAPTERS = [
       vi: { name: 'Bìa Đầm Lầy', hint: 'Trước ngã ba' }, en: { name: 'Marsh Edge', hint: 'Before the fork' },
       then: [
         { len: 5, kind: 'safe',
-          vi: { name: 'Bờ Đất Chắc', hint: 'An toàn, đường dài' }, en: { name: 'Firm Bank', hint: 'Safe, long road' },
+          vi: { name: 'Bờ Đất Chắc', hint: '' }, en: { name: 'Firm Bank', hint: '' },
           then: [
             { len: 6, kind: 'safe',
               vi: { name: 'Đường Đê Cũ', hint: 'An toàn, rất dài' }, en: { name: 'Old Dike', hint: 'Safe, very long' }, then: [] },
@@ -205,7 +205,7 @@ export const CHAPTERS = [
   },
   {
     key: 'glass', biome: 'glass',
-    vi: { name: 'Sa Mạc Thuỷ Tinh', text: 'Cát trắng lóe lên những mảnh thuỷ tinh giấy. Mỗi bước giẫm kêu răng rắc như trang sách khô. Khối kính khổng lồ phản chiếu bầu trời và che con đường phía trước.' },
+    vi: { name: 'Sa Mạc Thủy Tinh', text: 'Cát trắng lóe lên những mảnh thủy tinh giấy. Mỗi bước giẫm kêu răng rắc như trang sách khô. Khối kính khổng lồ phản chiếu bầu trời và che con đường phía trước.' },
     en: { name: 'Glass Desert', text: 'White sand glints with shards of paper glass. Every step crackles like a dry page. Huge glass blocks mirror the sky and hide the road ahead.' },
     tree: {
       len: 2, kind: 'path',
@@ -215,7 +215,7 @@ export const CHAPTERS = [
           vi: { name: 'Ốc Đảo Kính', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Glass Oasis', hint: 'Good: rest and reward' },
           then: [
             { len: 5, kind: 'safe',
-              vi: { name: 'Đường Kính Vỡ', hint: 'An toàn, đường dài' }, en: { name: 'Broken Glass Road', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Đường Kính Vỡ', hint: '' }, en: { name: 'Broken Glass Road', hint: '' }, then: [] },
             { len: 8, kind: 'boon',
               vi: { name: 'Thư Viện Kính', hint: 'Có lợi: rất dài, thưởng lớn' }, en: { name: 'Glass Library', hint: 'Good: very long, big reward' }, then: [] },
           ] },
@@ -240,7 +240,7 @@ export const CHAPTERS = [
       vi: { name: 'Chân Núi Tuyết', hint: 'Trước ngã ba' }, en: { name: 'Snowfoot', hint: 'Before the fork' },
       then: [
         { len: 5, kind: 'safe',
-          vi: { name: 'Sống Núi Dài', hint: 'An toàn, đường dài' }, en: { name: 'Long Ridge', hint: 'Safe, long road' },
+          vi: { name: 'Sống Núi Dài', hint: '' }, en: { name: 'Long Ridge', hint: '' },
           then: [
             { len: 9, kind: 'safe',
               vi: { name: 'Đường Tuyết Bằng', hint: 'An toàn, rất dài' }, en: { name: 'Even Snow Road', hint: 'Safe, very long' }, then: [] },
@@ -268,10 +268,10 @@ export const CHAPTERS = [
       vi: { name: 'Sườn Tro', hint: 'Trước ngã ba cuối' }, en: { name: 'Ash Slope', hint: 'Before the last fork' },
       then: [
         { len: 4, kind: 'safe',
-          vi: { name: 'Con Đường Đen', hint: 'An toàn, đường dài' }, en: { name: 'Black Road', hint: 'Safe, long road' },
+          vi: { name: 'Con Đường Đen', hint: '' }, en: { name: 'Black Road', hint: '' },
           then: [
             { len: 4, kind: 'safe',
-              vi: { name: 'Vòng Qua Miệng Núi', hint: 'An toàn, đường dài' }, en: { name: 'Crater Rim', hint: 'Safe, long road' }, then: [] },
+              vi: { name: 'Vòng Qua Miệng Núi', hint: '' }, en: { name: 'Crater Rim', hint: '' }, then: [] },
             { len: 8, kind: 'boon',
               vi: { name: 'Hầm Trú Tro', hint: 'Có lợi: rất dài, thưởng lớn' }, en: { name: 'Ash Shelter', hint: 'Good: very long, big reward' }, then: [] },
           ] },
@@ -304,7 +304,7 @@ export const CHAPTERS = [
       vi: { name: 'Bãi Đá Đầu Tiên', hint: 'Trước ngã ba đầu tiên' }, en: { name: 'First Shore', hint: 'Before the first fork' },
       then: [
         { len: 8, kind: 'safe',
-          vi: { name: 'Lối Ven Biển', hint: 'An toàn, đường dài' }, en: { name: 'Shore Road', hint: 'Safe, long road' },
+          vi: { name: 'Lối Ven Biển', hint: '' }, en: { name: 'Shore Road', hint: '' },
           then: [
             { len: 2, kind: 'boon',
               vi: { name: 'Hốc Vỏ Sò', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Shell Cove', hint: 'Good: rest and reward' }, then: [] },
@@ -340,7 +340,7 @@ export const CHAPTERS = [
               vi: { name: 'Đền Đá Rêu', hint: 'Có lợi: nghỉ ngơi, được thưởng' }, en: { name: 'Moss Shrine', hint: 'Good: rest and reward' }, then: [] },
           ] },
         { len: 9, kind: 'safe',
-          vi: { name: 'Đường Mòn Xuyên Rừng', hint: 'An toàn, đường dài' }, en: { name: 'Canopy Trail', hint: 'Safe, long road' }, then: [] },
+          vi: { name: 'Đường Mòn Xuyên Rừng', hint: '' }, en: { name: 'Canopy Trail', hint: '' }, then: [] },
       ],
     },
     tail: 'path nazgul',

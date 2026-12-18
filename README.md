@@ -1,6 +1,6 @@
 # Biên Niên Sử Chiếc Nhẫn Giấy · Chronicles of the Paper Ring (bản 8)
 
-Trò chơi bàn cờ giấy 3D, chạy trong trình duyệt. Luật theo kiểu Jumanji: xúc xắc 8 mặt, thẻ nguy hiểm, Lưới Bóng Tối, kỵ sĩ chặn đường, bẫy chờ số 5 hoặc 8, và hô "JUMANJI!" ở ô cuối. Câu đố theo kiểu Krillion: đáp án càng hiếm càng được thưởng, còn đáp án quá phổ biến vẫn qua nhưng bị phạt. Hành trình Trung Địa do chính game kể.
+Trò chơi bàn cờ giấy 3D, chạy trong trình duyệt. Luật theo kiểu Jumanji: xúc xắc 8 mặt, thẻ nguy hiểm, Lưới Bóng Tối, kỵ sĩ chặn đường, bẫy chờ số 5 hoặc 8, và một câu hô to ở ô cuối. Câu đố theo kiểu Krillion: đáp án càng hiếm càng được thưởng, còn đáp án quá phổ biến vẫn qua nhưng bị phạt. Hành trình Trung Địa do chính game kể.
 
 Bản 8: bàn cờ **cây quyết định** (5–12 vùng chọn theo hạt giống, mỗi vùng chia nhánh 2–3 lối rồi gộp lại), **8 tộc** (thêm Tàn Vĩ Hồ Tộc, Ô Nha Tộc, Tịch Căn Mộc Nhân), nhân vật và quái đều là **hình giấy vẽ bằng code** (8 tộc, 41 quái, 10 boss), 12 vùng đất có cảnh sắc riêng, hiệu ứng quái, 6 đoạn phim giấy ngắn, chat và voice khi chơi online.
 

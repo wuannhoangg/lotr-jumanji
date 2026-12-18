@@ -136,6 +136,9 @@ export function planRoll(st, pid, roll, laneKey) {
   if (w.need) { res.needChoice = w.need; return res; }
   if (w.nodes.length < roll) { res.note = 'exact'; return res; }   // ran into LAST before using every step
   let path = w.nodes, n = roll, stoppedByRider = false;
+  // The Sacrifice Gate ends a Deadly branch and must be met: a roll cannot run past it (the pawn stops on the gate).
+  const gi = path.findIndex((id) => NODES[id].type === 'gate');
+  if (gi >= 0 && gi < n - 1) { n = gi + 1; path = path.slice(0, n); }
   const noRider = p.effect === 'riderImmune';   // Ravenkin: a rider never blocks this pawn
   const rider = noRider ? null : riderFor(st, pid);
   if (rider) {
@@ -156,7 +159,7 @@ export function planRoll(st, pid, roll, laneKey) {
       if (w2.need) { res.needChoice = w2.need; return res; }
       if (w2.nodes.length < nextN) break;
       n = nextN; w = w2; path = w.nodes; end = path[n - 1];
-      if (NODES[end].type === 'doom') break;
+      if (NODES[end].type === 'doom' || NODES[end].type === 'gate') break;
     }
     if (occupied(st, end, pid)) { path = []; end = p.pos; res.note = null; }
   }

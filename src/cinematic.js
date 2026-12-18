@@ -6,8 +6,19 @@ import * as THREE from 'three';
 import { hinge, fitShadow } from 'papercraft/lib/paperkit-3d.js';
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import * as PC from './pieces.js';
+import { makeHero } from './heroes.js';
+import { buildMonster2 } from './monsters2.js';
+import { buildBoss } from './bosses.js';
+import { applyRise } from './rise.js';
 
 export const CUTSCENES = ['intro', 'moria', 'ringfall', 'sacrifice', 'victory', 'defeat'];
+
+// Đội hình mặc định (4 người) khi main.js không truyền races/colors. Màu khớp bảng người chơi.
+const DEF_PARTY = [['hobbit', '#3d6fb4'], ['elf', '#b8553a'], ['dwarf', '#5a8a3a'], ['wizard', '#d9a33a']];
+function partyOf(opts) {
+  const races = Array.isArray(opts.races) ? opts.races : [], colors = Array.isArray(opts.colors) ? opts.colors : [];
+  return DEF_PARTY.map(([r, c], i) => ({ race: races[i] || r, color: colors[i] || c }));
+}
 
 const OX = -420;                                  // cảnh nằm xa bàn (x = 0) và sân khấu nhánh (x = 420)
 const D = P2.draw2, shade = P2.shade, shape = P2.shape, RAD = Math.PI / 180;
@@ -93,31 +104,37 @@ const chasm = (P) => { P.gradient('#1e1828', '#0a0709', 0.5);
   P.draw((g) => { g.fillStyle = '#e8643a'; g.globalAlpha = 0.35; for (const x of [-22, -8, 6, 19]) D.ell(g, x, 2, 4, 1.2); g.globalAlpha = 1; }); };
 const wall = (P) => { P.gradient('#1c1622', '#0c080e', 0.5);
   P.draw((g) => { g.strokeStyle = 'rgba(150,110,170,0.22)'; g.lineWidth = 0.5; for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo(-60 + i * 8, 4 + (i * 7) % 30); g.quadraticCurveTo(-56 + i * 8, 14 + (i * 5) % 20, -52 + i * 8, 2 + (i * 9) % 30); g.stroke(); } }); };
-const dark = (P) => { P.gradient('#2a2228', '#15101a', 0.4); P.marks('dot', { color: '#000', alpha: 0.3, size: 0.05, density: 0.5 }); };
 
 // ---- cảnh: mỗi đoạn là dữ liệu + build(c) trả về { step(t, dt) } ----------------------------------------------
 // cam: [t, x, y, z, dist, pitchDeg, yawDeg] (toạ độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
+// ---- cảnh: mỗi đoạn là dữ liệu + build(c, S) trả về { step(t, dt) } -------------------------------------------
+// cam: [t, x, y, z, dist, pitchDeg, yawDeg] (toạ độ cục bộ; x cộng OX khi áp dụng). fade: [màu vào, màu ra].
+// S: { party: [{race, color} x4], hi: chỉ số người giữ nhẫn/người hi sinh trong party }.
+// Nhân vật: c.hero(race, color, at, o) (heroes.js, tick tự động mỗi khung; hop(t01) để bước, setFallen để ngã).
+// Quái/boss: c.monster(buildMonster2|buildBoss(...), at, o) (rise.js: nằm bẹp rồi dựng đứng).
 const SCENES = {
   intro: {
     dur: 10, fade: ['#f3ead6', '#f3ead6'],
-    cam: [[0, 0, 4, -6, 66, 70, 0], [4.5, 0, 3, -4, 34, 28, 0.35], [10, 0, 4, -3, 22, 16, -0.25]],
-    build(c) {
+    cam: [[0, 0, 4, -6, 66, 70, 0], [4.5, 0, 3, -4, 34, 28, 0.35], [10, 0, 4, -4, 27, 16, -0.25]],
+    build(c, S) {
       c.flat(shape.rect(60, 40), dots('#efe3c8'), V(0, 0, 14), { ppu: 14 });
       const board = c.piece([shape.rect(46, 26), skyBoard], V(0, 0, -22), { open: 0, rise: 0.5, size: 1.4, ppu: 20 });
-      const doorH = c.piece(PC.hillDoor(P2.rng(5), { col: '#7fae4c' }), V(-4, 0, -18), { open: 0, rise: 1.0, scale: 1.5, size: 1.2 });
-      const t1 = c.piece(PC.roundTree(P2.rng(3), {}), V(-11, 0, -14), { cross: true, open: 0, rise: 1.2, scale: 1.2 });
-      const t2 = c.piece(PC.pine(P2.rng(8), {}), V(12, 0, -13), { cross: true, open: 0, rise: 1.4, scale: 1.1 });
-      const f = [
-        c.piece(PC.wanderer('#3d6fb4'), V(-5, 0, 2), { cross: true, scale: 1.8, seed: 301, open: 0, rise: 0.7, size: 0.8 }),
-        c.piece(PC.wanderer('#b8553a'), V(0, 0, 1), { cross: true, scale: 1.8, seed: 302, open: 0, rise: 0.9, size: 0.8 }),
-        c.piece(PC.wanderer('#5a8a3a'), V(5, 0, 2), { cross: true, scale: 1.8, seed: 303, open: 0, rise: 1.1, size: 0.8 }),
-      ];
+      c.piece(PC.hillDoor(P2.rng(5), { col: '#7fae4c' }), V(-4, 0, -18), { open: 0, rise: 1.0, scale: 1.5, size: 1.2 });
+      c.piece(PC.roundTree(P2.rng(3), {}), V(-11, 0, -14), { cross: true, open: 0, rise: 1.2, scale: 1.2 });
+      c.piece(PC.pine(P2.rng(8), {}), V(12, 0, -13), { cross: true, open: 0, rise: 1.4, scale: 1.1 });
+      // ba người lữ hành nằm bẹp trên bàn, lần lượt đứng dậy
+      const crew = S.party.slice(0, 3);
+      const f = crew.map((p, i) => c.hero(p.race, p.color, V(-5 + i * 5, 0, -3), { yaw: Math.PI, scale: 1.1, fallen: true }));
       const ring = c.free(PC.ring(), V(0, 6.6, -2), { center: 1.7, scale: 1.25, seed: 310 });
       const glow = c.sprite('#ffd58a', V(0, 6.6, -2.6), 9, 0.55);
+      const stood = f.map(() => false);
       return {
         step(t) {
           board.group.visible = true;
-          f.forEach((h, i) => { if (t > 2) h.group.position.y = Math.abs(Math.sin(t * 2.2 + i * 1.3)) * 0.22; });
+          f.forEach((h, i) => {
+            if (!stood[i] && t > 1.8 + i * 0.35) { stood[i] = true; h.userData.setFallen(false); }
+            h.userData.hop(t > 4.5 ? ((t - 4.5) * 1.8 + i * 0.25) % 1 : null);
+          });
           ring.group.position.y = 6.6 + Math.sin(t * 1.4) * 0.35;
           glow.material.opacity = 0.4 + 0.2 * Math.sin(t * 1.4);
         },
@@ -127,24 +144,27 @@ const SCENES = {
 
   moria: {
     dur: 11, fade: ['#000', '#000'],
-    cam: [[0, 0, 4, 6, 40, 20, 0], [6, 0, 3, -8, 26, 12, 0.12], [11, 0, 4, -12, 22, 10, -0.1]],
-    build(c) {
+    cam: [[0, 0, 4, 6, 40, 20, 0], [6, 0, 3, -6, 36, 12, 0.12], [11, 0, 3.5, -12, 30, 9, -0.1]],
+    build(c, S) {
       c.flat(shape.rect(60, 46), cracks('#6d6670'), V(0, 0, 16), { ppu: 14 });
       c.flat(shape.rect(70, 8), chasm, V(0, 0.05, -4), { ppu: 14 });
       c.flat(shape.rect(3.2, 16), plank, V(0, 0.2, 4), { ppu: 26 });
       c.piece(gatePiece(12, 9, '#7a776f'), V(0, 0, -20), { open: 0, rise: 0.4, size: 1.5, ppu: 26 });
-      const door = c.piece([shape.rect(6.72, 7.2), iron('#5f5a55')], V(0, 0, -19.6), { open: 0, rise: 1.4, size: 1.2, ppu: 26 });
-      const flame = c.piece(PC.flameDemon(), V(0, -7, -8), { cross: true, scale: 1.0, open: 1, size: 1 });
+      c.piece([shape.rect(6.72, 7.2), iron('#5f5a55')], V(0, 0, -19.6), { open: 0, rise: 1.4, size: 1.2, ppu: 26 });
+      // quỷ lửa giấy (monsters2 balrog) trồi lên bên kia vực, sau cổng
+      const balrog = c.monster(buildMonster2(c.world, 'balrog', 2), V(0, 0, -9.5), { delay: 1.4, scale: 0.6 });
       const fire = c.light('#ff8a3a', 0, V(0, 2, -8), 45);
-      const halo = c.sprite('#ff7a2a', V(0, 1.5, -9), 12, 0);
-      const walkers = [PC.wanderer('#3d6fb4'), PC.wanderer('#b8553a'), PC.wanderer('#5a8a3a')].map((o, i) =>
-        c.piece(o, V(-0.5 + i * 0.5, 0, 10), { cross: true, scale: 1.8, seed: 320 + i, yaw: Math.PI }));
+      const halo = c.sprite('#ff7a2a', V(0, 4.5, -9), 12, 0);
+      const crew = S.party.slice(0, 3);
+      const walkers = crew.map((p, i) => ({ g: c.hero(p.race, p.color, V((i - 1) * 1.4, 0, 10), { scale: 1.05 }), i }));
       return {
         step(t) {
           const k = smooth((t - 2) / 6);
-          walkers.forEach((h, i) => { h.group.position.z = lerp(10, -3, k) - i * 0.6; h.group.position.x = (i - 1) * 0.5; h.group.position.y = Math.abs(Math.sin(t * 5 + i * 2)) * 0.12 * (k < 1 ? 1 : 0); });
-          flame.group.position.y = lerp(-7, 0.2, smooth((t - 0.5) / 4));
-          flame.group.scale.setScalar(lerp(0.35, 0.8, smooth((t - 0.5) / 5)));
+          walkers.forEach(({ g, i }) => {
+            g.position.z = lerp(10, -3, k) - i * 0.6;
+            g.position.x = (i - 1) * 1.4;
+            g.userData.hop(k > 0 && k < 1 ? ((t - 2) * 2.6 + i * 0.3) % 1 : null);
+          });
           const pulse = 0.9 + 0.1 * Math.sin(t * 17);
           fire.intensity = 14 * smooth((t - 1) / 6) * pulse;
           halo.material.opacity = 0.8 * smooth((t - 1) / 5) * pulse;
@@ -157,29 +177,37 @@ const SCENES = {
   ringfall: {
     dur: 8.5, fade: ['#241d28', '#241d28'],
     cam: [[0, -3, 3, 2, 26, 18, 0.3], [3, 0, 2, 0, 20, 14, 0.1], [6, 6, 1, -2, 20, 12, -0.25], [8.5, 10, 1, -4, 22, 12, -0.3]],
-    build(c) {
+    build(c, S) {
       c.flat(shape.rect(60, 90), grass, V(0, 0, 14), { ppu: 12 });
-      const hero = c.piece(PC.wanderer('#3d6fb4'), V(0, 0, 0), { cross: true, scale: 1.8, seed: 301, size: 1.3 });
-      const mate1 = c.piece(PC.wanderer('#b8553a'), V(-5, 0, 0), { cross: true, scale: 1.8, seed: 302 });
-      const mate2 = c.piece(PC.wanderer('#5a8a3a'), V(5, 0, 0), { cross: true, scale: 1.8, seed: 303 });
+      const H = S.party[S.hi];
+      const mates = S.party.filter((_, i) => i !== S.hi).slice(0, 2);
+      const hero = c.hero(H.race, H.color, V(0, 0, 0), { scale: 1.1, yaw: Math.PI });
+      const mate = mates.map((p, i) => c.hero(p.race, p.color, V(-5 + i * 10, 0, 0), { scale: 1.05, yaw: Math.PI }));
       const ring = c.free(PC.ring(), V(0.9, 5, 0.6), { center: 1.7, scale: 1, seed: 310 });
-      const riders = [c.piece(PC.rider(), V(-7, 0, -34), { cross: true, scale: 1.1, seed: 401 }), c.piece(PC.rider(), V(5, 0, -30), { cross: true, scale: 1.1, seed: 402 })];
+      // hai kỵ sĩ bóng đen (monsters2) trồi lên từ xa rồi tiến tới
+      const riders = [
+        { h: c.monster(buildMonster2(c.world, 'wargrider2', 401), V(-7, 0, -34), { delay: 2.4, scale: 1.1 }), x: -7, z: -34 },
+        { h: c.monster(buildMonster2(c.world, 'nazgul', 402), V(5, 0, -30), { delay: 2.9, scale: 1.1 }), x: 5, z: -30 },
+      ];
       const puffs = [];
       for (let i = 0; i < 5; i++) puffs.push(c.sprite('#e7dcc4', V(-1.2 + i * 0.6, 0.6, -1 - i * 0.4), 0.1, 0, false));
-      let fell = false, dusted = false;
+      let fell = false;
       return {
         step(t) {
-          if (!fell && t > 1.6) { fell = true; hero.set(0, 0); }
-          mate1.group.position.z = 1.5 * smooth((t - 1.2) / 1.4); mate2.group.position.z = 1.5 * smooth((t - 1.2) / 1.4);
+          if (!fell && t > 1.6) { fell = true; hero.userData.setFallen(true); }
+          const mk = smooth((t - 1.2) / 1.4);
+          mate.forEach((m, i) => {
+            m.position.z = 1.5 * mk;
+            m.userData.hop(t > 1.2 && t < 2.6 ? ((t - 1.2) * 2.5 + i * 0.3) % 1 : null);
+          });
           const drop = inQ((t - 2.0) / 0.55);
           const cy = lerp(5, 1.7, drop);
           const rollX = t < 2.6 ? 0.9 : Math.min(11, 0.9 + (t - 2.6) * 2.2);
           ring.group.position.set(rollX, cy, 0.6 * (1 - smooth((t - 2) / 1)));
           ring.group.rotation.z = t < 2.6 ? 0 : -(rollX - 0.9) / 1.4;
-          if (!dusted && t > 2.3) { dusted = true; }
           const dk = clamp01((t - 2.3) / 1.0);
           puffs.forEach((s, i) => { s.position.set(-1.2 + i * 0.6, 0.6 + dk * 0.6, -1 - i * 0.5); s.scale.setScalar(0.5 + dk * 3.2); s.material.opacity = 0.75 * (1 - dk) * (t > 2.3 ? 1 : 0); });
-          for (let i = 0; i < 2; i++) riders[i].group.position.z = lerp(-34, -14, smooth((t - 3) / 5));
+          for (const r of riders) r.h.group.position.z = lerp(r.z, -14, smooth((t - 3) / 5));
         },
       };
     },
@@ -188,25 +216,27 @@ const SCENES = {
   sacrifice: {
     dur: 11, fade: ['#efe6d0', '#000'],
     cam: [[0, 0, 3, 2, 34, 12, 0], [5, 0, 3, 0, 28, 10, 0.06], [11, 0, 3, 1, 22, 8, -0.05]],
-    build(c) {
+    build(c, S) {
       c.flat(shape.rect(60, 46), cracks('#7b7a74'), V(0, 0, 16), { ppu: 14 });
       c.piece(gatePiece(12, 9, '#7b7a74'), V(0, 0, 0), { open: 1, ppu: 26 });
       const doorDeco = (P) => iron('#6b5a4a')(P);
       const dl = new THREE.Group(), dr = new THREE.Group();
       const mkDoor = (grp, x, side) => { const m = c.card(shape.rect(3.36, 7.2), doorDeco, { seed: side > 0 ? 511 : 512, pxPerUnit: 26 }); m.position.x = side * 1.68; grp.add(m); grp.position.set(x, 0, 0); c.root.add(grp); };
       mkDoor(dl, -3.36, 1); mkDoor(dr, 3.36, -1);
-      const hold = c.piece(PC.wanderer('#3d6fb4'), V(-1.2, 0, 4.2), { cross: true, scale: 1.8, seed: 304 });
-      const mates = [
-        [PC.wanderer('#b8553a'), -2.5, 8.0, -0.8], [PC.wanderer('#5a8a3a'), 1.0, 8.5, 0.6], [PC.wanderer('#d9a33a'), 3.4, 7.3, 0.2],
-      ].map(([o, x, z, xt], i) => ({ h: c.piece(o, V(x, 0, z), { cross: true, scale: 1.8, seed: 330 + i, yaw: Math.PI }), x0: x, z0: z, xt }));
+      const H = S.party[S.hi];
+      const hold = c.hero(H.race, H.color, V(-1.2, 0, 4.2), { scale: 1.1 });
+      const mates = S.party.filter((_, i) => i !== S.hi).slice(0, 3).map((p, i) => {
+        const x0 = [-2.5, 1.0, 3.4][i], z0 = [8.0, 8.5, 7.3][i], xt = [-0.8, 0.6, 0.2][i];
+        return { g: c.hero(p.race, p.color, V(x0, 0, z0), { scale: 1.05 }), x0, z0, xt, i };
+      });
       const ember = c.sprite('#ffb04a', V(-1.2, 0.8, 4.2), 2.5, 0.6);
       return {
         step(t) {
           for (const m of mates) {
             const k = smooth((t - 1.5) / 5.5);
-            m.h.group.position.set(lerp(m.x0, m.xt, k), Math.abs(Math.sin(t * 5)) * 0.12 * (k > 0 && k < 1 ? 1 : 0), lerp(m.z0, -10, k));
+            m.g.position.set(lerp(m.x0, m.xt, k), 0, lerp(m.z0, -10, k));
+            m.g.userData.hop(k > 0 && k < 1 ? ((t - 1.5) * 2.2 + m.i * 0.3) % 1 : null);
           }
-          hold.group.position.y = Math.abs(Math.sin(t * 2)) * 0.05;
           const closing = smooth((t - 7.6) / 1.6);
           dl.rotation.y = lerp(1.35, 0, closing);
           dr.rotation.y = lerp(-1.35, 0, closing);
@@ -218,13 +248,13 @@ const SCENES = {
 
   victory: {
     dur: 9, fade: ['#f6ecd4', '#f6ecd4'],
-    cam: [[0, 2, 4, 4, 40, 12, 0.05], [5, 0, 9, -8, 40, 8, 0], [9, 0, 9, -12, 34, 12, -0.05]],
-    build(c) {
+    cam: [[0, 2, 4, 4, 40, 12, 0.05], [5, 0, 5, -8, 42, 11, 0], [9, 0, 6, -12, 36, 13, -0.05]],
+    build(c, S) {
       c.flat(shape.rect(60, 46), ash('#4a3f3a'), V(0, 0, 16), { ppu: 14 });
       c.piece(PC.doomMount(), V(0, 0, -16), { open: 1, scale: 1.9, size: 1.5, ppu: 40 });
       const mouth = V(0, 12.6, -16);
-      const walkers = [[-4, 6, PC.wanderer('#3d6fb4')], [0, 7, PC.wanderer('#b8553a')], [4, 6, PC.wanderer('#5a8a3a')]].map(([x, z, o], i) =>
-        ({ h: c.piece(o, V(x, 0, z), { cross: true, scale: 1.8, seed: 340 + i }), x }));
+      const crew = S.party.slice(0, 3);
+      const walkers = crew.map((p, i) => ({ g: c.hero(p.race, p.color, V(-4 + i * 4, 0, -2), { scale: 1.1 }), i }));
       const ring = c.free(PC.ring(), V(-1.5, 2.6, 4), { center: 1.7, scale: 0.9, seed: 350 });
       const halo = c.sprite('#ffb347', mouth.clone().add(V(0, 1, 0)), 2, 0);
       const fire = c.light('#ffa040', 0, mouth.clone().add(V(0, 2, 0)), 50);
@@ -238,7 +268,8 @@ const SCENES = {
           ring.group.position.copy(bez(fk, P0, P1, P2v));
           ring.group.scale.setScalar(lerp(1, 0.5, fk));
           ring.group.rotation.y = t * 4;
-          walkers.forEach((w, i) => { w.h.group.position.y = t > 5 ? Math.abs(Math.sin(t * 5 + i)) * 0.6 : 0; });
+          // người chơi bước về phía núi, rồi nhảy mừng khi nhẫn vào miệng lửa
+          walkers.forEach(({ g, i }) => g.userData.hop(t > 5 ? ((t - 5) * 1.5 + i * 0.2) % 1 : null));
           const glowK = smooth((t - 4.8) / 2);
           halo.material.opacity = 0.9 * glowK; halo.scale.setScalar(lerp(2, 26, glowK));
           fire.intensity = t < 5 ? 0 : lerp(16, 5, smooth((t - 6.5) / 2.5));
@@ -254,25 +285,24 @@ const SCENES = {
 
   defeat: {
     dur: 8.5, fade: ['#0d0a0c', '#000'],
-    cam: [[0, 0, 12, -4, 34, 4, 0], [6, 0, 13, -10, 26, 3, 0.03], [8.5, 0, 13, -13, 20, 3, 0]],
-    build(c) {
+    cam: [[0, 0, 5, -6, 46, 5, 0], [6, 0, 5.5, -9, 40, 4, 0.03], [8.5, 0, 6, -11, 36, 3, 0]],
+    build(c, S) {
       c.flat(shape.rect(60, 46), ash('#2e2628'), V(0, 0, 16), { ppu: 14 });
-      const tower = c.piece(PC.eyeTower(), V(0, 0, -14), { open: 0, rise: 0.4, scale: 2, size: 1.6 });
-      const eye = c.sprite('#ff6a2a', V(0, 15.6, -13.9), 3, 0);
-      const lid = c.piece([shape.roundedRect(7, 3, 1.4), dark], V(0, 15.4, -13.8), { open: 1, ppu: 30 });
-      const fire = c.light('#ff6a2a', 0, V(0, 16, -10), 30);
-      const figure = c.piece(PC.wanderer('#3d6fb4'), V(0, 0, 6), { cross: true, scale: 1.8, seed: 360, open: 0, rise: 0.3, size: 0.8 });
+      // Con Mắt Đêm Khuya (bosses eyeofnight) trồi lên bệ đá đổ nát; nó tự mở và chớp mắt
+      const eye = c.monster(buildBoss(c.world, 'eyeofnight', 0), V(0, 0, -14), { delay: 0.9, scale: 1 });
+      const fire = c.light('#ff6a2a', 0, V(0, 9, -10), 40);
+      const H = S.party[S.hi];
+      const fig = c.hero(H.race, H.color, V(0, 0, 6), { scale: 1 });
       const trees = [[-9, 2, 0.5], [10, 3, 0.9], [-3, 8, 1.2]].map(([x, z, d], i) =>
         c.piece(PC.deadTree(P2.rng(i + 2), { col: '#2a2024' }), V(x, 0, z), { cross: true, open: 0, rise: d, scale: 1.3, size: 0.9 }));
       const wallH = c.piece([shape.rect(120, 40), wall], V(-130, 0, -4), { open: 1, ppu: 6 });
+      let fell = false;
       return {
         step(t) {
-          const lift = smooth((t - 1.2) / 1.6);
-          lid.group.position.y = 15.4 + 3.4 * lift;
           const open = smooth((t - 1.5) / 2);
-          eye.scale.set(3, 0.05 + 1.3 * open, 1); eye.material.opacity = 0.2 + 0.8 * open;
-          fire.intensity = 8 * open;
-          figure.group.scale.setScalar(1 - 0.85 * smooth((t - 6) / 2));
+          fire.intensity = 8 * open * (0.9 + 0.1 * Math.sin(t * 9));
+          if (!fell && t > 6) { fell = true; fig.userData.setFallen(true); }
+          fig.scale.setScalar(1 - 0.7 * smooth((t - 6) / 2));
           wallH.group.position.x = lerp(-130, 0, smooth((t - 3) / 4));
         },
       };
@@ -280,10 +310,11 @@ const SCENES = {
   },
 };
 
+
 // ---- dựng cảnh: các hàm trợ giúp đều thêm vào root (đã đặt ở x = OX) ---------------------------------------
 let glowTexture = null;
 function makeCtx(world, root) {
-  const hinges = [], owned = [];
+  const hinges = [], owned = [], figs = [];
   const tex = () => {
     if (!glowTexture) {
       const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
@@ -295,7 +326,21 @@ function makeCtx(world, root) {
     return glowTexture;
   };
   const c = {
-    root, hinges,
+    root, hinges, world,
+    /** Nhân vật giấy (heroes.js makeHero). Đứng ở at, quay yaw; fallen: bắt đầu ở tư thế nằm. Tick do advance(). */
+    hero(race, color, at, o = {}) {
+      const g = makeHero(race, color, { paper: world.paper });
+      g.scale.setScalar(o.scale ?? 1); g.position.copy(at); g.rotation.y = o.yaw ?? 0;
+      if (o.fallen) g.userData.setFallen(true);
+      root.add(g); figs.push(g); return g;
+    },
+    /** Quái/boss giấy đã dựng (buildMonster2, buildBoss...): đặt vị trí, thêm vào cảnh và cho nằm bẹp rồi dựng đứng (rise.js). */
+    monster(h, at, o = {}) {
+      h.group.position.copy(at); h.group.rotation.y = o.yaw ?? 0; h.group.scale.setScalar(o.scale ?? 1);
+      root.add(h.group); hinges.push(h);
+      applyRise(world, h, { delay: o.delay ?? 0, sound: o.sound ?? true });
+      return h;
+    },
     card(pts, paint, opts = {}) { return world.card(pts, paint, { effects: 0, ...opts }); },
     /** Tấm nằm phẳng trên bàn (đầu dưới ở at, mở về phía -z). */
     flat(pts, paint, at, o = {}) {
@@ -330,7 +375,7 @@ function makeCtx(world, root) {
       const l = new THREE.PointLight(color, intensity, distance, 1.6); l.position.copy(at); root.add(l); return l;
     },
   };
-  return { c, owned };
+  return { c, owned, figs };
 }
 
 // Dọn cảnh: bỏ vật khỏi scene, giải phóng hình học, vật liệu và texture riêng (không đụng texture giấy của world).
@@ -399,7 +444,10 @@ let active = null;
 
 /**
  * Bắt đầu một đoạn phim và trả về điều khiển: { id, done (Promise), skip(), seek(t) (chế độ manual), errors[] }.
- * opts: lang ('vi'|'en'), names ({who}), manual (không tự chạy theo thời gian, dùng seek(t) để chụp khung hình).
+ * opts: lang ('vi'|'en'), names ({who}), races (mảng khoá tộc theo thứ tự người chơi, vd ['elf','dwarf']),
+ *       colors (mảng mã màu hex cùng thứ tự), holder (chỉ số người giữ nhẫn / người hi sinh trong races, mặc định 0),
+ *       manual (không tự chạy theo thời gian, dùng seek(t) để chụp khung hình).
+ * Thiếu races/colors thì dùng đội mặc định (hobbit, elf, dwarf, wizard).
  */
 export function startCutscene(world, id, opts = {}) {
   const def = SCENES[id];
@@ -407,6 +455,8 @@ export function startCutscene(world, id, opts = {}) {
   if (active) return active;
   const lang = opts.lang || 'vi';
   const lines = LINES[id].map(([a, b, vi, en]) => ({ t0: a, t1: b, vi: vi.replace('{who}', opts.names?.who || WHO.vi), en: en.replace('{who}', opts.names?.who || WHO.en) }));
+  const party = partyOf(opts);
+  const S = { party, hi: Math.min(party.length - 1, Math.max(0, opts.holder | 0)), lang };
 
   const saved = {
     mode: world.mode, target: world.cam.target.clone(), want: world.cam.want.clone(),
@@ -417,17 +467,17 @@ export function startCutscene(world, id, opts = {}) {
   const ctl = { id, errors: [], done: null, skip: () => finish(true), seek: null, buildMs: 0, playMs: 0 };
   let resolveDone; ctl.done = new Promise((r) => { resolveDone = r; });
   const state = { t: 0, ended: false };
-  let raf = 0, last = 0, sc = null, root = null, owned = [], hingesRef = [];
+  let raf = 0, last = 0, sc = null, root = null, owned = [], hingesRef = [], figsRef = [];
   const startedAt = performance.now();
 
   const build = () => {
     const t0 = performance.now();
     root = new THREE.Group(); root.position.set(OX, 0, 0); world.scene.add(root);
-    const { c, owned: o } = makeCtx(world, root); owned = o; hingesRef = c.hinges;
-    sc = def.build(c);
+    const { c, owned: o, figs } = makeCtx(world, root); owned = o; hingesRef = c.hinges; figsRef = figs;
+    sc = def.build(c, S);
     ctl.buildMs += performance.now() - t0;
   };
-  const teardown = () => { if (root) disposeRoot(world, root, owned); root = null; owned = []; hingesRef = []; sc = null; };
+  const teardown = () => { if (root) disposeRoot(world, root, owned); root = null; owned = []; hingesRef = []; figsRef = []; sc = null; };
 
   const applyCam = (t) => {
     const [x, y, z, dist, pitch, yaw] = track(def.cam, t);
@@ -440,6 +490,7 @@ export function startCutscene(world, id, opts = {}) {
     state.t = Math.min(dur, state.t + dt);
     const t = state.t;
     sc.step?.(t, dt);
+    for (const g of figsRef) g.userData.tick(dt, t);
     for (const h of hingesRef) h.update(dt);
     applyCam(t);
     fitShadow(world.lights, V(OX, 3, -4));
@@ -496,6 +547,7 @@ export function startCutscene(world, id, opts = {}) {
     raf = requestAnimationFrame(loop);
   }
   ctl.getT = () => state.t;
+  ctl.getRoot = () => root;    // để kiểm tra khi dựng (chụp khung, đo kích thước); không dùng trong game
   return ctl;
 }
 

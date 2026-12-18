@@ -66,3 +66,44 @@ Gọi `await` trước khi tiếp tục lượt (`rollTurn`), không gọi song 
 - Chưa có kiểm tra tiếng Anh (`lang: 'en'`) trên màn hình: chỉ đọc mã, dòng phụ đã kiểm tra logic chọn `main/alt`.
 - Chưa thử trên lowfx và chưa đo khung hình/giây trên máy yếu. `PaperPost` (hậu kỳ) đang bật như cảnh chơi bình thường.
 - Dòng cảnh báo "fromDrawing ... cut" trong console là bình thường (từ `hill door` và `marsh` của pieces.js).
+
+## v8 đợt 5 (agent cine2): nhân vật giấy thật thay hình nón
+
+### Đã làm
+- Mọi "người lữ hành" trong phim là `makeHero` (src/heroes.js), không còn `PC.wanderer`. Hoạt hình: `hop(t01)` khi bước/nhảy mừng, `setFallen` khi ngã và khi đứng dậy (intro), `tick` tự chạy mỗi khung qua `advance`.
+- Quái và boss dùng module giấy mới, có `applyRise` (rise.js) nên nằm bẹp rồi dựng đứng:
+  - moria: `buildMonster2('balrog')` trồi lên bên kia vực, thay `PC.flameDemon` (cao 9.4 đơn vị, đặt scale 0.6).
+  - ringfall: `buildMonster2('wargrider2')` và `buildMonster2('nazgul')` trồi ở xa rồi tiến tới, thay `PC.rider`.
+  - defeat: `buildBoss('eyeofnight')` trồi lên bệ đá, thay tháp mắt và nắp mắt cũ (tự mở, chớp mắt theo boss).
+- API mới (tuỳ chọn, không đổi chữ phụ đề hay thời lượng):
+  ```js
+  playCutscene(world, 'intro', { lang, names: { who }, races: ['elf','dwarf','orc','wizard'], colors: ['#3d6fb4', ...], holder: 0 });
+  ```
+  - `races`: khoá tộc theo thứ tự người chơi (`HERO_KEYS`); thiếu thì dùng đội mặc định hobbit, elf, dwarf, wizard.
+  - `colors`: mã màu hex cùng thứ tự (đế và dải áo).
+  - `holder`: chỉ số (0-based) của người giữ nhẫn (ringfall) hoặc người hi sinh (sacrifice) trong `races`, mặc định 0.
+  - intro và victory dùng 3 người đầu; sacrifice và ringfall dùng `holder` làm người ngã/ở lại và các người còn lại làm đoàn.
+  - `ctl.getRoot()` trả về gốc cảnh (chỉ để kiểm tra khi dựng).
+- Việc còn lại cho main.js (agent gameplay, chưa làm ở đây): truyền `races`, `colors`, `holder` vào `cine(...)` khi gọi `playCutscene`. Hiện `cine(id, names)` chỉ truyền `{lang, names}`, nên phim đang dùng đội mặc định.
+
+### Sửa ngoài cinematic.js (nhỏ, ghi lại)
+- `src/heroes.js`, tộc `dwarf`: chân dừng ở y 0.6 nhưng thân bắt đầu ở y 1.0, nên chân hở khỏi thân (thấy rõ ở khung phim). Đã đổi: pivot hông ở y 1.0, chân cao tới 1.04 (giày 0 đến 0.34, quần 0.3 đến 1.04). Ảnh hưởng cả quân cờ trên bàn (cùng `makeHero`); kiểm tra 2x: chân đã nối thân.
+
+### Cách kiểm
+- Trình chụp: `E:\paperring\shots\cine2\` (ảnh `a-`, `b-`, `c-`, `d-` là các lượt chụp; `zoom-ringfall-dwarf.png` là cận cảnh dwarf 2x). Chế độ manual: `startCutscene(world, id, {manual:true})` rồi `seek(t)`.
+- Thời gian dựng: moria khoảng 220 ms (gồm hero và quái), chưa đo trên máy yếu.
+- Console: không có lỗi trang. Cảnh báo "fromDrawing ... cut" của balrog (monsters2) là từ hình quái, đã có trong game.
+- `node --check` qua (bản sao .mjs).
+
+### Đánh giá từng phim (ảnh đọc được, camera của phim)
+- intro: TỐT. Ba người lữ hành nằm trên bàn rồi đứng dậy lần lượt, đọc rõ là người giấy (hobbit, elf, dwarf). Nhẫn và cây vẫn ổn.
+- moria: TỐT. Ba người đi qua cầu có nhún bước; quỷ lửa giấy đứng sau cổng và sáng đỏ. Quỷ hơi lớn; đã thu về 0.6.
+- ringfall: TỐT ở cận cảnh, TẠM ở xa. Người giữ nhẫn ngã rõ; hai kỵ sĩ ở xa bị mờ hậu kỳ và nhỏ (chưa phải cận cảnh).
+- sacrifice: TỐT. Người giữ cổng đứng trước, đoàn bước qua cổng, cửa khép.
+- victory: TẠM. Núi lửa, nhẫn bay và ánh lửa đều tốt. Người chơi nhỏ ở đáy khung và nằm sát dòng phụ đề (đã lùi về z -2 và chỉnh camera).
+- defeat: TỐT cho boss (con mắt trên bệ đá, mở ra, chớp). TẠM cho người ngã: bức tường bóng tối và mờ dần che gần hết nhân vật ở cuối đoạn.
+
+### Hạn chế còn lại
+- Chưa kiểm tiếng Anh trên màn hình (chỉ kiểm bố cục); chưa thử lowfx.
+- Chưa đo khung hình trên máy yếu; boss và balrog có nhiều thẻ giấy (ở lowfx sẽ nhẹ hơn).
+- Mọi cảnh chỉ có đội mặc định cho đến khi main.js truyền `races`/`colors`/`holder`.

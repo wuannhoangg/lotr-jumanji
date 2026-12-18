@@ -59,3 +59,58 @@
 ## Lỗi phát hiện ngoài phạm vi chữ
 - `RULES.md` ghi "8 chương", `story.js` có 10 vùng. Đã đổi chữ trong tài liệu, mã không đổi.
 - Đếm 16 thẻ, 10 vùng vẫn đúng với `story.js` hiện tại.
+
+---
+
+# Lượt 2 (agent humanizer2, bản 8 đợt 4)
+
+## Phạm vi lượt 2
+- `src/bestiary.js`: 16 mô tả hiệu ứng (vi, en) kiểm đúng với `resolveEffect`; 42 lời dẫn quái tiếng Việt và 26 tiếng Anh (132 cặp quái-hiệu ứng, phần còn lại giữ nguyên). Không có `hintVi/hintEn` trong file, nên không có gợi ý để sửa.
+- `src/monsters.js`, `src/monsters2.js`, `src/monsters3.js`: mô tả (blurb) của các quái trong ba file (khoảng 50 quái); đã rà, giữ.
+- `src/bosses.js` (BOSS_INFO, 10 boss có blurb): đã rà, giữ.
+- `src/cinematic.js`: 6 phim, 18 dòng phụ đề vi và en: đã rà, giữ (xem mục chưa sửa).
+- `src/story.js`, `src/biomes.js`: tên vùng và lối đi, chỉ đổi chính tả thống nhất "thủy".
+- `E:\paperring\out\text_v8.json` (bản nháp qwen4): chưa dùng làm nguồn. Phần gợi ý có chữ Anh lẫn vào tiếng Việt ("Cầu cũ vững, traversing an era") và một số câu không khớp luật.
+
+## Số liệu lượt 2
+- Chuỗi đã sửa: khoảng 105.
+  - `bestiary.js`: 16 mô tả hiệu ứng (32 chuỗi vi và en); 42 lời dẫn vi; 26 lời dẫn en.
+  - `biomes.js`, `story.js`, `monsters2.js`: 5 chuỗi "Thuỷ" thành "Thủy" (tên Sa Mạc Thủy Tinh, Bờ Biển, mô tả giun cát).
+- Đã sửa mô tả hiệu ứng cho khớp luật thật (không đổi luật):
+  - Khó Tăng Dần: câu kế tiếp được chọn từ nhóm khó nhất (`quizMods`), không phải "tăng 1 bậc".
+  - Kéo Đồng Đội: nếu không có ai đi trước thì không kéo ai; bạn đứng yên.
+  - Dây Nối Giấy: "gần" nghĩa là trong 3 ô.
+  - Nhiễm mực: 2 lượt tới của chính người đó, Bóng Tối +1 ở đầu mỗi lượt.
+  - Phục Kích Kép: câu thêm là câu khó, trượt câu đó thì +1 Bóng Tối.
+  - Ngã ba bị khoá: đi nhánh có hại và dài nhất.
+- Kiểm tra: `node --check` cho `bestiary.js`, `biomes.js`, `story.js`, `monsters2.js`, `bosses.js`, `cinematic.js`, `monsters.js`, `monsters3.js` đều qua. `bestiary.js` nạp được: 16 hiệu ứng, 117 cặp thường và 15 boss. Ảnh trang bắt đầu `E:\paperring\shots\humanizer\pass2-start.png`: không lỗi giao diện, không lỗi console.
+
+## 10 ví dụ trước và sau (lượt 2)
+1. Khó Tăng Dần (vi), trước: "Trả lời sai khiến câu hỏi kế tiếp của cả nhóm tăng thêm 1 bậc độ khó." sau: "Trả lời sai: câu hỏi kế tiếp của cả nhóm được chọn từ những câu khó nhất (một lần)."
+2. Mồi Nhử Dễ (vi), trước: "Câu hỏi dễ hơn bình thường nhưng trả lời đúng không giảm Bóng Tối, sai tăng 2." sau: "Câu hỏi dễ hơn thường lệ. Trả lời đúng không giảm Bóng Tối; trả lời sai tăng 2."
+3. Dây Nối Giấy (vi), trước: "Đúng giúp đồng đội ở gần cùng tiến 1 ô; sai khiến cả nhóm lùi 1 ô và tăng 2 Bóng Tối." sau: "Đúng: đồng đội trong 3 ô quanh bạn cùng tiến 1 ô. Sai: cả nhóm lùi 1 ô và tăng 2 Bóng Tối."
+4. Kéo Đồng Đội (vi), trước: "Trả lời sai sẽ kéo người đồng đội đi đầu tiên lùi về ngay sau bạn." sau: "Trả lời sai: kéo đồng đội đang đi trước bạn lùi về ô ngay sau bạn. Bạn đứng yên và tăng 1 Bóng Tối."
+5. Chim ưng đồi (vi), trước: "...thả xuống chiếc lông vũ đếm ngược thời gian." sau: "...thả xuống một chiếc lông vũ, và đồng hồ bắt đầu đếm."
+6. Bù nhìn đồi (vi), trước: "...vẫy tay mời bạn giải một câu đố tưởng chừng đơn giản." sau: "...vẫy tay gọi và đưa ra một câu đố nghe dễ quá."
+7. Chúa Cổng Đồi (vi), trước: "...đòi hỏi cả đội chứng minh trí tuệ mới mở lối." sau: "...Muốn qua, cả đội phải chứng minh mình đủ khôn."
+8. Mẹ Bóng Tối đầm lầy (vi), trước: "...thử thách lòng quả cảm của cả đội." sau: "...Ai đi qua phải đủ gan."
+9. Cua pha lê hầm mỏ (vi), trước: "...sẵn lòng soi sáng hầm sâu nếu bạn đáp chuẩn." sau: "...Đáp chuẩn thì nó soi sáng cả hầm sâu."
+10. Ba đỉnh tuyết (vi), trước: "...chặn đường bằng ba câu hỏi." (không có luật ba câu hỏi) sau: "...lảo đảo mà không đổ. Người giữ nhẫn mà sai thì nhẫn trượt khỏi tay."
+
+## Tên Tolkien (chỉ liệt kê, không đổi; chủ dự án quyết định)
+- Quỷ lửa "Balrog", Gollum, "Mumak", "Nazgul": `src/bestiary.js:250, :254, :256, :257` (tên hiển thị); `src/monsters2.js:505, :509, :511, :512` (en, và blurb trong cùng dòng).
+- Nazgûl trong mô tả tộc Ô Nha Tộc: `src/races.js:37-38`, `src/heroes.js:420-421`. Ô Nha Tộc có tên tiếng Anh "Ravenkin" (không thuộc Tolkien).
+- Hobbit (tên tộc, lời trợ giúp, "(Hobbit)"): `src/races.js:7-8`; `src/i18n.js:51-52, 99-100`.
+- Elf ("Người Elf", "Mắt Elf", "Elven eyes"): `src/races.js:12-13`; `src/i18n.js:51, 99`.
+- Quán Trọ Bree / Bree Inn: `src/story.js:48`. Thung Lũng Rivendell / Restful Valley: `src/story.js:76`. Cầu Khazad-dûm / Bridge of Kazad...: `src/story.js:112`.
+- Khoá (không hiện chữ, không đổi): `src/rules.js:271` (chú thích Nazgûl); `src/cinematic.js:10, :29, :128` và `src/main.js:284` (khoá cảnh 'moria'); `src/music.js:8, 11, 13, 14, 15` (khoá nhạc 'shire', 'moria', 'rohan', 'gondor', 'mordor').
+
+## Chưa sửa và lý do (lượt 2)
+- Blurb các quái (`monsters.js`, `monsters2.js`, `monsters3.js`) và BOSS_INFO (`bosses.js`): đã có hình ảnh cụ thể, 1 đến 2 câu, không khẩu hiệu. Giữ để tránh đổi thêm chuỗi không cần thiết.
+- Phụ đề `cinematic.js`: ngắn, hợp nhịp phim, đã đồng nhất vi và en. Giữ.
+- Lời dẫn `bellwalker`, `skeleton`, `ghost`, `mimic` và một số quái khác: đã tự nhiên, không đổi.
+- Hai tên lối "Lối Mòn Rừng Già" và "Lối Mòn Trong Rừng" (`story.js`) có cùng mẫu: giữ, vì chỉ là tên lối, không sai.
+- Nhãn ô "Có lợi / Có hại" và nhãn nút: từ vựng giao diện, cần đồng nhất (lượt 1 đã nêu).
+- **Vấn đề luật, cần chủ dự án quyết:** `resolveEffect` coi "đúng" là bậc Cá bầy trở lên (`phaseOf`: index >= 3). Bậc Sinh vật phù du và Quá lắt léo được gọi là "Đúng" trong `tierNote` (`i18n.js`) nhưng với hiệu ứng thì tính là sai. Mô tả hiệu ứng viết "đúng" và "sai" theo luật hiện tại. Nếu muốn người chơi không bối rối, nên đổi bản ghi chú hiệu ứng hoặc đổi luật (chưa làm, vì đổi luật ngoài phạm vi chữ).
+- `ambush_chain` trả về `extraTier: 'rare'` nhưng `main.js` (`extraQuestion`) luôn rút câu "khó" (`drawQ('hard')`). Mô tả khớp với code đang chạy. Giá trị `extraTier` không được dùng, nên có thể bỏ hoặc đồng bộ (việc của chủ mã).
+- Hai bản nháp qwen4 không được dùng vì có chữ Anh lẫn và câu không khớp luật.

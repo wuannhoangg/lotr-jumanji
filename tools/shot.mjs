@@ -11,7 +11,7 @@ const W = +opt('w', a.includes('--mobile') ? 390 : 1280), H = +opt('h', a.includ
 const frames = +opt('frames', 1), interval = +opt('interval', 2000), wait = +opt('wait', 3000);
 let js = opt('js', null); const jf = opt('jsfile', null); if (jf) js = fs.readFileSync(jf, 'utf8');
 const browser = await pw.chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--autoplay-policy=no-user-gesture-required'] });
+  args: [...(process.env.SHOT_SW ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu-rasterization', '--enable-zero-copy']), '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +opt('dpr', 1) });
 const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));

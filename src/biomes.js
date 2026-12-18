@@ -225,7 +225,7 @@ export const BIOMES = [
   },
   {
     key: 'glass',
-    vi: { name: 'Sa Mạc Thuỷ Tinh', desc: 'Cồn cát gợn sóng, lấp lánh như mảnh chai vỡ. Thỉnh thoảng lộ ra một vòm đá bị chôn, và một vũng nước soi bầu trời. Gió ngân lên như tiếng chuông nhỏ.' },
+    vi: { name: 'Sa Mạc Thủy Tinh', desc: 'Cồn cát gợn sóng, lấp lánh như mảnh chai vỡ. Thỉnh thoảng lộ ra một vòm đá bị chôn, và một vũng nước soi bầu trời. Gió ngân lên như tiếng chuông nhỏ.' },
     en: { name: 'The Glass Desert', desc: 'Rippled dunes glitter like broken bottle glass, and now and then a buried stone arch shows through, beside a pool that mirrors the sky. The wind here rings like small bells.' },
     ground: {
       base: '#dcc5c6', path: '#f3ebe6', accents: ['#b79fa6', '#a9c4d9', '#f7f0f2', '#8fb0c9'],
@@ -285,7 +285,7 @@ export const BIOMES = [
   },
   {
     key: 'coast',
-    vi: { name: 'Bờ Biển Tàn Tích Chìm', desc: 'Thuỷ triều lên mỗi sáng liếm qua bãi cát vàng. Phía xa, một cổng đá đã nửa chìm. Con tàu đắm nằm nghiêng, san hô đỏ bám trên các cột đổ.' },
+    vi: { name: 'Bờ Biển Tàn Tích Chìm', desc: 'Thủy triều lên mỗi sáng liếm qua bãi cát vàng. Phía xa, một cổng đá đã nửa chìm. Con tàu đắm nằm nghiêng, san hô đỏ bám trên các cột đổ.' },
     en: { name: 'The Coast of Sunken Ruins', desc: 'Golden sand licked by the tide each morning, and beyond it a stone gate half sunk in the water. A shipwreck lies on its side, and red coral grows on the fallen pillars.' },
     ground: {
       base: '#e7d6a6', path: '#f2e8cf', accents: ['#d3bd86', '#5f9fb4', '#b9dbe0', '#f4fbfc'],

@@ -137,3 +137,5 @@ body.cine-on #hud, body.cine-on #panel, body.cine-on #story, body.cine-on #monTa
 .setup .seedrow label { margin:0; } .setup .seedrow input.seedIn { width:100%; }
 .setup .seedrow label.rg { flex-direction:row; align-items:center; gap:6px; white-space:nowrap; } .setup .seedrow label.rg input { width:4.2em; }
 .setup .seedrow p { grid-column: 1 / -1; margin:2px 0 0; }
+/* Phone: the seed box and the region count stack; otherwise the nowrap region label squeezes the seed box to a sliver. */
+@media (max-width: 560px) { .setup .seedrow { grid-template-columns: 1fr; } }

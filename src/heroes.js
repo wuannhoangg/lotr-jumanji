@@ -134,10 +134,11 @@ function elf(c) {
 function dwarf(c) {
   const SK = '#e6b98f', LEATHER = '#6a3f22', STEEL = '#b4bcc6', STEEL_D = '#5e6772', BEARD = '#d0622e', BEARD_D = '#8a3218', BOOT = '#3a2a20', GOLD = '#e0b040';
   return {
-    pivots: { legL: [-0.3, 0.58, 0], legR: [0.3, 0.58, 0], armL: [-0.66, 1.72, 0.12], armR: [0.66, 1.72, 0.12] },
+    // chân nối tới thân (y 1.0) và hông là pivot ở y 1.0 (trước đây chân dừng ở y 0.6: hở một khoảng giữa chân và thân)
+    pivots: { legL: [-0.3, 1.0, 0], legR: [0.3, 1.0, 0], armL: [-0.66, 1.72, 0.12], armR: [0.66, 1.72, 0.12] },
     parts: [
-      part('legL', 0.58, 0.64, (g, ink) => { Q(g, ink, BOOT, -0.54, 0, 0.44, 0.6, 0.14); Q(g, ink, '#5a4030', -0.54, 0.4, 0.44, 0.2, 0.04); }, { pv: 'legL' }),
-      part('legR', 0.58, 0.64, (g, ink) => { Q(g, ink, BOOT, 0.1, 0, 0.44, 0.6, 0.14); Q(g, ink, '#5a4030', 0.1, 0.4, 0.44, 0.2, 0.04); }, { pv: 'legR' }),
+      part('legL', 0.58, 1.04, (g, ink) => { Q(g, ink, '#5a4030', -0.54, 0.3, 0.44, 0.78, 0.1); Q(g, ink, BOOT, -0.54, 0, 0.44, 0.34, 0.12); }, { pv: 'legL' }),
+      part('legR', 0.58, 1.04, (g, ink) => { Q(g, ink, '#5a4030', 0.1, 0.3, 0.44, 0.78, 0.1); Q(g, ink, BOOT, 0.1, 0, 0.44, 0.34, 0.12); }, { pv: 'legR' }),
       part('torso', 0.7, 2.02, (g, ink) => {
         G(g, ink, LEATHER, [[-0.56, 2.0], [0.56, 2.0], [0.62, 1.0], [-0.62, 1.0]]);          // thân vuông, cao (không phải thanh ngang)
         Q(g, ink, STEEL_D, -0.64, 1.2, 1.28, 0.09);                                           // đai sắt

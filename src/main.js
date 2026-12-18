@@ -4,7 +4,7 @@ import { Music } from './music.js';
 import { UI, COLORS } from './i18n.js';
 import { DANGER, TEXT } from './story.js';
 import * as R from './rules.js';
-import { NODES, REGIONS, LAST, typeAt, chapterAt, nextOf, forkAt, prevOf } from './board.js';
+import { NODES, REGIONS, LAST, typeAt, chapterAt, nextOf, forkAt, prevOf, buildBoard } from './board.js';
 import { pickRegions, pickMonster, pickBoss, resolveEffect, quizMods, rngFrom, POOLS, EFFECTS, NAMES } from './bestiary.js';
 import { RACES, RACE_KEYS, defaultRace, raceOf } from './races.js';
 import * as Q from './quiz.js';
@@ -51,7 +51,9 @@ function setupScreen() {
   document.documentElement.lang = lang; document.title = T.title;
   const storedAll = store.get('players', null) || [{ name: lang === 'vi' ? 'Người chơi 1' : 'Player 1' }];
   const stored = storedAll.slice(0, params.has('auto') ? Math.max(1, +(params.get('players') || 1)) : 4);   // bot: exact seat count
-  const players = stored.slice(0, 4).map((p, i) => ({ name: String(p.name ?? ''), race: RACE_KEYS.includes(p.race) ? p.race : defaultRace(i) }));
+  // A default name saved in the other language ("Người chơi 2" after switching to English) follows the current language.
+  const langName = (n) => String(n ?? '').replace(/^(Người chơi|Player) (\d+)$/, (_, __, k) => (lang === 'vi' ? 'Người chơi ' : 'Player ') + k);
+  const players = stored.slice(0, 4).map((p, i) => ({ name: langName(p.name), race: RACE_KEYS.includes(p.race) ? p.race : defaultRace(i) }));
   const list = h('div', { class: 'plist' });
   const row = (p, i) => {
     const info = raceOf(p.race)[lang];
@@ -60,7 +62,7 @@ function setupScreen() {
         players.length > 1 ? h('button', { class: 'ghost', onclick: () => { players.splice(i, 1); redraw(); } }, T.remove) : null),
       // All eight races are visible at once as paper chips (pick one per player); the selected race's skill is shown below.
       h('div', { class: 'racechips', role: 'radiogroup', 'aria-label': T.raceLabel },
-        ...RACE_KEYS.map((k) => h('button', { type: 'button', class: 'racechip' + (p.race === k ? ' on' : ''), role: 'radio', 'aria-checked': p.race === k ? 'true' : 'false',
+        ...RACE_KEYS.map((k) => h('button', { type: 'button', disabled: net?.role === 'guest' ? '' : null, class: 'racechip' + (p.race === k ? ' on' : ''), role: 'radio', 'aria-checked': p.race === k ? 'true' : 'false',
           style: `--race:${RACES[k].color}`, title: RACES[k][lang].skill, onclick: () => { players[i].race = k; redraw(); } }, RACES[k][lang].name))),
       h('p', { class: 'small racedesc', style: `border-left-color:${raceOf(p.race).color}` }, `${T.skillTag}: ${info.skill}. ${info.desc}`));
   };
@@ -103,6 +105,8 @@ function setupScreen() {
       const typed = (players[0].name || '').trim();
       const who = !typed || typed === 'Người chơi 1' || typed === 'Player 1' ? (lang === 'vi' ? 'Khách' : 'Guest') : typed;
       await joinRoom(c, who, lobby); attachNetChat(net, who); status.textContent = T.joined(formatRoomCode(c)); startBtn.hidden = true;
+      // The host gives a guest its race (first free one); the chips here would look selectable but do nothing.
+      list.querySelectorAll('.racechip').forEach((b) => { b.disabled = true; });
     }
     catch (e) { hostBtn.disabled = joinBtn.disabled = false; status.textContent = e.message === 'notfound' ? T.noRoom : T.netErr(e.message); }
   } }, T.joinRoom);
@@ -127,10 +131,21 @@ function setupScreen() {
       world?.sound.unlock(); el.hidden = true; await start();
     } }, T.start);
   const sv = net ? null : readSave();
+  // The saved board is not the module's current board yet: rebuild it read-only so a 10-region save says "/10", not "/12".
+  let resumeArgs = null;
+  if (sv) {
+    let chapter = 1, total = sv.st.regions?.length || REGIONS.length;
+    try {
+      const b = buildBoard(sv.st.regions, sv.st.boardSeed);
+      const maxPos = Math.max(...sv.st.players.map((p) => p.pos));
+      chapter = (b.NODES[maxPos]?.region ?? 0) + 1; total = b.REGIONS.length;
+    } catch { try { chapter = chapterAt(Math.max(...sv.st.players.map((p) => p.pos))) + 1; } catch {} }
+    resumeArgs = { players: sv.st.players.length, chapter, total };
+  }
   const resumeBtn = !sv ? null : h('div', {}, h('button', { class: 'big', id: 'resumeBtn', onclick: async () => {
     lang = sv.lang === 'en' ? 'en' : 'vi'; store.set('lang', lang); T = UI[lang]; cfg = sv.cfg;
     world?.sound.unlock(); el.hidden = true; await start(sv);
-  } }, UI[sv.lang === 'en' ? 'en' : 'vi'].resume({ players: sv.st.players.length, chapter: chapterAt(Math.max(...sv.st.players.map((p) => p.pos))) + 1 })), h('p', { class: 'small' }, UI[sv.lang === 'en' ? 'en' : 'vi'].resumeNote));
+  } }, UI[sv.lang === 'en' ? 'en' : 'vi'].resume(resumeArgs)), h('p', { class: 'small' }, UI[sv.lang === 'en' ? 'en' : 'vi'].resumeNote));
   el.append(h('div', { class: 'sheet setup' },
     h('h1', {}, T.title), h('p', { class: 'sub' }, T.sub),
     h('div', { class: 'langs' }, h('span', {}, T.lang + ': '), ...['vi', 'en'].map((l) => h('button', { class: l === lang ? 'on' : 'ghost', disabled: net ? '' : null, onclick: () => { store.set('players', players); lang = l; store.set('lang', l); netChat?.setLang(); setupScreen(); } }, l === 'vi' ? 'Tiếng Việt' : 'English'))),
@@ -347,8 +362,9 @@ const encInfo = (m) => {
   return { key: m.monster, vi: N.vi, en: N.en,
     blurb_vi: E ? `${intro('vi')} ${E.vi}: ${E.descVi}` : intro('vi'), blurb_en: E ? `${intro('en')} ${E.en}: ${E.descEn}` : intro('en') };
 };
-/** Quiz tier of an answer -> the effect phase (schooler and better is 'right'). */
-const phaseOf = (tier) => (Q.TIERS.indexOf(tier) >= 3 ? 'right' : 'wrong');
+/** Quiz tier of an answer -> the effect phase. Every accepted answer (plankton up to krillion) is 'right' for the
+ *  monster's effect; only a miss is 'wrong'. Reward and difficulty still follow the tier (OUTCOME, quizMods). */
+const phaseOf = (tier) => (tier && tier !== 'miss' ? 'right' : 'wrong');
 /** Apply the encounter's effect to one answer. Relocations and team shifts are queued; the returned overrides
  *  (shadow, move: null = normal) are for the caller. */
 function encounterFx(pid, tier) {
@@ -378,7 +394,7 @@ async function extraQuestion(pid) {
   const p = st.players[pid], prompt = drawQ('hard');
   const r = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   p.depth += Q.POINTS[r.tier]; p.answers++;
-  const bad = Q.TIERS.indexOf(r.tier) < 3; if (bad) R.addShadow(st, 1);
+  const bad = r.tier === 'miss'; if (bad) R.addShadow(st, 1);
   await result(prompt, r, L('ambush') + (bad ? T.shadowUp(1) : '')); drawHud();
 }
 async function landOn(pid, type) {
@@ -761,7 +777,8 @@ function wrapWorldForHost() {
 }
 /** Host: a guest left. Its seat is played from the host's device from now on. */
 function hostPeerLeft(id) {
-  if (!net.started) { net.guests.delete(id); net.onLobby?.(); return; }
+  net.guests.delete(id);   // also mid-game: a guest who left must not stay in the room list (names, lobby count)
+  if (!net.started) { net.onLobby?.(); return; }
   for (const [k, p] of cfg.players.entries()) if (p.owner === id) { p.owner = 'local'; msg(T.left(st.players[k].name)); }
   for (const [wid, w] of [...waiting]) if (w.owner === id) { waiting.delete(wid); const f = FALLBACK[w.kind]; w.res(typeof f === 'function' ? f(w.args) : f); }
   if (turnLive) enableRoll(true);

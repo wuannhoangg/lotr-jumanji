@@ -10,3 +10,9 @@ Chỉ sửa chữ hiển thị, không đổi khoá, id, logic hay tên hàm. Ch
 - `README.md`, `RULES.md`: giới thiệu, mục tiêu; số vùng trong bảng cấu trúc.
 
 Kiểm tra: `node --check` cho mọi `src/*.js` qua; ảnh trang bắt đầu `E:\paperring\shots\humanizer\start.png` không lỗi giao diện.
+
+## Lượt 2 (humanizer2)
+- `src/bestiary.js`: 16 mô tả hiệu ứng (vi, en) viết lại cho khớp `resolveEffect`; khoảng 68 lời dẫn quái (vi và en) đổi các cụm sáo ("sẵn sàng", "chực", "thách", "mời", "hứa hẹn", "báo hiệu"). Không đổi khoá, id, luật.
+- `src/biomes.js`, `src/story.js`, `src/monsters2.js`: "Thuỷ" thành "Thủy" (5 chuỗi hiển thị).
+- Phụ đề phim, blurb quái, BOSS_INFO: rà và giữ.
+- Chi tiết, ví dụ và danh sách tên Tolkien: `docs/TEXT-REVIEW.md` (lượt 2).
