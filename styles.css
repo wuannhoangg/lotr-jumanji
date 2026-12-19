@@ -138,7 +138,6 @@ body.cine-on #hud, body.cine-on #panel, body.cine-on #story, body.cine-on #monTa
 .montag b { display: block; font-size: 16px; margin-bottom: 2px; }
 .montag span { font-size: 13px; line-height: 1.4; }
 .loadline { font-size: 13px; }
-.cinetoggle { display: flex; align-items: center; gap: 8px; }
 /* wire: hạt giống ván và số vùng (màn hình bắt đầu) */
 .setup .seedrow { display:grid; grid-template-columns: 1fr auto; gap:6px 12px; align-items:end; margin:6px 0; }
 .setup .seedrow label { margin:0; } .setup .seedrow input.seedIn { width:100%; }
@@ -230,7 +229,6 @@ html[data-input="touch"] button { min-width: 44px; }
 html[data-input="touch"] .setup input:not([type=checkbox]):not([type=file]), html[data-input="touch"] #panel input:not([type=checkbox]) { min-height: 44px; }
 html[data-input="touch"] .setup input[type=file] { min-height: 44px; padding: 8px 10px; max-width: 100%; }
 html[data-input="touch"] .setup input[type=checkbox] { width: 24px; height: 24px; flex: none; }
-html[data-input="touch"] .setup label.cinetoggle { min-height: 44px; flex-direction: row; align-items: center; }
 html[data-input="touch"] .setup details > summary { min-height: 44px; display: flex; align-items: center; }
 html[data-input="touch"] .racechip { min-height: 44px; padding: 6px 12px; font-size: 14px; }
 html[data-input="touch"] .racechips { gap: 6px; }
@@ -702,7 +700,6 @@ html[data-device="phone"] body:has(.lby-chip) .lby { padding-top: calc(46px + va
 .racecard.on .rc-skill { color: #f3d9a8; }
 .gset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
 .gset label { display: flex; flex-direction: column; gap: 3px; }
-.gset .cinetoggle { flex-direction: row; align-items: center; gap: 8px; }
 .gset input, .gset select { font: inherit; padding: 6px 8px; border: 1px solid #b9a77d; border-radius: 6px; background: #fffaf0; }
 .gset-adv { margin-top: 12px; padding: 8px 10px; border: 1px dashed #b9a77d; border-radius: 8px; }
 .gset-adv summary { cursor: pointer; font-weight: 600; }
@@ -712,7 +709,6 @@ html[data-device="phone"] body:has(.lby-chip) .lby { padding-top: calc(46px + va
 html[data-device="phone"] .gset { grid-template-columns: 1fr; }
 html[data-device="phone"] .racecards { grid-template-columns: 1fr; }
 html[data-device="phone"] .racepick { min-width: 96px; }
-.gset .cinetoggle { grid-column: 1 / -1; }
 .gset #timeHint { margin: 0; }
 .gset-adv .seedrow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
 .gset-adv .seedrow label { flex: 1 1 160px; }
@@ -741,3 +737,5 @@ select:focus-visible { outline: 2px solid #8f877a; outline-offset: 1px; }
 @keyframes timerrun { to { width: 0; } }
 /* ?diag: one small line of facts for a device that shows no board (main.js diagShow) */
 #diagStrip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 2px 6px; font: 10px/1.25 ui-monospace, monospace; background: rgba(0,0,0,.72); color: #fff; pointer-events: none; overflow-wrap: anywhere; }
+/* === host-only-settings === */
+.set-gameinfo { margin: 6px 0 0; font-size: 14px; font-weight: 600; opacity: .85; }

@@ -37,7 +37,7 @@ export const UI = {
     nazgulQuiz: 'Từ Cá bầy trở lên để xua kỵ sĩ.', nazgulBlock: 'Kỵ sĩ chặn đường.', nazgulSend: (n) => `Kỵ sĩ quay ngựa, săn đuổi ${n}.`, nazgulGone: 'Kỵ sĩ tan vào sương mù.',
     haven: 'Chốn nghỉ chân. Bóng Tối −1.', doomQuiz: 'Câu cuối. Cần từ Cá bầy trở lên.', shout: 'Hô to: Giấy chưa rách, bóng tối chưa thắng!', doomFail: 'Ngọn lửa hất bạn văng ra xa.',
     win: 'Chiến thắng', lose: 'Thua cuộc', again: 'Chơi lại', sound: 'Âm thanh', fx: 'Hiệu ứng ống kính', help: 'Luật chơi',
-    loading: 'Đang gấp giấy…', cineLabel: 'Phim giấy', depthTotal: 'Độ sâu', pos: 'Ô', danger: 'Thẻ nguy hiểm',
+    loading: 'Đang gấp giấy…', depthTotal: 'Độ sâu', pos: 'Ô', danger: 'Thẻ nguy hiểm',
     // v8: chủng tộc, ngã ba, Tử Địa, Cổng Hi Sinh, ô thưởng, nhẫn
     raceLabel: 'Chủng tộc', chapterShort: 'Vùng', fallenTag: 'ngã', ringTag: 'nhẫn',
     trapImmune: 'Tàn Vĩ Hồ Tộc lách khỏi bẫy!', nazgulGlide: 'Kỵ sĩ lao tới, nhưng người Ô Nha Tộc đã lượn qua.', gateBonusNote: 'Rễ sâu của Tịch Căn: Bóng Tối giảm thêm 1.',
@@ -89,7 +89,7 @@ export const UI = {
     confirmNewTitle: 'Bỏ ván đang lưu?', confirmNewOk: 'Ván mới', confirmNewNo: 'Giữ ván cũ',
     homeTitle: 'Về menu chính?', homeTextNet: 'Bạn sẽ rời khỏi phòng chơi.', homeOk: 'Về menu', homeNo: 'Ở lại',
     setTitle: 'Cài đặt', setVolume: 'Âm lượng', setMusic: 'Nhạc', setSfx: 'Hiệu ứng', setLowfx: 'Chế độ nhẹ', setReload: 'Tải lại',
-    setSpeed: 'Tốc độ', setLang: 'Ngôn ngữ', setDiff: 'Độ khó', setCine: 'Phim', setOn: 'Bật', setOff: 'Tắt',
+    setSpeed: 'Tốc độ', setLang: 'Ngôn ngữ', setCine: 'Phim', setOn: 'Bật', setOff: 'Tắt',
     setReset: 'Mặc định', setGuide: 'Hướng dẫn', setHome: 'Menu',
     guideTitle: 'Luật nhanh', guideFlipAll: 'Lật hết', guideFlipBack: 'Úp lại',
     guideCards: [
@@ -140,7 +140,7 @@ export const UI = {
     nazgulQuiz: 'Schooler or better drives the rider off.', nazgulBlock: 'The rider blocks the road.', nazgulSend: (n) => `The rider turns to hunt ${n}.`, nazgulGone: 'The rider fades into the fog.',
     haven: 'A place to rest. Shadow −1.', doomQuiz: 'The last question. Schooler or better.', shout: 'Shout: Paper holds, the dark folds!', doomFail: 'The fire throws you back.',
     win: 'Victory', lose: 'Defeat', again: 'Play again', sound: 'Sound', fx: 'Lite mode', help: 'Rules',
-    loading: 'Folding paper…', cineLabel: 'Paper cutscenes', depthTotal: 'Depth', pos: 'Space', danger: 'Danger card',
+    loading: 'Folding paper…', depthTotal: 'Depth', pos: 'Space', danger: 'Danger card',
     // v8: races, forks, Deadly space, Sacrifice Gate, boon space, ring
     raceLabel: 'Race', chapterShort: 'Region', fallenTag: 'fallen', ringTag: 'ring',
     trapImmune: 'Brokentail Foxkin slips past the trap!', nazgulGlide: 'The rider lunges, but the Ravenkin glides past.', gateBonusNote: 'Deep roots: Shadow −1 more.',
@@ -192,7 +192,7 @@ export const UI = {
     confirmNewTitle: 'Replace the saved game?', confirmNewOk: 'New game', confirmNewNo: 'Keep it',
     homeTitle: 'Back to the main menu?', homeTextNet: 'You will leave the online room.', homeOk: 'To menu', homeNo: 'Stay',
     setTitle: 'Settings', setVolume: 'Volume', setMusic: 'Music', setSfx: 'Sounds', setLowfx: 'Lite mode', setReload: 'Reload',
-    setSpeed: 'Speed', setLang: 'Language', setDiff: 'Difficulty', setCine: 'Cutscenes', setOn: 'On', setOff: 'Off',
+    setSpeed: 'Speed', setLang: 'Language', setCine: 'Cutscenes', setOn: 'On', setOff: 'Off',
     setReset: 'Defaults', setGuide: 'How to play', setHome: 'Menu',
     guideTitle: 'Quick rules', guideFlipAll: 'Flip all', guideFlipBack: 'Flip back',
     guideCards: [

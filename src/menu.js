@@ -76,7 +76,7 @@ export function initMenu(D) {
     };
     function build() {
       const r = render(m);
-      sheet.replaceChildren(h('h2', { id, class: 'menu-modal-title' }, r.title), ...r.body, r.foot?.length ? h('div', { class: 'menu-modal-foot' }, ...r.foot) : null);
+      sheet.replaceChildren(h('h2', { id, class: 'menu-modal-title' }, r.title), ...r.body.filter(Boolean), r.foot?.length ? h('div', { class: 'menu-modal-foot' }, ...r.foot) : null);
     }
     build(); stack.push(m); document.body.append(mask);
     (sheet.querySelector('[data-autofocus]') || sheet).focus();
@@ -133,14 +133,15 @@ export function initMenu(D) {
         h('div', { class: 'set-reload' }, reload),
         row(t.setSpeed, '',
           segmented(t.setSpeed, SPEEDS.map((v) => [v, (isVi() ? String(v).replace('.', ',') : String(v)) + '×']), S.speed, (v) => { S.speed = +v; saveS(); applySpeed(); }, params.has('speed') || params.has('auto'))),
-        row(t.setDiff, '', segmented(t.setDiff, t.diffNames.map((n, i) => [i + 1, n]), store.get('diff', 2), (v) => store.set('diff', +v))),
         row(t.setCine, '', toggle(t.setCine, () => store.get('cine', true), (v) => store.set('cine', v))),
+        // the game's rules (difficulty, time...) are the host's and are set before the game starts: here, in a game, only one read-only line
+        inGame && D.gameInfo?.() ? h('p', { class: 'set-gameinfo', role: 'note' }, D.gameInfo()) : null,
         inGame ? null
           : row(t.setLang, '', segmented(t.setLang, [['vi', 'Tiếng Việt'], ['en', 'English']], lang, (v) => { D.setLang(v); m.refresh(`.seg-b[data-v="${v}"]`); })),
       ];
       const foot = [
         h('button', { type: 'button', class: 'ghost', onclick: () => {
-          S = { ...DEFAULTS }; saveS(); applyAudio(); applySpeed(); store.set('diff', 2); store.set('cine', true);
+          S = { ...DEFAULTS }; saveS(); applyAudio(); applySpeed(); store.set('cine', true);
           if (!urlFx && store.get('lowfx', null) !== null) { try { localStorage.removeItem('paperring.lowfx'); } catch {} fxChanged = true; }   // no saved choice: phones start light again
           m.refresh();
         } }, t.setReset),

@@ -96,10 +96,10 @@ Cứu bạn: khi một người Trượt ở ô Thử thách, những người c
 
 ## Menu chính
 - **Tiếp tục** (khi có ván lưu, ghi số vòng và số người), **Ván mới**, **Chơi online**, **Thử thách** (thử thách giấy), **Cài đặt**, **Hướng dẫn** (luật nhanh), **Thống kê**.
-- **Cài đặt**: âm lượng, nhạc, hiệu ứng, hiệu ứng nhẹ, tốc độ, ngôn ngữ, độ khó, phim (bật/tắt phim giấy), tải lại, mặc định.
+- **Cài đặt**: chỉ phần cá nhân của máy đang cầm: âm lượng, nhạc, hiệu ứng, hiệu ứng nhẹ, tốc độ, ngôn ngữ, phim (bật/tắt phim giấy), tải lại, mặc định. Độ khó và các cài đặt ván khác không nằm ở đây. Đang chơi chỉ có thêm một dòng chỉ đọc cho biết độ khó của ván.
 
 ## Màn hình ván mới
-- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng Tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), độ khó (Dễ, Thường, Khó), thời gian cả ván (xem Thắng và thua), hạt giống ván, số vùng (5–12). Có nút tải/nhập câu hỏi và nút tải số liệu câu trả lời.
+- Chọn 1–4 người chơi (chơi chung một máy), tên, và 8 tộc (nút màu theo tộc). Đặt trước số Bóng Tối ban đầu (0–6), giới hạn thời gian mỗi câu (0–120 giây), độ khó (Dễ, Thường, Khó), thời gian cả ván (xem Thắng và thua), hạt giống ván, số vùng (5–12). Có nút tải/nhập câu hỏi và nút tải số liệu câu trả lời. **Các cài đặt ván này chỉ người chơi một máy hoặc chủ phòng chỉnh được, và chỉ trước khi vào ván.** Online, khách thấy một dòng chỉ đọc các cài đặt của chủ phòng, đổi theo ngay khi chủ phòng đổi. Vào ván rồi thì không ai đổi được nữa, kể cả chủ phòng, và ván lưu giữ nguyên cài đặt cũ.
 
 ## Chơi online
 - Chủ phòng tạo phòng bằng mã 5 ký tự (ví dụ ABCDE), tối đa 4 người tính cả người chơi trên máy của chủ phòng. Mỗi khách là một người. Người vào phòng được chủ phòng gán chủng tộc còn trống.

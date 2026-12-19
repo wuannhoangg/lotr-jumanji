@@ -9,6 +9,7 @@
 // Guest -> host message kinds owned here (validateClientMsg): hello, ready, ping, resume, bye. Everything else
 // (uiRes, doRoll, chat, voice) stays with main.js.
 import { cleanName, rateLimiter, isValidRoomCode } from './net.js';
+import { normGame, sameGame } from './gamesettings.js';
 
 export const HOLD_MS = 40000;     // a dropped guest keeps the seat this long
 export const STALE_MS = 15000;    // host: no frame and no ping this long = the guest is gone (silent drop)
@@ -97,6 +98,7 @@ export class LobbySession {
     this.slots = new Array(GUEST_SLOTS).fill(null);   // seat id = index + 1
     this.started = false;
     this.rev = 0;                                     // +1 on every change a viewer can see
+    this.game = null;                                 // host's game settings (gamesettings.js normGame), shown read-only to guests
     this.limit = rateLimiter(10, 5);                  // per peer: burst 10, then 5 a second (the room already caps frames)
     this.badResume = new Map();                       // peer id -> failed resumes
     this.setHostNames(opts.hostNames || ['Host']);
@@ -116,6 +118,13 @@ export class LobbySession {
     const list = (Array.isArray(names) ? names : []).slice(0, MAX_PLAYERS).map((n, i) => cleanName(n, 'Host' + (i ? ' ' + (i + 1) : '')));
     if (!list.length || list.length + this.guestCount() > MAX_PLAYERS) return false;
     this.hostNames = list; this._bump(); return true;
+  }
+
+  /** The host's game settings (difficulty, time, starting Shadow, seconds per question). Only before the game starts; guests never call this. true = changed. */
+  setGame(raw) {
+    const g = normGame(raw);
+    if (!g || this.started || sameGame(g, this.game)) return false;
+    this.game = g; this._bump(); return true;
   }
 
   /** Guest seats for the host's own use (start of a game): [{seat, name, peerId, connected, expired}]. Contains peer ids: never send it. */
@@ -255,7 +264,7 @@ export class LobbySession {
     this.hostNames.forEach((name, i) => seats.push({ seat: 0, kind: 'host', name, state: 'ready', ready: true, connected: true, rtt: null, hold: 0, local: i }));
     for (const s of this._seats()) seats.push({ seat: s.seat, kind: 'guest', name: s.name, state: this._stateOf(s), ready: !!s.ready, connected: !!s.connected, rtt: s.connected ? s.rtt : null, hold: s.connected || s.expired ? 0 : Math.max(0, Math.ceil((s.heldUntil - now) / 1000)) });
     while (seats.length < MAX_PLAYERS) seats.push({ seat: null, kind: 'empty', name: '', state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
-    return { v: 1, rev: this.rev, code: this.code, locked: this.started, canStart: this.canStart(), why: this.started ? null : this.whyNot(), seats: seats.slice(0, MAX_PLAYERS) };
+    return { v: 1, rev: this.rev, code: this.code, locked: this.started, canStart: this.canStart(), why: this.started ? null : this.whyNot(), game: this.game ? { ...this.game } : null, seats: seats.slice(0, MAX_PLAYERS) };
   }
 
   /**

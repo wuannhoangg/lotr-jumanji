@@ -18,6 +18,7 @@ import youtubeText from './data/bank_vi_youtube.js';
 import { openRoom, openGuestRoom, keepAwake, generateRoomCode, parseJoinSearch, HOST_ID, openChat, rateLimiter } from './net.js';
 import { LobbySession, isSessionMsg, saveSnapshot, listSnapshots, clearSnapshot, pickRestorable, seatOwner, restorePromptAllowed } from './netsession.js';
 import { openHostLobby, openGuestLobby, openRestorePrompt, renderStatusChip, closeLobby, LSTR } from './lobby.js';
+import { canEditGameSettings } from './gamesettings.js';
 import { initChat } from './chat.js';
 import { initMenu } from './menu.js';
 import { initVoice } from './voice.js';
@@ -198,9 +199,6 @@ function setupScreen(opts = lastSetupOpts) {
   const info = h('p', { class: 'small' });
   const file = h('input', { type: 'file', accept: '.json,application/json', onchange: async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); imported = Q.importAny(j); info.textContent = T.imported(imported.length); } catch (err) { info.textContent = String(err); } } });
   loadBanks();
-  const cineBox = h('input', { type: 'checkbox', onchange: (e) => store.set('cine', e.target.checked) });
-  cineBox.checked = store.get('cine', true);
-  const cineLabel = h('label', { class: 'cinetoggle' }, cineBox, T.cineLabel);
   const stats = h('button', { class: 'ghost small', onclick: () => {
     const blob = new Blob([JSON.stringify(store.get('answers', []), null, 1)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: 'paper-ring-answers.json' }); document.body.append(a); a.click(); a.remove();
@@ -216,6 +214,7 @@ function setupScreen(opts = lastSetupOpts) {
   const openHostLobbyUi = () => {
     const root = lobbyRootEl(); root.hidden = false; el.hidden = true;
     net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`));
+    pushGame();   // the lobby (and every guest) starts with the host's current game settings
     net.launch = () => launch();
     hostUi = openHostLobby(root, { lang, code: net.code, session: net.session.toPublic(),
       onStart: () => { if (!net.session.canStart()) return; net.session.lock(); sessionChanged(); closeLobby(); root.hidden = true; launch(); },
@@ -258,7 +257,7 @@ function setupScreen(opts = lastSetupOpts) {
   const seedRow = h('div', { class: 'seedrow' }, h('label', {}, L('seedLabel'), seedIn), h('label', { class: 'rg' }, L('regions'), rminIn, ' – ', rmaxIn),
     lastSeed && lastSeed !== seedIn.value ? h('p', { class: 'small' }, L('lastSeed') + ': ' + lastSeed) : null);
   const launch = async () => {
-      if (net?.role === 'guest') return;
+      if (net?.role === 'guest' || gameStarted()) return;   // a guest never starts the game, and a running game's settings are never rewritten
       store.set('players', players); store.set('challenge', +ch.value || 0); store.set('timer', +tm.value || 0);
       // Guests (online) take the first race nobody at the table has; the host picks races for them. seat = the guest's seat number (0 = this device).
       const seats = [...players.map((p, i) => ({ name: p.name.trim() || `P${i + 1}`, race: p.race, owner: 'local', seat: 0 })), ...(net?.role === 'host' ? net.session.guests().filter((g) => g.peerId && g.connected).map((g) => ({ name: g.name, owner: g.peerId, seat: g.seat, race: null })) : [])].slice(0, 4);
@@ -282,13 +281,23 @@ function setupScreen(opts = lastSetupOpts) {
   // under "Nâng cao". The same panel opens from this screen and from the host's waiting lobby.
   const chLabel = h('label', {}, T.challenge, ch), tmLabel = h('label', {}, T.timer, tm), diffLabel = h('label', {}, T.diff, diffSel), tlLabel = h('label', {}, T.timeLabel, tlSel, timeHint);
   const fileLabel = h('label', {}, T.import, file), credits = h('p', { class: 'small credits' }, T.creditsLine);
-  const openGameSettings = () => menu.panel((m) => ({
+  // The game's rules (difficulty, time, starting Shadow, seconds per question, seed, regions, imported questions) are the host's
+  // (or the single device's) to set, and only before the game starts. Online the host's choices go to the lobby (session.game)
+  // as they change; guests see them as one read-only line (lobby.js) and have no way to send a change.
+  const gameStarted = () => !!(net?.started || (st && !$('#hud').hidden));
+  const canEditGame = () => canEditGameSettings({ role: net ? net.role : 'solo', started: gameStarted() });
+  const pushGame = () => {
+    if (net?.role !== 'host' || !canEditGame()) return;
+    if (net.session.setGame({ diff: +diffSel.value || 2, time: tlSel.value === 'auto' ? 'auto' : +tlSel.value || 0, shadow: +ch.value || 0, qsec: +tm.value || 0 })) sessionChanged();
+  };
+  for (const c of [diffSel, tlSel, ch, tm]) c.addEventListener('change', pushGame);
+  const openGameSettings = () => { if (!canEditGame()) return null; return menu.panel((m) => ({
     title: T.gameSetTitle,
-    body: [h('div', { class: 'gset' }, diffLabel, tlLabel, chLabel, tmLabel, cineLabel),
+    body: [h('div', { class: 'gset' }, diffLabel, tlLabel, chLabel, tmLabel),
       h('details', { class: 'gset-adv' }, h('summary', {}, T.advanced), seedRow, fileLabel, info, stats, credits),
       h('button', { type: 'button', class: 'ghost gset-more', onclick: () => menu.openSettings() }, '⚙ ' + T.moreSet)],
     foot: [h('button', { type: 'button', class: 'big', 'data-autofocus': '', onclick: () => m.close() }, T.done)],
-  }), { cls: 'menu-gameset' });
+  }), { cls: 'menu-gameset', onClose: pushGame }); };
   const tools = h('div', { class: 'setup-tools' },
     h('button', { type: 'button', class: 'setup-tool', id: 'charBtn', onclick: () => openCharacters(0) }, h('span', { 'aria-hidden': 'true' }, '☺'), T.charBtn),
     h('button', { type: 'button', class: 'setup-tool', id: 'gameSetBtn', onclick: () => openGameSettings() }, h('span', { 'aria-hidden': 'true' }, '⚙'), T.gameSetBtn));
@@ -1711,6 +1720,7 @@ async function boot() {
     setLang: (l) => { lang = l === 'en' ? 'en' : 'vi'; store.set('lang', lang); T = UI[lang]; document.documentElement.lang = lang; document.title = T.title; netChat?.setLang(); if (world) world.lang = lang; boot.relabel?.(); },
     getSave: () => (net ? null : saveInfo()), hideSetup: () => { $('#setup').hidden = true; },
     inGame: () => !!st && !$('#hud').hidden, isNet: () => !!net,
+    gameInfo: () => (st?.difficulty ? `${T.diff}: ${T.diffNames[st.difficulty - 1]}` : ''),   // the host's difficulty, read-only (a guest's st comes from the host)
     actions: {
       resume: () => { const i = saveInfo(); if (i) resumeSaved(i.sv); },
       newGame: async () => {
