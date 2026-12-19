@@ -23,6 +23,7 @@ import { currentBoard } from './board.js';
 import { Fog, groundBox } from './fog.js';
 import * as BD from './board.js';   // LOOPS (return roads of the loop spaces)
 import { PaperVfx } from './vfx.js';
+import { PerfMonitor } from './perf.js';
 
 const STEP = 3.6;                               // distance between two spaces on a straight run (board.js)
 const GROUND_W = 196;                           // printed ground sheet width (x from -98 to 98)
@@ -134,6 +135,7 @@ export class World {
     this.boardSig = boardSig();
     const fq = new URLSearchParams(location.search); this.fogSteps = fq.has('fog') ? Math.max(0, Math.min(99, Math.floor(+fq.get('fog') || 0))) : 3;   // how many spaces ahead a pawn sees (?fog=N)
     this._buildGround(); this.fog = new Fog(this, this.fogSteps); this.fog.rebuild(); this._buildStage();
+    this.perf = new PerfMonitor(this);   // F8 / ?fps overlay and automatic quality steps (perf.js)
     this.renderer.setAnimationLoop(() => this._frame());
   }
   _resize() {
@@ -143,7 +145,8 @@ export class World {
     this.fitK = Math.min(2.1, Math.max(1, 1.15 / this.camera.aspect));
     this.defaultDist = Math.round(62 * this.fitK);
     if (this.cam && this.mode === 'board' && !this.camLock) this.cam.dist = this.defaultDist;
-    if (this.post) this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+    // PaperPost.setSize takes CSS pixels and multiplies by the pixel ratio itself (passing w * pr here made its targets pr squared)
+    if (this.post) { this.post.setSize(w, h); this.perf?.reapply?.(); }
     if (this.view) { this.view.applied = NaN; this._measureFraming?.(); }   // re-apply the framing offset for the new size
   }
   // ---- camera input and framing: local to each machine (never part of WORLD_METHODS, never broadcast online) --------------------
@@ -658,7 +661,9 @@ export class World {
     this.sound.flap({ size: 1, up: false });
     this._flash(true);
     await wait(260);
-    // 2) build the stage
+    // 2) build the stage. The last stage is freed first: its monster, hero and dressing are fresh canvas textures and
+    //    geometries every dive, and clear() alone left them in GPU memory for the rest of the game (bản 11).
+    for (const c of [...this.stageItems.children]) this._disposeTree(c);
     this.stageItems.clear(); this.stageHinges = [];
     this._paintStage(ri);
     const R = rng(tile * 7 + 1); let n = 0;
@@ -805,6 +810,7 @@ export class World {
     this.renderer.setAnimationLoop(null);
   }
   _frame() {
+    this.perf?.beginFrame();
     this.clock.update(); const dt = Math.min(0.1, this.clock.getDelta()); this.t += dt;
     for (const h of this.hinges) h.update(dt);
     for (const h of this.stageHinges || []) h.update(dt);
@@ -824,6 +830,7 @@ export class World {
     this._placeCam();
     if (this.mode === 'board') fitShadow(this.lights, this._eye);
     if (this.post) { this.post.focus.copy(this._eye); this.post.render(this.t); } else this.renderer.render(this.scene, this.camera);
+    this.perf?.endFrame();
   }
 }
 // Debug speed: URL ?speed=N scales waits, tweens, bounces and hops (the ?auto bot defaults to 5 so a whole game fits a test run).

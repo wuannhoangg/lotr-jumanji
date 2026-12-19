@@ -156,11 +156,15 @@ function setupScreen(opts = lastSetupOpts) {
   const openGuestUi = () => {
     world?.sound.unlock();
     const root = lobbyRootEl(); root.hidden = false; el.hidden = true;
+    let joinAc = null;
     guestUi = openGuestLobby(root, { lang, code: joinCode || '',
       onJoin: async (c) => {
-        try { const who = guestName(); await joinRoom(c, who); attachNetChat(net, who); }
-        catch (e) { guestUi?.setError(e.message === 'notfound' ? T.noRoom : T.netErr(e.message)); throw e; }
+        joinAc = new AbortController();
+        try { const who = guestName(); const n = await joinRoom(c, who, { signal: joinAc.signal, onStage: (s) => guestUi?.setStage(s) }); if (n) attachNetChat(n, who); }
+        catch (e) { if (e.message !== 'cancelled') guestUi?.setError(e.message === 'notfound' ? T.noRoom : T.netErr(e.message)); throw e; }
+        finally { joinAc = null; }
       },
+      onCancel: () => joinAc?.abort(),
       onReady: (v) => { if (net?.role === 'guest') net.room.send(HOST_ID, { t: 'ready', v: !!v }); },
       onLeave: () => leaveRoomPage() });
   };
@@ -1385,15 +1389,53 @@ async function createRoom(again = null, onStatus = null) {
   keepAwake(); sessionChanged();
   window.__game.net = net; return net;
 }
-async function joinRoom(code, name) {
-  const room = await openGuestRoom(code, netKind, { name });
-  net = { role: 'guest', room, code, started: false, seat: null, inSeats: false };
-  room.onMessage(guestMessage);
-  statusChip?.destroy();
-  statusChip = renderStatusChip(document.body, { lang, onRetry: () => room.retryNow(), onLeave: () => leaveRoomPage() });
-  room.onStatus((s) => statusChip?.update(s));
-  room.hello(name);
-  window.__game.net = net; return net;
+const JOIN_TOTAL_MS = 45000, JOIN_HOST_MS = 15000;   // whole join (broker + host + first answer) | waiting for the host's first message after hello
+/**
+ * Guest: opens the room and says hello. Never hangs: the whole join is cut off at JOIN_TOTAL_MS, and after the channel opens the host must
+ * send a first message within JOIN_HOST_MS (else Error('nohost')). opts: { signal (AbortSignal: abort = Error('cancelled')), onStage(name) }.
+ * Every failure or cancel leaves things as if the join was never tried (room left, net = null, no chip), so Join can be pressed again.
+ * Resolves to the new net, or to null when the host's first message was 'full' (the page for that already ran).
+ */
+async function joinRoom(code, name, { signal, onStage } = {}) {
+  const ac = new AbortController();
+  let over = false, room = null, reason = null, offOuter = null;
+  const abort = (e) => { if (reason) return; reason = e; ac.abort(); };
+  if (signal) { if (signal.aborted) abort(new Error('cancelled')); else { const f = () => abort(new Error('cancelled')); signal.addEventListener('abort', f, { once: true }); offOuter = () => signal.removeEventListener('abort', f); } }
+  const totalT = setTimeout(() => abort(new Error('timeout')), JOIN_TOTAL_MS);
+  const stopped = new Promise((_, rej) => { const f = () => rej(reason); if (ac.signal.aborted) f(); else ac.signal.addEventListener('abort', f, { once: true }); });
+  stopped.catch(() => {});
+  const drop = () => { try { room?.leave(); } catch {} };
+  const run = async () => {
+    room = await openGuestRoom(code, netKind, { name, onStage, signal: ac.signal });
+    if (over) { drop(); throw reason || new Error('cancelled'); }   // opened after the join was given up on: no orphan Peer
+    const mine = net = { role: 'guest', room, code, started: false, seat: null, inSeats: false };
+    room.onMessage(guestMessage);
+    window.__game.net = net;
+    const first = new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('nohost')), JOIN_HOST_MS);
+      const off = room.onMessage(() => { clearTimeout(t); off(); res(); });
+      ac.signal.addEventListener('abort', () => { clearTimeout(t); off(); }, { once: true });
+    });
+    first.catch(() => {});
+    room.hello(name);
+    try { onStage?.('wait'); } catch (e) { console.error(e); }
+    await first;
+    await guestQueue;   // the first message has been handled (a 'full' answer has already cleared net)
+    if (net !== mine) return null;
+    statusChip?.destroy();
+    statusChip = renderStatusChip(document.body, { lang, onRetry: () => room.retryNow(), onLeave: () => leaveRoomPage() });
+    room.onStatus((s) => statusChip?.update(s));
+    return net;
+  };
+  const p = run(); p.catch(() => {});
+  try { return await Promise.race([p, stopped]); }
+  catch (e) {
+    over = true; drop();
+    if (net?.role === 'guest' && net.room === room) net = null;
+    statusChip?.destroy(); statusChip = null;
+    if (window.__game && window.__game.net?.role === 'guest' && window.__game.net.room === room) window.__game.net = null;
+    throw reason || e;
+  } finally { clearTimeout(totalT); offOuter?.(); }
 }
 // Online chat and voice (netchat): main.js only attaches them around openChat/initChat/initVoice; the channel
 // messages ride room.onMessage inside net.js and never pass through hostMessage/guestMessage.
