@@ -728,3 +728,16 @@ select option { color: #2a1d12; background-color: #fffaf0; font-weight: 400; }
 select option:checked { color: #1f150d; background: #d8d2c6 linear-gradient(#d8d2c6, #d8d2c6); font-weight: 700; }
 select option:hover { background-color: #ece6da; }
 select:focus-visible { outline: 2px solid #8f877a; outline-offset: 1px; }
+
+/* v11: turn view. A screen that does not hold the buttons of a page (not its player's turn) only watches: no button of the page,
+   the choices as plain lines, the one the player presses lights up (main.js showPage / UIS, turnview.js). */
+#panel.watching .actbar, #panel.watching #panelBody button { display: none !important; }
+#panelBody .opt { padding: 8px 14px; border-radius: 5px; background: rgba(58,41,28,.06); box-shadow: inset 0 0 0 1px rgba(58,41,28,.2); transition: background-color .15s, color .15s, box-shadow .15s; }
+#panelBody .opt.shout { font-size: 24px; letter-spacing: .08em; padding: 14px 20px; text-align: center; }
+#panelBody .opt.sel, #panelBody .choice button.sel { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+.watchline { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-style: italic; opacity: .85; }
+.watchline .dots { color: var(--accent); letter-spacing: 2px; font-style: normal; overflow-wrap: anywhere; }
+.timer.run i { width: 100%; transition: none; animation: timerrun linear forwards; }
+@keyframes timerrun { to { width: 0; } }
+/* ?diag: one small line of facts for a device that shows no board (main.js diagShow) */
+#diagStrip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 2px 6px; font: 10px/1.25 ui-monospace, monospace; background: rgba(0,0,0,.72); color: #fff; pointer-events: none; overflow-wrap: anywhere; }

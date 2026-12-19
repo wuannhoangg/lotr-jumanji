@@ -20,6 +20,7 @@ import { openHostLobby, openGuestLobby, openRestorePrompt, renderStatusChip, clo
 import { initChat } from './chat.js';
 import { initMenu } from './menu.js';
 import { initVoice } from './voice.js';
+import { validateSel, selFromGuest, hasAudience, storyLive, storyFallbackDue, lenDots, SEL_DELAY_MS } from './turnview.js';
 import { pickControls } from './minigames/paper_canvas.js';
 import { MINIGAMES, MINIGAME_MAP, pickMinigame, validateMinigameResult, guardMinigameResult, uiResShapeOk } from './minigames/index.js';
 
@@ -317,7 +318,7 @@ async function start(saved = null) {
   // A game restored after a host reload: seats whose guest came back while the banks were loading (net.started was still false, so
   // rebindOwner skipped them) are 'seat:N' in cfg. Re-read the owners from the seat table before the dice are handed out.
   if (saved && net?.role === 'host') syncOwnersFromSession();
-  drawHud(); enableRoll(true); saveGame();
+  drawHud(); enableRoll(true); saveGame(); scheduleBoardCheck();
   // A game restored after a host reload: guests who came back while the banks were loading were not synced (net.started was still false). Do it now.
   if (saved && net?.role === 'host') for (const g of net.session.guests()) if (g.peerId && g.connected && !g.expired) resyncGuest(g.peerId);
 }
@@ -392,11 +393,13 @@ function msg(s) {
   el.hidden = logOn; el.textContent = logOn ? '' : s; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); log(s);
 }
 function log(s) { const l = $('#log'); l.prepend(h('div', {}, s)); while (l.children.length > 40) l.lastChild.remove(); }
+/** The roll button: online it is there only on the machine whose player rolls now (every other screen just watches the die turn); one device with several players keeps it, greyed out between rolls. */
+function setRollBtn(can, online) { const b = $('#rollBtn'); b.disabled = !can; b.hidden = online ? !can : false; }
 function enableRoll(on) {
   turnLive = on;
-  if (!isHost()) { $('#rollBtn').disabled = !on; return; }
+  if (!isHost()) { setRollBtn(on, false); return; }
   const owner = on ? ownerOf(st.turn) : 'local';
-  $('#rollBtn').disabled = !on || owner !== 'local';
+  setRollBtn(on && owner === 'local', true);
   net.room.broadcast({ t: 'roll', on: false }, on && owner !== 'local' ? owner : undefined);
   if (on && owner !== 'local') { net.room.send(owner, { t: 'roll', on: true }); msg(T.rollWait(st.players[st.turn].name)); }
 }
@@ -533,7 +536,9 @@ function seedFrom(text) {
   return (x >>> 0) || 1;
 }
 /** Guest: the host's board (same regions and layout seed, so the same map). */
-function applyBoard(regions, seed, difficulty) { R.boardOf({ regions, boardSeed: seed, difficulty }); world?.resetBoard?.(); }
+let appliedBoardKey = '';
+const boardKeyOf = (regions, seed, difficulty) => `${Array.isArray(regions) ? regions.join() : ''}|${seed}|${difficulty}`;
+function applyBoard(regions, seed, difficulty) { appliedBoardKey = boardKeyOf(regions, seed, difficulty); R.boardOf({ regions, boardSeed: seed, difficulty }); world?.resetBoard?.(); }
 const ROLE_OF = { trial: 'trial', peril: 'peril', trap: 'trap', deadly: 'deadly' };
 /** The monster of an event on region ri: trial/peril/trap/deadly -> a roster monster; gate -> the region's boss (fixed
  *  per game by the layout seed); doom -> the last region's boss. Haven, boon and nazgul spaces have none. */
@@ -934,26 +939,47 @@ function dockActions(body) {
   const bar = document.createElement('div'); bar.className = 'actbar'; main.replaceWith(bar); bar.append(main);
 }
 const waitLine = (o) => (o.live ? '' : h('p', { class: 'small waitline' }, T.waitFor(o.wait == null ? T.hostName : st?.players?.[o.wait]?.name || T.hostName)));
-const lock = (o, ...btns) => { if (!o.live) for (const b of btns) b.disabled = true; return btns; };
 const once = (o) => { let used = false; return (v) => { if (used || !o.live) return; used = true; o.done(v); }; };
 // Only the Krillion number stays (credit line of the CC BY dataset); the "estimated rarity" notes of the Vietnamese banks are gone.
 const srcLine = (p) => p.source === 'krillion' ? `Krillion Daily Dive #${p.dive}` : '';
 const extraLine = (p, src) => ((p.srcs ? p.srcs.includes(src) : p.answers.some((a) => a.src === src)) ? ' · ' + (src === 'youtube' ? T.youtubeExtra : T.geminiExtra) : '');
+/** Shows page `kind`. A screen that does not hold the buttons (`o.live` false) is a viewer: `#panel.watching`, and the renderer builds no button.
+ *  The renderer may return {mirror(v)}: it shows what the player of that page does ({t:'sel'}, see turnview.js). */
+function showPage(kind, args, o) { panel()?.classList.toggle('watching', !o.live); return UIS[kind](args, o); }
 const UIS = {
   say({ title, text, badge }, o) {
-    const go = once(o); const [btn] = lock(o, h('button', { class: 'big', onclick: () => go() }, T.next));
+    const go = once(o), btn = o.live ? h('button', { class: 'big', onclick: () => go() }, T.next) : '';
     fill(badge ? h('div', { class: 'badge' }, badge) : '', h('h2', {}, title), ...(text ? String(text).split('\n\n').map((t) => h('p', { class: 'story' }, t)) : []), btn, waitLine(o)); if (o.live) btn.focus();
   },
   note({ title, text }) { fill(h('h2', { class: 'q' }, title), text ? h('p', { class: 'small' }, text) : ''); },
   choice({ title, options, big, hints }, o) {
-    const go = once(o);
-    const btns = lock(o, ...options.map((t, i) => h('button', { class: big ? 'big shout' : i ? 'ghost' : 'big', onclick: () => go(i) }, t)));
-    fill(h('h2', {}, title), ...btns.map((b, i) => h('div', { class: 'choice' }, b, hints?.[i] ? h('p', { class: 'small lanehint' }, hints[i]) : '')), waitLine(o));
+    const go = once(o), row = (node, i) => h('div', { class: 'choice' }, node, hints?.[i] ? h('p', { class: 'small lanehint' }, hints[i]) : '');
+    if (!o.live) {   // a viewer: the same list as plain lines, the one the player presses lights up
+      const lines = options.map((t) => h('div', { class: 'opt' + (big ? ' shout' : '') }, t));
+      fill(h('h2', {}, title), ...lines.map(row), waitLine(o));
+      return { mirror: (v) => { const i = Number.isInteger(v?.i) ? v.i : -1; lines.forEach((e, k) => e.classList.toggle('sel', k === i)); } };
+    }
+    let pressed = false;
+    const btns = options.map((t, i) => h('button', { class: big ? 'big shout' : i ? 'ghost' : 'big', onclick: () => { if (pressed) return; pressed = true; btns[i].classList.add('sel'); o.sel?.({ i }); go(i); } }, t));
+    fill(h('h2', {}, title), ...btns.map(row));
   },
   ask({ prompt, pid, title, exclude = [], allowSkip, timer: secs, elfHint, muted }, o) {
     const p = st.players[pid], go = once(o);
-    let done = false, timer = null, left = secs;
-    const input = h('input', { class: 'answer', placeholder: o.live ? T.answerPh : T.answering(p.name), autocomplete: 'off', spellcheck: 'false' });
+    const head = [h('div', { class: 'who' }, h('span', { class: 'dot', style: `background:${p.color}` }, ''), title || T.youAnswer(p.name)),
+      h('h2', { class: 'q' }, prompt.q), prompt.hint && !muted ? h('p', { class: 'hint' }, prompt.hint) : ''];
+    const used = exclude.filter(Boolean).length ? h('p', { class: 'small' }, `${T.used} ${exclude.filter(Boolean).join(', ')}`) : '';
+    const src = srcLine(prompt) ? h('p', { class: 'small src' }, srcLine(prompt)) : '';
+    if (!o.live) {   // a viewer: the question, the clock, "<name> is answering" with one dot per character typed (never the letters); the sent answer shows when it is sent
+      const dots = h('span', { class: 'dots' }), stat = h('p', { class: 'watchline' }, T.answering(p.name), ' ', dots), echo = h('p', { class: 'answerEcho' });
+      const bar = secs ? h('div', { class: 'timer run' }, h('i', { style: `animation-duration:${secs}s` })) : '';
+      fill(...head, used, bar, stat, echo, src);
+      return { mirror: (v) => {
+        if (v?.done === true) { stat.hidden = true; echo.textContent = typeof v.text === 'string' && v.text ? `“${v.text}”` : ''; }
+        else if (Number.isFinite(v?.n)) dots.textContent = '•'.repeat(lenDots(v.n));
+      } };
+    }
+    let done = false, timer = null, left = secs, lastTyped = 0, lastN = -1;
+    const input = h('input', { class: 'answer', placeholder: T.answerPh, autocomplete: 'off', spellcheck: 'false' });
     const bar = h('div', { class: 'timer' }, h('i'));
     const warn = h('p', { class: 'warn' });
     const finish = (raw, gaveUp) => {
@@ -963,34 +989,36 @@ const UIS = {
         const dup = exclude.some((x) => x && (Q.keyOf(x) === Q.keyOf(s) || (hit && Q.lookup(prompt, x)?.matched === hit.matched)));
         if (dup) { warn.textContent = T.dup; input.select(); return; }
       }
-      done = true; clearInterval(timer); input.disabled = true; go({ raw: s, gaveUp: gaveUp || false });
+      done = true; clearInterval(timer); input.disabled = true; o.sel?.({ done: true, text: s }); go({ raw: s, gaveUp: gaveUp || false });
     };
     const submit = h('button', { class: 'big', onclick: () => finish(input.value) }, T.submit);
     const give = h('button', { class: 'ghost', onclick: () => finish('', allowSkip ? 'skip' : true) }, allowSkip ? T.skip : T.giveup);
-    lock(o, submit, give); if (!o.live) input.disabled = true;
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(input.value); });
-    fill(h('div', { class: 'who' }, h('span', { class: 'dot', style: `background:${p.color}` }), title || T.youAnswer(p.name)),
-      h('h2', { class: 'q' }, prompt.q), prompt.hint && !muted ? h('p', { class: 'hint' }, prompt.hint) : '',
-      elfHint && o.live ? h('p', { class: 'hint elf' }, elfHint) : '',
-      exclude.filter(Boolean).length ? h('p', { class: 'small' }, `${T.used} ${exclude.filter(Boolean).join(', ')}`) : '',
-      secs && o.live ? bar : '', input, warn, h('div', { class: 'row' }, submit, give), waitLine(o), srcLine(prompt) ? h('p', { class: 'small src' }, srcLine(prompt)) : '');
-    if (!o.live) return;
+    // the viewers see how long the answer is, not what it says: at most one frame per 400 ms, only when the length changed
+    input.addEventListener('input', () => { const n = Math.min(120, input.value.length), now = Date.now(); if (n === lastN || now - lastTyped < 400) return; lastTyped = now; lastN = n; o.sel?.({ n }); });
+    fill(...head, elfHint ? h('p', { class: 'hint elf' }, elfHint) : '', used, secs ? bar : '', input, warn, h('div', { class: 'row' }, submit, give), src);
     if (window.__game) window.__game.prompt = prompt;
     input.focus();
     if (secs) timer = setInterval(() => { left -= 0.1; bar.firstChild.style.width = `${Math.max(0, left / secs) * 100}%`; if (left <= 0) { warn.textContent = T.timeUp; finish(input.value || '', input.value ? false : true); } }, 100);
   },
   pick({ prompt, s, solo, offer = [] }, o) {
-    const go = once(o);
-    fill(h('h2', { class: 'q' }, prompt.q), h('p', { class: 'answerEcho' }, `“${s}”`), h('p', {}, offer.length ? T.didYouMean : T.unlisted),
-      ...lock(o, ...offer.map((n, i) => h('button', { class: 'offer', onclick: () => go(i) }, T.meant(n))),
-        h('button', { class: offer.length ? 'ghost' : 'big', onclick: () => go(true) }, solo ? T.unlistedSolo : T.unlistedGroup), h('button', { class: 'ghost', onclick: () => go(false) }, T.unlistedNo)), waitLine(o));
+    const go = once(o), yes = solo ? T.unlistedSolo : T.unlistedGroup, q = h('h2', { class: 'q' }, prompt.q), echo = h('p', { class: 'answerEcho' }, `“${s}”`), ask = h('p', {}, offer.length ? T.didYouMean : T.unlisted);
+    if (!o.live) {   // a viewer: the choices as plain lines; the one the referee presses lights up
+      const lines = [...offer.map((n) => T.meant(n)), yes, T.unlistedNo].map((t) => h('div', { class: 'opt' }, t));
+      fill(q, echo, ask, ...lines.map((l) => h('div', { class: 'choice' }, l)), waitLine(o));
+      return { mirror: (v) => { const i = Number.isInteger(v?.i) ? v.i : -1; lines.forEach((e, k) => e.classList.toggle('sel', k === i)); } };
+    }
+    const press = (b, i, v) => { b.classList.add('sel'); o.sel?.({ i }); go(v); };
+    const btns = [...offer.map((n, i) => h('button', { class: 'offer', onclick: (e) => press(e.currentTarget, i, i) }, T.meant(n))),
+      h('button', { class: offer.length ? 'ghost' : 'big', onclick: (e) => press(e.currentTarget, offer.length, true) }, yes), h('button', { class: 'ghost', onclick: (e) => press(e.currentTarget, offer.length + 1, false) }, T.unlistedNo)];
+    fill(q, echo, ask, ...btns);
   },
   result({ prompt, r, effect, short }, o) {
     const go = once(o), tier = r.tier, pts = Q.POINTS[tier];
     // v10: prompt == null means a paper trial (minigame), not a quiz answer: its own text, no "not on the answer sheet".
     const mg = prompt == null;
     // Only the depth tier is shown after an answer, never the sheet of answers (owner's request, v8 round 6).
-    const [btn] = lock(o, h('button', { class: 'big', onclick: () => go() }, T.next));
+    const btn = o.live ? h('button', { class: 'big', onclick: () => go() }, T.next) : '';
     // One line of outcome: the effect (steps, Shadow) when the caller has it, else the rank's own note. The rank badge is not repeated.
     const note = effect || (short ? '' : T.tierNote[tier]);
     fill(h('div', { class: 'tier t-' + tier }, T.tierName[tier]), r.input ? h('p', { class: 'answerEcho' }, mg ? r.input : `“${r.input}”`) : '',
@@ -1057,42 +1085,89 @@ function abortPages() {
   for (const [id, w] of [...waiting]) { waiting.delete(id); w.res(fallbackOf(w.kind, w.args)); }
   clearMinigame();
 }
-/** What goes over the network for a page: the question text, never its answer sheet (a guest could read the answers and the tiers from the traffic). */
-function wireArgs(args) {
-  const p = args?.prompt;
-  if (!p || typeof p !== 'object') return args;
-  const srcs = [...new Set((p.answers || []).map((a) => a.src).filter(Boolean))];
-  return { ...args, prompt: { q: p.q, hint: p.hint, source: p.source, dive: p.dive, answers: [], srcs } };
+/** What goes over the network for a page: the question text, never its answer sheet (a guest could read the answers and the tiers from the traffic).
+ *  `forOwner`: the copy for the seat that plays the page; only that copy carries the Elf's hint (a reward for that player, not for the viewers). */
+function wireArgs(args, forOwner = false) {
+  let a = args;
+  if (!forOwner && a && typeof a === 'object' && 'elfHint' in a) { const { elfHint, ...rest } = a; a = rest; }
+  const p = a?.prompt;
+  if (!p || typeof p !== 'object') return a;
+  const srcs = [...new Set((p.answers || []).map((x) => x.src).filter(Boolean))];
+  return { ...a, prompt: { q: p.q, hint: p.hint, source: p.source, dive: p.dive, answers: [], srcs } };
 }
+// ---- turn view (turnview.js): page numbers (pg), what a viewer's screen shows of the player's choice -------------
+let pgSeq = 0;          // host: a number for every page it shows
+let curPage = null;     // this screen's page: {pg, live, mirror}
+const selGate = rateLimiter(10, 6);   // per guest: mirrored selections (a burst, then 6 a second; typing sends at most 2.5 a second)
+/** Host: remember the last selection of the page (for a guest that comes back), pass it to the viewers, and show it on this screen when this screen is a viewer. */
+function relaySel(pg, v, except) {
+  if (!isHost()) return;
+  net.sel = { pg, v };
+  net.room.broadcast({ t: 'sel', pg, v }, except);
+  if (curPage && !curPage.live && curPage.pg === pg) curPage.mirror?.(v);
+}
+/** The page asked for the seat's owner: this screen plays it (hot-seat, host's own seat) or only watches it. */
 function ui(kind, args, actor = st?.turn) {
   if (st?.over) return Promise.resolve(fallbackOf(kind, args));   // no new page once the game is over
-  const owner = isHost() ? ownerOf(actor) : 'local';
-  if (isHost()) { net.page = { kind, args: wireArgs(args), who: actor ?? null }; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false, who: actor ?? null }, owner === 'local' ? undefined : owner); }
+  const host = isHost(), owner = host ? ownerOf(actor) : 'local', pg = host ? ++pgSeq : 0;
+  if (host) { net.page = { kind, args: wireArgs(args), who: actor ?? null, pg }; net.sel = null; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false, who: actor ?? null, pg }, owner === 'local' ? undefined : owner); }
   if (owner === 'local') return new Promise((res) => {
-    let abortCb = null;
-    const fin = (v) => { openPages.delete(fin); res(v); };
+    let abortCb = null, sent = false;
+    const fin = (v) => {
+      openPages.delete(fin);
+      // online, with viewers: the pressed choice stays lit a moment before the next page covers it
+      if (kind === 'choice' && sent && host && hasAudience('local', [...net.guests.keys()])) wait(SEL_DELAY_MS).then(() => res(v)); else res(v);
+    };
     openPages.set(fin, () => { try { abortCb?.(); } catch {} return fallbackOf(kind, args); });
-    UIS[kind](args, { live: true, done: fin, onAbort: (cb) => { abortCb = cb; } });
+    curPage = { pg, live: true };
+    panel()?.classList.remove('watching');
+    UIS[kind](args, { live: true, done: fin, sel: (v) => { sent = true; relaySel(pg, v); }, onAbort: (cb) => { abortCb = cb; } });
   });
   const id = ++uiSeq;
-  UIS[kind](args, { live: false, wait: actor });
-  net.room.send(owner, { t: 'ui', id, kind, args: wireArgs(args), live: true });
-  return new Promise((res) => waiting.set(id, { owner, kind, args, res, t: Date.now() }));   // t: when the host sent the page (minigame plausibility check)
+  curPage = { pg, live: false, mirror: showPage(kind, args, { live: false, wait: actor })?.mirror };
+  net.room.send(owner, { t: 'ui', id, kind, args: wireArgs(args, true), live: true, pg });
+  return new Promise((res) => waiting.set(id, { owner, kind, args, res, t: Date.now(), pg }));   // t: when the host sent the page (minigame plausibility check)
 }
-function show(kind, args) { if (isHost()) { net.page = { kind, args: wireArgs(args), who: null }; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false }); } UIS[kind](args, { live: false }); }
+function show(kind, args) { if (isHost()) { net.page = { kind, args: wireArgs(args), who: null, pg: ++pgSeq }; net.sel = null; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false, pg: net.page.pg }); } showPage(kind, args, { live: false }); }
 function say(title, text, { badge, actor } = {}) { return ui('say', { title, text, badge }, actor); }
 function choice(title, options, { big, actor, fallback, hints } = {}) {
   const wasHidden = !panelWant; if (wasHidden) panelOpen();
   return ui('choice', { title, options, big, fallback, hints }, actor).then((i) => { if (wasHidden) panelClose(); return i; });
 }
 function result(prompt, r, effect, { short, actor } = {}) { return ui('result', { prompt, r: { tier: r.tier, input: r.input, matched: r.matched, exact: r.exact }, effect, short }, actor); }
-function story(title, text, { end } = {}) {
+/** The story page ("Next" belongs to the player whose turn it is; the others read along). One device with several players, a guest's own page and the end page: everybody has the button.
+ *  Online, the host's button appears too when that player's machine has been gone for STORY_FALLBACK_MS. opts: end, actor (pid, default the turn), live (set by a guest for what the host told it), fromHost. */
+let storyShut = null;
+function story(title, text, { end, actor, live, fromHost } = {}) {
   if (st?.over && !end) return Promise.resolve();   // the game is over (time ran out): only the end page is shown
-  if (isHost()) { net.storyNow = { title, text, end: !!end }; net.room.broadcast({ t: 'story', title, text, end: !!end }); }
+  const hosting = isHost(), owner = hosting ? ownerOf(actor ?? st?.turn) : 'local';
+  if (live === undefined) live = storyLive({ hosting, end: !!end, owner });
+  if (hosting) {
+    net.storyNow = { title, text, end: !!end, owner };
+    const m = { t: 'story', title, text, end: !!end };
+    net.room.broadcast({ ...m, live: !!end }, owner === 'local' || end ? undefined : owner);
+    if (!end && owner !== 'local') net.room.send(owner, { ...m, live: true });
+  }
   return new Promise((res) => {
     const el = $('#story'); el.hidden = false; el.innerHTML = '';
-    const btn = h('button', { class: 'big', onclick: () => { el.hidden = true; if (isHost()) { net.storyNow = null; net.room.broadcast({ t: 'storyClose' }); } res(); } }, T.next);
-    el.append(h('div', { class: 'sheet storysheet' }, h('h2', {}, title), ...text.split('\n\n').map((t) => h('p', {}, t)), btn)); btn.focus();
+    let closed = false, timer = null;
+    const fin = () => {
+      if (closed) return; closed = true; clearInterval(timer); el.hidden = true; if (storyShut === fin) storyShut = null;
+      if (isHost()) { net.storyNow = null; net.room.broadcast({ t: 'storyClose' }); }
+      res();
+    };
+    storyShut = fin;
+    const sheet = h('div', { class: 'sheet storysheet' }, h('h2', {}, title), ...text.split('\n\n').map((t) => h('p', {}, t)));
+    const addBtn = () => {
+      const btn = h('button', { class: 'big', onclick: () => { if (fromHost && net?.role === 'guest') { try { net.room.send(HOST_ID, { t: 'storyDone' }); } catch {} } fin(); } }, T.next);
+      sheet.append(btn); btn.focus();
+    };
+    el.append(sheet);
+    if (live) addBtn();
+    else if (hosting) {   // the player's machine is away: after a while the host gets the button so the game cannot stall
+      const t0 = Date.now();
+      timer = setInterval(() => { if (!closed && storyFallbackDue({ elapsedMs: Date.now() - t0, ownerConnected: !!net.session.seatOf(owner)?.connected })) { clearInterval(timer); addBtn(); } }, 1000);
+    }
   });
 }
 /** Ask one player one prompt. Resolves { tier, input, matched, exact, skipped }. */
@@ -1252,7 +1327,10 @@ function openArcade() {
 const isHost = () => net?.role === 'host' && net.started;
 const WORLD_METHODS = ['reveal', 'setPlayers', 'setActive', 'movePawn', 'placeRider', 'clearRider', 'dive', 'react', 'surface', 'celebrate', 'markFallen', 'setRing', 'focusFork', 'loopBack', 'vfxSigil', 'vfxBurst', 'vfxCelebrate', 'vfxBoss', 'vfxClear'];
 function wrapWorldForHost() {
-  for (const m of WORLD_METHODS) { if (typeof world[m] !== 'function') continue; const f = world[m].bind(world); world[m] = (...a) => { if (isHost()) net.room.broadcast({ t: 'w', m, a }); return f(...a); }; }
+  for (const m of WORLD_METHODS) {
+    if (typeof world[m] !== 'function') continue; const f = world[m].bind(world);
+    world[m] = (...a) => { if (isHost()) { net.room.broadcast({ t: 'w', m, a }); if (m === 'dive') net.stage = a; else if (m === 'surface') net.stage = null; } return f(...a); };   // net.stage: the event on the stage now, replayed to a guest that comes back in the middle of it
+  }
 }
 // ---- v9 lobby and seats. net.session (netsession.js) is the seat table; net.guests (peer id -> name) is derived from it for chat and the HUD.
 let hostUi = null, guestUi = null, statusChip = null;
@@ -1344,15 +1422,19 @@ function resyncGuest(id) {
   send({ t: 'start', lang, timer: cfg.timer });
   send({ t: 'board', regions: st.regions, seed: st.boardSeed, difficulty: st.difficulty });
   send({ t: 'st', st: wireSt() });
-  w('setPlayers', st.players); w('reveal', st.revealed, true); w('setActive', st.turn || 0); w('setRing', st.ring.holder ?? null, st.ring.node ?? null);
+  w('setPlayers', st.players); send({ t: 'seen', a: world.fog.exportSeen() }); w('reveal', st.revealed, true); w('setActive', st.turn || 0); w('setRing', st.ring.holder ?? null, st.ring.node ?? null);
   for (const q of st.players) if (q.fallen) w('markFallen', q.id);
   for (const r of st.riders || []) w('placeRider', r.target, r.tile);
   if (st.clock) send({ t: 'clk', left: st.clock.left, used: st.clock.used });
-  if (net.storyNow) send({ t: 'story', ...net.storyNow });
+  // the stage of an event in progress (a guest that comes back mid-event used to stay on the board); no event: leave a stage this screen still shows
+  if (net.stage) w('dive', ...net.stage); else w('surface', { soft: true });
+  if (net.storyNow) { const sn = net.storyNow; send({ t: 'story', title: sn.title, text: sn.text, end: sn.end, live: sn.end || sn.owner === id }); }
   let live = false;
-  for (const [wid, wt] of waiting) if (wt.owner === id) { live = true; send({ t: 'panel', open: true }); send({ t: 'ui', id: wid, kind: wt.kind, args: wireArgs(wt.args), live: true }); }
-  if (!live && net.page && panelWant) { send({ t: 'panel', open: true }); send({ t: 'ui', kind: net.page.kind, args: net.page.args, live: false, who: net.page.who }); }
-  else if (!live) send({ t: 'panel', open: false });   // nothing is waiting: a page this guest still shows from before the host reloaded is closed
+  for (const [wid, wt] of waiting) if (wt.owner === id) { live = true; send({ t: 'panel', open: true }); send({ t: 'ui', id: wid, kind: wt.kind, args: wireArgs(wt.args, true), live: true, pg: wt.pg }); }
+  if (!live && net.page && panelWant) {
+    send({ t: 'panel', open: true }); send({ t: 'ui', kind: net.page.kind, args: net.page.args, live: false, who: net.page.who, pg: net.page.pg });
+    if (net.sel && net.sel.pg === net.page.pg) send({ t: 'sel', pg: net.sel.pg, v: net.sel.v });   // what the player has pressed so far
+  } else if (!live) send({ t: 'panel', open: false });   // nothing is waiting: a page this guest still shows from before the host reloaded is closed
   if (turnLive && ownerOf(st.turn) === id) send({ t: 'roll', on: true });
 }
 // Guest answers to pages. Only the seat that owns a page can answer it, once: the entry leaves `waiting` on the first
@@ -1368,18 +1450,26 @@ function hostUiRes(from, m) {
   const w = waiting.get(m.id); if (!w || w.owner !== from) return;
   waiting.delete(m.id);
   let v = VALID[w.kind](m.value, w.args);
+  if (w.kind === 'ask') relaySel(w.pg, { done: true, text: v.raw }, from);   // the sent answer, as the host got it (never the text the guest typed along the way)
   if (w.kind === 'minigame') {
     const g = guardMinigameResult(v, { gameId: w.args.gameId, elapsedMs: Date.now() - (w.t || 0), lang: w.args.lang || lang, difficulty: w.args.difficulty });
     if (g.downgraded) console.warn(`minigame ${w.args.gameId}: ${v.tier} -> ${g.tier} (${((Date.now() - w.t) / 1000).toFixed(1)}s)`);
     v = { tier: g.tier, score: g.score, summary: g.summary };
   }
-  w.res(v);
+  if (w.kind === 'choice' && w.selSeen) wait(SEL_DELAY_MS).then(() => w.res(v)); else w.res(v);   // the pressed choice stays lit a moment on the other screens
+}
+/** Host: a guest mirrors what it presses ({t:'sel'}). Checked by turnview.js (page waiting, sent by its owner, valid value, not spam), then shown on the other screens. Display only. */
+function hostSel(from, m) {
+  const r = selFromGuest(from, m, waiting.values(), selGate); if (!r) return;
+  r.entry.selSeen = true; relaySel(r.pg, r.v, from);
 }
 function hostMessage(from, m) {
   if (isSessionMsg(m)) return hostSession(from, m);
   if (!net.started) return;
   const seat = net.session.seatOf(from); if (!seat || !seat.connected) return;   // only a seated, connected guest is heard
   if (m.t === 'uiRes') return hostUiRes(from, m);
+  if (m.t === 'sel') return hostSel(from, m);
+  if (m.t === 'storyDone') { if (net.storyNow && !net.storyNow.end && net.storyNow.owner === from) storyShut?.(); return; }   // the player whose turn it is pressed Next
   if (m.t === 'doRoll' && turnLive && ownerOf(st.turn) === from) rollTurn();
 }
 let guestQueue = Promise.resolve();
@@ -1398,18 +1488,28 @@ async function guestHandle(m) {
     case 'start':
       lang = m.lang === 'en' ? 'en' : 'vi'; T = UI[lang]; document.documentElement.lang = lang; world.lang = lang;
       netChat?.setZ(9); netChat?.setLang(); closeLobby(); lobbyRootEl().hidden = true;
-      cfg = { timer: m.timer, players: [] }; net.started = true; $('#setup').hidden = true; $('#hud').hidden = false; $('#rollBtn').disabled = true; return;
+      cfg = { timer: m.timer, players: [] }; net.started = true; $('#setup').hidden = true; $('#hud').hidden = false; setRollBtn(false, true); scheduleBoardCheck(); return;
     case 'w': if (WORLD_METHODS.includes(m.m)) return world[m.m](...(Array.isArray(m.a) ? m.a : [])); return;
     case 'board': applyBoard(m.regions, m.seed, m.difficulty); return;
-    case 'st': if (m.st?.regions) applyBoard(m.st.regions, m.st.boardSeed, m.st.difficulty); st = m.st; drawHud(); return;
+    // the host sends 'st' at every drawHud: the board is only rebuilt when it really is another one ({t:'board'} starts a game; a rebuild wiped the fog, the spaces and the dressing on every turn)
+    case 'st': if (m.st?.regions && boardKeyOf(m.st.regions, m.st.boardSeed, m.st.difficulty) !== appliedBoardKey) applyBoard(m.st.regions, m.st.boardSeed, m.st.difficulty); st = m.st; drawHud(); return;
+    case 'seen': if (Array.isArray(m.a) && m.a.length < 2000 && m.a.every((v) => Number.isSafeInteger(v) && v >= 0)) { try { world.fog.importSeen(m.a); world.fog.update(true); } catch (e) { console.error('seen', e); } } return;
     case 'clk': if (st?.clock && Number.isFinite(+m.left) && Number.isFinite(+m.used)) { st.clock.left = +m.left; st.clock.used = +m.used; drawClock(); } return;
     case 'msg': msg(String(m.s)); return;
     case 'die': return showDie(m.n | 0);
-    case 'story': story(String(m.title), String(m.text), { end: !!m.end }).then(() => { if (m.end) location.reload(); }); return;
-    case 'storyClose': { const el = $('#story'); if (!el.hidden) el.querySelector('button')?.click(); return; }
+    case 'story': story(String(m.title), String(m.text), { end: !!m.end, live: !!m.live, fromHost: true }).then(() => { if (m.end) location.reload(); }); return;
+    case 'storyClose': storyShut?.(); return;
     case 'panel': return m.open ? panelOpen() : panelClose();
-    case 'ui': if (Object.hasOwn(UIS, m.kind)) UIS[m.kind](m.args, m.live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }) } : { live: false, wait: m.who }); return;
-    case 'roll': $('#rollBtn').disabled = !m.on; if (m.on) $('#rollBtn').focus(); return;
+    case 'ui': {
+      if (!Object.hasOwn(UIS, m.kind)) return;
+      const pg = Number.isSafeInteger(m.pg) ? m.pg : -1, live = !!m.live;
+      // the guest that plays this page mirrors what it presses to the host (which checks it and shows it to the viewers); the text of an answer is not sent (the host gets it with the answer)
+      const o = live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }), sel: (v) => { if (v && v.text === undefined) try { net.room.send(HOST_ID, { t: 'sel', pg, v }); } catch {} } } : { live: false, wait: m.who };
+      curPage = { pg, live }; const r = showPage(m.kind, m.args, o); if (!live && r?.mirror) curPage.mirror = r.mirror;
+      return;
+    }
+    case 'sel': if (curPage && !curPage.live && Number.isSafeInteger(m.pg) && m.pg === curPage.pg && m.v && typeof m.v === 'object') curPage.mirror?.(m.v); return;
+    case 'roll': setRollBtn(!!m.on, true); if (m.on) $('#rollBtn').focus(); return;
   }
 }
 /** Host: opens a room (a new code, or the old one with `again` = {code, session, kind}) and wires the seat table to it. */
@@ -1484,6 +1584,32 @@ function attachNetChat(n, myName) {
 }
 function detachNetChat() { try { netVoice?.destroy(); netHub?.close(); } catch {} }
 
+// ---------------------------------------------------------------- diagnostics (?diag, or an empty board) -------------------
+// A small strip with the facts needed when a device shows no board: last error, spaces drawn, fog, canvas, GPU limits. Always collects the last
+// error; the strip shows with ?diag, or when the board is still empty 2.5 s after a game started (then it also tries to draw the spaces once).
+const diagErr = { last: '' };
+addEventListener('error', (e) => { diagErr.last = String(e.message || e.error || '').slice(0, 90); });
+addEventListener('unhandledrejection', (e) => { diagErr.last = String(e.reason?.message || e.reason || '').slice(0, 90); });
+let diagEl = null;
+function diagText() {
+  const w = world, gl = w?.renderer?.getContext?.(), tiles = w ? w.tiles.filter(Boolean).length : -1;
+  let maxTex = '?', lost = '?'; try { maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE); lost = gl.isContextLost(); } catch {}
+  return `tiles ${tiles} · seen ${w?.fog?.seen?.size ?? '?'} · built ${w ? [...w.built].join(',') : '?'} · pawns ${w?.pawns?.length ?? '?'} · canvas ${w?.canvas?.width}x${w?.canvas?.height} · dpr ${w?.renderer?.getPixelRatio?.()} · lowfx ${w?.lowfx ? 1 : 0} · lost ${lost} · maxTex ${maxTex}${diagErr.last ? ' · err: ' + diagErr.last : ''}`;
+}
+function diagShow() {
+  if (diagEl) return;
+  diagEl = h('div', { id: 'diagStrip', role: 'status' }); document.body.append(diagEl);
+  const tick = () => { diagEl.textContent = diagText(); }; tick(); setInterval(tick, 1000);
+}
+/** 2.5 s after a game started: an empty board is shown (and repaired once) instead of staying silent. */
+function scheduleBoardCheck() {
+  setTimeout(() => {
+    if (!world || !st || $('#hud').hidden || !world.pawns.length || world.tiles.some(Boolean)) return;
+    diagShow(); try { world.fog.update(true); } catch (e) { diagErr.last = String(e.message || e).slice(0, 90); }
+  }, 2500);
+}
+if (new URLSearchParams(location.search).has('diag')) setTimeout(diagShow, 0);
+
 // ---------------------------------------------------------------- boot ------------------------------------------
 /** Tooltip and screen-reader name of the three round buttons, in the page language (the HTML carries no text of its own). */
 function labelButtons() {
@@ -1499,7 +1625,7 @@ async function boot() {
   world.reveal(R.VIEW_AHEAD - 1, true); world.setPlayers([{ pos: 0, color: COLORS[0] }]); world.setActive(0);
   $('#rollBtn').addEventListener('click', () => {
     world.sound.unlock();
-    if (net?.role === 'guest') { $('#rollBtn').disabled = true; net.room.send(HOST_ID, { t: 'doRoll' }); } else rollTurn();
+    if (net?.role === 'guest') { setRollBtn(false, true); net.room.send(HOST_ID, { t: 'doRoll' }); } else rollTurn();
   });
   document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !$('#rollBtn').disabled && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); $('#rollBtn').click(); } });
   $('#soundBtn').addEventListener('click', () => { world.sound.unlock(); world.sound.setMuted(!world.sound.muted); $('#soundBtn').classList.toggle('off', world.sound.muted); $('#soundBtn').setAttribute('aria-pressed', world.sound.muted ? 'true' : 'false'); });
