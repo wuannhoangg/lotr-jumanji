@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { filmDef } from './index.js';
 
 /** Hằng số chỉnh được. speed nhân tốc độ chung (còn có ?speed=N của game); fade tính bằng giây thật. */
-export const FILM_TUNING = { speed: 1, fadeIn: 0.7, fadeOut: 0.7, captionFrom: 0.5, captionLen: 2.8, maxFov: 70, fovCurve: 0.65 };
+export const FILM_TUNING = { speed: 1, fadeIn: 0.7, fadeOut: 0.7, captionFrom: 0.5, captionLen: 2.8, maxFov: 70, fovCurve: 0.65, maxDt: 1 };
 
 const GROUPS = {
   story: () => import('./scenes_story.js'),
@@ -57,7 +57,8 @@ function makeOverlay(lang) {
     bars(v) { const h = `${(v * 9).toFixed(2)}vh`; top.style.height = h; bot.style.height = h; },
     fade(a) { fade.style.opacity = String(clamp01(a)); },
     caption(text) { if (!text) sub.classList.remove('on'); else { sub.textContent = text; sub.classList.add('on'); } },
-    remove() { el.remove(); document.body.classList.remove('cine-on'); },
+    // another film may already have taken the screen (a second film right after this one): keep cine-on for it
+    remove() { el.remove(); if (!document.querySelector('#film:not(.out)')) document.body.classList.remove('cine-on'); },
   };
 }
 
@@ -160,14 +161,16 @@ export async function startFilm(world, id, opts = {}) {
     resolveDone({ id: def.id, skipped, playMs: ctl.playMs, buildMs: Math.round(ctl.buildMs), errors: ctl.errors, stats: ctl.stats });
   }
   const fail = (e) => { ctl.errors.push(String(e && e.message || e)); console.error('film', def.id, e); finish(true); };
+  // a tap or key that was meant for the page under the film (the Next button just pressed, the roll key held down) must not skip it
+  const armedAt = performance.now() + 600, armed = () => performance.now() >= armedAt;
   const onKey = (e) => {
     if (!skippable) return;
     if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;   // typing in the chat must not skip the film
-    if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown') finish(true); }
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat && armed()) finish(true); }
   };
   if (skippable) {
-    ov.el.addEventListener('click', () => finish(true));
-    ov.skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finish(true); });
+    ov.el.addEventListener('click', () => { if (armed()) finish(true); });
+    ov.skipBtn.addEventListener('click', (e) => { e.stopPropagation(); if (armed()) finish(true); });
     window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
   } else ov.skipBtn.style.display = 'none';
   opts.signal?.addEventListener?.('abort', () => finish(true), { once: true });
@@ -195,7 +198,9 @@ export async function startFilm(world, id, opts = {}) {
     let last = 0;
     renderer.setAnimationLoop((now) => {
       if (ended) return;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+      // the film clock follows real time (a slow device drops frames, it does not play in slow motion: every machine of a game ends
+      // its film about when the others do); the cap only stops a jump after the tab was hidden
+      const dt = last ? Math.min(FILM_TUNING.maxDt, (now - last) / 1000) : 0; last = now;
       safe(() => {
         elapsed += dt; t = Math.min(range[1], t + dt * rate);
         drawFrame(); overlayAt();
