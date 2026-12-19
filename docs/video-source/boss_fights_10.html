@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biên Niên Sử Chiếc Nhẫn Giấy — 10 Trận Chiến Boss 3D (Giao Tranh Qua Lại & Kết Liễu)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #12100e;
+    --panel: #1b1714;
+    --panel-2: #241e1a;
+    --border: #362d26;
+    --text: #f2e8d9;
+    --muted: #a99b88;
+    --gold: #e5b85c;
+    --gold-dim: #9c7a36;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app { display: grid; grid-template-columns: 318px 1fr; height: 100vh; width: 100vw; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .brand { padding: 14px 16px 12px; border-bottom: 1px solid var(--border); }
+  .brand h1 { font-size: 14.5px; font-weight: 700; color: var(--gold); }
+  .brand p { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .scene-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .scene-list::-webkit-scrollbar { width: 6px; }
+  .scene-list::-webkit-scrollbar-thumb { background: #3b312a; border-radius: 3px; }
+  .scene-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 8px;
+    background: transparent; border: 1px solid transparent; cursor: pointer; text-align: left;
+    color: var(--text); transition: all 0.14s;
+  }
+  .scene-item:hover { background: var(--panel-2); border-color: var(--border); }
+  .scene-item.active { background: rgba(224,82,66,0.14); border-color: rgba(229,184,92,0.55); }
+  .scene-num {
+    font-size: 11px; font-weight: 800; color: #ff8e7a;
+    background: rgba(224,82,66,0.18); border: 1px solid rgba(224,82,66,0.35);
+    border-radius: 5px; padding: 2px 6px; font-variant-numeric: tabular-nums; margin-top: 1px;
+  }
+  .scene-meta { display: flex; flex-direction: column; min-width: 0; }
+  .scene-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scene-tactic { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .scene-death { font-size: 10px; color: #e5b85c; margin-top: 2px; opacity: 0.9; }
+
+  .main { display: flex; flex-direction: column; min-width: 0; background: #0d0b0a; }
+  .topbar {
+    height: 52px; padding: 0 16px; background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .now-playing { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 3px 8px; border-radius: 5px;
+    background: rgba(224,82,66,0.2); color: #ff9a8a; border: 1px solid rgba(224,82,66,0.45);
+    flex-shrink: 0;
+  }
+  .title-text { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    font-size: 12px; font-weight: 500; padding: 6px 11px; border-radius: 7px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .btn.active { background: rgba(229,184,92,0.18); border-color: var(--gold); color: var(--gold); }
+  .btn.primary {
+    background: linear-gradient(135deg, #d89b3c, #b77424);
+    border-color: #e5b85c; color: #16100a; font-weight: 700;
+  }
+  .btn.primary:hover { filter: brightness(1.08); color: #16100a; }
+  .btn.recording { background: #b92c2c; border-color: #f06060; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
+
+  .viewport-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 14px; min-height: 0;
+    background: radial-gradient(circle at center, #1c1512 0%, #0b0908 100%);
+  }
+  .cinema-frame {
+    position: relative; width: 100%; max-width: 1180px;
+    aspect-ratio: 16 / 9; max-height: 100%; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,235,205,0.08);
+    background: #000;
+  }
+  #stage { width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+
+  .controls {
+    height: 54px; padding: 0 16px; background: var(--panel);
+    border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px;
+  }
+  .time-readout { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 86px; }
+  .scrubber { flex: 1; accent-color: var(--gold); cursor: pointer; height: 5px; }
+  .status-toast {
+    position: fixed; bottom: 68px; right: 20px; z-index: 50;
+    background: rgba(24, 19, 15, 0.94); border: 1px solid var(--gold-dim);
+    color: var(--gold); font-size: 12px; padding: 8px 14px; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .status-toast.show { opacity: 1; }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
+    .sidebar { order: 2; border-right: none; border-top: 1px solid var(--border); }
+    .main { order: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>10 Trận Boss — Giao Tranh 4 Hồi</h1>
+      <p>Boss tung 3–4 đòn → Đỡ & phản đòn → Tụ lực tất sát → 5 kiểu kết liễu (16s)</p>
+    </div>
+    <div class="scene-list" id="sceneList"></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="now-playing">
+        <span class="badge" id="nowBadge">BOSS #01</span>
+        <span class="title-text" id="nowTitle">Vô Danh Căn Vương</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btnPrev" type="button" title="Boss trước">←</button>
+        <button class="btn" id="btnNext" type="button" title="Boss tiếp">→</button>
+        <button class="btn" id="btnOrbit" type="button" title="Bật/tắt xoay góc máy tự do">Góc máy tự do</button>
+        <button class="btn primary" id="btnRecord" type="button">Xuất WebM</button>
+      </div>
+    </div>
+
+    <div class="viewport-wrap">
+      <div class="cinema-frame">
+        <canvas id="stage"></canvas>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btnPlay" type="button">Tạm dừng</button>
+      <button class="btn" id="btnReplay" type="button">Phát lại</button>
+      <input class="scrubber" id="scrubber" type="range" min="0" max="16" step="0.02" value="0" />
+      <span class="time-readout" id="timeReadout">0.0s / 16.0s</span>
+    </div>
+  </main>
+</div>
+<div class="status-toast" id="toast"></div>
+
+<script>
+// =============================================================================
+// 1. AUTHENTIC GAME ARTWORK MODULES (Exact src/faces.js + src/bosses.js)
+// =============================================================================
+const P2 = {
+  draw2: {
+    ell(g, x, y, rx, ry, rot = 0) {
+      g.beginPath(); g.ellipse(x, y, Math.max(0.0001, rx), Math.max(0.0001, ry), rot, 0, Math.PI * 2); g.fill();
+    },
+    rect(g, x, y, w, h, rr = 0) {
+      g.beginPath(); if (g.roundRect && rr > 0) g.roundRect(x, y, w, h, rr); else g.rect(x, y, w, h); g.fill();
+    },
+    poly(g, pts) {
+      if (!pts || !pts.length) return;
+      g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+    },
+  },
+};
+
+const FACES = (function(P2) {
+// Chi tiết 'dữ' dùng chung cho quái giấy (bản 8, agent faces): lông mày giận, mắt hẹp có đồng tử khe, hàng nanh,
+// gai, vết nứt, vết cháy. Các hàm vẽ lên cùng `g` và `ink` của papercraft (xem vendor/papercraft, drawnPiece).
+// Quy ước: ink(màu) là lớp cắt; ink(màu, 'print') là chi tiết in, không đổi đường cắt viền.
+
+const D = P2.draw2;
+
+// ống mảnh (vết nứt, gai dài): tròn dọc polyline, tô một lần
+function tube(g, pts, rs) {
+  g.beginPath();
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const SEG = Math.max(12, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.04));
+    for (let k = 0; k <= SEG; k++) {
+      const t = k / SEG, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = rs[i] + (rs[i + 1] - rs[i]) * t;
+      g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2);
+    }
+  }
+  g.fill();
+}
+
+// lông mày giận: đuôi ngoài cao, đuôi trong thấp (chéo vào giữa mặt). cx, cy: tâm mắt; side -1 mắt trái, +1 mắt phải.
+function brow(g, ink, cx, cy, w, side, color = '#1a0c06', t = 0.1) {
+  const ox = cx + side * w * 0.55, oy = cy + w * 0.3;      // đuôi ngoài (cao)
+  const ix = cx - side * w * 0.5, iy = cy - w * 0.12;      // đuôi trong (thấp)
+  g.fillStyle = ink(color, 'print');
+  D.poly(g, [[ox, oy + t], [ix, iy + t * 0.6], [ix, iy - t * 0.6], [ox, oy - t]]);
+}
+
+// mắt hẹp giận: lòng trắng hình hạnh, mống màu nóng, đồng tử khe đứng, mí dày chéo xuống phía trong.
+// side: -1 mắt trái, +1 mắt phải, 0 mắt giữa (mí phẳng).
+function slitEye(g, ink, cx, cy, rx, ry, iris = '#ff3a1a', side = 0, lid = '#1a0c06') {
+  g.fillStyle = ink('#fbf5e6'); D.ell(g, cx, cy, rx, ry);
+  g.fillStyle = ink(iris, 'print'); D.ell(g, cx, cy, rx * 0.74, ry * 0.92);
+  g.fillStyle = ink('#0a0404', 'print'); D.ell(g, cx, cy, rx * 0.17, ry * 0.8);
+  g.fillStyle = ink('#ffffff', 'print'); D.ell(g, cx + rx * 0.3, cy + ry * 0.35, rx * 0.12, ry * 0.12);
+  // mí dày: dải cong trên mắt, hạ thấp về phía đuôi trong (giận)
+  g.fillStyle = ink(lid, 'print');
+  const top = [], bot = [], N = 14;
+  for (let i = 0; i <= N; i++) {
+    const th = Math.PI * i / N, c = Math.cos(th), sn = Math.sin(th), tl = side * c * ry * 0.35;
+    top.push([cx + rx * 1.08 * c, cy + ry * 1.08 * sn + tl]); bot.push([cx + rx * 0.95 * c, cy + ry * 0.4 * sn + tl]);
+  }
+  D.poly(g, [...top, ...bot.reverse()]);
+}
+
+// một nanh tam giác: đáy tại (x, y) rộng 2w, đỉnh cách h; dir -1 chĩa xuống, +1 chĩa lên
+function fang(g, x, y, w, h, dir = -1) { D.poly(g, [[x - w, y], [x + w, y], [x, y + dir * h]]); }
+
+// hàng nanh đều trên đoạn [x0, x1] mọc từ đường y; color là màu răng, dir -1 (hàm trên) hoặc +1 (hàm dưới)
+function fangRow(g, ink, x0, x1, y, h, n, color = '#fff4dc', dir = -1) {
+  g.fillStyle = ink(color);
+  const step = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) fang(g, x0 + step * (i + 0.5), y, step * 0.42, h, dir);
+}
+
+// gai nhọn từ đáy (bx0, by0)-(bx1, by1) tới đỉnh (tx, ty)
+function spike(g, bx0, by0, bx1, by1, tx, ty) { D.poly(g, [[bx0, by0], [tx, ty], [bx1, by1]]); }
+
+// vết nứt giấy: đường gấp khúc tối, in phẳng
+function crack(g, ink, pts, r = 0.03, color = '#1a0c06') {
+  g.fillStyle = ink(color, 'print');
+  tube(g, pts, pts.map(() => r));
+}
+
+// vết cháy: quầng tối có mép cam, in phẳng
+function scorch(g, ink, x, y, rx, ry, rim = '#ff7a3a') {
+  g.fillStyle = ink(rim, 'print'); D.ell(g, x, y, rx * 1.15, ry * 1.15);
+  g.fillStyle = ink('#2a0c06', 'print'); D.ell(g, x, y, rx, ry);
+}
+  return { tube, brow, slitEye, fang, fangRow, spike, crack, scorch };
+})(P2);
+
+const BOSSES_MOD = (function(P2, FACES) {
+  const { brow, slitEye, fang, fangRow, spike, crack } = FACES;
+// 10 boss giấy (bản 8). Dựng bằng papercraft như src/pieces.js và src/monsters.js.
+// Mỗi boss là nhiều thẻ giấy phẳng ở các độ sâu khác nhau (z âm = phía sau, dương = phía trước), mỗi thẻ là
+// một mảnh cắt liên thông (fromDrawing giữ mảnh lớn nhất), tay/đuôi/xúc tu có trục xoay riêng để lay động.
+// Hệ tọa độ: đáy ở y = 0, tâm x = 0, đơn vị ~ ô bàn cờ / 3.4, boss cao 9 đến 14 đơn vị. Mặt nhìn về +z.
+// buildBoss(world, key, k) trả về hinge (như buildMonster): h.group đặt vị trí, h.set(1, delay) để bật lên,
+// h.reset(0) để chơi lại; h.update(dt) đã bọc thêm hoạt hình (thở, lay động, mắt phát sáng).
+
+const D = P2.draw2;
+const RES = 36;
+
+// tô một ống (cổ, tay, đuôi, xúc tu): các hình tròn dọc polyline, một lần tô (một lớp giấy)
+function tubeFill(g, pts, rs) {
+  g.beginPath();
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const SEG = Math.max(12, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.04)); for (let k = 0; k <= SEG; k++) {
+      const t = k / SEG, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = rs[i] + (rs[i + 1] - rs[i]) * t;
+      g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2);
+    }
+  }
+  g.fill();
+}
+
+// người vẽ: mỗi lệnh đặt màu qua ink(c, how) (how 'print' = nét in phẳng, không đổi đường cắt)
+function painter(g, ink) {
+  const set = (c, how) => { g.fillStyle = ink(c, how); };
+  return {
+    ell(c, x, y, rx, ry, how) { set(c, how); D.ell(g, x, y, rx, ry); },
+    poly(c, pts, how) { set(c, how); D.poly(g, pts); },
+    rect(c, x, y, w, h, rr = 0, how) { set(c, how); D.rect(g, x, y, w, h, rr); },
+    tube(c, pts, rs, how) { set(c, how); tubeFill(g, pts, rs); },
+  };
+}
+
+// vẽ đốm sáng (chỉ dùng trong P.glow: nền đen, điểm sáng màu)
+function gl(g, c, x, y, rx, ry = rx) {
+  g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill();
+}
+
+const mx = (pts) => pts.map(([x, y]) => [-x, y]);
+const SIDES = [-1, 1];
+
+// ============================================================================================================
+// 1. rootking: Vô Danh Căn Vương. Thân cổ thụ, rễ làm chân, hai cành tay, lõi hổ phách trong ngực, mắt lửa.
+// ============================================================================================================
+function rootkingParts() {
+  const BARK = '#6e5a44', BARK_D = '#3f3226', BARK_L = '#8c7659', MOSS = '#7d9a4e';
+  const AMBER = '#ffb040', CREAM = '#efe3c4', RED = '#b8342c', HOLE = '#1c140e';
+  return [
+    { name: 'crown', half: 7.4, h: 13.4, z: -1.4, pivot: [0, 9], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(BARK_D, 0, 9.6, 3.8, 2.8);
+      for (const s of SIDES) {
+        p.tube(BARK, [[s * 1.0, 9.0], [s * 3.0, 10.6], [s * 5.4, 11.4], [s * 6.8, 12.6]], [0.55, 0.4, 0.26, 0.1]);
+        p.tube(BARK_L, [[s * 3.2, 10.6], [s * 4.4, 12.4], [s * 4.8, 13.0]], [0.26, 0.16, 0.06]);
+        p.tube(BARK, [[s * 0.5, 9.4], [s * 1.2, 11.6], [s * 0.8, 12.9]], [0.42, 0.28, 0.1]);
+      }
+      p.tube(BARK, [[0, 9.6], [0.3, 11.8], [-0.2, 13.0]], [0.36, 0.24, 0.08]);
+      for (const [x, y] of [[-5.4, 11.0], [5.4, 11.0], [-2.0, 9.4]]) p.poly(CREAM, [[x - 0.24, y + 0.2], [x + 0.24, y + 0.2], [x + 0.22, y - 1.9], [x, y - 2.2], [x - 0.22, y - 1.9]]);
+      for (const [x, y] of [[-5.4, 10.4], [5.4, 10.4], [-2.0, 8.8]]) p.rect(RED, x - 0.14, y - 0.4, 0.28, 0.5, 0.05);
+    } },
+    { name: 'trunk', half: 6.4, h: 12.0, z: 0, pivot: [0, 0], glow: (g) => {
+      gl(g, AMBER, -1.25, 8.6, 0.5, 0.3); gl(g, AMBER, 1.25, 8.6, 0.5, 0.3); gl(g, AMBER, 0, 4.6, 0.95, 1.2);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(BARK, [[-4.6, 0.2], [4.6, 0.2], [3.6, 2.4], [2.6, 6.0], [2.8, 9.0], [3.5, 10.4], [0, 11.4], [-3.5, 10.4], [-2.8, 9.0], [-2.6, 6.0], [-3.6, 2.4]]);
+      for (const s of SIDES) {
+        p.tube(BARK_D, [[s * 3.4, 1.6], [s * 5.6, 0.8], [s * 6.2, 0.3]], [0.66, 0.42, 0.2]);
+        p.tube(BARK_D, [[s * 2.2, 2.4], [s * 3.2, 0.8], [s * 3.6, 0.3]], [0.5, 0.34, 0.2]);
+      }
+      p.poly(BARK_D, [[-4.6, 0.2], [-3.6, 2.4], [-2.6, 6.0], [-2.8, 9.0], [-3.5, 10.4], [-1.0, 10.8], [-0.8, 4.0]]);
+      p.ell(HOLE, -1.25, 8.6, 0.95, 0.62); p.ell(HOLE, 1.25, 8.6, 0.95, 0.62);
+      slitEye(g, ink, -1.25, 8.6, 0.5, 0.36, AMBER, -1, HOLE); slitEye(g, ink, 1.25, 8.6, 0.5, 0.36, AMBER, 1, HOLE);
+      brow(g, ink, -1.25, 9.6, 1.1, -1, '#0f0a06', 0.14); brow(g, ink, 1.25, 9.6, 1.1, 1, '#0f0a06', 0.14);
+      p.rect(HOLE, -1.7, 6.5, 3.4, 0.6, 0.3);
+      g.fillStyle = ink(CREAM); for (const x of [-1.3, -0.5, 0.3, 1.1]) fang(g, x, 6.6, 0.22, 0.6, -1);
+      p.ell(BARK_D, 0, 4.6, 1.7, 2.0);
+      p.ell('#2b1d12', 0, 4.6, 1.45, 1.75, 'print');
+      p.ell(AMBER, 0, 4.6, 0.95, 1.2, 'print');
+      p.rect(BARK_D, -1.6, 4.45, 3.2, 0.26, 0.1);
+      p.ell(MOSS, -2.6, 2.6, 0.8, 0.45); p.ell(MOSS, 2.9, 5.6, 0.6, 0.4); p.ell(MOSS, -1.8, 10.2, 0.9, 0.4);
+      p.rect(BARK_D, 1.2, 3.0, 0.12, 2.4, 0.06, 'print'); p.rect(BARK_D, -2.2, 6.4, 0.1, 2.2, 0.05, 'print');
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 8.2, h: 10.0, z: 1.1, pivot: [s * 2.8, 7.0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(BARK, [[s * 2.8, 7.0], [s * 5.0, 4.6], [s * 6.4, 2.4]], [0.95, 0.72, 0.55]);
+      p.ell(BARK_L, s * 6.6, 2.0, 0.95, 0.8);
+      p.tube(BARK_D, [[s * 6.6, 1.6], [s * 7.8, 0.5]], [0.24, 0.14]);
+      p.tube(BARK_D, [[s * 6.6, 1.2], [s * 6.8, 0.3]], [0.22, 0.12]);
+      p.tube(BARK_D, [[s * 6.2, 1.2], [s * 5.4, 0.4]], [0.22, 0.12]);
+      p.rect(MOSS, s * 5.2, 4.2, 0.5, 0.4, 0.2, 'print');
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 2. brineemperor: Hải Đế Đáy Vực. Cua khổng lồ, đuôi rắn quét ngang, boong tàu gãy có chuông đồng, mắt trên cuống.
+// ============================================================================================================
+function brineParts() {
+  const WOOD = '#6b4a30', WOOD_D = '#3e2a1c', COPPER = '#4f8a7a', COPPER_L = '#8fc7bf', RED = '#a3383a';
+  const SHELL = '#3f6a70', SHELL_D = '#26484f', TEAL = '#3f7f86', TEAL_L = '#8fc7bf', CORAL = '#a64b44', CORAL_L = '#c95f4c';
+  const BARNACLE = '#f2ecd8', EYE = '#fff4cf', TEETH = '#f2ead4';
+  return [
+    { name: 'ship', half: 7.4, h: 11.4, z: -1.4, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(WOOD, -6.4, 7.0, 12.8, 0.6, 0.1);
+      p.rect(WOOD_D, -6.0, 5.0, 0.6, 2.1); p.rect(WOOD_D, 5.4, 5.0, 0.6, 2.1);
+      p.poly(WOOD_D, [[1.2, 7.4], [1.9, 7.4], [1.7, 11.2], [1.1, 11.4]]);
+      p.rect(WOOD, -4.6, 8.0, 9.2, 0.5, 0.1);
+      p.poly(RED, [[1.4, 10.8], [5.2, 10.2], [4.4, 9.4], [5.0, 8.8], [1.6, 9.2]]);
+      for (const [x, y] of [[-3.4, 6.2], [0.2, 5.6], [3.4, 6.2]]) {
+        p.rect(WOOD_D, x - 0.06, y + 0.4, 0.12, 1.4);
+        p.poly(COPPER, [[x - 0.55, y + 0.5], [x + 0.55, y + 0.5], [x + 0.82, y - 0.5], [x - 0.82, y - 0.5]]);
+        p.ell(COPPER_L, x, y - 0.5, 0.82, 0.22);
+        p.ell('#2b1d12', x, y - 0.7, 0.14, 0.14, 'print');
+      }
+    } },
+    { name: 'tail', half: 8.0, h: 6.4, z: -0.3, pivot: [0, 3.4], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(TEAL, [[0, 3.4], [3.2, 2.2], [6.0, 1.6], [7.8, 2.8]], [1.5, 1.0, 0.6, 0.3]);
+      for (const [x, y] of [[1.4, 4.4], [2.8, 3.8], [4.2, 2.9], [5.4, 2.6]]) p.poly(SHELL_D, [[x - 0.4, y], [x + 0.4, y], [x + 0.2, y + 0.9], [x - 0.1, y + 0.4]]);
+      for (const [x, y] of [[1.0, 2.8], [2.6, 2.2], [4.2, 2.1], [5.6, 3.0], [6.6, 4.4]]) p.ell(TEAL_L, x, y, 0.14, 0.11, 'print');
+    } },
+    { name: 'body', half: 6.2, h: 9.4, z: 0, pivot: [0, 0], glow: (g) => {
+      for (const s of SIDES) gl(g, '#ff3a1a', s * 1.8, 8.9, 0.3, 0.27);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      for (const s of SIDES) p.tube(SHELL_D, [[s * 1.6, 6.4], [s * 2.0, 8.0], [s * 1.8, 8.8]], [0.22, 0.17, 0.14]);
+      p.ell(SHELL_D, 0, 4.9, 4.8, 2.4);
+      p.ell(SHELL, 0, 5.4, 4.2, 2.0);
+      g.fillStyle = ink(SHELL_D); spike(g, -3.6, 6.0, -2.6, 6.4, -4.6, 8.0); spike(g, 2.6, 6.4, 3.6, 6.0, 4.6, 8.0);
+      p.tube(SHELL_D, [[-3.0, 5.8], [0, 6.4], [3.0, 5.8]], [0.08, 0.08, 0.08], 'print');
+      for (const [x, y] of [[-3.1, 5.0], [-1.4, 6.1], [1.6, 6.2], [3.2, 5.1], [0.2, 4.4]]) p.ell(BARNACLE, x, y, 0.24, 0.2, 'print');
+      for (const s of SIDES) { slitEye(g, ink, s * 1.8, 8.9, 0.38, 0.34, '#ff3a1a', s, '#1a1212'); brow(g, ink, s * 1.8, 9.5, 0.7, s, '#1a1212', 0.1); }
+      p.ell('#3a1a22', 0, 3.2, 2.5, 1.2, 'print');
+      for (const x of [-1.8, -0.9, 0, 0.9, 1.8]) p.poly(TEETH, [[x - 0.2, 3.9], [x + 0.2, 3.9], [x, 3.4]], 'print');
+      for (const x of [-1.5, 0, 1.5]) p.poly(TEETH, [[x - 0.2, 2.5], [x + 0.2, 2.5], [x, 2.9]], 'print');
+    } },
+    { name: 'legs', half: 7.4, h: 3.8, z: -0.4, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      for (const s of SIDES) {
+        p.tube(SHELL_D, [[s * 2.4, 3.0], [s * 5.4, 1.8], [s * 6.6, 0.2]], [0.55, 0.42, 0.14]);
+        p.tube(SHELL_D, [[s * 1.8, 2.6], [s * 3.8, 0.9], [s * 4.4, 0.2]], [0.5, 0.4, 0.12]);
+      }
+      p.tube(SHELL_D, [[-1.4, 3.1], [1.4, 3.1]], [0.7, 0.7]);                             // nối hai bên qua thân (một thẻ giấy liền)
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'clawL' : 'clawR', half: 9.0, h: 8.8, z: 1.1, pivot: [s * 3.6, 4.6], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(CORAL, [[s * 3.6, 4.6], [s * 5.4, 5.8], [s * 6.8, 6.6]], [0.9, 0.72, 0.55]);
+      p.poly(CORAL_L, [[s * 6.8, 6.6], [s * 8.2, 7.8], [s * 8.4, 8.4], [s * 7.8, 8.1], [s * 7.0, 7.4]]);
+      p.poly(CORAL, [[s * 6.8, 6.6], [s * 8.0, 5.6], [s * 7.6, 5.2], [s * 6.6, 5.9]]);
+      p.poly(TEETH, [[s * 7.4, 7.3], [s * 7.9, 7.0], [s * 7.2, 6.9]], 'print');
+      p.poly(TEETH, [[s * 7.6, 5.8], [s * 7.1, 5.6], [s * 7.4, 5.3]], 'print');
+      p.ell(BARNACLE, s * 5.6, 5.4, 0.22, 0.2, 'print');
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 3. shadowmother: Mẹ Trăm Bóng. Người phụ nữ tóc dài ngồi trong ao sen, thân là tổ ong có khuôn mặt bóng trẻ con.
+// ============================================================================================================
+function shadowmotherParts() {
+  const LEAF = '#4f7b5a', LEAF_L = '#7aa37a', PINK = '#e7a2b8', SKIN = '#e8e4da', HAIR = '#c5c3c8', HAIR_D = '#8f8e98';
+  const GOWN = '#d9d6dd', GOWN_D = '#a7a4b2', CELL = '#7e7a80', CELL_D = '#2b2b33', CHILD = '#2c3b39', CHILD_D = '#1d2927';
+  const GLOW = '#c9ffd8', LOTUS = '#5f8f60';
+  return [
+    { name: 'lotus', half: 7.2, h: 2.4, z: -0.6, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(LEAF, -3.6, 0.9, 2.8, 0.8); p.ell(LEAF_L, 3.4, 1.0, 2.9, 0.8); p.ell(LEAF, 0, 0.6, 4.6, 1.0);
+      p.ell(LEAF_L, -1.2, 1.4, 1.2, 0.5, 'print');
+      p.poly(PINK, [[-1.2, 1.6], [-0.4, 2.4], [0.2, 1.6], [-0.6, 1.4]]);
+      p.poly(PINK, [[2.2, 1.4], [2.8, 2.2], [3.4, 1.4]]);
+    } },
+    { name: 'shadows', half: 7.6, h: 11.2, z: -1.4, glow: (g) => {
+      for (const [x, y] of [[-5.2, 8.8], [-2.8, 10.2], [0, 10.8], [2.8, 10.1], [5.1, 8.6], [-5.8, 4.8], [5.6, 4.6]]) {
+        gl(g, GLOW, x - 0.25, y + 0.05, 0.12, 0.1); gl(g, GLOW, x + 0.25, y + 0.05, 0.12, 0.1);
+      }
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(CHILD, 0, 5.6, 6.0, 4.6);
+      for (const [x, y, r] of [[-5.2, 8.8, 0.9], [-2.8, 10.2, 0.9], [0, 10.8, 1.0], [2.8, 10.1, 0.9], [5.1, 8.6, 0.9], [-5.8, 4.8, 0.8], [5.6, 4.6, 0.8]]) {
+        p.ell(CHILD_D, x, y, r, r * 1.1);
+      }
+      p.ell(CHILD_D, 0, 2.4, 4.8, 1.2, 'print');
+    } },
+    { name: 'shawl', half: 4.6, h: 9.2, z: 0.7, pivot: [0, 0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(CHILD, [[-3.0, 8.4], [-1.4, 9.0], [1.4, 9.0], [3.0, 8.4], [3.6, 4.6], [2.4, 1.6], [0.6, 2.8], [-0.6, 2.8], [-2.4, 1.6], [-3.6, 4.6]]);
+      p.poly(CHILD_D, [[-1.4, 9.0], [0, 7.0], [1.4, 9.0]], 'print');
+      p.tube(LOTUS, [[-3.2, 4.4], [0, 3.6], [3.2, 4.4]], [0.2, 0.2, 0.2], 'print');
+    } },
+    { name: 'body', half: 6.2, h: 12.9, z: 0, pivot: [0, 0], glow: (g) => {
+      for (const [x, y] of [[-1.3, 6.2], [1.3, 6.2], [0, 7.3], [0, 5.2]]) gl(g, GLOW, x, y, 0.42, 0.42);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(GOWN, [[-3.2, 0.4], [3.2, 0.4], [4.2, 3.4], [3.0, 6.6], [2.2, 8.2], [-2.2, 8.2], [-3.0, 6.6], [-4.2, 3.4]]);
+      p.poly(GOWN_D, [[-0.4, 8.0], [0.4, 8.0], [1.0, 0.6], [-0.9, 0.6]], 'print');
+      crack(g, ink, [[2.2, 3.6], [2.8, 4.8], [2.0, 5.8]], 0.05, GOWN_D);
+      for (const s of SIDES) {
+        p.tube(HAIR, [[s * 1.3, 9.6], [s * 2.6, 7.4], [s * 3.6, 4.0], [s * 4.4, 1.0]], [0.85, 0.65, 0.5, 0.25]);
+        p.tube(HAIR_D, [[s * 1.0, 8.8], [s * 2.2, 6.2], [s * 2.8, 3.0]], [0.4, 0.3, 0.18], 'print');
+      }
+      p.tube(HAIR, [[0, 8.4], [0.4, 5.0], [-0.2, 1.4]], [0.5, 0.4, 0.2]);
+      p.ell(LOTUS, 0, 11.4, 2.5, 0.9);
+      for (const s of SIDES) p.poly(LOTUS, [[s * 2.2, 11.1], [s * 3.6, 12.6], [s * 1.2, 11.8]]);
+      p.poly(LEAF_L, [[-0.6, 11.7], [0, 12.9], [0.6, 11.7]], 'print');
+      p.ell(SKIN, 0, 9.6, 1.35, 1.5);
+      p.ell(HAIR_D, 0, 10.8, 1.5, 0.9, 'print');
+      for (const s of SIDES) { slitEye(g, ink, s * 0.7, 9.5, 0.3, 0.2, '#e8ff5a', s, CELL_D); brow(g, ink, s * 0.7, 9.98, 0.5, s, CELL_D, 0.06); }   // mắt mở hẹp, mày giận
+      g.fillStyle = ink('#3a0c14', 'print'); D.poly(g, [[-0.5, 9.1], [0.5, 9.1], [0.3, 8.6], [-0.3, 8.6]]);                          // miệng gầm
+      g.fillStyle = ink('#fff4e0', 'print'); fang(g, -0.22, 9.1, 0.07, 0.32, -1); fang(g, 0.22, 9.1, 0.07, 0.32, -1);
+      for (const [x, y] of [[-1.3, 6.2], [1.3, 6.2], [0, 7.3], [0, 5.2]]) {
+        p.ell(CELL, x, y, 0.8, 0.8); p.ell(CELL_D, x, y, 0.58, 0.58, 'print');
+      }
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 8.2, h: 8.6, z: 1.1, pivot: [s * 2.8, 7.4], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(SKIN, [[s * 2.8, 7.4], [s * 5.2, 5.6], [s * 6.4, 3.2], [s * 6.8, 1.4]], [0.8, 0.6, 0.42, 0.3]);
+      p.ell(SKIN, s * 6.9, 1.1, 0.8, 0.55);
+      p.tube(GOWN_D, [[s * 7.2, 1.2], [s * 8.0, 0.2]], [0.2, 0.1]);
+      p.tube(GOWN_D, [[s * 6.8, 1.0], [s * 7.0, 0.1]], [0.18, 0.1]);
+      p.tube(GOWN_D, [[s * 6.4, 1.0], [s * 5.6, 0.2]], [0.18, 0.1]);
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 4. mirrorqueen: Nữ Hoàng Gương Vỡ. Váy pha lê, bốn khung gương vàng phía sau, một tay cầm gương tròn.
+// ============================================================================================================
+function mirrorqueenParts() {
+  const GOLD = '#d7a94a', GOLD_D = '#9b7226', GLASS = '#cfe6f2', GLASS_L = '#f2fbff', STONE = '#8b7b8f', STONE_D = '#5e5266';
+  const GOWN = '#cfe4f0', GOWN_D = '#8fb6d3', GOWN_L = '#eef9ff', VIOLET = '#4d3d74', SKIN = '#f1ece6', LIP = '#b8344c', GEM = '#9fe8ff';
+  const shard = (cx, cy, r, n, rot) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = rot + (i / n) * Math.PI * 2;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r], [cx + Math.cos(a + Math.PI / n) * r * 0.45, cy + Math.sin(a + Math.PI / n) * r * 0.45]);
+    }
+    return pts;
+  };
+  return [
+    { name: 'mirrors', half: 8.4, h: 12.8, z: -1.5, glow: (g) => {
+      for (const [x, y] of [[-7.0, 4.6], [7.0, 4.6], [-3.4, 3.6], [3.4, 3.6]]) gl(g, GEM, x, y, 0.22);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(STONE, -8.2, 0, 16.4, 1.4, 0.2);
+      for (const [x, y, w, h] of [[-7.4, 1.2, 2.8, 8.8], [7.4, 1.2, 2.8, 8.8], [-3.6, 1.2, 2.0, 6.6], [3.6, 1.2, 2.0, 6.6]]) {
+        p.rect(GOLD, x - w / 2, y, w, h, 0.6);
+        p.rect(GLASS, x - w / 2 + 0.28, y + 0.28, w - 0.56, h - 0.56, 0.4);
+        p.rect(GLASS_L, x - w / 2 + 0.5, y + 0.5, 0.36, h - 1.4, 0.15, 'print');
+        p.rect(GOLD_D, x - w / 2 + 0.2, y + h - 0.5, w - 0.4, 0.2, 0.1, 'print');
+      }
+    } },
+    { name: 'plinth', half: 8.4, h: 3.0, z: -0.8, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(STONE_D, -8.2, 0, 16.4, 1.2, 0.2);
+      for (const [x, h] of [[-6.4, 1.4], [-3.8, 2.4], [-1.2, 1.8], [1.6, 2.8], [4.4, 2.0], [6.8, 1.2]]) {
+        p.poly(GOWN_D, [[x - 0.6, 1.0], [x + 0.6, 1.0], [x + 0.1, 1.0 + h], [x - 0.2, 1.0 + h * 0.6]]);
+      }
+    } },
+    { name: 'gown', half: 5.4, h: 9.8, z: 0, pivot: [0, 0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(GOWN, [[-4.6, 0.6], [4.6, 0.6], [3.4, 4.6], [1.4, 6.6], [-1.4, 6.6], [-3.4, 4.6]]);
+      p.poly(GOWN_D, [[-4.6, 0.6], [-1.6, 0.6], [-2.4, 3.6], [-3.4, 4.6]]);
+      p.poly(GOWN_L, [[0.5, 0.8], [2.6, 0.8], [1.6, 4.4]], 'print');
+      p.poly(GOWN_D, [[-4.2, 1.2], [-2.4, 4.8], [-3.4, 4.4]]);
+      p.poly(GOWN_L, [[2.8, 1.2], [4.2, 3.2], [2.0, 4.2]], 'print');
+      p.poly(GOWN_D, [[-0.2, 2.8], [1.4, 5.8], [0.2, 6.2]], 'print');
+      p.poly(GOWN_D, [[-0.6, 0.8], [0.4, 0.8], [0.4, 3.4], [-0.6, 3.4]], 'print');
+      p.poly(GOWN_L, [[-2.6, 6.2], [-1.6, 6.8], [-1.2, 5.0]], 'print');
+      crack(g, ink, [[2.0, 2.4], [2.6, 3.4], [1.8, 4.2]], 0.04, GOWN_D);
+      p.poly(GOWN, [[-1.6, 6.4], [1.6, 6.4], [1.1, 8.0], [-1.1, 8.0]]);
+      p.rect(SKIN, -0.45, 7.8, 0.9, 0.9, 0.3);
+      for (const x of [-1.0, -0.5, 0, 0.5, 1.0]) p.rect(GOLD, x - 0.06, 6.9, 0.12, 0.34, 0.04, 'print');
+    } },
+    { name: 'crown', half: 6.4, h: 13.6, z: 0.7, pivot: [0, 9.6], glow: (g) => {
+      for (const [x, y] of [[-0.5, 11.2], [0.5, 11.2], [0, 12.2]]) gl(g, GEM, x, y, 0.18);
+      gl(g, GEM, -0.6, 8.9, 0.1, 0.08); gl(g, GEM, 0.6, 8.9, 0.1, 0.08);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(GOWN_L, shard(0, 9.6, 2.6, 9, 0.2));
+      p.poly(GOWN_D, shard(0, 9.6, 2.0, 9, 0.5), 'print');
+      p.ell(SKIN, 0, 9.5, 1.2, 1.3);
+      p.ell(VIOLET, 0, 10.4, 1.1, 0.9);
+      p.poly(VIOLET, [[-1.1, 10.2], [-1.6, 8.6], [-1.0, 7.4], [-0.6, 8.8]]);
+      p.poly(VIOLET, [[1.1, 10.2], [1.6, 8.6], [1.0, 7.4], [0.6, 8.8]]);
+      p.rect(GOWN_L, -1.7, 10.2, 3.4, 0.5, 0.2);
+      for (const [x, y] of [[-1.0, 11.0], [0, 11.6], [1.0, 11.0]]) p.poly(GOWN_L, [[x - 0.32, y], [x + 0.32, y], [x, y + 1.2]]);
+      p.poly(GEM, [[-0.4, 12.8], [0.4, 12.8], [0, 13.4]], 'print');
+      slitEye(g, ink, -0.5, 9.45, 0.24, 0.18, '#ff4a6a', -1, VIOLET); slitEye(g, ink, 0.5, 9.45, 0.24, 0.18, '#ff4a6a', 1, VIOLET);
+      brow(g, ink, -0.5, 9.9, 0.7, -1, VIOLET, 0.07); brow(g, ink, 0.5, 9.9, 0.7, 1, VIOLET, 0.07);
+      p.rect(LIP, -0.3, 8.7, 0.6, 0.22, 0.1);
+      g.fillStyle = ink('#2a0a12', 'print'); D.poly(g, [[-0.4, 8.7], [0.4, 8.7], [0.0, 8.3]]);
+      g.fillStyle = ink('#fff4e0', 'print'); fang(g, -0.3, 8.7, 0.08, 0.26, -1); fang(g, 0.3, 8.7, 0.08, 0.26, -1);
+    } },
+    { name: 'armL', half: 8.0, h: 8.6, z: 1.2, pivot: [-3.8, 6.8], glow: (g) => {
+      gl(g, GEM, -6.6, 1.6, 0.4, 0.4);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(GOWN, [[-3.8, 6.8], [-2.6, 7.2], [-5.6, 4.6], [-7.2, 4.0], [-6.9, 3.4], [-4.8, 3.2], [-3.4, 5.4]]);
+      p.rect(GOLD, -6.9, 3.2, 0.32, 0.9, 0.1);
+      p.ell(GOLD, -6.8, 2.0, 1.6, 1.7);
+      p.ell(GLASS, -6.8, 2.0, 1.3, 1.4);
+      p.ell(GLASS_L, -6.9, 2.3, 0.5, 0.6, 'print');
+    } },
+    { name: 'armR', half: 8.0, h: 10.8, z: 1.2, pivot: [3.8, 6.8], glow: (g) => {
+      gl(g, GEM, 6.8, 11.2, 0.2, 0.3);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(GOWN, [[3.8, 6.8], [5.6, 8.0], [6.6, 10.0], [6.2, 10.4], [4.9, 8.6], [3.2, 7.4]]);
+      p.poly(GEM, [[6.4, 10.0], [7.0, 12.0], [6.2, 11.8], [5.6, 10.4]]);
+      p.poly(GOWN_L, [[6.6, 10.4], [6.8, 11.4], [6.4, 11.2]], 'print');
+    } },
+  ];
+}
+
+// ============================================================================================================
+// 5. spiderqueen: Nữ Hoàng Nhện Rừng. Thân người trên, bụng nhện có ngọc, tám chân gai, móng vuốt chitin.
+// ============================================================================================================
+function spiderqueenParts() {
+  const CHITIN = '#2e2538', CHITIN_L = '#6c5a86', BELLY = '#4a3a63', BELLY_L = '#8a79a8', GEM = '#7ef0c2', GEM_D = '#2a8f72';
+  const SKIN = '#e9dcd4', HAIR = '#15121c', GOLD = '#d8b04a', EYE = '#ff5a6a';
+  return [
+    { name: 'legs', half: 8.6, h: 6.8, z: -1.0, pivot: [0, 4.4], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      const legs = [
+        [[0.9, 4.6], [3.2, 6.6], [5.8, 6.0], [7.6, 2.4], [7.8, 0.4]],
+        [[0.7, 4.0], [3.6, 4.6], [6.2, 3.4], [7.8, 1.2], [8.0, 0.25]],
+        [[0.5, 3.6], [2.2, 1.8], [4.4, 0.8], [5.6, 0.25]],
+        [[0.9, 4.8], [2.8, 7.8], [4.6, 8.2], [6.2, 5.6], [6.6, 1.2]],
+      ];
+      for (const L of legs) {
+        p.tube(CHITIN, L, L.map((_, i) => 0.5 - i * 0.09), 'layer');
+        p.tube(CHITIN_L, L.map(([x, y]) => [-x, y]), L.map((_, i) => 0.5 - i * 0.09), 'print');
+      }
+      p.ell(CHITIN, 0, 4.2, 1.6, 1.0);                                                   // nối hai bên dưới bụng
+    } },
+    { name: 'abdomen', half: 4.6, h: 7.4, z: -0.2, pivot: [0, 3.4], glow: (g) => {
+      gl(g, GEM, 0, 3.4, 0.9, 0.9);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(BELLY, 0, 3.8, 3.1, 2.8);
+      p.ell(CHITIN, 0, 3.6, 3.2, 2.9, 'print');
+      p.poly(CHITIN, [[-0.8, 1.6], [0.8, 1.6], [0, 0.3]]);
+      p.poly(BELLY_L, [[-1.2, 4.2], [0, 5.6], [1.2, 4.2], [0, 2.9]], 'print');
+      p.ell(GEM_D, 0, 3.4, 1.2, 1.2);
+      p.ell(GEM, 0, 3.4, 0.9, 0.9, 'print');
+      for (const y of [1.8, 2.6]) p.rect(CHITIN, -2.6, y, 5.2, 0.16, 0.08, 'print');
+      g.fillStyle = ink(CHITIN); for (const s of SIDES) spike(g, s * 2.6, 3.4, s * 2.6, 2.4, s * 4.2, 2.0);
+    } },
+    { name: 'torso', half: 4.8, h: 12.4, z: 0.4, pivot: [0, 0], glow: (g) => {
+      for (const [x, y] of [[-0.5, 11.0], [0.5, 11.0], [-0.85, 10.7], [0.85, 10.7], [-0.3, 11.4], [0.3, 11.4]]) gl(g, EYE, x, y, 0.13);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(BELLY, [[-2.2, 5.6], [2.2, 5.6], [2.8, 7.8], [2.0, 9.0], [-2.0, 9.0], [-2.8, 7.8]]);
+      p.rect(GOLD, -2.6, 6.2, 5.2, 0.25, 0.1);
+      p.ell(GEM, 0, 6.3, 0.4, 0.4);
+      p.rect(SKIN, -0.6, 8.6, 1.2, 0.8, 0.3);
+      p.ell(SKIN, 0, 10.4, 1.5, 1.6);
+      p.poly(HAIR, [[-1.1, 10.8], [-2.6, 9.6], [-3.0, 6.8], [-2.0, 7.0], [-1.4, 9.2]]);
+      p.poly(HAIR, [[1.1, 10.8], [2.6, 9.6], [3.0, 6.8], [2.0, 7.0], [1.4, 9.2]]);
+      p.poly(HAIR, [[-1.0, 11.2], [0, 10.6], [1.0, 11.2], [0.8, 12.0], [0, 11.6], [-0.8, 12.0]]);
+      p.poly(GOLD, [[-1.1, 11.2], [-1.4, 12.2], [-0.6, 11.6]]);
+      p.poly(GOLD, [[1.1, 11.2], [1.4, 12.2], [0.6, 11.6]]);
+      p.poly(GOLD, [[-0.4, 11.5], [0, 12.6], [0.4, 11.5]]);
+      slitEye(g, ink, -0.5, 11.0, 0.17, 0.13, '#ff5a6a', -1, '#0b1a1c'); slitEye(g, ink, 0.5, 11.0, 0.17, 0.13, '#ff5a6a', 1, '#0b1a1c');
+      for (const [x, y] of [[-0.85, 10.7], [0.85, 10.7], [-0.3, 11.4], [0.3, 11.4]]) p.ell('#0b1a1c', x, y, 0.13, 0.13, 'print');
+      p.tube('#8a3a4a', [[-0.7, 9.3], [0, 9.0], [0.7, 9.3]], [0.07, 0.07, 0.07], 'print');   // nụ cười nhếch
+      p.poly('#f4f0e4', [[-0.52, 9.12], [-0.44, 8.7], [-0.36, 9.12]], 'print');             // nanh
+      p.poly('#f4f0e4', [[0.36, 9.12], [0.44, 8.7], [0.52, 9.12]], 'print');
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 8.4, h: 9.0, z: 1.1, pivot: [s * 2.2, 8.0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(CHITIN, [[s * 2.2, 8.0], [s * 4.2, 6.4], [s * 5.4, 4.2], [s * 6.2, 2.4]], [0.56, 0.4, 0.3, 0.14]);
+      p.poly(CHITIN, [[s * 6.2, 2.4], [s * 7.4, 1.0], [s * 6.8, 0.9], [s * 5.6, 2.0]]);
+      p.poly(CHITIN_L, [[s * 7.4, 1.0], [s * 7.6, 1.2], [s * 6.9, 1.3]], 'print');
+      p.tube(CHITIN_L, [[s * 3.0, 7.4], [s * 4.4, 5.2]], [0.12, 0.1], 'print');
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 6. frosttitan: Người Băng Cổ Đại. Thân băng có lõi sáng, sừng pha lê, hai nắm đấm băng, mắt xanh.
+// ============================================================================================================
+function frosttitanParts() {
+  const ICE = '#a9d9ee', ICE_D = '#5b8fb4', ICE_L = '#eaf8ff', BODY = '#c5e6f4', BODY_D = '#7fb4d6', CORE = '#9fe8ff', CRACK = '#3d6f94', SNOW = '#f7fcff';
+  return [
+    { name: 'spires', half: 7.4, h: 12.8, z: -1.3, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(ICE_D, 0, 7.4, 4.4, 3.6);
+      for (const s of SIDES) {
+        p.poly(ICE, [[s * 3.2, 7.0], [s * 5.4, 10.4], [s * 6.6, 12.8], [s * 4.8, 9.6], [s * 4.8, 7.2], [s * 4.0, 4.4]]);
+        p.poly(ICE_L, [[s * 4.6, 6.0], [s * 5.4, 10.4], [s * 6.2, 12.2], [s * 5.4, 6.8]], 'print');
+        p.poly(ICE, [[s * 1.8, 10.2], [s * 2.6, 12.4], [s * 1.2, 11.0]]);
+      }
+    } },
+    { name: 'shards', half: 6.4, h: 12.6, z: -0.7, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      for (const s of SIDES) {
+        p.poly(ICE_D, [[s * 2.2, 8.6], [s * 4.6, 11.8], [s * 3.6, 7.0]]);
+        p.poly(ICE_D, [[s * 3.0, 6.4], [s * 5.6, 6.8], [s * 3.4, 4.6]]);
+      }
+      p.poly(ICE_D, [[-3.2, 6.2], [3.2, 6.2], [2.4, 9.2], [-2.4, 9.2]]);                 // lõi nối các gai
+    } },
+    { name: 'chest', half: 3.6, h: 9.0, z: 0.5, pivot: [0, 0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(ICE, [[-2.6, 8.0], [2.6, 8.0], [1.9, 4.8], [0, 3.9], [-1.9, 4.8]]);   // mảnh giáp băng trước ngực
+      p.poly(ICE_L, [[-0.8, 7.6], [0.8, 7.6], [0.5, 5.4], [-0.5, 5.4]], 'print');
+      for (const [x, y] of [[-1.6, 6.8], [1.6, 6.8], [0, 5.0]]) p.ell(ICE_D, x, y, 0.12, 0.12, 'print');
+    } },
+    { name: 'body', half: 5.0, h: 10.0, z: 0, pivot: [0, 0], glow: (g) => {
+      gl(g, CORE, 0, 6.2, 1.1, 1.3); gl(g, '#f4feff', 0, 6.2, 0.5, 0.6);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(BODY, [[-3.4, 3.2], [-3.9, 5.4], [-3.0, 8.2], [-1.8, 9.2], [1.8, 9.2], [3.0, 8.2], [3.9, 5.4], [3.4, 3.2], [1.2, 2.8], [-1.2, 2.8]]);
+      p.poly(BODY_D, [[-3.9, 5.4], [-3.0, 8.2], [-1.8, 9.2], [-1.4, 7.2], [-2.6, 5.0]]);
+      p.poly(ICE_L, [[1.6, 8.2], [3.0, 8.2], [3.9, 5.4], [2.2, 6.0]], 'print');
+      p.ell(CORE, 0, 6.2, 1.1, 1.3); p.ell('#f4feff', 0, 6.2, 0.5, 0.6, 'print');
+      p.tube(CRACK, [[-2.4, 3.6], [-1.6, 5.0], [-2.6, 6.8]], [0.1, 0.1, 0.1], 'print');
+      p.tube(CRACK, [[2.6, 4.0], [1.8, 5.6], [2.4, 7.2]], [0.1, 0.1, 0.1], 'print');
+    } },
+    { name: 'legs', half: 5.2, h: 4.6, z: -0.2, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      for (const s of SIDES) {
+        p.poly(BODY_D, [[s * 3.0, 3.6], [s * 3.8, 0.8], [s * 2.8, 0.2], [s * 1.2, 0.2], [s * 0.4, 3.6]]);
+        p.poly(ICE, [[s * 3.8, 1.4], [s * 4.6, 0.2], [s * 2.8, 0.2]]);
+        p.ell(SNOW, s * 3.2, 0.9, 1.6, 0.6, 'print');
+        crack(g, ink, [[s * 2.6, 2.6], [s * 1.9, 1.8], [s * 2.4, 0.9]], 0.05, CRACK);
+      }
+      p.poly(BODY_D, [[-0.9, 3.9], [0.9, 3.9], [0.9, 3.0], [-0.9, 3.0]]);                // nối hai chân (một thẻ liền)
+    } },
+    { name: 'head', half: 3.8, h: 13.2, z: 0.8, pivot: [0, 9.8], glow: (g) => {
+      gl(g, '#7be6ff', -0.8, 11.0, 0.34, 0.24); gl(g, '#7be6ff', 0.8, 11.0, 0.34, 0.24);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(BODY, [[-1.8, 9.6], [-2.2, 11.4], [-1.0, 12.2], [1.0, 12.2], [2.2, 11.4], [1.8, 9.6]]);
+      for (const s of SIDES) {
+        p.poly(ICE, [[s * 1.4, 11.2], [s * 2.0, 11.6], [s * 3.6, 12.8], [s * 3.2, 13.0], [s * 1.6, 12.1]]);
+        p.poly(ICE_D, [[s * 2.0, 11.6], [s * 2.8, 12.4], [s * 2.2, 11.8]], 'print');
+      }
+      p.poly(ICE_D, [[-2.4, 11.2], [2.4, 11.2], [1.6, 10.6], [-1.6, 10.6]]);
+      p.poly(ICE_D, [[-1.6, 11.5], [-0.1, 11.2], [-0.2, 11.0], [-1.6, 11.2]], 'print');   // lông mày nhíu
+      p.poly(ICE_D, [[1.6, 11.5], [0.1, 11.2], [0.2, 11.0], [1.6, 11.2]], 'print');
+      p.tube(CRACK, [[-0.9, 9.9], [0, 10.1], [0.9, 9.9]], [0.07, 0.07, 0.07], 'print');   // miệng mím chặt
+      slitEye(g, ink, -0.8, 11.0, 0.3, 0.2, '#7be6ff', -1, '#0e2a3c'); slitEye(g, ink, 0.8, 11.0, 0.3, 0.2, '#7be6ff', 1, '#0e2a3c');
+      for (const x of [-1.0, -0.4, 0.2, 0.8]) p.poly(ICE_L, [[x - 0.2, 9.8], [x + 0.2, 9.8], [x, 8.8]]);
+      p.rect(CRACK, -0.5, 10.0, 1.0, 0.1, 0.05, 'print');
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 7.8, h: 9.2, z: 1.1, pivot: [s * 3.3, 8.2], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(BODY, [[s * 3.3, 8.2], [s * 5.4, 6.4], [s * 6.4, 4.0], [s * 6.6, 2.4]], [0.9, 0.7, 0.6, 0.55]);
+      p.ell(ICE, s * 6.6, 1.6, 1.1, 1.0);
+      g.fillStyle = ink(ICE_D); spike(g, s * 4.6, 6.6, s * 5.8, 5.6, s * 6.2, 8.2);
+      p.poly(ICE_L, [[s * 5.8, 2.6], [s * 7.6, 3.0], [s * 6.6, 3.6]], 'print');
+      p.poly(ICE, [[s * 6.2, 0.8], [s * 6.6, 0.1], [s * 7.0, 0.8]]);
+      p.poly(ICE, [[s * 7.4, 1.4], [s * 7.9, 2.2], [s * 7.4, 2.4]]);
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 7. idolcolossus: Thần Tượng Nứt. Tượng đá khổng lồ trên bệ vỡ, mặt nứt một bên, một mắt hổ phách, tay cầm trượng gãy.
+// ============================================================================================================
+function idolParts() {
+  const STONE = '#b8ad9c', STONE_D = '#7d7363', STONE_L = '#d9d0bd', PLINTH = '#8e8576', PLINTH_D = '#5f5649', GOLD = '#c9a24a', AMBER = '#ffb23a', DARK = '#2b2520';
+  return [
+    { name: 'plinth', half: 6.4, h: 3.2, z: -0.8, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(PLINTH_D, -6.2, 0, 12.4, 1.2, 0.1);
+      p.rect(PLINTH, -5.2, 1.0, 10.4, 1.2, 0.1);
+      p.rect(PLINTH_D, -4.2, 2.1, 8.4, 0.8, 0.1, 'print');
+      for (const [x, y, w, h] of [[-5.6, 0.8, 1.2, 0.8], [4.6, 0.8, 1.1, 1.0], [-3.0, 2.4, 0.6, 0.6]]) p.poly(PLINTH_D, [[x, y], [x + w, y], [x + w * 0.8, y + h], [x + w * 0.2, y + h * 0.9]]);
+    } },
+    { name: 'robe', half: 5.0, h: 10.2, z: 0, pivot: [0, 0], glow: (g) => {
+      gl(g, AMBER, 0.6, 5.2, 0.15, 1.9); gl(g, AMBER, -1.8, 3.4, 0.12, 1.1);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(STONE, [[-4.4, 1.4], [4.4, 1.4], [4.2, 5.6], [4.9, 7.4], [3.8, 9.2], [-3.8, 9.2], [-4.9, 7.4], [-4.2, 5.6]]);   // vai và áo nhô ra
+      p.poly(STONE_D, [[-4.4, 1.4], [-2.4, 1.4], [-2.6, 6.0], [-4.0, 6.2]]);
+      for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) p.rect(STONE_D, x - 0.05, 2.0, 0.1, 6.6, 0.04, 'print');
+      p.rect(GOLD, -3.6, 5.6, 7.2, 0.5, 0.1);
+      p.ell(GOLD, 0, 5.9, 0.4, 0.4, 'print');
+      for (const x of [-3.2, 3.2]) p.poly(STONE_L, [[x - 0.5, 9.0], [x + 0.5, 9.0], [x, 6.4]], 'print');   // nếp áo hai bên vai
+      p.tube(STONE_D, [[-1.0, 8.6], [0.4, 5.2], [-0.2, 1.8]], [0.12, 0.1, 0.1], 'print');
+      p.tube(AMBER, [[0.6, 9.0], [1.0, 4.0], [0.2, 1.6]], [0.1, 0.12, 0.1], 'print');
+      crack(g, ink, [[-2.8, 8.4], [-2.0, 7.0], [-2.6, 5.4]], 0.05, STONE_D);
+    } },
+    { name: 'head', half: 3.8, h: 13.2, z: 0.6, pivot: [0, 9.6], glow: (g) => {
+      gl(g, AMBER, -0.7, 10.8, 0.36, 0.26); gl(g, AMBER, 0.2, 12.2, 0.1, 0.5);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(STONE, 0, 10.6, 2.3, 2.3);                                                       // đầu to hơn để đọc được mặt
+      p.rect(STONE_L, -1.8, 10.2, 3.6, 0.3, 0.1, 'print');
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI * (0.18 + i * 0.12);
+        const bx = Math.cos(a) * 2.2, by = 10.6 + Math.sin(a) * 2.3;
+        p.poly(GOLD, [[bx - 0.32, by], [bx + 0.32, by], [Math.cos(a) * 3.3, 10.6 + Math.sin(a) * 3.3]]);
+      }
+      slitEye(g, ink, -0.7, 10.8, 0.3, 0.22, AMBER, -1, STONE_D); p.ell(DARK, 0.7, 10.8, 0.36, 0.26, 'print');
+      p.poly(STONE_D, [[-0.4, 9.6], [0.2, 9.8], [0.0, 9.6], [0.6, 9.2], [0.2, 9.0]], 'print');
+      p.rect(STONE_D, -0.9, 9.2, 1.8, 0.2, 0.08, 'print');
+      g.fillStyle = ink(STONE_L, 'print'); for (const x of [-0.6, -0.2, 0.2, 0.6]) fang(g, x, 9.2, 0.12, 0.34, -1);
+      p.poly(STONE_D, [[-1.6, 11.3], [-0.2, 11.0], [-0.2, 11.2], [-1.6, 11.5]], 'print');   // mày nặng
+      p.poly(STONE_D, [[0.2, 11.0], [1.6, 11.3], [1.6, 11.5], [0.2, 11.2]], 'print');
+      p.poly(STONE_D, [[0.2, 12.2], [0.5, 11.6], [0.1, 11.2], [0.7, 10.4], [1.4, 9.2], [1.0, 9.1], [0.4, 10.2], [-0.1, 10.8], [0.2, 11.3], [-0.2, 11.9]], 'print');
+    } },
+    { name: 'armR', half: 6.6, h: 11.2, z: 1.0, pivot: [3.2, 8.0], glow: (g) => {
+      gl(g, AMBER, 5.8, 9.0, 0.12, 0.12);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(STONE, [[3.2, 8.0], [4.6, 10.2], [5.2, 12.0]], [0.8, 0.6, 0.5]);
+      p.tube(GOLD, [[5.4, 12.2], [5.8, 6.0], [6.0, 1.4]], [0.3, 0.28, 0.26]);
+      p.ell(STONE, 5.2, 12.0, 0.55, 0.5);
+      p.poly(STONE_L, [[5.2, 12.4], [5.8, 13.0], [6.4, 12.2], [5.8, 11.9]], 'print');
+      p.poly(STONE, [[4.7, 12.6], [5.1, 13.2], [5.5, 12.8]]);
+    } },
+    { name: 'armL', half: 6.2, h: 9.0, z: 1.1, pivot: [-3.2, 8.0], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(STONE, [[-3.2, 8.0], [-2.2, 6.4], [1.8, 6.2]], [0.8, 0.7, 0.6]);
+      p.ell(STONE_L, 2.2, 6.2, 0.6, 0.55);
+      for (const y of [5.6, 6.4]) p.rect(STONE_D, 1.4, y, 0.12, 0.6, 0.04, 'print');
+    } },
+  ];
+}
+
+// ============================================================================================================
+// 8. magmaking: Vua Dung Nham. Thân đá bazan nứt, lõi dung nham trong ngực, sừng đen, nắm đấm nóng chảy.
+// ============================================================================================================
+function magmaParts() {
+  const BASALT = '#3a2f2c', BASALT_L = '#5c4a44', BASALT_D = '#241d1b', LAVA = '#ff7a2a', LAVA_L = '#ffd27a', HORN = '#1f1917';
+  return [
+    { name: 'legs', half: 4.6, h: 3.8, z: -0.2, glow: (g) => {
+      for (const s of SIDES) { gl(g, LAVA, s * 2.4, 1.6, 0.14, 0.7); gl(g, LAVA, s * 2.0, 0.6, 0.12, 0.2); }
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      for (const s of SIDES) {
+        p.rect(BASALT_D, s * 3.0 - 1.2, 0.2, 2.4, 3.4, 0.5);
+        p.poly(BASALT_L, [[s * 3.0 - 1.2, 0.2], [s * 3.0 + 0.2, 0.2], [s * 3.0 + 0.2, 2.4], [s * 3.0 - 1.2, 3.2]], 'print');
+      }
+      p.rect(BASALT_D, -2.0, 1.2, 4.0, 2.2, 0.4);                                         // dải nối hai chân
+    } },
+    { name: 'body', half: 5.8, h: 9.8, z: 0, pivot: [0, 2.2], glow: (g) => {
+      gl(g, LAVA, 0, 5.8, 1.4, 1.6); gl(g, LAVA_L, 0, 5.8, 0.7, 0.8);
+      gl(g, LAVA, -2.6, 5.2, 0.14, 0.9); gl(g, LAVA, 2.4, 7.2, 0.14, 0.9);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(BASALT, [[-4.6, 2.6], [-5.4, 5.8], [-4.2, 8.8], [-2.2, 9.6], [2.2, 9.6], [4.2, 8.8], [5.4, 5.8], [4.6, 2.6], [2.6, 2.2], [-2.6, 2.2]]);
+      p.poly(BASALT_D, [[-5.4, 5.8], [-4.2, 8.8], [-2.2, 9.6], [-2.6, 6.8], [-4.2, 4.8]]);
+      p.ell(LAVA, 0, 5.8, 1.4, 1.6, 'print'); p.ell(LAVA_L, 0, 5.8, 0.7, 0.8, 'print');
+      p.tube(LAVA, [[-2.6, 5.2], [-2.0, 3.2], [-2.8, 2.6]], [0.14, 0.12, 0.1], 'print');
+      p.tube(LAVA, [[2.4, 7.2], [3.0, 5.6], [2.2, 4.2]], [0.14, 0.12, 0.1], 'print');
+      p.tube(BASALT_L, [[-1.4, 9.0], [0.2, 7.6], [-0.2, 4.6]], [0.12, 0.1, 0.1], 'print');
+      p.poly(BASALT_L, [[-3.0, 8.0], [-2.6, 9.1], [-1.8, 8.4]], 'print');
+      g.fillStyle = ink(BASALT_D); spike(g, -4.4, 8.4, -3.6, 9.0, -5.2, 9.6); spike(g, 3.6, 9.0, 4.4, 8.4, 5.2, 9.6);
+    } },
+    { name: 'head', half: 5.2, h: 13.0, z: 0.8, pivot: [0, 9.2], glow: (g) => {
+      gl(g, LAVA, -0.8, 10.9, 0.5, 0.32); gl(g, LAVA, 0.8, 10.9, 0.5, 0.32);
+      gl(g, LAVA_L, 0, 8.8, 1.2, 0.2);
+      gl(g, LAVA, -3.8, 12.4, 0.2, 0.2); gl(g, LAVA, 3.8, 12.4, 0.2, 0.2);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(BASALT, 0, 10.6, 2.0, 1.9);
+      p.poly(HORN, [[-1.6, 11.6], [-3.6, 12.8], [-4.4, 12.4], [-3.0, 11.0], [-1.7, 10.4]]);
+      p.poly(HORN, [[1.6, 11.6], [3.6, 12.8], [4.4, 12.4], [3.0, 11.0], [1.7, 10.4]]);
+      slitEye(g, ink, -0.8, 10.9, 0.5, 0.32, LAVA, -1, HORN); slitEye(g, ink, 0.8, 10.9, 0.5, 0.32, LAVA, 1, HORN);
+      brow(g, ink, -0.8, 11.5, 0.8, -1, HORN, 0.1); brow(g, ink, 0.8, 11.5, 0.8, 1, HORN, 0.1);
+      p.poly(BASALT, [[-1.5, 9.4], [1.5, 9.4], [1.1, 8.3], [-1.1, 8.3]]);
+      for (const x of [-1.0, -0.4, 0.2, 0.8]) p.poly(LAVA_L, [[x - 0.2, 9.4], [x + 0.2, 9.4], [x, 8.7]], 'print');
+      p.tube(BASALT_L, [[-0.4, 12.3], [0.2, 11.4], [-0.2, 10.0]], [0.1, 0.1, 0.1], 'print');
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 8.0, h: 10.0, z: 1.1, pivot: [s * 4.4, 7.0], glow: (g) => {
+      gl(g, LAVA, s * 6.9, 2.0, 0.7, 0.7); gl(g, LAVA_L, s * 6.9, 2.0, 0.3, 0.3);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.tube(BASALT, [[s * 4.4, 7.0], [s * 6.2, 5.0], [s * 6.8, 2.6]], [1.2, 1.0, 0.9]);
+      p.ell(LAVA, s * 6.9, 2.0, 1.3, 1.2, 'print');
+      p.ell(BASALT_D, s * 6.9, 2.0, 1.3, 1.2);
+      p.ell(LAVA, s * 6.9, 2.0, 0.7, 0.7, 'print');
+      p.poly(LAVA, [[s * 6.2, 0.8], [s * 6.5, 0.1], [s * 6.9, 0.7]], 'print');
+      p.poly(BASALT_L, [[s * 4.0, 9.0], [s * 6.2, 9.6], [s * 4.6, 8.0]], 'print');
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 9. gatelord: Vua Cổng Đóng. Giáp đen đứng trước cổng vòm có ánh vàng, mặt nạ mũ có khe mắt đỏ, xích nối cổng.
+// ============================================================================================================
+function gateParts() {
+  const STONE = '#4d4a56', STONE_D = '#2e2b35', STONE_L = '#6e6a78', DOOR = '#2a2320', GOLD = '#e0b245', GOLD_D = '#9b7226', STEEL = '#5a6170', STEEL_D = '#2e333d', STEEL_L = '#8a92a4', RED = '#ff4a3a';
+  return [
+    { name: 'gate', half: 7.8, h: 12.6, z: -1.6, glow: (g) => {
+      g.fillStyle = GOLD; g.beginPath(); g.moveTo(-2.4, 2.0); g.lineTo(2.4, 2.0); g.lineTo(2.4, 8.0); g.arc(0, 8.0, 2.4, 0, Math.PI, true); g.closePath(); g.fill();
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(STONE, -6.8, 0, 13.6, 12.2, 0.2);
+      p.rect(STONE_D, -6.8, 0, 1.8, 12.2, 0.2); p.rect(STONE_D, 5.0, 0, 1.8, 12.2, 0.2);
+      p.rect(STONE_L, -4.4, 10.8, 8.8, 0.8, 0.2, 'print');
+      p.rect(DOOR, -2.6, 0, 5.2, 2.0);
+      p.poly(DOOR, [[-2.6, 2.0], [-2.6, 8.0], [-2.4, 8.6], [-1.6, 9.8], [0, 10.3], [1.6, 9.8], [2.4, 8.6], [2.6, 8.0], [2.6, 2.0]]);
+      p.poly(GOLD_D, [[-2.6, 2.0], [-2.6, 8.0], [-2.4, 8.6], [-2.0, 8.6], [-2.2, 8.0], [-2.2, 2.0]], 'print');
+      p.poly(GOLD_D, [[2.6, 2.0], [2.6, 8.0], [2.4, 8.6], [2.0, 8.6], [2.2, 8.0], [2.2, 2.0]], 'print');
+      for (let i = 0; i < 4; i++) p.rect(STONE_D, -6.8 + 0.7 + i * 0.6, 0.5 + i * 2.4, 0.2, 1.0, 0.04, 'print');
+    } },
+    { name: 'body', half: 5.0, h: 10.8, z: 0, pivot: [0, 2.2], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      const BR = '#9c8a62', BR_D = '#5e5238', BR_L = '#cdb98e';   // đồng cũ: tách khỏi cổng đá tối phía sau
+      p.poly(BR, [[-2.6, 1.4], [-3.4, 2.8], [-4.0, 4.6], [-4.2, 6.4], [-3.8, 8.0], [-2.8, 9.4], [-1.4, 9.9], [1.4, 9.9], [2.8, 9.4], [3.8, 8.0], [4.2, 6.4], [4.0, 4.6], [3.4, 2.8], [2.6, 1.4], [0, 1.0]]);
+      p.poly(BR_D, [[-4.2, 6.4], [-3.8, 8.0], [-2.8, 9.4], [-2.2, 8.6], [-3.0, 7.0], [-3.4, 5.2]]);
+      p.poly(BR_L, [[-1.0, 9.2], [1.0, 9.2], [1.6, 7.2], [0.0, 6.6], [-1.6, 7.2]], 'print');
+      p.poly(BR_D, [[-3.8, 2.4], [3.8, 2.4], [3.2, 0.9], [-3.2, 0.9]]);
+      for (const y of [3.2, 4.4]) p.rect(BR_D, -3.6, y, 7.2, 0.14, 0.05, 'print');
+      for (const [x, y] of [[-2.8, 8.2], [2.8, 8.2], [-3.2, 4.8], [3.2, 4.8]]) p.ell(BR_L, x, y, 0.16, 0.16, 'print');
+      p.ell(GOLD, 0, 6.2, 1.0, 1.1); p.ell(DOOR, 0, 6.2, 0.6, 0.7, 'print');
+      p.ell(BR_L, 0, 6.2, 1.2, 1.3, 'print');
+      p.rect(STEEL_L, -2.0, 1.6, 1.6, 0.8, 0.2); p.rect(STEEL_L, 0.4, 1.6, 1.6, 0.8, 0.2);
+      p.rect(STEEL_D, -2.4, 0, 1.9, 2.2, 0.3); p.rect(STEEL_D, 0.5, 0, 1.9, 2.2, 0.3);
+      crack(g, ink, [[-3.0, 6.0], [-2.2, 5.2], [-3.0, 4.2]], 0.05, '#2a2010');
+      for (const s of SIDES) p.tube(STEEL, [[s * 1.4, 2.6], [s * 1.6, 1.2], [s * 1.6, 0.7]], [0.8, 0.7, 0.5]);
+    } },
+    { name: 'helm', half: 4.8, h: 13.4, z: 0.8, pivot: [0, 9.2], glow: (g) => {
+      gl(g, RED, -1.0, 10.9, 0.5, 0.12); gl(g, RED, 1.0, 10.9, 0.5, 0.12);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(STEEL, [[-2.4, 9.2], [-2.6, 11.8], [-1.6, 12.6], [1.6, 12.6], [2.6, 11.8], [2.4, 9.2]]);
+      p.poly(STEEL_L, [[-1.6, 12.6], [-0.6, 12.6], [-0.2, 11.2], [-1.2, 11.2]], 'print');
+      for (const s of SIDES) {
+        p.poly(STEEL_L, [[s * 2.4, 12.0], [s * 4.4, 13.0], [s * 3.8, 12.0], [s * 2.5, 11.2]]);
+        p.poly(STEEL_D, [[s * 2.4, 12.0], [s * 3.2, 12.6], [s * 2.8, 11.8]], 'print');
+      }
+      p.rect(STEEL_D, -1.8, 10.8, 3.6, 0.5, 0.1);
+      p.rect(RED, -1.4, 10.8, 1.0, 0.25, 0.08, 'print'); p.rect(RED, 0.4, 10.8, 1.0, 0.25, 0.08, 'print');
+      for (const y of [9.8, 9.4]) p.rect(STEEL_D, -1.2, y, 2.4, 0.12, 0.04, 'print');
+      brow(g, ink, -0.9, 11.4, 0.9, -1, STEEL_D, 0.12); brow(g, ink, 0.9, 11.4, 0.9, 1, STEEL_D, 0.12);
+      fangRow(g, ink, -1.2, 1.2, 9.2, 0.45, 4, '#e8e4da', -1);
+    } },
+    ...SIDES.map((s) => ({ name: s < 0 ? 'armL' : 'armR', half: 6.4, h: 8.6, z: 1.1, pivot: [s * 4.2, 7.6], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(STEEL_L, s * 4.4, 8.4, 1.6, 1.1);
+      p.poly(STEEL_D, [[s * 3.4, 9.2], [s * 4.8, 9.8], [s * 5.4, 8.6], [s * 4.0, 8.0]]);
+      p.tube(STEEL, [[s * 4.2, 7.6], [s * 5.2, 5.4], [s * 4.4, 3.0]], [1.0, 0.9, 0.85]);
+      p.ell(STEEL_D, s * 4.4, 2.8, 0.9, 0.8);
+      p.tube(STEEL_L, [[s * 4.4, 2.2], [s * 5.4, 0.6]], [0.22, 0.22], 'print');
+      if (s > 0) p.tube(STEEL_D, [[s * 4.6, 3.0], [s * 5.8, 4.8], [s * 6.2, 6.4]], [0.28, 0.2, 0.2]);
+    } })),
+  ];
+}
+
+// ============================================================================================================
+// 10. eyeofnight: Nguyệt Nhãn. Con mắt khổng lồ lơ lửng trên bệ đá đổ nát, mi trên chớp, tơ dài rủ xuống.
+// ============================================================================================================
+function eyeParts() {
+  const STONE = '#7d7591', STONE_D = '#4d4563', STONE_L = '#a59cbc', VEIL = '#2b1f44', VEIL_L = '#6a4fa0', SCLERA = '#e8e2f2', VEIN = '#b02a44',
+    IRIS = '#8a1830', IRIS_L = '#ff5a7a', PUPIL = '#120a1c', LID = '#1c1430', LASH = '#0c0816';
+  return [
+    { name: 'ruin', half: 7.4, h: 2.8, z: -0.6, glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.rect(STONE_D, -6.8, 0, 13.6, 1.2, 0.2);
+      for (const [x, h] of [[-6.2, 2.6], [5.0, 1.6]]) {
+        p.rect(STONE, x, 1.0, 1.4, h, 0.1);
+        p.poly(STONE_L, [[x, 1.0 + h], [x + 0.7, 1.0 + h + 0.7], [x + 1.4, 1.0 + h]], 'print');
+      }
+      p.rect(STONE, -4.6, 1.0, 1.2, 0.8, 0.1); p.rect(STONE, 3.6, 1.0, 1.2, 0.6, 0.1);
+    } },
+    { name: 'tendrils', half: 6.6, h: 8.6, z: -0.8, pivot: [0, 8.2], glow: (g) => {
+      for (const s of [-1, 1]) gl(g, IRIS_L, s * 2.4, 5.2, 0.12, 0.12);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(VEIL, 0, 7.8, 4.6, 1.8);
+      const T = [
+        [[-4.4, 7.0], [-5.4, 4.8], [-4.2, 2.8], [-5.6, 1.1]],
+        [[-2.0, 7.0], [-2.6, 4.4], [-1.2, 2.4], [-2.4, 0.9]],
+        [[0.4, 7.0], [0.2, 4.0], [1.8, 2.2], [1.0, 0.8]],
+        [[2.4, 7.0], [3.0, 4.4], [1.6, 2.4], [2.8, 0.9]],
+        [[4.4, 7.0], [5.4, 4.8], [4.0, 2.8], [5.6, 1.1]],
+      ];
+      for (const L of T) p.tube(VEIL, L, [1.0, 0.8, 0.6, 0.2]);
+      p.tube(VEIL_L, [[-4.0, 7.0], [-4.6, 4.6], [-3.6, 2.4]], [0.2, 0.14, 0.1], 'print');
+      p.tube(VEIL_L, [[4.0, 7.0], [4.8, 4.6], [3.8, 2.6]], [0.2, 0.14, 0.1], 'print');
+    } },
+    { name: 'eye', half: 6.4, h: 12.8, z: 0, pivot: [0, 8.2], glow: (g) => {
+      g.strokeStyle = IRIS_L; g.lineWidth = 0.14; g.beginPath(); g.arc(0, 8.2, 2.5, 0, Math.PI * 2); g.stroke();
+      gl(g, '#ffffff', -0.5, 9.4, 0.16, 0.16);
+    }, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.ell(SCLERA, 0, 8.2, 5.6, 3.6);
+      p.ell(VEIN, 0, 8.2, 5.2, 3.2, 'print');
+      p.ell(SCLERA, 0, 8.2, 4.8, 3.0, 'print');
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3 + 0.3, s = Math.sign(Math.cos(a)) || 1;
+        p.tube(VEIN, [[Math.cos(a) * 3.0, 8.2 + Math.sin(a) * 2.0], [Math.cos(a) * 4.6, 8.2 + Math.sin(a) * 2.8]], [0.06, 0.04], 'print');
+      }
+      p.ell(IRIS, 0, 8.2, 2.5, 2.5);
+      p.ell(IRIS_L, 0, 8.2, 2.0, 2.0, 'print');
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        p.tube(IRIS, [[Math.cos(a) * 0.9, 8.2 + Math.sin(a) * 0.9], [Math.cos(a) * 2.2, 8.2 + Math.sin(a) * 2.2]], [0.08, 0.1], 'print');
+      }
+      p.ell(PUPIL, 0, 8.2, 0.8, 2.1);
+      p.ell('#ffffff', -0.6, 9.4, 0.16, 0.16, 'print');
+    } },
+    { name: 'lid', half: 6.6, h: 12.8, z: 0.8, pivot: [-5.4, 8.2], glow: null, draw: (g, ink) => {
+      const p = painter(g, ink);
+      p.poly(LID, [[-6.0, 8.4], [-4.4, 10.6], [-1.6, 11.8], [1.6, 11.8], [4.4, 10.6], [6.0, 8.4], [0, 9.4]]);
+      for (const x of [-4.0, -2.4, -0.8, 0.8, 2.4, 4.0]) p.poly(LASH, [[x - 0.22, 10.4 + Math.abs(x) * -0.12], [x + 0.22, 10.4], [x + 0.6, 11.8 + 0.2 - Math.abs(x) * 0.12]], 'print');
+      g.fillStyle = ink(LID); for (const x of [-3.2, -1.0, 1.0, 3.2]) spike(g, x - 0.45, 11.0 + 0.2 * (1 - Math.abs(x) / 4), x + 0.45, 11.0 + 0.2 * (1 - Math.abs(x) / 4), x, 12.5);
+    } },
+  ];
+}
+
+// ============================================================================================================
+// Bảng boss. blurb và tên song ngữ. biome: khóa vùng đất gợi ý (dùng theo src/biomes.js khi nó có).
+// ============================================================================================================
+const SPEC = {
+  rootking: {
+    parts: rootkingParts, size: 1.6, vi: { name: 'Vô Danh Căn Vương', title: 'Cổ thụ không tên', blurb: 'Gốc rễ của khu rừng đã chết, thức dậy giữa đêm và giữ lấy lõi hổ phách trong ngực.' },
+    en: { name: 'The Nameless Rootking', title: 'The unnamed old tree', blurb: 'The root of a dead forest wakes at night and guards the amber core in its chest.' }, biome: 'forest',
+    anim: (P, M, T) => {
+      P.trunk.rotation.z = Math.sin(T * 0.8) * 0.012;
+      P.crown.rotation.z = Math.sin(T * 0.55 + 1) * 0.02;
+      P.armL.rotation.z = Math.sin(T * 0.6) * 0.05;
+      P.armR.rotation.z = -Math.sin(T * 0.6 + 0.6) * 0.05;
+      M.trunk.userData.setGlow?.(1.0 + 0.35 * Math.sin(T * 1.8));
+    },
+  },
+  brineemperor: {
+    parts: brineParts, size: 1.2, vi: { name: 'Uyên Hải Đế', title: 'Cua vương của boong chìm', blurb: 'Con cua khổng lồ cõng con tàu gãy đầy chuông đồng, gọi thủy triều về mỗi lần chuông ngân.' },
+    en: { name: 'The Brine Emperor', title: 'Crab lord of the sunken deck', blurb: 'A giant crab carrying a broken ship hung with bronze bells; each ring calls the tide back.' }, biome: 'coast',
+    anim: (P, M, T) => {
+      P.tail.rotation.z = Math.sin(T * 0.7) * 0.05;
+      P.clawL.rotation.z = Math.sin(T * 1.0) * 0.06;
+      P.clawR.rotation.z = -Math.sin(T * 1.0) * 0.06;
+      P.body.rotation.x = Math.sin(T * 0.9) * 0.01;
+      M.body.userData.setGlow?.(1.0 + 0.4 * Math.sin(T * 2.2));
+    },
+  },
+  shadowmother: {
+    parts: shadowmotherParts, size: 1.4, vi: { name: 'Bách Ảnh Mẫu', title: 'Người mẹ ở ao sen', blurb: 'Bóng những đứa trẻ bị nhấn chìm kéo nàng lên khỏi nước, và nàng ôm lấy cả trăm bóng ấy.' },
+    en: { name: 'The Mother of a Hundred Shadows', title: 'The mother in the lotus pond', blurb: 'Shadows of drowned children pull her from the water, and she holds all hundred of them.' }, biome: 'marsh',
+    anim: (P, M, T) => {
+      P.body.rotation.z = Math.sin(T * 0.6) * 0.02;
+      P.armL.rotation.z = Math.sin(T * 0.5) * 0.06;
+      P.armR.rotation.z = -Math.sin(T * 0.5 + 0.8) * 0.06;
+      M.body.userData.setGlow?.(0.9 + 0.5 * Math.sin(T * 1.4));
+      M.shadows.userData.setGlow?.(0.6 + 0.4 * Math.sin(T * 1.1 + 2));
+    },
+  },
+  mirrorqueen: {
+    parts: mirrorqueenParts, size: 1.0, vi: { name: 'Toái Kính Hậu', title: 'Người giữ bốn khung gương', blurb: 'Nàng nhìn thấy mọi bước đi của bạn trong gương, và mỗi khung gương vỡ là một lần bạn trượt.' },
+    en: { name: 'The Shattered Mirror Queen', title: 'Keeper of four mirror frames', blurb: 'She sees every step you take in the mirrors, and each cracked frame marks a failure.' }, biome: 'glass',
+    anim: (P, M, T) => {
+      P.armL.rotation.z = Math.sin(T * 0.7) * 0.035;
+      P.armR.rotation.z = Math.sin(T * 0.9 + 1.2) * 0.05;
+      P.crown.rotation.z = Math.sin(T * 0.5) * 0.015;
+      M.mirrors.userData.setGlow?.(0.8 + 0.5 * Math.sin(T * 1.3));
+      M.crown.userData.setGlow?.(0.8 + 0.4 * Math.sin(T * 2.0));
+    },
+  },
+  spiderqueen: {
+    parts: spiderqueenParts, size: 1.2, vi: { name: 'Lâm Chu Hậu', title: 'Mẹ của tám chân', blurb: 'Nửa người nửa nhện, nàng giăng tơ khắp tán rừng và chờ kẻ lạc đường tự sa vào.' },
+    en: { name: 'The Forest Spider Queen', title: 'Mother of eight legs', blurb: 'Half woman and half spider, she spins her silk through the canopy and waits for travelers to walk in.' }, biome: 'jungle',
+    anim: (P, M, T) => {
+      P.legs.rotation.z = Math.sin(T * 0.8) * 0.02;
+      P.abdomen.rotation.z = Math.sin(T * 0.9) * 0.03;
+      P.armL.rotation.z = Math.sin(T * 0.7) * 0.05;
+      P.armR.rotation.z = -Math.sin(T * 0.7 + 0.5) * 0.05;
+      M.torso.userData.setGlow?.(1.0 + 0.5 * Math.sin(T * 2.6));
+      M.abdomen.userData.setGlow?.(0.8 + 0.4 * Math.sin(T * 1.5));
+    },
+  },
+  frosttitan: {
+    parts: frosttitanParts, size: 1.8, vi: { name: 'Cổ Băng Cự Nhân', title: 'Tượng băng của núi tuyết', blurb: 'Người khổng lồ được đắp từ băng vạn năm, lõi băng sáng dần mỗi khi nó thở ra hơi lạnh.' },
+    en: { name: 'The Elder Frost Titan', title: 'Ice colossus of the high snows', blurb: 'A giant built from ten thousand years of ice; its frozen core brightens with each breath of cold.' }, biome: 'snow',
+    anim: (P, M, T) => {
+      P.body.rotation.x = Math.sin(T * 0.6) * 0.015;
+      P.head.rotation.z = Math.sin(T * 0.45) * 0.02;
+      P.armL.rotation.z = Math.sin(T * 0.5) * 0.04;
+      P.armR.rotation.z = -Math.sin(T * 0.5 + 0.7) * 0.04;
+      M.body.userData.setGlow?.(0.8 + 0.6 * Math.sin(T * 1.0));
+      M.head.userData.setGlow?.(0.9 + 0.4 * Math.sin(T * 1.6));
+    },
+  },
+  idolcolossus: {
+    parts: idolParts, size: 1.6, vi: { name: 'Liệt Thần Tượng', title: 'Pho tượng đã vỡ một nửa', blurb: 'Tượng thần ngồi giữa cao nguyên, nửa mặt đã nứt, chỉ còn một mắt hổ phách vẫn canh cửa cổng.' },
+    en: { name: 'The Cracked Colossus', title: 'The idol cracked in half', blurb: 'A god-statue on the plateau, half its face split open, with one amber eye still guarding the gate.' }, biome: 'plateau',
+    anim: (P, M, T) => {
+      P.armR.rotation.z = Math.sin(T * 0.5) * 0.05;
+      P.head.rotation.z = Math.sin(T * 0.35) * 0.012;
+      M.head.userData.setGlow?.(0.9 + 0.5 * Math.sin(T * 1.2));
+      M.robe.userData.setGlow?.(0.6 + 0.4 * Math.sin(T * 0.8 + 1));
+    },
+  },
+  magmaking: {
+    parts: magmaParts, size: 1.6, vi: { name: 'Dung Nham Vương', title: 'Người đá đang nóng chảy', blurb: 'Thân bazan nứt ra từng mạch đỏ, mỗi bước hắn đi để lại vệt dung nham trên đất.' },
+    en: { name: 'The Magma King', title: 'Basalt giant at boiling point', blurb: 'His basalt body splits into glowing seams, and each step leaves lava on the ground.' }, biome: 'volcano',
+    anim: (P, M, T) => {
+      P.body.rotation.x = Math.sin(T * 0.8) * 0.012;
+      P.head.rotation.z = Math.sin(T * 0.5) * 0.015;
+      P.armL.rotation.z = Math.sin(T * 0.6) * 0.05;
+      P.armR.rotation.z = -Math.sin(T * 0.6 + 0.9) * 0.05;
+      M.body.userData.setGlow?.(0.9 + 0.5 * Math.sin(T * 1.6));
+      M.head.userData.setGlow?.(1.0 + 0.4 * Math.sin(T * 2.2));
+    },
+  },
+  gatelord: {
+    parts: gateParts, size: 1.4, vi: { name: 'Bế Môn Vương', title: 'Kẻ giữ cánh cổng cuối', blurb: 'Hắn đứng trước cánh cổng có ánh vàng, không cho ai đi qua nếu không mang theo xích của hắn.' },
+    en: { name: 'The Gate Lord', title: 'Warden of the last gate', blurb: 'He stands before a golden gate and lets no one through without the chain he holds.' }, biome: 'peaks',
+    anim: (P, M, T) => {
+      P.body.rotation.x = Math.sin(T * 0.7) * 0.01;
+      P.armL.rotation.z = Math.sin(T * 0.6) * 0.04;
+      P.armR.rotation.z = -Math.sin(T * 0.6 + 0.5) * 0.04;
+      M.gate.userData.setGlow?.(0.8 + 0.5 * Math.sin(T * 0.9));
+      M.helm.userData.setGlow?.(0.9 + 0.5 * Math.sin(T * 1.8));
+    },
+  },
+  eyeofnight: {
+    parts: eyeParts, size: 1.0, vi: { name: 'Nguyệt Nhãn', title: 'Con mắt trên đảo trời', blurb: 'Một con mắt khổng lồ mở ra giữa trời đêm, tơ tím rủ xuống như những sợi rễ, và nó chưa từng chớp.' },
+    en: { name: 'The Eye at Night\'s End', title: 'The eye above the sky-isle', blurb: 'A giant eye opens in the night sky, violet veils hanging from it like roots; it has never blinked.' }, biome: 'sky',
+    anim: (P, M, T) => {
+      P.eye.rotation.z = Math.sin(T * 0.4) * 0.03;
+      P.tendrils.rotation.z = Math.sin(T * 0.7) * 0.04;
+      const cyc = T % 6;
+      P.lid.rotation.z = cyc > 5.6 ? -Math.sin(((cyc - 5.6) / 0.4) * Math.PI) * 0.5 : 0;
+      M.eye.userData.setGlow?.(0.9 + 0.5 * Math.sin(T * 1.3));
+    },
+  },
+};
+
+const BOSS_KEYS = ['rootking', 'brineemperor', 'shadowmother', 'mirrorqueen', 'spiderqueen', 'frosttitan', 'idolcolossus', 'magmaking', 'gatelord', 'eyeofnight'];
+const BOSS_INFO = Object.fromEntries(BOSS_KEYS.map((k) => {
+  const s = SPEC[k];
+  return [k, { vi: s.vi, en: s.en, biome: s.biome }];
+}));
+
+/**
+ * Dựng một boss giấy. world: World (dùng world.card, mỗi thẻ là một mảnh giấy). k: hạt giống.
+ * Trả về hinge (giống buildMonster): h.group đặt vị trí, h.set(1, delay) để bật lên, h.reset(0) để chơi lại.
+ * h.update(dt) đã bọc hoạt hình: thở, lay động tay/đuôi/tơ, mắt và lõi phát sáng (userData.setGlow của thẻ).
+ */
+  return { SPEC, KEYS: BOSS_KEYS };
+})(P2, FACES);
+
+
+// =============================================================================
+// 2. THREE.JS PAPERCRAFT 3D ENGINE
+// =============================================================================
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 260);
+
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(180, Math.floor(rect.height));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const grainCanvas = document.createElement('canvas');
+grainCanvas.width = 128; grainCanvas.height = 128;
+(function() {
+  const g = grainCanvas.getContext('2d');
+  const img = g.createImageData(128, 128);
+  let s = 1337;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = rnd() > 0.5 ? 255 : 22;
+    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = Math.max(0, v - 14);
+    img.data[i + 3] = Math.floor(rnd() * 16);
+  }
+  g.putImageData(img, 0, 0);
+})();
+
+const paperTexCache = new Map();
+function makePaperTexture(hexColor, grain = 18) {
+  const key = `${hexColor}|${grain}`;
+  if (paperTexCache.has(key)) return paperTexCache.get(key);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = hexColor; g.fillRect(0, 0, 128, 128);
+  let seed = 0;
+  for (let i = 0; i < hexColor.length; i++) seed = (seed * 31 + hexColor.charCodeAt(i)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 800; i++) {
+    const x = rnd() * 128, y = rnd() * 128;
+    g.fillStyle = rnd() > 0.5 ? `rgba(255,248,232,${(rnd() * grain) / 255})` : `rgba(24,14,6,${(rnd() * grain) / 255})`;
+    g.fillRect(x, y, 1 + rnd() * 2.4, 1 + rnd() * 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.encoding = THREE.sRGBEncoding;
+  paperTexCache.set(key, tex); return tex;
+}
+
+const matCache = new Map();
+function makePaperMat(hex, opts = {}) {
+  const { roughness = 0.96, metalness = 0.02, emissive = null, emissiveIntensity = 0, side = THREE.FrontSide, transparent = false, opacity = 1 } = opts;
+  const key = `${hex}|${roughness}|${metalness}|${emissive}|${emissiveIntensity}|${side}|${transparent}|${opacity}`;
+  if (matCache.has(key)) return matCache.get(key);
+  const mat = new THREE.MeshStandardMaterial({
+    map: makePaperTexture(hex, 20), roughness, metalness, side, transparent, opacity, flatShading: true
+  });
+  if (emissive) { mat.emissive = new THREE.Color(emissive); mat.emissiveIntensity = emissiveIntensity; }
+  matCache.set(key, mat); return mat;
+}
+
+function makeGlowMat(hex, opacity = 0.95) {
+  return new THREE.MeshBasicMaterial({ color: new THREE.Color(hex), transparent: opacity < 1, opacity, side: THREE.DoubleSide });
+}
+
+function addOutline(mesh, color = 0x1b120b, opacity = 0.28) {
+  const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
+  mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent: true, opacity })));
+  return mesh;
+}
+
+function paperMesh(geo, hex, opts = {}) {
+  const m = new THREE.Mesh(geo, makePaperMat(hex, opts));
+  m.castShadow = opts.castShadow !== false;
+  m.receiveShadow = opts.receiveShadow !== false;
+  if (opts.outline !== false) addOutline(m, opts.outlineColor || 0x1a110a, opts.outlineOpacity || 0.26);
+  return m;
+}
+
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function smoothstep(a, b, x) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function faceTarget(obj, tx, tz) { obj.rotation.y = Math.atan2(tx - obj.position.x, tz - obj.position.z); }
+
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vDir = new THREE.Vector3(), _vUp = new THREE.Vector3(0, 1, 0);
+function alignBeam(mesh, ax, ay, az, bx, by, bz, radiusScale = 1) {
+  _vA.set(ax, ay, az); _vB.set(bx, by, bz); _vDir.subVectors(_vB, _vA);
+  const len = _vDir.length();
+  if (len < 0.01) { mesh.visible = false; return; }
+  mesh.visible = true;
+  mesh.position.copy(_vA).addScaledVector(_vDir, 0.5);
+  mesh.quaternion.setFromUnitVectors(_vUp, _vDir.normalize());
+  mesh.scale.set(radiusScale, len, radiusScale);
+}
+
+// =============================================================================
+// 3. AUTHENTIC 3D LAYERED BOSS BUILDER + 5 BESPOKE BOSS DEFEAT EFFECTS
+// =============================================================================
+const bossTexCache = new Map();
+function buildPartTextures(bossKey, part) {
+  const cacheKey = `${bossKey}|${part.name}`;
+  if (bossTexCache.has(cacheKey)) return bossTexCache.get(cacheKey);
+  const w = part.half * 2 + 2.2, h = part.h + 1.8, pxPerUnit = 56;
+  const cw = Math.min(1024, Math.max(256, Math.round(w * pxPerUnit)));
+  const ch = Math.min(1024, Math.max(256, Math.round(h * pxPerUnit)));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  const sx = cw / w, sy = ch / h, ox = cw * 0.5, oy = ch - 0.6 * sy;
+
+  g.save(); g.translate(ox, oy); g.scale(sx, -sy);
+  const ink = (color, how) => {
+    if (how === 'print') { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0; }
+    else { g.shadowColor = 'rgba(22,12,5,0.28)'; g.shadowBlur = Math.max(2, sx * 0.06); g.shadowOffsetX = Math.max(1, sx * 0.03); g.shadowOffsetY = Math.max(1.5, sx * 0.045); }
+    return color;
+  };
+  part.draw(g, ink);
+  g.restore();
+
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = g.createPattern(grainCanvas, 'repeat');
+  g.fillRect(0, 0, cw, ch);
+  g.restore();
+
+  const colorTex = new THREE.CanvasTexture(c);
+  colorTex.encoding = THREE.sRGBEncoding; colorTex.anisotropy = 4;
+
+  let glowTex = null;
+  if (part.glow) {
+    const gc = document.createElement('canvas'); gc.width = cw; gc.height = ch;
+    const gg = gc.getContext('2d');
+    gg.save(); gg.translate(ox, oy); gg.scale(sx, -sy);
+    part.glow(gg);
+    gg.restore();
+    glowTex = new THREE.CanvasTexture(gc); glowTex.encoding = THREE.sRGBEncoding;
+  }
+  const out = { colorTex, glowTex, w, h, yOffset: (h * 0.5) - 0.6 };
+  bossTexCache.set(cacheKey, out);
+  return out;
+}
+
+function buildAuthenticBoss3D(bossKey, scaleScalar = 0.86, deathType = 'shatter_pieces', deathColor = '#ffe48a') {
+  const spec = BOSSES_MOD.SPEC[bossKey];
+  const root = new THREE.Group();
+  const inner = new THREE.Group();
+  inner.scale.setScalar(scaleScalar);
+  root.add(inner);
+
+  const P = {}, M = {};
+  const fadeMats = [];
+  const partEntries = [];
+
+  spec.parts().forEach((part, idx) => {
+    const { colorTex, glowTex, w, h, yOffset } = buildPartTextures(bossKey, part);
+    const cardGroup = new THREE.Group();
+    const geo = new THREE.PlaneGeometry(w, h);
+
+    const frontMat = new THREE.MeshStandardMaterial({
+      map: colorTex, transparent: true, alphaTest: 0.36, roughness: 0.96, metalness: 0.02, side: THREE.FrontSide
+    });
+    const frontMesh = new THREE.Mesh(geo, frontMat);
+    frontMesh.position.y = yOffset; frontMesh.castShadow = true; frontMesh.receiveShadow = true;
+    cardGroup.add(frontMesh);
+    fadeMats.push(frontMat);
+
+    const edgeMat = new THREE.MeshStandardMaterial({
+      map: colorTex, color: new THREE.Color('#6b5a48'), transparent: true, alphaTest: 0.4, roughness: 0.98, side: THREE.DoubleSide
+    });
+    [-0.07, -0.14, -0.21].forEach((dz) => {
+      const slice = new THREE.Mesh(geo, edgeMat);
+      slice.position.set(0, yOffset, dz); slice.receiveShadow = true;
+      cardGroup.add(slice);
+    });
+    fadeMats.push(edgeMat);
+
+    const backMat = new THREE.MeshStandardMaterial({
+      map: colorTex, transparent: true, alphaTest: 0.36, roughness: 0.96, metalness: 0.02, side: THREE.BackSide
+    });
+    const backMesh = new THREE.Mesh(geo, backMat);
+    backMesh.position.set(0, yOffset, -0.26); backMesh.castShadow = true;
+    cardGroup.add(backMesh);
+    fadeMats.push(backMat);
+
+    let glowMat = null;
+    if (glowTex) {
+      glowMat = new THREE.MeshBasicMaterial({
+        map: glowTex, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      const glowMesh = new THREE.Mesh(geo, glowMat);
+      glowMesh.position.set(0, yOffset, 0.04);
+      cardGroup.add(glowMesh);
+    }
+    cardGroup.userData.setGlow = (v) => { if (glowMat) glowMat.opacity = Math.max(0.2, Math.min(1.0, v * 0.88)); };
+
+    M[part.name] = cardGroup;
+    const zPos = (part.z || 0) * 1.25;
+    let holder;
+    if (part.pivot) {
+      const pv = new THREE.Group();
+      pv.position.set(part.pivot[0], part.pivot[1], zPos);
+      cardGroup.position.set(-part.pivot[0], -part.pivot[1], 0);
+      pv.add(cardGroup); inner.add(pv); P[part.name] = pv; holder = pv;
+    } else {
+      cardGroup.position.z = zPos; inner.add(cardGroup); P[part.name] = cardGroup; holder = cardGroup;
+    }
+    partEntries.push({
+      holder,
+      origPos: holder.position.clone(),
+      dirX: (idx % 2 === 0 ? -1 : 1) * (1.2 + (idx % 3) * 0.9),
+      dirY: 0.8 + (idx % 4) * 0.6,
+      dirZ: (idx % 3 - 1) * 1.1,
+    });
+  });
+
+  // Glowing crack lines overlay appearing right before boss shatters / collapses!
+  const crackGroup = new THREE.Group();
+  for (let i = 0; i < 8; i++) {
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.6 + (i % 3) * 1.5, 0.14), makeGlowMat(deathColor, 0.95));
+    cr.position.set((i % 4 - 1.5) * 1.6, 4.4 + (i % 2) * 1.5, 1.4);
+    cr.rotation.z = -0.9 + i * 0.34;
+    crackGroup.add(cr);
+  }
+  crackGroup.visible = false;
+  root.add(crackGroup);
+
+  // Bespoke defeat particle pool (110 shards / embers / light motes / ash / dust)
+  const defeatPool = new THREE.Group();
+  const particles = [];
+  const pCount = deathType === 'dissolve_light' || deathType === 'burn_ash' ? 120 : 80;
+  for (let i = 0; i < pCount; i++) {
+    let geo, col;
+    if (deathType === 'shatter_pieces') {
+      geo = new THREE.OctahedronGeometry(0.28 + (i % 4) * 0.14, 0);
+      col = i % 3 === 0 ? deathColor : (i % 3 === 1 ? '#d8e4ee' : '#6c7a88');
+    } else if (deathType === 'dissolve_light') {
+      geo = new THREE.OctahedronGeometry(0.14 + (i % 3) * 0.06, 0);
+      col = i % 2 === 0 ? deathColor : '#ffffff';
+    } else if (deathType === 'burn_ash') {
+      geo = new THREE.TetrahedronGeometry(0.16 + (i % 4) * 0.06);
+      col = i % 3 === 0 ? '#ff6a14' : (i % 3 === 1 ? '#ffbe33' : '#1c1816');
+    } else if (deathType === 'collapse_crumble') {
+      geo = new THREE.DodecahedronGeometry(0.32 + (i % 4) * 0.15, 0);
+      col = i % 3 === 0 ? '#3a3430' : (i % 3 === 1 ? '#5c554e' : deathColor);
+    } else {
+      // fall_fade (ocean foam & mist)
+      geo = new THREE.DodecahedronGeometry(0.26 + (i % 3) * 0.12, 0);
+      col = i % 2 === 0 ? '#d8f4ff' : '#68b8c8';
+    }
+    const m = new THREE.Mesh(geo, makeGlowMat(col, 0.92));
+    const a = (i / pCount) * Math.PI * 2 + (i % 7) * 0.35;
+    const rad = 0.6 + (i % 6) * 0.72;
+    m.userData = {
+      sx: Math.cos(a) * rad,
+      sy: 1.0 + (i % 12) * 0.62,
+      sz: Math.sin(a) * rad * 0.6,
+      vx: Math.cos(a) * (2.6 + (i % 5) * 1.4),
+      vy: 1.6 + (i % 7) * 1.15,
+      vz: Math.sin(a) * (2.2 + (i % 4) * 1.3),
+      rotS: 3 + (i % 5) * 2
+    };
+    m.visible = false;
+    defeatPool.add(m);
+    particles.push(m);
+  }
+  root.add(defeatPool);
+
+  // Boss Parry/Block Shield (Act 2 — Boss blocks hero counterattack!)
+  const bossGuard = new THREE.Mesh(
+    new THREE.RingGeometry(2.6, 3.5, 24),
+    makeGlowMat('#ff5c4a', 0.85)
+  );
+  bossGuard.position.set(0, 4.6, 2.2);
+  bossGuard.visible = false;
+  root.add(bossGuard);
+
+  // Burn flames cone for burn_ash
+  const burnFlames = [];
+  if (deathType === 'burn_ash') {
+    for (let i = 0; i < 9; i++) {
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.8 + (i % 3) * 0.35, 3.2 + (i % 2) * 1.4, 6), makeGlowMat(i % 2 ? '#ff6a14' : '#ffcf48', 0.88));
+      fl.position.set((i % 3 - 1) * 2.2, 1.8 + Math.floor(i / 3) * 2.1, 1.0);
+      fl.visible = false;
+      root.add(fl);
+      burnFlames.push(fl);
+    }
+  }
+
+  return {
+    group: root, P, M,
+    update(t, opts = {}) {
+      const { attack = 0, guard = 0, stun = 0, recoil = 0, basePos } = opts;
+
+      // Reset part transforms & materials before applying current frame
+      inner.visible = true;
+      inner.rotation.set(0, 0, 0);
+      inner.position.set(0, 0, 0);
+      partEntries.forEach((pe) => {
+        pe.holder.position.copy(pe.origPos);
+        pe.holder.rotation.set(0, 0, 0);
+      });
+      fadeMats.forEach((mat) => {
+        mat.opacity = 1.0;
+        mat.color.setHex(mat === fadeMats[1] ? 0x6b5a48 : 0xffffff);
+        mat.emissive?.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+      });
+      crackGroup.visible = false;
+      burnFlames.forEach(f => f.visible = false);
+
+      // Boss Guard Ring during Act 2 Parry (6.3..7.6)
+      bossGuard.visible = guard > 0.05;
+      if (bossGuard.visible) {
+        bossGuard.scale.setScalar(0.85 + guard * 0.45 + 0.1 * Math.sin(t * 24));
+        bossGuard.rotation.z = t * 4;
+        bossGuard.material.opacity = guard * 0.85;
+      }
+
+      // Native animation when alive (t < 13.0)
+      if (t < 13.0 && spec.anim) {
+        spec.anim(P, M, t * (1.2 + attack * 2.0));
+        if (attack > 0.01) {
+          if (P.armL) P.armL.rotation.z -= attack * 0.38;
+          if (P.armR) P.armR.rotation.z += attack * 0.38;
+          if (P.clawL) P.clawL.rotation.z -= attack * 0.4;
+          if (P.clawR) P.clawR.rotation.z += attack * 0.4;
+          if (P.tail) P.tail.rotation.z += Math.sin(t * 9) * attack * 0.32;
+        }
+      }
+
+      // ACT 4: BOSS DEFEAT FINALE (12.2s .. 16.0s)
+      if (t >= 12.2) {
+        const crackU = smoothstep(12.2, 13.0, t);
+        const breakU = clamp01((t - 13.0) / 2.6);
+
+        // Phase 4A (12.2..13.0): Boss cracks violently & flashes!
+        if (t < 13.15) {
+          crackGroup.visible = true;
+          crackGroup.scale.setScalar(0.6 + crackU * 0.65);
+          root.position.set(basePos.x + Math.sin(t * 68) * 0.45, basePos.y, basePos.z - 0.6);
+          fadeMats.forEach((mat) => {
+            if (mat.emissive) { mat.emissive.set(deathColor); mat.emissiveIntensity = crackU * 0.85; }
+          });
+        } else {
+          root.position.copy(basePos);
+        }
+
+        // Phase 4B (13.0..15.8): Execute the Boss's bespoke defeat animation!
+        if (t >= 13.0) {
+          if (deathType === 'shatter_pieces') {
+            inner.visible = breakU < 0.22;
+            if (inner.visible) {
+              partEntries.forEach((pe) => {
+                pe.holder.position.addScaledVector(new THREE.Vector3(pe.dirX, pe.dirY, pe.dirZ), breakU * 5);
+                pe.holder.rotation.z += pe.dirX * breakU * 2.5;
+              });
+            }
+            particles.forEach((p) => {
+              p.visible = breakU < 0.96;
+              const dt = t - 13.0;
+              p.position.set(p.userData.sx + p.userData.vx * dt * 1.4, Math.max(0.15, p.userData.sy + p.userData.vy * dt * 1.1 - 5.2 * dt * dt), p.userData.sz + p.userData.vz * dt * 1.3);
+              p.rotation.set(dt * p.userData.rotS, dt * p.userData.rotS * 0.8, 0);
+              p.scale.setScalar(Math.max(0.01, 1 - breakU * 0.85));
+            });
+          } else if (deathType === 'dissolve_light') {
+            inner.visible = breakU < 0.45;
+            fadeMats.forEach((mat) => {
+              mat.opacity = Math.max(0, 1 - breakU * 2.3);
+              if (mat.emissive) { mat.emissive.set('#ffffff'); mat.emissiveIntensity = 1.2; }
+            });
+            particles.forEach((p) => {
+              p.visible = breakU < 0.98;
+              const dt = t - 13.0;
+              const swirl = dt * 2.2;
+              p.position.set(
+                p.userData.sx * (1 + dt * 0.65) + Math.sin(swirl + p.userData.rotS) * 0.8,
+                p.userData.sy + dt * (2.8 + p.userData.vy * 0.45),
+                p.userData.sz * (1 + dt * 0.65)
+              );
+              p.rotation.set(dt * 4, dt * 6, 0);
+              p.scale.setScalar(Math.max(0.01, (1 - breakU * 0.7) * (0.7 + 0.4 * Math.sin(t * 16 + p.userData.rotS))));
+            });
+          } else if (deathType === 'burn_ash') {
+            inner.visible = breakU < 0.65;
+            fadeMats.forEach((mat) => {
+              mat.color.set('#1f1814');
+              mat.opacity = Math.max(0, 1 - breakU * 1.6);
+            });
+            inner.position.y = -breakU * 1.8;
+            burnFlames.forEach((fl, i) => {
+              fl.visible = breakU < 0.78;
+              fl.scale.setScalar((1 - breakU * 1.1) * (0.85 + 0.25 * Math.sin(t * 22 + i)));
+            });
+            particles.forEach((p) => {
+              p.visible = breakU < 0.98;
+              const dt = t - 13.0;
+              p.position.set(
+                p.userData.sx + dt * (2.6 + Math.sin(dt * 3 + p.userData.rotS) * 1.2),
+                p.userData.sy + dt * (1.8 + p.userData.vy * 0.3),
+                p.userData.sz + dt * 0.9
+              );
+              p.rotation.set(dt * 6, dt * 4, dt * 5);
+              p.scale.setScalar(Math.max(0.01, 1 - breakU * 0.8));
+            });
+          } else if (deathType === 'collapse_crumble') {
+            inner.visible = breakU < 0.78;
+            inner.position.y = -breakU * 5.2;
+            inner.rotation.x = breakU * 0.65;
+            partEntries.forEach((pe) => {
+              pe.holder.position.y -= breakU * (2.5 + Math.abs(pe.dirX));
+              pe.holder.rotation.z += pe.dirX * breakU * 0.35;
+            });
+            fadeMats.forEach((mat) => { mat.opacity = Math.max(0, 1 - Math.max(0, breakU - 0.35) * 2.3); });
+            particles.forEach((p) => {
+              p.visible = breakU < 0.96;
+              const dt = t - 13.0;
+              p.position.set(p.userData.sx + p.userData.vx * dt * 0.85, Math.max(0.18, p.userData.sy * (1 - breakU * 0.7) + p.userData.vy * dt * 0.45 - 3.6 * dt * dt), p.userData.sz + p.userData.vz * dt * 0.85);
+              p.scale.setScalar(Math.max(0.01, 1 - breakU * 0.85));
+            });
+          } else {
+            // fall_fade (topples backwards/sideways into the sea & fades away!)
+            inner.visible = breakU < 0.85;
+            const fallU = smoothstep(0.0, 0.55, breakU);
+            inner.rotation.x = -fallU * 1.48;
+            inner.position.y = -fallU * 1.6 - Math.max(0, breakU - 0.45) * 3.0;
+            fadeMats.forEach((mat) => { mat.opacity = Math.max(0, 1 - Math.max(0, breakU - 0.4) * 2.2); });
+            particles.forEach((p) => {
+              p.visible = breakU > 0.25 && breakU < 0.98;
+              const dt = Math.max(0, t - 13.6);
+              p.position.set(p.userData.sx * 1.5 + p.userData.vx * dt * 0.9, Math.max(0.15, 0.5 + p.userData.vy * dt * 0.9 - 3.8 * dt * dt), p.userData.sz + p.userData.vz * dt * 0.9);
+              p.scale.setScalar(Math.max(0.01, 1 - dt * 0.45));
+            });
+          }
+        } else {
+          particles.forEach(p => p.visible = false);
+        }
+      } else {
+        particles.forEach(p => p.visible = false);
+        root.position.set(
+          basePos.x + (recoil > 0.01 ? Math.sin(t * 50) * recoil * 0.55 : 0) + (stun > 0.01 ? Math.sin(t * 14) * stun * 0.22 : 0),
+          basePos.y - stun * 0.4,
+          basePos.z + attack * 1.45 - recoil * 1.35
+        );
+        root.rotation.x = attack * 0.1 - recoil * 0.16;
+        root.rotation.z = stun * Math.sin(t * 7) * 0.08;
+      }
+    }
+  };
+}
+
+// =============================================================================
+// =============================================================================
+// 4. ARTICULATED 3D PAPERCRAFT HEROES, ARROWS, MAGIC BARRIERS & SLASH ARCS
+// =============================================================================
+function makePaperWizard() {
+  const g = new THREE.Group();
+  const robe = paperMesh(new THREE.ConeGeometry(0.62, 2.0, 7), '#d8d3c8'); robe.position.y = 1.0; g.add(robe);
+  const sash = paperMesh(new THREE.CylinderGeometry(0.36, 0.44, 0.28, 7), '#5e768c'); sash.position.y = 1.25; g.add(sash);
+  const cloak = paperMesh(new THREE.ConeGeometry(0.72, 1.85, 7, 1, true, Math.PI * 0.4, Math.PI * 1.2), '#7e8694', { side: THREE.DoubleSide });
+  cloak.position.set(0, 1.05, -0.08); g.add(cloak);
+  const head = paperMesh(new THREE.DodecahedronGeometry(0.34, 0), '#f2d3b3'); head.position.y = 2.15; g.add(head);
+  const beard = paperMesh(new THREE.ConeGeometry(0.26, 0.72, 5), '#f4f2ec'); beard.rotation.x = Math.PI; beard.position.set(0, 1.78, 0.26); g.add(beard);
+  const hairBack = paperMesh(new THREE.BoxGeometry(0.58, 0.85, 0.28), '#e6e4de'); hairBack.position.set(0, 1.82, -0.22); g.add(hairBack);
+  const brim = paperMesh(new THREE.CylinderGeometry(0.66, 0.68, 0.08, 9), '#5e6b7c'); brim.position.y = 2.42; g.add(brim);
+  const cone = paperMesh(new THREE.ConeGeometry(0.36, 0.95, 7), '#4d5868'); cone.position.set(0, 2.88, -0.05); cone.rotation.x = -0.14; g.add(cone);
+
+  const armR = new THREE.Group(); armR.position.set(0.45, 1.8, 0.05);
+  const sleeveR = paperMesh(new THREE.CylinderGeometry(0.14, 0.19, 0.85, 6), '#d8d3c8');
+  sleeveR.position.set(0, -0.35, 0.15); sleeveR.rotation.x = -0.5; armR.add(sleeveR);
+  const staff = paperMesh(new THREE.CylinderGeometry(0.055, 0.065, 3.1, 6), '#6b482c');
+  staff.position.set(0.08, 0.2, 0.45); armR.add(staff);
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), makeGlowMat('#fff4a8'));
+  crystal.position.set(0.08, 1.82, 0.45); armR.add(crystal);
+  const staffLight = new THREE.PointLight('#ffd870', 1.8, 13); staffLight.position.copy(crystal.position); armR.add(staffLight);
+  g.add(armR);
+
+  const armL = new THREE.Group(); armL.position.set(-0.45, 1.8, 0.05);
+  const sleeveL = paperMesh(new THREE.CylinderGeometry(0.14, 0.19, 0.82, 6), '#d8d3c8');
+  sleeveL.position.set(0, -0.32, 0.12); sleeveL.rotation.x = -0.35; armL.add(sleeveL);
+  g.add(armL);
+  g.userData = { armR, armL, crystal, staffLight };
+  return g;
+}
+
+function makePaperKnight() {
+  const g = new THREE.Group();
+  const legL = paperMesh(new THREE.BoxGeometry(0.24, 0.88, 0.26), '#6c7685'); legL.position.set(-0.2, 0.44, 0); g.add(legL);
+  const legR = paperMesh(new THREE.BoxGeometry(0.24, 0.88, 0.26), '#6c7685'); legR.position.set(0.2, 0.44, 0); g.add(legR);
+  const torso = paperMesh(new THREE.BoxGeometry(0.78, 0.98, 0.5), '#8a95a6'); torso.position.y = 1.32; g.add(torso);
+  const tabard = paperMesh(new THREE.BoxGeometry(0.48, 1.06, 0.54), '#a8322a'); tabard.position.y = 1.15; g.add(tabard);
+  const cape = paperMesh(new THREE.BoxGeometry(0.88, 1.38, 0.08), '#962822'); cape.position.set(0, 1.25, -0.34); cape.rotation.x = 0.18; g.add(cape);
+  const helm = paperMesh(new THREE.BoxGeometry(0.54, 0.58, 0.54), '#98a3b3'); helm.position.y = 2.08; g.add(helm);
+  const visor = paperMesh(new THREE.BoxGeometry(0.46, 0.12, 0.08), '#232830'); visor.position.set(0, 2.1, 0.27); g.add(visor);
+  const plume = paperMesh(new THREE.ConeGeometry(0.15, 0.58, 5), '#e5b85c'); plume.position.set(0, 2.48, -0.1); plume.rotation.x = -0.35; g.add(plume);
+
+  const armR = new THREE.Group(); armR.position.set(0.5, 1.68, 0);
+  const uArmR = paperMesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), '#7e8999'); uArmR.position.set(0, -0.28, 0.16); uArmR.rotation.x = -0.6; armR.add(uArmR);
+  const hilt = paperMesh(new THREE.BoxGeometry(0.48, 0.11, 0.14), '#d9a944'); hilt.position.set(0, -0.48, 0.48); armR.add(hilt);
+  const blade = paperMesh(new THREE.BoxGeometry(0.14, 2.05, 0.06), '#e4edf7', { emissive: '#6ca8ff', emissiveIntensity: 0.28 });
+  blade.position.set(0, 0.56, 0.58); blade.rotation.x = 0.22; armR.add(blade);
+  g.add(armR);
+
+  // Large unmistakable Papercraft Tower Shield on left arm for active frontline blocking!
+  const armL = new THREE.Group(); armL.position.set(-0.52, 1.56, 0.12);
+  const shieldBody = paperMesh(new THREE.BoxGeometry(1.18, 1.68, 0.16), '#345378');
+  shieldBody.position.set(-0.04, -0.26, 0.52); armL.add(shieldBody);
+  const shieldTrim = paperMesh(new THREE.BoxGeometry(1.26, 1.76, 0.1), '#d9ad4c');
+  shieldTrim.position.set(-0.04, -0.26, 0.46); armL.add(shieldTrim);
+  const crossV = paperMesh(new THREE.BoxGeometry(0.18, 1.24, 0.19), '#f2cf78'); crossV.position.set(-0.04, -0.26, 0.54); armL.add(crossV);
+  const crossH = paperMesh(new THREE.BoxGeometry(0.76, 0.18, 0.19), '#f2cf78'); crossH.position.set(-0.04, -0.06, 0.54); armL.add(crossH);
+  const shieldGlow = new THREE.Mesh(new THREE.RingGeometry(0.72, 1.08, 6), makeGlowMat('#ffe382', 0.85));
+  shieldGlow.position.set(-0.04, -0.22, 0.68); shieldGlow.visible = false; armL.add(shieldGlow);
+  g.add(armL);
+
+  g.userData = { armR, armL, legL, legR, cape, blade, shieldGlow };
+  return g;
+}
+
+function makePaperArcher() {
+  const g = new THREE.Group();
+  const legL = paperMesh(new THREE.BoxGeometry(0.2, 0.86, 0.22), '#4e3c2c'); legL.position.set(-0.17, 0.43, 0); g.add(legL);
+  const legR = paperMesh(new THREE.BoxGeometry(0.2, 0.86, 0.22), '#4e3c2c'); legR.position.set(0.17, 0.43, 0); g.add(legR);
+  const tunic = paperMesh(new THREE.ConeGeometry(0.46, 1.25, 7), '#3d6e47'); tunic.position.y = 1.22; g.add(tunic);
+  const quiver = paperMesh(new THREE.CylinderGeometry(0.14, 0.12, 0.85, 6), '#6b4728');
+  quiver.position.set(-0.22, 1.55, -0.32); quiver.rotation.z = 0.28; g.add(quiver);
+  const hood = paperMesh(new THREE.ConeGeometry(0.38, 0.62, 6), '#2d5435'); hood.position.set(0, 2.08, -0.05); g.add(hood);
+  const head = paperMesh(new THREE.DodecahedronGeometry(0.28, 0), '#f2d3b3'); head.position.set(0, 1.98, 0.08); g.add(head);
+
+  const armL = new THREE.Group(); armL.position.set(-0.28, 1.64, 0.18);
+  const bow = paperMesh(new THREE.TorusGeometry(0.72, 0.06, 5, 12, Math.PI * 1.08), '#c99742');
+  bow.rotation.z = -Math.PI * 0.54; bow.position.set(0, -0.05, 0.62); armL.add(bow);
+  const bowString = paperMesh(new THREE.CylinderGeometry(0.014, 0.014, 1.38, 4), '#f4ead2', { outline: false });
+  bowString.position.set(0, -0.05, 0.34); armL.add(bowString);
+  g.add(armL);
+
+  const armR = new THREE.Group(); armR.position.set(0.32, 1.62, 0.05);
+  const handR = paperMesh(new THREE.BoxGeometry(0.16, 0.56, 0.16), '#3d6e47');
+  handR.position.set(0, -0.18, 0.2); handR.rotation.x = -0.8; armR.add(handR);
+  g.add(armR);
+  g.userData = { armL, armR, legL, legR, bow, bowString };
+  return g;
+}
+
+function makeParty(root) {
+  const wizard = makePaperWizard();
+  const knight = makePaperKnight();
+  const archer = makePaperArcher();
+  root.add(wizard, knight, archer);
+  return { wizard, knight, archer };
+}
+
+// Authentic 3D Papercraft Arrow (shaft + sharp arrowhead + 3 cardstock fletching feathers + elemental aura!)
+// Oriented along +Z so arrow.lookAt(nextPos) always points the arrowhead forward along its velocity vector!
+function makePaperArrow(type = 'light', scale = 1.0) {
+  const grp = new THREE.Group();
+  const inner = new THREE.Group();
+  const palette = {
+    ice:   { shaft: '#d6f2ff', tip: '#7ef2ff', fletch: '#a8e6ff', aura: '#74e8ff' },
+    fire:  { shaft: '#5e3c24', tip: '#ff7b1c', fletch: '#ff4818', aura: '#ff8a24' },
+    light: { shaft: '#f5e4b8', tip: '#fff08a', fletch: '#fff8d4', aura: '#ffe678' },
+    flank: { shaft: '#4d6b52', tip: '#9effb8', fletch: '#d8ffd8', aura: '#7cffb2' },
+    giant: { shaft: '#f8e6b4', tip: '#fff59c', fletch: '#ff8e3c', aura: '#ffe478' },
+  }[type] || { shaft: '#8a623c', tip: '#dce6f2', fletch: '#e6dcc8', aura: '#ffe478' };
+
+  const shaftLen = 2.15;
+  const shaft = paperMesh(new THREE.CylinderGeometry(0.055, 0.055, shaftLen, 6), palette.shaft, { outline: false });
+  shaft.rotation.x = Math.PI / 2;
+  inner.add(shaft);
+
+  // Sharp triangular papercraft arrowhead at +Z
+  const tip = paperMesh(new THREE.ConeGeometry(0.17, 0.56, 4), palette.tip, { emissive: palette.aura, emissiveIntensity: 0.72, outline: false });
+  tip.rotation.x = Math.PI / 2;
+  tip.position.z = shaftLen * 0.5 + 0.24;
+  inner.add(tip);
+
+  // 3 cardstock fletching feathers at -Z tail
+  for (let f = 0; f < 3; f++) {
+    const fin = paperMesh(new THREE.BoxGeometry(0.025, 0.24, 0.54), palette.fletch, { outline: false });
+    const a = (f / 3) * Math.PI * 2;
+    fin.position.set(Math.sin(a) * 0.11, Math.cos(a) * 0.11, -shaftLen * 0.44);
+    fin.rotation.z = -a;
+    inner.add(fin);
+  }
+
+  // Elemental tip glow & wind streak rings
+  const tipGlow = new THREE.Mesh(new THREE.OctahedronGeometry(type === 'giant' ? 0.34 : 0.19, 0), makeGlowMat(palette.aura, 0.88));
+  tipGlow.position.z = shaftLen * 0.5 + 0.18;
+  inner.add(tipGlow);
+
+  const trail = new THREE.Mesh(new THREE.ConeGeometry(type === 'giant' ? 0.28 : 0.11, type === 'giant' ? 3.2 : 1.5, 6, 1, true), makeGlowMat(palette.aura, 0.48));
+  trail.rotation.x = -Math.PI / 2;
+  trail.position.z = -shaftLen * 0.65;
+  inner.add(trail);
+
+  if (type === 'giant') {
+    for (let r = 0; r < 3; r++) {
+      const wr = new THREE.Mesh(new THREE.RingGeometry(0.38 + r * 0.16, 0.46 + r * 0.16, 12), makeGlowMat(palette.aura, 0.78));
+      wr.position.z = 0.65 - r * 0.85;
+      inner.add(wr);
+    }
+  }
+
+  inner.scale.setScalar(scale);
+  grp.add(inner);
+  grp.visible = false;
+  return grp;
+}
+
+// Wizard Team Protective Magic Barrier System:
+// Mode 1 ('giant_dome'): Massive team-wide hexagonal dome covering Wizard, Knight & Archer together!
+// Mode 2 ('ally_bubbles'): Wizard casts individual orbiting Magic Bubble Shields onto Knight, Archer & self (with visible magic cast beams)!
+function makeMagicBarrier(root, color = '#76e8ff') {
+  // --- MODE 1: GIANT TEAM-WIDE DOME (radius ~5.6 wide, covers all 3 heroes!) ---
+  const domeGrp = new THREE.Group();
+  const giantDome = new THREE.Mesh(
+    new THREE.SphereGeometry(5.6, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.54),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  giantDome.scale.set(1.08, 0.78, 0.75);
+  domeGrp.add(giantDome);
+  const giantWire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(5.65, 1),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending })
+  );
+  giantWire.scale.set(1.08, 0.78, 0.75);
+  domeGrp.add(giantWire);
+  const groundRune = new THREE.Mesh(new THREE.RingGeometry(4.9, 5.55, 18), makeGlowMat(color, 0.85));
+  groundRune.rotation.x = -Math.PI / 2;
+  groundRune.position.y = 0.16;
+  domeGrp.add(groundRune);
+  const frontSigil = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.35, 6), makeGlowMat('#ffffff', 0.9));
+  frontSigil.position.set(0, 2.1, -4.15);
+  domeGrp.add(frontSigil);
+  domeGrp.visible = false;
+  root.add(domeGrp);
+
+  // --- MODE 2: INDIVIDUAL ALLY MAGIC BUBBLES (cast by Wizard onto Knight, Archer & self!) ---
+  const allyBubbles = [0, 1, 2].map(() => {
+    const bg = new THREE.Group();
+    const sph = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.72, 1),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    const wire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.76, 1),
+      new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending })
+    );
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.58, 6), makeGlowMat(color, 0.88));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -1.25;
+    bg.add(sph, wire, ring);
+    bg.visible = false;
+    root.add(bg);
+    return { grp: bg, sph, ring };
+  });
+  // Visible glowing cast tethers from Wizard's staff to Knight & Archer when granting them shields!
+  const tethers = [0, 1].map(() => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1, 6), makeGlowMat(color, 0.85));
+    b.visible = false;
+    root.add(b);
+    return b;
+  });
+
+  return {
+    update(active, mode, wizard, knight, archer, t, hitPulse = 0) {
+      domeGrp.visible = active && mode === 'giant_dome';
+      const bubblesOn = active && mode === 'ally_bubbles';
+      allyBubbles.forEach(b => b.grp.visible = bubblesOn);
+      tethers.forEach(tb => tb.visible = false);
+      if (!active) return;
+
+      if (mode === 'giant_dome') {
+        // Center the giant dome across the whole party!
+        const cx = (wizard.position.x + knight.position.x + archer.position.x) / 3;
+        const cz = (wizard.position.z + knight.position.z + archer.position.z) / 3;
+        domeGrp.position.set(cx, 0.05, cz);
+        const pulse = 1.0 + hitPulse * 0.07 + Math.sin(t * 12) * 0.02;
+        giantDome.scale.set(1.08 * pulse, 0.78 * pulse, 0.75 * pulse);
+        giantDome.material.opacity = 0.2 + hitPulse * 0.26;
+        groundRune.rotation.z = t * 1.8;
+        frontSigil.rotation.z = -t * 3.4;
+      } else {
+        const heroes = [wizard, knight, archer];
+        heroes.forEach((h, idx) => {
+          const b = allyBubbles[idx];
+          b.grp.position.set(h.position.x, h.position.y + 1.45, h.position.z);
+          b.grp.scale.setScalar(1.0 + hitPulse * 0.12 + Math.sin(t * 14 + idx) * 0.03);
+          b.sph.material.opacity = 0.22 + hitPulse * 0.28;
+          b.ring.rotation.z = t * (idx % 2 ? 3.2 : -3.2);
+        });
+        // Glowing cast beams from Wizard staff to Knight & Archer so it's unmistakable Wizard granted them shields!
+        alignBeam(tethers[0], wizard.position.x, wizard.position.y + 2.2, wizard.position.z, knight.position.x, knight.position.y + 1.5, knight.position.z, 0.85);
+        alignBeam(tethers[1], wizard.position.x, wizard.position.y + 2.2, wizard.position.z, archer.position.x, archer.position.y + 1.5, archer.position.z, 0.85);
+      }
+    }
+  };
+}
+
+// Knight 3D Crescent Sword Slash Arc (visible sweeping blade wave for multi-angle attacks!)
+function makeSwordSlashArc(root, color = '#ffbe55', scale = 1.0) {
+  const grp = new THREE.Group();
+  const outer = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.35, 18, 1, -0.95, 1.9), makeGlowMat(color, 0.9));
+  const core = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.08, 16, 1, -0.85, 1.7), makeGlowMat('#ffffff', 0.95));
+  grp.add(outer, core);
+  grp.scale.setScalar(scale);
+  grp.visible = false;
+  root.add(grp);
+  return grp;
+}
+
+// Ultimate Charge-Up Aura (rotating magic ring + converging energy orbs pulled into the hero!)
+function makeChargeAura(root, color = '#ffe478') {
+  const grp = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.55, 24), makeGlowMat(color, 0.92));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.18; grp.add(ring);
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), makeGlowMat('#ffffff', 0.92));
+  core.position.y = 2.4; grp.add(core);
+  const orbs = [];
+  for (let i = 0; i < 12; i++) {
+    const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), makeGlowMat(color, 0.95));
+    grp.add(o); orbs.push(o);
+  }
+  grp.visible = false;
+  root.add(grp);
+  return (t, startT, endT, hero) => {
+    const on = t >= startT && t < endT;
+    grp.visible = on;
+    if (!on) return;
+    const u = clamp01((t - startT) / (endT - startT));
+    grp.position.set(hero.position.x, hero.position.y, hero.position.z);
+    ring.rotation.z = t * 6.5;
+    ring.scale.setScalar(0.6 + u * 1.15);
+    core.scale.setScalar(0.4 + u * 1.4 + 0.15 * Math.sin(t * 28));
+    orbs.forEach((o, i) => {
+      const a = (i / 12) * Math.PI * 2 + t * 5;
+      const dist = lerp(3.4, 0.25, (u + (i % 3) * 0.15) % 1);
+      o.position.set(Math.cos(a) * dist, 1.4 + Math.sin(a * 2) * 0.8 + u * 1.0, Math.sin(a) * dist);
+    });
+  };
+}
+
+function makeSparkBurst(root, color = '#ffe078', count = 28) {
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const s = new THREE.Mesh(new THREE.TetrahedronGeometry(0.18 + (i % 3) * 0.06), makeGlowMat(i % 2 ? color : '#ffffff'));
+    const a = (i / count) * Math.PI * 2 + (i % 4) * 0.3;
+    s.userData = { vx: Math.cos(a) * (4.5 + (i % 5) * 1.6), vy: 2.5 + (i % 6) * 1.3, vz: Math.sin(a) * (4.5 + (i % 4) * 1.5) };
+    s.visible = false; root.add(s); arr.push(s);
+  }
+  return (t, startT, ox, oy, oz) => {
+    const on = t >= startT && t < startT + 1.4;
+    arr.forEach((s) => {
+      s.visible = on;
+      if (on) {
+        const dt = t - startT;
+        s.position.set(ox + s.userData.vx * dt, Math.max(0.15, oy + s.userData.vy * dt - 5.2 * dt * dt), oz + s.userData.vz * dt);
+        s.rotation.set(dt * 9, dt * 7, 0);
+      }
+    });
+  };
+}
+
+function makeArenaBase(root, skyHex, fogHex, groundHex, accentHex, sunHex = '#ffe2b0', sunInt = 1.2) {
+  scene.background = new THREE.Color(skyHex);
+  scene.fog = new THREE.FogExp2(fogHex, 0.014);
+  root.add(new THREE.HemisphereLight('#fff8eb', fogHex, 0.72));
+  const sun = new THREE.DirectionalLight(sunHex, sunInt);
+  sun.position.set(14, 28, 20);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -26; sun.shadow.camera.right = 26;
+  sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
+  root.add(sun);
+  const rim = new THREE.DirectionalLight(accentHex, 0.55);
+  rim.position.set(-16, 12, -16); root.add(rim);
+  const ground = paperMesh(new THREE.CylinderGeometry(44, 46, 1.4, 24), groundHex, { castShadow: false, outline: false });
+  ground.position.y = -0.7; root.add(ground);
+  const arenaRing = paperMesh(new THREE.CylinderGeometry(15.2, 16.0, 0.25, 18), accentHex, { castShadow: false });
+  arenaRing.position.set(0, 0.08, 2.5); root.add(arenaRing);
+}
+
+function setCam(px, py, pz, lx, ly, lz, t, shake = 0) {
+  const sx = shake ? Math.sin(t * 53) * shake : 0;
+  const sy = shake ? Math.cos(t * 61) * shake : 0;
+  camera.position.set(px + sx, py + sy, pz);
+  camera.lookAt(lx, ly, lz);
+}
+
+// Helper: Quadratic 3D Bezier point for curved flanking arrows & flanking Knight dashes!
+function bezier3(p0, p1, p2, u, out) {
+  const iu = 1 - u;
+  out.set(
+    iu * iu * p0.x + 2 * iu * u * p1.x + u * u * p2.x,
+    iu * iu * p0.y + 2 * iu * u * p1.y + u * u * p2.y,
+    iu * iu * p0.z + 2 * iu * u * p1.z + u * u * p2.z
+  );
+  return out;
+}
+
+// =============================================================================
+// 5. UNIFIED 4-ACT TACTICAL REALISTIC BATTLE ENGINE (V5)
+//    - Act 1 (0.0-5.4s): Boss unleashes 4 distinct attacks.
+//        * Attack 1 (0.6-1.7s): Knight steps to frontline center, raises Tower Shield,
+//          PHYSICALLY BLOCKS & DEFLECTS the attack at z=4.4 with shockwave sparks!
+//        * Attack 2 (1.9-3.0s): Archer backflips/rolls cleanly out of path & fires mid-air arrow;
+//          Knight sidesteps left & slashes incoming hazard!
+//        * Attack 3 (3.1-4.2s): Wizard erects Hexagonal Protective Magic Barrier Dome
+//          that PHYSICALLY INTERCEPTS & SHATTERS boss attack at z=6.2!
+//        * Attack 4 (4.3-5.3s): Clean acrobatic evasion across all 3 heroes!
+//    - Act 2 (5.4-9.2s): Multi-angle coordinated counter!
+//        * Knight attacks from assigned angle (flank_left / flank_right / aerial_slam / shield_bash_riposte / rear_ambush)
+//          with glowing crescent sword slash arc!
+//        * Archer fires real 3D elemental arrows + curving rear-flank arrows that arc behind the Boss!
+//        * Wizard casts assigned elemental spell (fire / ice / light / shadow)!
+//        * Boss Guards (6.3-7.5s) & Counters (7.5-8.9s): Knight shields front & skids back;
+//          Wizard's Magic Barrier absorbs shockwave; Archer backflips out cleanly!
+//    - Act 3 (9.2-12.5s): Finisher Hero exploits Boss opening, charges up & unleashes
+//        Role-Authentic Ultimate (Wizard Elemental Cataclysm / Archer Giant Papercraft Arrow / Knight Giant Crescent Slash)!
+//    - Act 4 (12.5-16.0s): 5 Bespoke Boss Defeat Finales!
+// =============================================================================
+function makeBackAndForthBattle(root, cfg) {
+  const {
+    bossKey, scale = 0.86, deathType, deathColor,
+    bossAttackColor, heroFinisherHero = 'wizard', finisherColor = '#ffe478',
+    barrageType = 'bolts',
+    wizardSchool = 'light',     // 'light' | 'fire' | 'ice' | 'shadow'
+    archerArrowType = 'light',  // 'ice' | 'fire' | 'light' | 'flank'
+    knightStyle = 'flank_left', // 'flank_left' | 'flank_right' | 'aerial_slam' | 'shield_bash_riposte' | 'rear_ambush'
+    targetY = 4.6,
+  } = cfg;
+
+  const bossRig = buildAuthenticBoss3D(bossKey, scale, deathType, deathColor);
+  const basePos = new THREE.Vector3(0, 0, -4.8);
+  root.add(bossRig.group);
+  const { wizard, knight, archer } = makeParty(root);
+
+  const schoolColors = {
+    light:  { main: '#ffe985', sub: '#ffffff' },
+    fire:   { main: '#ff6c1c', sub: '#ffd257' },
+    ice:    { main: '#7ae8ff', sub: '#d8f7ff' },
+    shadow: { main: '#9b5cff', sub: '#1d102b' },
+  };
+  const wizCol = schoolColors[wizardSchool] || schoolColors.light;
+  wizard.userData.crystal.material.color.set(wizCol.main);
+  wizard.userData.staffLight.color.set(wizCol.main);
+
+  // Protective Magic Barrier Dome (Wizard defends backline on Attack 3 & Boss Counter!)
+  const magicBarrier = makeMagicBarrier(root, wizardSchool === 'shadow' ? '#b37aff' : '#74e8ff');
+
+  // Knight Shield Block Shockwave Ring (flashes at Knight's Tower Shield on real block!)
+  const shieldWave = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.8, 12), makeGlowMat('#ffe478', 0.9));
+  shieldWave.visible = false;
+  root.add(shieldWave);
+
+  // Knight Sword Slash Arcs (Act 2 combo + Act 3 Ultimate giant crescent)
+  const knightSlash = makeSwordSlashArc(root, finisherColor, 1.0);
+  const knightUltSlash = makeSwordSlashArc(root, finisherColor, 2.65);
+
+  // Boss 4-wave barrage hazards (fires at t = 0.65, 1.9, 3.1, 4.3)
+  const attackTimes = [0.65, 1.9, 3.1, 4.3];
+  const hazards = [];
+  const hCount = barrageType === 'shadows' ? 90 : 12;
+  for (let i = 0; i < hCount; i++) {
+    let mesh;
+    if (barrageType === 'roots') mesh = paperMesh(new THREE.ConeGeometry(0.45, 4.2, 6), '#4a3624');
+    else if (barrageType === 'waves') { mesh = paperMesh(new THREE.CylinderGeometry(1.1, 1.4, 8.8, 8, 1, false, 0, Math.PI), '#4ba0ad'); mesh.rotation.z = Math.PI / 2; }
+    else if (barrageType === 'shadows') mesh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.16 + (i % 3) * 0.06), new THREE.MeshBasicMaterial({ color: '#080a09' }));
+    else if (barrageType === 'lasers' || barrageType === 'eyebeam') mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 1, 8), makeGlowMat(bossAttackColor, 0.92));
+    else if (barrageType === 'ice') mesh = paperMesh(new THREE.ConeGeometry(0.55, 3.8, 5), '#ccebff');
+    else if (barrageType === 'lightning') mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.55, 24, 6), makeGlowMat('#ffe578', 0.92));
+    else if (barrageType === 'chains') mesh = paperMesh(new THREE.CylinderGeometry(0.2, 0.24, 1, 6), '#2e333d');
+    else mesh = paperMesh(new THREE.DodecahedronGeometry(0.55, 0), bossAttackColor, { emissive: bossAttackColor, emissiveIntensity: 0.75 });
+    mesh.visible = false;
+    root.add(mesh);
+    hazards.push(mesh);
+  }
+
+  // Boss Counterattack Shockwave (Act 2: 7.5..8.9s)
+  const counterWave = new THREE.Mesh(new THREE.RingGeometry(1.0, 2.2, 24), makeGlowMat(bossAttackColor, 0.92));
+  counterWave.rotation.x = -Math.PI / 2; counterWave.visible = false; root.add(counterWave);
+
+  // REAL 3D PAPERCRAFT ARROWS FOR ARCHER:
+  // 1 mid-air evade arrow (Act 1) + 4 Act 2 volley arrows (2 direct elemental + 2 curving rear-flank arrows!)
+  const midAirArrow = makePaperArrow(archerArrowType, 1.15); root.add(midAirArrow);
+  const volleyArrows = [
+    makePaperArrow(archerArrowType, 1.15),
+    makePaperArrow(archerArrowType, 1.15),
+    makePaperArrow('flank', 1.2), // Curves wide around left flank -> hits boss from BEHIND!
+    makePaperArrow('flank', 1.2), // Curves wide around right flank -> hits boss from BEHIND!
+  ];
+  volleyArrows.forEach(a => root.add(a));
+
+  // Giant Ultimate Papercraft Arrow + Spectral Energy Bow (when Archer is Finisher!)
+  const giantArrow = makePaperArrow('giant', 2.45);
+  root.add(giantArrow);
+  const spectralBow = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.14, 6, 18, Math.PI * 1.1), makeGlowMat(finisherColor, 0.92));
+  spectralBow.rotation.z = -Math.PI * 0.55;
+  spectralBow.visible = false;
+  root.add(spectralBow);
+
+  // WIZARD ELEMENTAL SPELL OBJECTS (Act 2 Cast + Act 3 Ultimate):
+  // Fire: Fireball + Flame Vortex rings | Ice: 6 Crystalline Frost Spikes | Light: Radiant Pillar + Halo | Shadow: Void Eclipse Orb + Tendrils
+  const wizAct2Orb = new THREE.Mesh(
+    wizardSchool === 'ice' ? new THREE.OctahedronGeometry(0.7, 0) : new THREE.DodecahedronGeometry(0.68, 0),
+    makeGlowMat(wizCol.main, 0.95)
+  );
+  wizAct2Orb.visible = false; root.add(wizAct2Orb);
+
+  const wizUltGroup = new THREE.Group();
+  const wizUltCore = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 1, 12, 1, true), makeGlowMat(wizCol.main, 0.92));
+  const wizUltPillar = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.9, 34, 14, 1, true), makeGlowMat(wizCol.main, 0.45));
+  const wizUltRings = [0, 1, 2].map((i) => {
+    const r = new THREE.Mesh(new THREE.RingGeometry(1.8 + i * 0.8, 2.2 + i * 0.8, 16), makeGlowMat(i % 2 ? wizCol.sub : wizCol.main, 0.88));
+    r.rotation.x = -Math.PI / 2;
+    wizUltGroup.add(r);
+    return r;
+  });
+  // Ice spikes / Shadow tendrils / Fire embers around the Boss for distinct elemental visuals!
+  const elemShards = [];
+  for (let i = 0; i < 8; i++) {
+    const geom = wizardSchool === 'ice'
+      ? new THREE.ConeGeometry(0.55, 4.6, 5)
+      : (wizardSchool === 'shadow' ? new THREE.TorusGeometry(1.6, 0.16, 6, 12) : new THREE.ConeGeometry(0.42, 3.2, 6));
+    const mat = wizardSchool === 'shadow'
+      ? new THREE.MeshStandardMaterial({ color: '#1c0e2b', emissive: '#8f4dff', emissiveIntensity: 0.7, roughness: 0.95 })
+      : makeGlowMat(i % 2 ? wizCol.main : wizCol.sub, 0.88);
+    const sh = new THREE.Mesh(geom, mat);
+    wizUltGroup.add(sh);
+    elemShards.push(sh);
+  }
+  wizUltGroup.add(wizUltCore, wizUltPillar);
+  wizUltGroup.visible = false;
+  root.add(wizUltGroup);
+
+  const updateCharge = makeChargeAura(root, finisherColor);
+  const shieldBlockBurst = makeSparkBurst(root, '#ffe478', 24);
+  const barrierDeflectBurst = makeSparkBurst(root, '#78eeff', 24);
+  const parryBurst = makeSparkBurst(root, '#ff6852', 24);
+  const ultBurst = makeSparkBurst(root, finisherColor, 46);
+
+  const tmpP = new THREE.Vector3();
+  const tmpNext = new THREE.Vector3();
+
+  return (t) => {
+    const inAct1 = t < 5.4;
+    let bossAttackPow = 0;
+    attackTimes.forEach((at) => {
+      if (t >= at && t < at + 0.95) bossAttackPow = Math.max(bossAttackPow, Math.sin(((t - at) / 0.95) * Math.PI));
+    });
+
+    // Act 1 phase windows (cleanly synchronized with the 4 boss attacks!)
+    const blk1 = smoothstep(0.55, 0.85, t) * (1 - smoothstep(1.55, 1.85, t)); // Attack 1: Knight frontline shield block!
+    const evd2 = smoothstep(1.85, 2.25, t) * (1 - smoothstep(2.75, 3.1, t));  // Attack 2: Archer backflip + Knight left dodge!
+    const bar3 = smoothstep(3.0, 3.25, t) * (1 - smoothstep(4.05, 4.3, t));   // Attack 3: Wizard Magic Barrier Dome intercepts!
+    const evd4 = smoothstep(4.25, 4.6, t) * (1 - smoothstep(5.05, 5.4, t));   // Attack 4: Full-party athletic dodge!
+
+    // Act 2 (5.4..9.2s): Multi-angle counter (5.4..7.3s) -> Boss Guard (6.3..7.5s) -> Boss Counter (7.5..8.9s)
+    const counterU = clamp01((t - 5.4) / 1.9);
+    const inCounter = t >= 5.4 && t < 7.4;
+    const bossGuardPow = smoothstep(6.2, 6.55, t) * (1 - smoothstep(7.25, 7.6, t));
+    const bossCounterPow = smoothstep(7.45, 7.8, t) * (1 - smoothstep(8.45, 9.0, t));
+    const skidBack = smoothstep(7.6, 8.2, t) * (1 - smoothstep(8.9, 9.4, t));
+
+    // Act 3 (9.2..12.6s): Finisher Hero charges up & unleashes role-authentic Ultimate!
+    const ultChargeOn = t >= 9.2 && t < 10.75;
+    const ultFireOn = t >= 10.75 && t < 12.6;
+    const finHero = heroFinisherHero === 'knight' ? knight : (heroFinisherHero === 'archer' ? archer : wizard);
+
+    // =========================================================================
+    // A. KNIGHT CHOREOGRAPHY: Frontline Tanking + Clean Dodging + 5 Attack Angles
+    // =========================================================================
+    let kx = -1.6, ky = 0, kz = 6.8;
+    let kRotX = 0, kRotZ = 0;
+    let kShieldRaise = 0;
+    let kSwordSwing = -0.35;
+    let kFaceX = 0, kFaceZ = -4.8;
+    knightSlash.visible = false;
+    knightUltSlash.visible = false;
+
+    if (t < 5.4) {
+      // Attack 1: Knight sprints dead-center IN FRONT of Wizard & Archer (x=0, z=4.5) and braces Tower Shield!
+      if (blk1 > 0.01) {
+        kx = lerp(-1.6, 0.0, blk1);
+        kz = lerp(6.8, 4.55, blk1) + (t > 1.05 && t < 1.45 ? Math.sin(((t - 1.05) / 0.4) * Math.PI) * 0.45 : 0);
+        kShieldRaise = blk1;
+        kRotX = blk1 * 0.18;
+      }
+      // Attack 2: Knight sidesteps/rolls cleanly to left flank (x = -5.2) out of the sweep!
+      if (evd2 > 0.01) {
+        kx = lerp(kx, -5.2, evd2);
+        kz = lerp(kz, 6.4, evd2);
+        ky = Math.sin(evd2 * Math.PI) * 1.4;
+        kRotZ = Math.sin(evd2 * Math.PI) * 0.65;
+        kSwordSwing = -0.35 - evd2 * 1.4;
+      }
+      // Attack 3: Knight holds left guard near Wizard's Magic Barrier
+      if (bar3 > 0.01) {
+        kx = lerp(-2.4, -1.8, bar3);
+        kz = lerp(6.6, 5.8, bar3);
+        kShieldRaise = bar3 * 0.85;
+      }
+      // Attack 4: Knight vaults cleanly to right flank (x = +3.8) over low attack!
+      if (evd4 > 0.01) {
+        kx = lerp(-1.8, 3.8, evd4);
+        kz = lerp(6.2, 5.6, evd4);
+        ky = Math.sin(evd4 * Math.PI) * 2.4;
+        kRotX = Math.sin(evd4 * Math.PI) * 0.4;
+      }
+    } else if (inCounter) {
+      // ACT 2: Knight executes their distinct MULTI-ANGLE attack!
+      const u = counterU;
+      const strikeWin = smoothstep(0.35, 0.52, u) * (1 - smoothstep(0.65, 0.82, u));
+      if (knightStyle === 'flank_left') {
+        // Curved dash around left flank -> diagonal upward slash!
+        bezier3(new THREE.Vector3(-2.4, 0, 6.2), new THREE.Vector3(-6.4, 0.6, 0.2), new THREE.Vector3(-2.1, 1.4, -2.0), Math.sin(u * Math.PI), tmpP);
+        kx = tmpP.x; ky = tmpP.y; kz = tmpP.z;
+        kSwordSwing = -0.4 - strikeWin * 2.6;
+        if (strikeWin > 0.15) {
+          knightSlash.visible = true;
+          knightSlash.position.set(kx + 1.2, ky + 1.9, kz - 0.8);
+          knightSlash.rotation.set(0.35, 0.5, -0.7 + strikeWin * 1.6);
+        }
+      } else if (knightStyle === 'flank_right') {
+        // Curved roll around right flank -> 360 spinning horizontal cleave!
+        bezier3(new THREE.Vector3(2.8, 0, 6.2), new THREE.Vector3(6.6, 0.5, 0.4), new THREE.Vector3(2.2, 1.2, -2.0), Math.sin(u * Math.PI), tmpP);
+        kx = tmpP.x; ky = tmpP.y; kz = tmpP.z;
+        kSwordSwing = -1.6;
+        if (strikeWin > 0.15) {
+          knightSlash.visible = true;
+          knightSlash.position.set(kx - 1.1, ky + 1.6, kz - 0.8);
+          knightSlash.rotation.set(Math.PI / 2, 0, strikeWin * 3.8);
+        }
+      } else if (knightStyle === 'aerial_slam') {
+        // High vertical leap directly over boss guard -> plunging overhead slam!
+        const s = Math.sin(u * Math.PI);
+        kx = lerp(-1.5, 0.0, s);
+        kz = lerp(6.2, -1.6, s);
+        ky = Math.pow(s, 0.75) * 5.8;
+        kSwordSwing = -0.5 - strikeWin * 2.9;
+        if (strikeWin > 0.15) {
+          knightSlash.visible = true;
+          knightSlash.position.set(0, ky - 0.4, kz - 0.6);
+          knightSlash.rotation.set(0, Math.PI / 2, -0.8 + strikeWin * 2.1);
+        }
+      } else if (knightStyle === 'shield_bash_riposte') {
+        // Tower Shield bash charge -> pivot riposte cross-slash!
+        const s = Math.sin(u * Math.PI);
+        kx = lerp(-1.2, -0.8, s);
+        kz = lerp(5.8, -1.5, s);
+        kShieldRaise = u < 0.48 ? 1.0 : 0.25;
+        kSwordSwing = u >= 0.48 ? -2.4 * strikeWin : -0.3;
+        if (u >= 0.46 && strikeWin > 0.15) {
+          knightSlash.visible = true;
+          knightSlash.position.set(kx + 0.8, 2.0, kz - 0.7);
+          knightSlash.rotation.set(0.25, 0.2, 0.6 - strikeWin * 1.8);
+        }
+      } else {
+        // rear_ambush: Wide sprint behind the boss -> rear flank backstab cleave!
+        bezier3(new THREE.Vector3(-2.2, 0, 6.0), new THREE.Vector3(-7.6, 0.4, -4.6), new THREE.Vector3(-1.4, 1.0, -7.2), Math.sin(u * Math.PI), tmpP);
+        kx = tmpP.x; ky = tmpP.y; kz = tmpP.z;
+        kSwordSwing = -0.4 - strikeWin * 2.6;
+        if (strikeWin > 0.15) {
+          knightSlash.visible = true;
+          knightSlash.position.set(kx + 0.8, 2.1, kz + 1.2);
+          knightSlash.rotation.set(Math.PI / 2.2, 0.4, strikeWin * 2.4);
+        }
+      }
+    } else if (t < 9.2) {
+      // Boss Counter Shockwave: Knight plants Tower Shield squarely in front & skids back guarding the team!
+      kx = lerp(-1.5, 0.0, skidBack);
+      kz = lerp(3.4, 6.9, skidBack);
+      kShieldRaise = 1.0;
+      kRotX = -skidBack * 0.22;
+    } else {
+      // Act 3 & 4
+      kx = -2.4; kz = 6.2; kShieldRaise = 0.4;
+      if (heroFinisherHero === 'knight') {
+        const prep = smoothstep(9.2, 10.3, t);
+        const strikeU = clamp01((t - 10.75) / 1.45);
+        const leapArc = Math.sin(strikeU * Math.PI);
+        if (t < 10.75) {
+          kx = lerp(-2.4, knightStyle === 'flank_right' ? 3.2 : -2.8, prep);
+          kz = lerp(6.2, 5.2, prep);
+          kSwordSwing = -0.4 - prep * 1.8;
+        } else if (t < 12.6) {
+          // Dramatic aerial flanking ultimate cleave right through the boss!
+          const startP = new THREE.Vector3(knightStyle === 'flank_right' ? 3.2 : -2.8, 0, 5.2);
+          const midP = new THREE.Vector3(knightStyle === 'flank_right' ? 5.2 : -5.2, 5.6, -0.5);
+          const endP = new THREE.Vector3(0, 1.8, -2.4);
+          bezier3(startP, midP, endP, Math.min(1, strikeU * 1.25), tmpP);
+          kx = tmpP.x; ky = Math.max(0, tmpP.y * (1 - smoothstep(0.75, 1.0, strikeU))); kz = tmpP.z;
+          kSwordSwing = -2.8 * leapArc;
+          if (strikeU > 0.28 && strikeU < 0.92) {
+            const su = (strikeU - 0.28) / 0.64;
+            knightUltSlash.visible = true;
+            knightUltSlash.position.set(0, targetY * 0.78, -3.2);
+            knightUltSlash.rotation.set(0.35, 0.2, -1.2 + su * 2.5);
+            knightUltSlash.scale.setScalar(2.4 + su * 1.2);
+          }
+        } else {
+          kx = -2.0; kz = 4.2; ky = 0; kSwordSwing = -0.6;
+        }
+      }
+    }
+
+    knight.position.set(kx, ky, kz);
+    knight.rotation.x = kRotX;
+    knight.rotation.z = kRotZ;
+    knight.userData.armR.rotation.x = kSwordSwing;
+    knight.userData.armL.rotation.y = kShieldRaise * 1.05;
+    knight.userData.armL.position.x = lerp(-0.52, -0.14, kShieldRaise);
+    knight.userData.shieldGlow.visible = kShieldRaise > 0.55;
+    knight.userData.shieldGlow.rotation.z = t * 4.5;
+    faceTarget(knight, kFaceX, kFaceZ);
+
+    // Shield Impact Ring when Knight blocks Attack 1 or Boss Counter!
+    const shieldImpact1 = t >= 1.0 && t < 1.55;
+    const shieldImpact2 = t >= 7.65 && t < 8.35;
+    shieldWave.visible = shieldImpact1 || shieldImpact2;
+    if (shieldWave.visible) {
+      const su = shieldImpact1 ? (t - 1.0) / 0.55 : (t - 7.65) / 0.7;
+      shieldWave.position.set(knight.position.x, 1.55, knight.position.z - 0.95);
+      shieldWave.scale.setScalar(0.6 + su * 2.1);
+      shieldWave.material.opacity = (1 - su) * 0.9;
+    }
+    shieldBlockBurst(t, 1.05, 0, 1.55, 3.9);
+
+    // =========================================================================
+    // B. WIZARD CHOREOGRAPHY: Protective Magic Barrier + 4 Elemental Spell Schools
+    // =========================================================================
+    let wx = 0.0, wy = 0, wz = 9.8;
+    let wCast = -0.3;
+    if (t < 5.4) {
+      // Attack 1: Safely behind Knight's shield!
+      // Attack 2: Glides left out of sweep
+      wx = -evd2 * 2.8 + bar3 * 0.6 - evd4 * 3.8;
+      wy = Math.sin(evd4 * Math.PI) * 1.2;
+      wz = 9.8 - bar3 * 1.4;
+      wCast = -0.3 - bar3 * 1.25;
+    } else if (t < 7.5) {
+      // Act 2: Steps forward & casts elemental spell!
+      wx = -1.2; wz = 8.4; wCast = -1.35;
+    } else if (t < 9.2) {
+      // Boss Counter: Erects Magic Barrier & slides back safely!
+      wx = 0.4; wz = 8.4 + skidBack * 2.0; wCast = -1.2;
+    } else {
+      wx = heroFinisherHero === 'wizard' ? lerp(0.4, 0.0, smoothstep(9.2, 10.0, t)) : -2.6;
+      wz = heroFinisherHero === 'wizard' ? lerp(9.4, 7.8, smoothstep(9.2, 10.0, t)) : 9.4;
+      wCast = heroFinisherHero === 'wizard' && (ultChargeOn || ultFireOn) ? -1.55 : -0.45;
+    }
+    wizard.position.set(wx, wy, wz);
+    wizard.userData.armR.rotation.x = wCast;
+    wizard.userData.armL.rotation.x = (bar3 > 0.1 || skidBack > 0.1) ? -1.1 : -0.3;
+    faceTarget(wizard, 0, -4.8);
+
+    // Team Protective Magic Barrier:
+    // - Attack 3 (3.0..4.3s): Giant Team-Wide Dome enclosing ALL 3 heroes (odd bosses) OR Individual Ally Shields cast onto Knight & Archer (even bosses)!
+    // - Boss Counter (7.55..8.75s): Switches to the complementary mode so every battle shows BOTH giant team dome & ally bubbles!
+    const useDomeFirst = (bossKey === 'rootking' || bossKey === 'shadowmother' || bossKey === 'spiderqueen' || bossKey === 'idolcolossus' || bossKey === 'gatelord');
+    const inAct1Bar = bar3 > 0.08;
+    const inAct2Bar = t >= 7.55 && t < 8.75;
+    const barrierOn = inAct1Bar || inAct2Bar;
+    const barrierMode = inAct1Bar ? (useDomeFirst ? 'giant_dome' : 'ally_bubbles') : (useDomeFirst ? 'ally_bubbles' : 'giant_dome');
+    const barrierHit = (t >= 3.35 && t < 3.95) || (t >= 7.75 && t < 8.35) ? 1.0 : 0.0;
+    magicBarrier.update(barrierOn, barrierMode, wizard, knight, archer, t, barrierHit);
+    barrierDeflectBurst(t, 3.45, 0, 2.2, 4.3);
+
+    // Wizard Act 2 Offensive Elemental Spell (5.7..6.9s)
+    const wSpellU = (t - 5.7) / 1.15;
+    wizAct2Orb.visible = wSpellU >= 0 && wSpellU <= 1;
+    if (wizAct2Orb.visible) {
+      if (wSpellU < 0.72) {
+        const v = wSpellU / 0.72;
+        wizAct2Orb.position.set(lerp(wx, 0, v), lerp(2.6, targetY, v) + Math.sin(v * Math.PI) * 1.8, lerp(wz - 0.8, -2.5, v));
+        wizAct2Orb.scale.setScalar(0.85 + v * 0.65);
+      } else {
+        // Deflected upward by Boss Guard!
+        const v = (wSpellU - 0.72) / 0.28;
+        wizAct2Orb.position.set(lerp(0, -5.5, v), lerp(targetY, 8.8, v), lerp(-2.5, 1.5, v));
+        wizAct2Orb.scale.setScalar(1.2 * (1 - v * 0.7));
+      }
+      wizAct2Orb.rotation.set(t * 9, t * 7, 0);
+    }
+
+    // =========================================================================
+    // C. ARCHER CHOREOGRAPHY: Acrobatic Dodging + Real 3D Elemental & Curving Arrows
+    // =========================================================================
+    let ax = 3.2, ay = 0, az = 8.6;
+    let aFlipX = 0, aDraw = 0;
+    if (t < 5.4) {
+      // Attack 1: Stays behind Knight's right flank drawing bow
+      // Attack 2: Full acrobatic backflip/side-leap cleanly out to x = 6.8 & looses mid-air arrow!
+      // Attack 3: Steps inside Wizard's Magic Barrier Dome!
+      // Attack 4: Agile dive-roll to right vantage!
+      ax = 3.2 + evd2 * 3.6 - bar3 * 2.0 + evd4 * 3.2;
+      ay = Math.sin(evd2 * Math.PI) * 2.8 + Math.sin(evd4 * Math.PI) * 1.9;
+      az = 8.6 + evd2 * 0.6 - bar3 * 0.4;
+      aFlipX = evd2 > 0.05 ? -evd2 * Math.PI * 2 : 0; // Visible full backflip!
+      aDraw = (t > 2.25 && t < 2.9) ? 1.0 : 0.35;
+    } else if (t < 7.5) {
+      // Act 2: Repositions wide right & looses rapid 4-arrow volley (including rear-curving arrows!)
+      ax = 4.6; az = 7.4; ay = 0; aDraw = 1.0;
+    } else if (t < 9.2) {
+      // Boss Counter: Acrobatic backflip cleanly out of shockwave!
+      ax = 4.6 + skidBack * 1.6;
+      az = 7.4 + skidBack * 3.0;
+      ay = Math.sin(skidBack * Math.PI) * 2.4;
+      aFlipX = -skidBack * Math.PI * 2;
+    } else {
+      ax = heroFinisherHero === 'archer' ? lerp(4.6, 0.2, smoothstep(9.2, 10.1, t)) : 3.8;
+      az = heroFinisherHero === 'archer' ? lerp(8.8, 7.4, smoothstep(9.2, 10.1, t)) : 8.4;
+      if (heroFinisherHero === 'archer' && t >= 10.35 && t < 12.2) {
+        const aLeap = smoothstep(10.35, 11.0, t) * (1 - smoothstep(11.35, 12.2, t));
+        ay = Math.sin(aLeap * Math.PI) * 3.8;
+        aDraw = t < 10.85 ? 1.0 : 0.1;
+      } else {
+        aDraw = ultChargeOn && heroFinisherHero === 'archer' ? 1.0 : 0.3;
+      }
+    }
+    archer.position.set(ax, ay, az);
+    archer.rotation.x = aFlipX;
+    archer.userData.armR.position.z = 0.05 - aDraw * 0.34;
+    archer.userData.bowString.position.z = 0.34 - aDraw * 0.22;
+    faceTarget(archer, 0, -4.8);
+
+    // Mid-air Evade Arrow (Act 1: t = 2.45..3.15s — real 3D arrow fired right out of backflip!)
+    const midU = (t - 2.45) / 0.68;
+    midAirArrow.visible = midU >= 0 && midU <= 1;
+    if (midAirArrow.visible) {
+      const p0 = new THREE.Vector3(6.2, 3.2, 8.6);
+      const p1 = new THREE.Vector3(3.4, 4.6, 2.2);
+      const p2 = new THREE.Vector3(0.4, targetY, -3.2);
+      bezier3(p0, p1, p2, midU, tmpP);
+      bezier3(p0, p1, p2, Math.min(1, midU + 0.04), tmpNext);
+      midAirArrow.position.copy(tmpP);
+      midAirArrow.lookAt(tmpNext);
+    }
+
+    // Act 2 Archer Volley: 2 direct elemental arrows (deflected by Boss Guard) + 2 CURVING REAR-FLANK ARROWS (arc behind Boss!)
+    volleyArrows.forEach((arr, i) => {
+      const st = 5.5 + i * 0.28;
+      const dur = i >= 2 ? 1.15 : 0.72;
+      const u = (t - st) / dur;
+      arr.visible = u >= 0 && u <= 1;
+      if (!arr.visible) return;
+      if (i < 2) {
+        // Direct elemental arrows -> deflect off Boss Guard at u=0.68!
+        if (u < 0.68) {
+          const v = u / 0.68;
+          const p0 = new THREE.Vector3(4.4, 1.9, 7.2);
+          const p1 = new THREE.Vector3(2.2, 3.4 + i * 0.6, 2.0);
+          const p2 = new THREE.Vector3((i - 0.5) * 1.4, targetY, -2.4);
+          bezier3(p0, p1, p2, v, tmpP);
+          bezier3(p0, p1, p2, Math.min(1, v + 0.05), tmpNext);
+        } else {
+          const v = (u - 0.68) / 0.32;
+          const p0 = new THREE.Vector3((i - 0.5) * 1.4, targetY, -2.4);
+          const p1 = new THREE.Vector3(i % 2 ? 4.5 : -4.5, targetY + 2.8, 0.2);
+          const p2 = new THREE.Vector3(i % 2 ? 8.0 : -8.0, targetY + 1.2, 3.0);
+          bezier3(p0, p1, p2, v, tmpP);
+          bezier3(p0, p1, p2, Math.min(1, v + 0.05), tmpNext);
+        }
+      } else {
+        // CURVING REAR-FLANK ARROWS: swing wide around Boss's flank & curve inward to strike from BEHIND!
+        const side = i === 2 ? -1 : 1;
+        const p0 = new THREE.Vector3(4.4, 2.0, 7.2);
+        const p1 = new THREE.Vector3(side * 10.5, targetY + 1.6, -7.8);
+        const p2 = new THREE.Vector3(0, targetY, -5.2);
+        bezier3(p0, p1, p2, u, tmpP);
+        bezier3(p0, p1, p2, Math.min(1, u + 0.04), tmpNext);
+      }
+      arr.position.copy(tmpP);
+      arr.lookAt(tmpNext);
+    });
+    parryBurst(t, 6.25, 0, targetY, -2.5);
+
+    // =========================================================================
+    // D. BOSS 4-HIT BARRAGE WITH REALISTIC SHIELD & MAGIC BARRIER INTERCEPTION!
+    //    - Wave 0 (0.65..1.6s): STOPS/RICOCHETS at Knight's Tower Shield (z = 4.35)!
+    //    - Wave 1 (1.9..2.85s): Sweeps right/center while Archer backflips over it!
+    //    - Wave 2 (3.1..4.05s): STOPS/SHATTERS at Wizard's Magic Barrier (z = 6.3)!
+    //    - Wave 3 (4.3..5.25s): Final sweep cleanly dodged by all 3 heroes!
+    // =========================================================================
+    if (barrageType === 'shadows') {
+      hazards.forEach((p, i) => {
+        p.visible = t < 12.8;
+        if (!p.visible) return;
+        const u = ((t * (0.95 + (i % 5) * 0.14) + i * 0.17) % 1.0);
+        if (inAct1 || bossCounterPow > 0.1) {
+          // Stop shadow particles at Knight's shield (z=4.2) or Wizard's barrier (z=6.1) so they visibly deflect!
+          const maxZ = blk1 > 0.3 ? 4.2 : (bar3 > 0.3 ? 6.1 : 8.8);
+          const pz = lerp(-4.0, maxZ, u);
+          const deflectX = (pz > maxZ - 0.5) ? (i % 2 ? 1 : -1) * 2.4 : 0;
+          p.position.set(Math.sin(i * 12.9) * 4.2 + deflectX, 1.4 + (i % 8) * 0.55, pz);
+        } else {
+          const a = t * 1.6 + i * 0.23;
+          p.position.set(Math.cos(a) * 4.8, 1.4 + (i % 8) * 0.6, -4.8 + Math.sin(a) * 3.2);
+        }
+      });
+    } else if (barrageType === 'lasers' || barrageType === 'eyebeam' || barrageType === 'chains') {
+      hazards.forEach((h, i) => {
+        if (i >= 4) { h.visible = false; return; }
+        const at = attackTimes[i];
+        const on = t >= at && t < at + 0.95;
+        if (on) {
+          const u = (t - at) / 0.95;
+          if (i === 0) {
+            // Wave 0 fires straight at Knight's raised Tower Shield & stops at z = 4.35!
+            alignBeam(h, 0, targetY, -4.2, knight.position.x, 1.6, 4.35, 1.05 + 0.2 * Math.sin(t * 30));
+          } else if (i === 2) {
+            // Wave 2 fires at the party & stops cleanly on the Giant Team Barrier / Ally Shields!
+            alignBeam(h, 0.0, targetY, -4.2, 0.0, 2.2, 4.4, 1.05 + 0.2 * Math.sin(t * 30));
+          } else {
+            const sweepX = i === 1 ? lerp(-2.5, 4.2, u) : lerp(5.2, -5.2, u);
+            alignBeam(h, (i - 1.5) * 1.5, targetY, -4.2, sweepX, 1.1, 7.6, 1.0 + 0.2 * Math.sin(t * 28));
+          }
+        } else h.visible = false;
+      });
+    } else if (barrageType === 'roots' || barrageType === 'ice' || barrageType === 'lightning') {
+      hazards.forEach((h, i) => {
+        const waveIdx = Math.floor(i / 3);
+        const at = attackTimes[waveIdx % 4] + (i % 3) * 0.1;
+        const on = t >= at && t < at + 0.95;
+        h.visible = on;
+        if (on) {
+          const u = smoothstep(at, at + 0.24, t) * (1 - smoothstep(at + 0.72, at + 0.95, t));
+          const laneX = waveIdx === 0 ? (i % 3 - 1) * 2.2 : (waveIdx === 1 ? 1.5 + (i % 3) * 1.8 : -3.4 + (i % 3) * 3.4);
+          const laneZ = waveIdx === 0 ? 3.5 : (waveIdx === 2 ? 5.8 : 4.2 + waveIdx * 1.2);
+          h.position.set(laneX, barrageType === 'lightning' ? 12 : lerp(-2.4, 1.9, u), laneZ);
+        }
+      });
+    } else if (barrageType === 'waves') {
+      hazards.forEach((h, i) => {
+        if (i >= 4) { h.visible = false; return; }
+        const at = attackTimes[i];
+        const on = t >= at && t < at + 1.05;
+        h.visible = on;
+        if (on) {
+          const u = (t - at) / 1.05;
+          const stopZ = i === 0 ? 3.8 : (i === 2 ? 5.8 : 9.4);
+          h.position.set(i === 1 ? 2.4 : 0, 1.2, lerp(-2.0, stopZ, u));
+          h.scale.setScalar(u > 0.85 && (i === 0 || i === 2) ? 1 - (u - 0.85) * 4 : 1);
+        }
+      });
+    } else {
+      // Boulders / venom / fiery orbs: Wave 0 stops & shatters on Knight's Shield; Wave 2 stops on Wizard's Barrier!
+      hazards.forEach((h, i) => {
+        const waveIdx = Math.floor(i / 3);
+        const at = attackTimes[waveIdx % 4] + (i % 3) * 0.12;
+        const u = (t - at) / 0.82;
+        h.visible = u >= 0 && u <= 1;
+        if (h.visible) {
+          const stopZ = waveIdx === 0 ? 4.2 : (waveIdx === 2 ? 6.1 : 8.5);
+          const endX = waveIdx === 0 ? (i % 3 - 1) * 1.2 : (waveIdx === 2 ? wx + (i % 3 - 1) * 1.1 : (i % 3 - 1) * 3.8);
+          h.position.set(lerp(0, endX, u), lerp(targetY, 1.4, u) + Math.sin(u * Math.PI) * 2.5, lerp(-3.6, stopZ, u));
+          h.rotation.set(t * 7, t * 5, 0);
+        }
+      });
+    }
+
+    // Boss Counter-Slam Shockwave (7.5..8.9s)
+    const cwOn = t > 7.5 && t < 8.9;
+    counterWave.visible = cwOn;
+    if (cwOn) {
+      const cu = (t - 7.5) / 1.4;
+      counterWave.position.set(0, 0.35, -3.5);
+      counterWave.scale.setScalar(0.8 + cu * 6.4);
+      counterWave.material.opacity = (1 - cu) * 0.92;
+    }
+
+    // =========================================================================
+    // E. ACT 3 ROLE-AUTHENTIC ULTIMATE FINISHER (9.2..12.6s)
+    //    - Archer: Summons Spectral Bow + fires COLOSSAL 3D PAPERCRAFT ARROW!
+    //    - Wizard: Unleashes Elemental Ultimate (Light Pillar / Fire Vortex / Ice Prison / Shadow Eclipse)!
+    //    - Knight: Giant Glowing Crescent Sword Slash (already animated in Section A)!
+    // =========================================================================
+    updateCharge(t, 9.2, 10.75, finHero);
+
+    spectralBow.visible = false;
+    giantArrow.visible = false;
+    wizUltGroup.visible = false;
+
+    if (heroFinisherHero === 'archer') {
+      if (ultChargeOn) {
+        const cu = clamp01((t - 9.2) / 1.55);
+        spectralBow.visible = true;
+        spectralBow.position.set(archer.position.x, archer.position.y + 1.85, archer.position.z - 0.95);
+        spectralBow.scale.setScalar(0.5 + cu * 0.7);
+        giantArrow.visible = true;
+        giantArrow.position.set(archer.position.x, archer.position.y + 1.85, archer.position.z - 0.55 + cu * 0.6);
+        giantArrow.lookAt(0, targetY, -4.8);
+      } else if (ultFireOn) {
+        const fu = clamp01((t - 10.75) / 0.85);
+        spectralBow.visible = fu < 0.35;
+        spectralBow.position.set(archer.position.x, archer.position.y + 1.85, archer.position.z - 0.95);
+        giantArrow.visible = t < 12.1;
+        const p0 = new THREE.Vector3(archer.position.x, archer.position.y + 1.9, archer.position.z - 0.6);
+        const p2 = new THREE.Vector3(0, targetY, -4.6);
+        tmpP.lerpVectors(p0, p2, Math.min(1, fu * 1.15));
+        giantArrow.position.copy(tmpP);
+        giantArrow.lookAt(p2);
+      }
+    } else if (heroFinisherHero === 'wizard' && ultFireOn) {
+      wizUltGroup.visible = true;
+      const pulse = 0.95 + 0.22 * Math.sin(t * 30);
+      alignBeam(wizUltCore, wizard.position.x, wizard.position.y + 2.3, wizard.position.z - 0.6, 0, targetY, -4.6, pulse);
+      wizUltPillar.visible = t > 11.1;
+      wizUltPillar.position.set(0, 15, -4.8);
+      wizUltPillar.scale.setScalar(0.9 + 0.18 * Math.sin(t * 24));
+      wizUltRings.forEach((r, idx) => {
+        r.visible = t > 11.0;
+        r.position.set(0, 0.6 + idx * 2.4 + Math.sin(t * 8 + idx) * 0.35, -4.8);
+        r.rotation.z = t * (idx % 2 ? 4.5 : -3.8);
+        r.scale.setScalar(0.85 + 0.25 * Math.sin(t * 14 + idx));
+      });
+      elemShards.forEach((sh, i) => {
+        sh.visible = t > 11.05;
+        const a = (i / 8) * Math.PI * 2 + t * (wizardSchool === 'shadow' ? 3.5 : 1.8);
+        const rad = wizardSchool === 'shadow' ? 2.4 : 3.2;
+        sh.position.set(Math.cos(a) * rad, wizardSchool === 'ice' ? 2.0 : targetY + Math.sin(a * 2) * 1.6, -4.8 + Math.sin(a) * rad);
+        sh.rotation.set(wizardSchool === 'ice' ? 0.2 : t * 4, a, wizardSchool === 'ice' ? -0.25 : t * 3);
+      });
+    }
+
+    ultBurst(t, 11.2, 0, targetY, -3.8);
+
+    // Update Boss (including Act 4 Defeat!)
+    const bossStun = smoothstep(8.7, 9.2, t) * (1 - smoothstep(10.8, 11.3, t));
+    const bossRecoil = smoothstep(11.1, 11.4, t) * (1 - smoothstep(12.2, 12.6, t));
+    bossRig.update(t, {
+      attack: Math.max(bossAttackPow, bossCounterPow),
+      guard: bossGuardPow,
+      stun: bossStun,
+      recoil: bossRecoil,
+      basePos
+    });
+
+    // Dynamic 4-Act Cinematic Camera!
+    const shake = (bossAttackPow > 0.7 && t < 5.4) ? 0.15 : (cwOn ? 0.22 : ((t > 11.1 && t < 13.4) ? 0.3 : 0));
+    if (t < 5.4) {
+      const u = t / 5.4;
+      setCam(lerp(-9.2, 8.6, u), lerp(7.4, 5.6, u), 20.2, 0, 3.4, 2.5, t, shake);
+    } else if (t < 9.2) {
+      const u = (t - 5.4) / 3.8;
+      setCam(lerp(8.6, -8.0, u), lerp(5.6, 6.6, u), 18.8, 0, 4.2, 0.2, t, shake);
+    } else if (t < 12.2) {
+      const u = (t - 9.2) / 3.0;
+      setCam(lerp(-8.0, 6.8, u), lerp(4.4, 5.4, u), lerp(15.2, 17.5, u), lerp(finHero.position.x, 0, u), lerp(2.6, targetY, u), lerp(finHero.position.z, -3.5, u), t, shake);
+    } else {
+      const u = (t - 12.2) / 3.8;
+      setCam(lerp(6.8, -5.5, u), lerp(5.4, 7.2, u), lerp(17.5, 19.5, u), 0, 4.4, -4.6, t, shake);
+    }
+  };
+}
+
+// =============================================================================
+// 6. ALL 10 BIOME ARENAS + BESPOKE TACTICAL BOSS BATTLES (V5)
+// =============================================================================
+function buildBoss01(root) {
+  makeArenaBase(root, '#1f2b1b', '#1a2317', '#394c2e', '#4f633c', '#f2cf88', 1.15);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2; if (Math.sin(a) > 0.12) continue;
+    const d = 17 + (i % 3) * 3.5;
+    const tr = paperMesh(new THREE.CylinderGeometry(0.9, 1.5, 12, 7), '#4b3b2b'); tr.position.set(Math.cos(a) * d, 6, Math.sin(a) * d); root.add(tr);
+    const can = paperMesh(new THREE.DodecahedronGeometry(4.2, 0), i % 2 ? '#2e4a28' : '#3d5c32'); can.position.set(Math.cos(a) * d, 12.2, Math.sin(a) * d); root.add(can);
+  }
+  return makeBackAndForthBattle(root, {
+    bossKey: 'rootking', deathType: 'burn_ash', deathColor: '#ff7a1c',
+    bossAttackColor: '#5c422c', heroFinisherHero: 'knight', finisherColor: '#ff9426',
+    barrageType: 'roots', wizardSchool: 'fire', archerArrowType: 'fire', knightStyle: 'flank_left', targetY: 4.4
+  });
+}
+
+function buildBoss02(root) {
+  makeArenaBase(root, '#1b3540', '#1c3842', '#265863', '#c8b48a', '#ffdcb2', 1.2);
+  const waves = [];
+  for (let i = 0; i < 6; i++) {
+    const w = paperMesh(new THREE.BoxGeometry(52, 0.9, 1.8), i % 2 ? '#316f7a' : '#3f8490', { outline: false });
+    w.position.set(0, 0.2, -10 - i * 3.8); root.add(w); waves.push(w);
+  }
+  const up = makeBackAndForthBattle(root, {
+    bossKey: 'brineemperor', scale: 0.88, deathType: 'fall_fade', deathColor: '#7ce8ff',
+    bossAttackColor: '#4ba0ad', heroFinisherHero: 'wizard', finisherColor: '#72f2ff',
+    barrageType: 'waves', wizardSchool: 'ice', archerArrowType: 'ice', knightStyle: 'shield_bash_riposte', targetY: 4.2
+  });
+  return (t) => { waves.forEach((w, i) => { w.position.y = 0.2 + Math.sin(t * 2.4 + i) * 0.35; }); up(t); };
+}
+
+function buildBoss03(root) {
+  makeArenaBase(root, '#121814', '#16201a', '#263428', '#3e4f3c', '#b7d4b2', 1.0);
+  return makeBackAndForthBattle(root, {
+    bossKey: 'shadowmother', deathType: 'dissolve_light', deathColor: '#ffe885',
+    bossAttackColor: '#121614', heroFinisherHero: 'wizard', finisherColor: '#ffe885',
+    barrageType: 'shadows', wizardSchool: 'light', archerArrowType: 'light', knightStyle: 'flank_right', targetY: 5.0
+  });
+}
+
+function buildBoss04(root) {
+  makeArenaBase(root, '#2a2230', '#322836', '#d4c3b0', '#9abbd0', '#fff0d6', 1.25);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2; if (Math.sin(a) > 0.12) continue;
+    const cr = paperMesh(new THREE.ConeGeometry(1.2, 7 + (i % 4) * 2.2, 5), i % 2 ? '#b8d8eb' : '#d7ebf7', { roughness: 0.45 });
+    cr.position.set(Math.cos(a) * 18, 3.2, Math.sin(a) * 17); cr.rotation.z = (i % 2 ? 0.16 : -0.16); root.add(cr);
+  }
+  return makeBackAndForthBattle(root, {
+    bossKey: 'mirrorqueen', deathType: 'shatter_pieces', deathColor: '#80f4ff',
+    bossAttackColor: '#80f4ff', heroFinisherHero: 'archer', finisherColor: '#ffe880',
+    barrageType: 'lasers', wizardSchool: 'light', archerArrowType: 'light', knightStyle: 'flank_left', targetY: 5.0
+  });
+}
+
+function buildBoss05(root) {
+  makeArenaBase(root, '#171121', '#1b1426', '#2b2435', '#3e334d', '#d2b8ff', 1.1);
+  for (let i = 0; i < 10; i++) {
+    const web = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 28, 4), makeGlowMat('#b8c4d8', 0.45));
+    web.position.set(-12 + i * 2.6, 9, -8.5); web.rotation.z = -0.5 + (i % 3) * 0.45; root.add(web);
+  }
+  return makeBackAndForthBattle(root, {
+    bossKey: 'spiderqueen', scale: 0.88, deathType: 'burn_ash', deathColor: '#ff7828',
+    bossAttackColor: '#b85cff', heroFinisherHero: 'knight', finisherColor: '#ff8a2e',
+    barrageType: 'venom', wizardSchool: 'fire', archerArrowType: 'fire', knightStyle: 'rear_ambush', targetY: 4.5
+  });
+}
+
+function buildBoss06(root) {
+  makeArenaBase(root, '#1d2d3d', '#283d52', '#d7e6f0', '#96b9d4', '#e8f4ff', 1.25);
+  return makeBackAndForthBattle(root, {
+    bossKey: 'frosttitan', deathType: 'shatter_pieces', deathColor: '#78f2ff',
+    bossAttackColor: '#98e4ff', heroFinisherHero: 'archer', finisherColor: '#ff941a',
+    barrageType: 'ice', wizardSchool: 'fire', archerArrowType: 'fire', knightStyle: 'aerial_slam', targetY: 5.0
+  });
+}
+
+function buildBoss07(root) {
+  makeArenaBase(root, '#1b2b1e', '#203324', '#385435', '#6e6a5c', '#ffe4a3', 1.2);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2; if (Math.sin(a) > 0.12) continue;
+    const col = paperMesh(new THREE.CylinderGeometry(1.0, 1.2, 10, 8), '#7a7566'); col.position.set(Math.cos(a) * 16, 5, Math.sin(a) * 15); root.add(col);
+  }
+  return makeBackAndForthBattle(root, {
+    bossKey: 'idolcolossus', deathType: 'shatter_pieces', deathColor: '#ffe478',
+    bossAttackColor: '#ffe578', heroFinisherHero: 'knight', finisherColor: '#78f2ff',
+    barrageType: 'lightning', wizardSchool: 'shadow', archerArrowType: 'ice', knightStyle: 'aerial_slam', targetY: 5.2
+  });
+}
+
+function buildBoss08(root) {
+  makeArenaBase(root, '#1f0d0a', '#29110c', '#2b201e', '#402622', '#ff8c42', 1.25);
+  const lavaWaves = [];
+  [-8.0, 8.0].forEach((lx) => {
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 34), makeGlowMat('#ff5c14', 0.92));
+    river.rotation.x = -Math.PI / 2; river.position.set(lx, 0.14, 0); root.add(river);
+    for (let k = 0; k < 5; k++) {
+      const crest = new THREE.Mesh(new THREE.CircleGeometry(1.4, 12, 0, Math.PI), makeGlowMat('#ffd652', 0.85));
+      crest.rotation.x = -Math.PI / 2; crest.position.set(lx, 0.18, -14 + k * 7);
+      crest.userData = { baseZ: -14 + k * 7 }; root.add(crest); lavaWaves.push(crest);
+    }
+  });
+  const up = makeBackAndForthBattle(root, {
+    bossKey: 'magmaking', deathType: 'collapse_crumble', deathColor: '#ff781c',
+    bossAttackColor: '#ff6a14', heroFinisherHero: 'wizard', finisherColor: '#80f4ff',
+    barrageType: 'boulders', wizardSchool: 'ice', archerArrowType: 'ice', knightStyle: 'shield_bash_riposte', targetY: 4.8
+  });
+  return (t) => { lavaWaves.forEach((c) => { c.position.z = ((c.userData.baseZ + t * 5.5 + 16) % 34) - 17; }); up(t); };
+}
+
+function buildBoss09(root) {
+  makeArenaBase(root, '#1b1822', '#201c28', '#3c3844', '#524c5c', '#ffd699', 1.2);
+  [-8.5, 8.5].forEach((x) => {
+    const pil = paperMesh(new THREE.CylinderGeometry(0.9, 1.05, 8.5, 7), '#4d4a56'); pil.position.set(x, 4.25, -2.5); root.add(pil);
+    const ban = paperMesh(new THREE.BoxGeometry(1.5, 4.4, 0.12), '#9c2620'); ban.position.set(x, 5.2, -1.4); root.add(ban);
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 6), makeGlowMat('#ff8c2b')); fire.position.set(x * 0.72, 2.2, 2.6); root.add(fire);
+    const br = paperMesh(new THREE.CylinderGeometry(0.8, 0.5, 1.8, 7), '#2e2b35'); br.position.set(x * 0.72, 0.9, 2.6); root.add(br);
+  });
+  return makeBackAndForthBattle(root, {
+    bossKey: 'gatelord', scale: 0.88, deathType: 'collapse_crumble', deathColor: '#e0b245',
+    bossAttackColor: '#ff6242', heroFinisherHero: 'knight', finisherColor: '#ffe078',
+    barrageType: 'chains', wizardSchool: 'shadow', archerArrowType: 'light', knightStyle: 'flank_right', targetY: 5.0
+  });
+}
+
+function buildBoss10(root) {
+  makeArenaBase(root, '#151024', '#1d1430', '#484359', '#6e6880', '#d8b4ff', 1.15);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2; if (Math.sin(a) > 0.12) continue;
+    const col = paperMesh(new THREE.BoxGeometry(1.6, 5.5 + (i % 3) * 2.5, 1.6), '#5a556b');
+    col.position.set(Math.cos(a) * 15, 3.0, Math.sin(a) * 14); col.rotation.z = (i % 2 ? 0.12 : -0.12); root.add(col);
+  }
+  return makeBackAndForthBattle(root, {
+    bossKey: 'eyeofnight', scale: 0.88, deathType: 'dissolve_light', deathColor: '#ff4d6a',
+    bossAttackColor: '#ff2b3a', heroFinisherHero: 'wizard', finisherColor: '#ffe885',
+    barrageType: 'eyebeam', wizardSchool: 'light', archerArrowType: 'light', knightStyle: 'rear_ambush', targetY: 5.8
+  });
+}
+
+// =============================================================================
+// 7. SCENE REGISTRY, PLAYBACK LOOP, ORBIT CONTROLS & CLEAN WEBM RECORDER
+// =============================================================================
+const SCENES = [
+  { id: '01', name: 'Vô Danh Căn Vương', tactic: 'Khiên đỡ rễ + Khiên phép → Tên lửa vòng lưng + Phép lửa → Hiệp Sĩ sườn trái chém lửa', death: 'Kết liễu: Bốc cháy thành tro tàn', build: buildBoss01 },
+  { id: '02', name: 'Uyên Hải Đế', tactic: 'Húc khiên chặn sóng + Khiên phép → Tên băng vòng lưng → Pháp Sư Đại Băng Ngục', death: 'Kết liễu: Ngã gục chìm tan vào sóng', build: buildBoss02 },
+  { id: '03', name: 'Bách Ảnh Mẫu', tactic: 'Khiên chắn bóng đen + Khiên phép → Tên ánh sáng + Chém xoay → Quang Minh Trụ', death: 'Kết liễu: Nứt vỡ tan thành hạt sáng', build: buildBoss03 },
+  { id: '04', name: 'Toái Kính Hậu', tactic: 'Khiên đỡ tia laser + Khiên phép → Tên vòng sau lưng → Mũi Tên Ánh Sáng Khổng Lồ', death: 'Kết liễu: Nứt vỡ tung thành mảnh kính', build: buildBoss04 },
+  { id: '05', name: 'Lâm Chu Hậu', tactic: 'Khiên chặn cầu độc + Khiên phép → Tên lửa + Phép lửa → Hiệp Sĩ vòng lưng hỏa trảm', death: 'Kết liễu: Cháy rụi hóa tro theo gió', build: buildBoss05 },
+  { id: '06', name: 'Cổ Băng Cự Nhân', tactic: 'Khiên đỡ gai băng + Khiên phép → Hiệp Sĩ nhảy bổ → Mũi Tên Lửa Khổng Lồ', death: 'Kết liễu: Nứt vỡ tung thành mảnh băng', build: buildBoss06 },
+  { id: '07', name: 'Liệt Thần Tượng', tactic: 'Khiên chắn thiên lôi + Phép bóng tối + Tên băng → Hiệp Sĩ bật cao Thiên Trảm', death: 'Kết liễu: Nứt vỡ tung thành mảnh đá', build: buildBoss07 },
+  { id: '08', name: 'Dung Nham Vương', tactic: 'Khiên đỡ thiên thạch + Khiên phép → Tên băng vòng lưng → Pháp Sư Bão Băng', death: 'Kết liễu: Sụp đổ lụn bại thành tro đá', build: buildBoss08 },
+  { id: '09', name: 'Bế Môn Vương', tactic: 'Khiên chặn xích sắt + Phép bóng tối + Tên ánh sáng → Hiệp Sĩ chém xoay phá cổng', death: 'Kết liễu: Sụp đổ lụn bại trước cổng vàng', build: buildBoss09 },
+  { id: '10', name: 'Nguyệt Nhãn', tactic: 'Khiên đỡ tia mắt + Khiên phép → Tên ánh sáng vòng lưng → Quang Minh Đại Trận', death: 'Kết liễu: Nứt nổ tan thành ngàn mảnh sáng', build: buildBoss10 },
+];
+
+const DURATION = 16.0;
+let currentIdx = 0, playing = true, elapsed = 0, lastNow = performance.now();
+let currentRoot = null, currentUpdater = null;
+let freeOrbit = false, orbitYaw = 0.22, orbitPitch = 0.24, orbitDist = 21;
+let dragging = false, lastX = 0, lastY = 0;
+
+const els = {
+  sceneList: document.getElementById('sceneList'),
+  nowBadge: document.getElementById('nowBadge'),
+  nowTitle: document.getElementById('nowTitle'),
+  btnPrev: document.getElementById('btnPrev'),
+  btnNext: document.getElementById('btnNext'),
+  btnOrbit: document.getElementById('btnOrbit'),
+  btnRecord: document.getElementById('btnRecord'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReplay: document.getElementById('btnReplay'),
+  scrubber: document.getElementById('scrubber'),
+  timeReadout: document.getElementById('timeReadout'),
+  toast: document.getElementById('toast'),
+};
+
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2800);
+}
+
+function buildSidebar() {
+  els.sceneList.innerHTML = '';
+  SCENES.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `scene-item ${idx === currentIdx ? 'active' : ''}`;
+    btn.innerHTML = `
+      <span class="scene-num">${s.id}</span>
+      <div class="scene-meta">
+        <span class="scene-name">${s.name}</span>
+        <span class="scene-tactic">${s.tactic}</span>
+        <span class="scene-death">${s.death}</span>
+      </div>
+    `;
+    btn.addEventListener('click', () => loadScene(idx));
+    els.sceneList.appendChild(btn);
+  });
+}
+
+function disposeGroup(grp) {
+  if (!grp) return;
+  grp.traverse((obj) => { if (obj.geometry) obj.geometry.dispose(); });
+  scene.remove(grp);
+}
+
+function loadScene(idx) {
+  currentIdx = (idx + SCENES.length) % SCENES.length;
+  disposeGroup(currentRoot);
+  currentRoot = new THREE.Group();
+  scene.add(currentRoot);
+
+  const spec = SCENES[currentIdx];
+  currentUpdater = spec.build(currentRoot);
+  elapsed = 0; playing = true;
+  els.btnPlay.textContent = 'Tạm dừng';
+  els.nowBadge.textContent = `BOSS #${spec.id}`;
+  els.nowTitle.textContent = `${spec.name} — ${spec.death}`;
+
+  currentUpdater(0);
+  renderer.compile(scene, camera);
+  buildSidebar();
+}
+
+canvas.addEventListener('pointerdown', (e) => { if (!freeOrbit) return; dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging || !freeOrbit) return;
+  orbitYaw -= (e.clientX - lastX) * 0.008;
+  orbitPitch = Math.max(0.08, Math.min(1.15, orbitPitch + (e.clientY - lastY) * 0.006));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('wheel', (e) => {
+  if (!freeOrbit) return;
+  e.preventDefault();
+  orbitDist = Math.max(9, Math.min(36, orbitDist + e.deltaY * 0.015));
+}, { passive: false });
+
+els.btnPrev.addEventListener('click', () => loadScene(currentIdx - 1));
+els.btnNext.addEventListener('click', () => loadScene(currentIdx + 1));
+els.btnOrbit.addEventListener('click', () => {
+  freeOrbit = !freeOrbit;
+  els.btnOrbit.classList.toggle('active', freeOrbit);
+  showToast(freeOrbit ? 'Đã bật góc máy tự do (kéo chuột để xoay, cuộn để zoom)' : 'Đã quay về góc máy điện ảnh tự động');
+});
+els.btnPlay.addEventListener('click', () => { playing = !playing; els.btnPlay.textContent = playing ? 'Tạm dừng' : 'Tiếp tục'; });
+els.btnReplay.addEventListener('click', () => { elapsed = 0; playing = true; els.btnPlay.textContent = 'Tạm dừng'; });
+els.scrubber.addEventListener('input', () => { elapsed = parseFloat(els.scrubber.value) || 0; if (currentUpdater) currentUpdater(elapsed); });
+
+let recorder = null;
+els.btnRecord.addEventListener('click', () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+    showToast('Trình duyệt hiện tại không hỗ trợ MediaRecorder WebM.');
+    return;
+  }
+  const stream = canvas.captureStream(60);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  const chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    els.btnRecord.classList.remove('recording');
+    els.btnRecord.textContent = 'Xuất WebM';
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `boss_${SCENES[currentIdx].id}_epic_battle.webm`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Đã xuất xong video Boss #${SCENES[currentIdx].id}!`);
+  };
+  elapsed = 0; playing = true; freeOrbit = false;
+  els.btnOrbit.classList.remove('active');
+  els.btnPlay.textContent = 'Tạm dừng';
+  els.btnRecord.classList.add('recording');
+  els.btnRecord.textContent = 'Đang quay 16s...';
+  recorder.start();
+  showToast('Đang quay trọn vẹn 16 giây trận chiến Boss...');
+  setTimeout(() => { if (recorder && recorder.state === 'recording') recorder.stop(); }, DURATION * 1000 + 120);
+});
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastNow) / 1000);
+  lastNow = now;
+  if (playing) elapsed = (elapsed + dt) % DURATION;
+  if (currentUpdater) {
+    currentUpdater(elapsed);
+    if (freeOrbit) {
+      camera.position.set(
+        Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist,
+        Math.sin(orbitPitch) * orbitDist + 3.5,
+        Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist
+      );
+      camera.lookAt(0, 4.6, 0);
+    }
+  }
+  els.scrubber.value = elapsed.toFixed(2);
+  els.timeReadout.textContent = `${elapsed.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+  renderer.render(scene, camera);
+}
+
+loadScene(0);
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
