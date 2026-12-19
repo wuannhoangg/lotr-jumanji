@@ -17,7 +17,7 @@ import geminiText from './data/bank_vi_gemini.js';
 import youtubeText from './data/bank_vi_youtube.js';
 import { openRoom, openGuestRoom, keepAwake, generateRoomCode, parseJoinSearch, HOST_ID, openChat, rateLimiter } from './net.js';
 import { LobbySession, isSessionMsg, saveSnapshot, listSnapshots, clearSnapshot, pickRestorable, seatOwner, restorePromptAllowed } from './netsession.js';
-import { openHostLobby, openGuestLobby, openRestorePrompt, renderStatusChip, closeLobby, LSTR } from './lobby.js';
+import { openHostLobby, openGuestLobby, openRestorePrompt, renderStatusChip, closeLobby, LSTR, normSession } from './lobby.js';
 import { canEditGameSettings } from './gamesettings.js';
 import { initChat } from './chat.js';
 import { initMenu } from './menu.js';
@@ -158,11 +158,49 @@ function setupScreen(opts = lastSetupOpts) {
   };
   const canAdd = () => players.length + (net?.guests?.size || 0) < 4 && !guestView();
   const redraw = () => { list.innerHTML = ''; players.forEach((p, i) => list.append(row(p, i))); addBtn.hidden = !canAdd(); };
-  const addPlayer = () => { players.push({ name: (lang === 'vi' ? 'Người chơi ' : 'Player ') + (players.length + 1), race: freeRaceIn(players.map((p) => p.race)) }); redraw(); hostNamesChanged(); };
+  const addPlayer = () => { players.push({ name: (lang === 'vi' ? 'Người chơi ' : 'Player ') + (players.length + 1), race: freeRaceIn([...players.map((p) => p.race), ...guestRacesTaken()]) }); redraw(); hostNamesChanged(); };
   /** Host in the lobby: names and local seats changed in a panel go to the room at once. */
-  const hostNamesChanged = () => { if (net?.role === 'host' && !net.started) { net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`)); sessionChanged(); } };
+  const hostNamesChanged = () => { if (net?.role === 'host' && !net.started) { net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`)); net.session.setHostRaces(players.map((p) => p.race)); sessionChanged(); } };
   let charFor = 0;
+  /** Races held by guests (host side, lobby): the host's players cannot take them. */
+  const guestRacesTaken = () => (net?.role === 'host' ? net.session.guests().map((g) => g.race).filter(Boolean) : []);
+  // A guest's own character: name and race of this seat only, stored by the host (session), never anyone else's. The host's table is the truth;
+  // what was just pressed shows at once (net.pending) until the host's answer arrives.
+  const mySeatView = () => (net?.role === 'guest' && net.lobby ? normSession(net.lobby).seats.find((x) => x.kind === 'guest' && x.seat === net.seat) || null : null);
+  const myRaceNow = () => (net.pending && Date.now() - net.pending.at < 1500 ? net.pending.race : mySeatView()?.race ?? null);
+  const raceTakenByOthers = () => (net?.lobby ? normSession(net.lobby).seats.filter((x) => x.race && !(x.kind === 'guest' && x.seat === net.seat)).map((x) => x.race) : []);
+  const sendProfile = (p) => { if (net?.role !== 'guest' || net.started) return; if ('race' in p) net.pending = { race: p.race, at: Date.now() }; try { net.room.send(HOST_ID, { t: 'profile', ...p }); } catch {} };
+  const openMyCharacter = () => {
+    let note = '', nameIn = null, sentName = null;
+    const cardEls = new Map(), noteEl = h('p', { class: 'small charnote', role: 'status', 'aria-live': 'polite' }), autoBtn = h('button', { type: 'button', class: 'ghost', onclick: () => { sendProfile({ race: null }); paint(); } }, T.raceAutoBtn);
+    const sendName = () => { const v = nameIn.value.trim().slice(0, 16); if (!v) { nameIn.value = mySeatView()?.name || ''; return; } if (v !== sentName) { sentName = v; sendProfile({ name: v }); } };
+    const paint = () => {
+      const mine = myRaceNow(), taken = new Set(raceTakenByOthers());
+      for (const [k, el] of cardEls) {
+        const on = mine === k, lock = taken.has(k) && !on;
+        el.classList.toggle('on', on); el.classList.toggle('taken', lock); el.setAttribute('aria-checked', on ? 'true' : 'false'); el.setAttribute('aria-disabled', lock ? 'true' : 'false');
+        el.querySelector('.rc-taken').textContent = lock ? T.raceTaken : '';
+      }
+      autoBtn.disabled = mine == null;
+      noteEl.textContent = note || (mine == null ? T.charHint : '');
+      const me = mySeatView(); if (nameIn && document.activeElement !== nameIn && me?.name) nameIn.value = me.name;
+    };
+    charPaint = paint; charNote = (t) => { note = t; paint(); };
+    menu.panel((m) => {
+      nameIn = h('input', { value: mySeatView()?.name || players[0].name, maxlength: 16, 'data-autofocus': '', onchange: sendName });
+      sentName = nameIn.value.trim();
+      const cards = h('div', { class: 'racecards', role: 'radiogroup', 'aria-label': T.raceLabel }, ...RACE_KEYS.map((k) => {
+        const r = RACES[k][lang];
+        const el = h('button', { type: 'button', role: 'radio', class: 'racecard', 'data-k': k, style: `--race:${RACES[k].color}`, onclick: () => { if (el.getAttribute('aria-disabled') === 'true' || myRaceNow() === k) return; note = ''; sendProfile({ race: k }); paint(); } },
+          h('b', { class: 'rc-name' }, r.name), h('span', { class: 'rc-skill' }, r.skill), h('small', { class: 'rc-desc' }, r.desc), h('em', { class: 'rc-taken' }));
+        cardEls.set(k, el); return el;
+      }));
+      paint();
+      return { title: T.charTitle, body: [h('label', { class: 'charname' }, T.name, nameIn), noteEl, cards], foot: [autoBtn, h('button', { type: 'button', class: 'big', onclick: () => m.close() }, T.done)] };
+    }, { cls: 'menu-chars', onClose: () => { if (nameIn) sendName(); charPaint = null; charNote = null; } });
+  };
   const openCharacters = (i = charFor) => {
+    if (guestView()) return openMyCharacter();
     charFor = Math.max(0, Math.min(i, players.length - 1));
     menu.panel((m) => {
       const p = players[charFor];
@@ -170,10 +208,10 @@ function setupScreen(opts = lastSetupOpts) {
         h('button', { type: 'button', role: 'tab', class: 'seg-b' + (j === charFor ? ' on' : ''), 'aria-selected': j === charFor ? 'true' : 'false', style: `--dot:${COLORS[j]}`, onclick: () => { charFor = j; m.refresh('.charfor .on'); } }, q.name.trim() || `P${j + 1}`))) : null;
       const name = h('label', { class: 'charname' }, T.name, h('input', { value: p.name, maxlength: 16, oninput: (e) => { p.name = e.target.value; }, onchange: () => hostNamesChanged() }));
       const cards = h('div', { class: 'racecards', role: 'radiogroup', 'aria-label': T.raceLabel }, ...RACE_KEYS.map((k) => {
-        const r = RACES[k][lang], on = p.race === k;
-        return h('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'racecard' + (on ? ' on' : ''), 'data-k': k, disabled: guestView() ? '' : null, style: `--race:${RACES[k].color}`, 'data-autofocus': on ? '' : null,
-          onclick: () => { p.race = k; m.refresh(`.racecard[data-k="${k}"]`); } },
-          h('b', { class: 'rc-name' }, r.name), h('span', { class: 'rc-skill' }, r.skill), h('small', { class: 'rc-desc' }, r.desc));
+        const r = RACES[k][lang], on = p.race === k, lock = !on && guestRacesTaken().includes(k);   // a guest holds this race: not for the host's players
+        return h('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-disabled': lock ? 'true' : null, class: 'racecard' + (on ? ' on' : '') + (lock ? ' taken' : ''), 'data-k': k, style: `--race:${RACES[k].color}`, 'data-autofocus': on ? '' : null,
+          onclick: () => { if (guestRacesTaken().includes(k) && p.race !== k) return; p.race = k; hostNamesChanged(); m.refresh(`.racecard[data-k="${k}"]`); } },
+          h('b', { class: 'rc-name' }, r.name), h('span', { class: 'rc-skill' }, r.skill), h('small', { class: 'rc-desc' }, r.desc), lock ? h('em', { class: 'rc-taken' }, T.raceTaken) : null);
       }));
       const add = canAdd() ? h('button', { type: 'button', class: 'ghost', onclick: () => { addPlayer(); charFor = players.length - 1; m.refresh('.racecard.on'); } }, net ? T.addLocal : T.add) : null;
       return { title: T.charTitle, body: [who, name, cards].filter(Boolean), foot: [add, h('button', { type: 'button', class: 'big', onclick: () => m.close() }, T.done)] };
@@ -215,7 +253,7 @@ function setupScreen(opts = lastSetupOpts) {
   };
   const openHostLobbyUi = () => {
     const root = lobbyRootEl(); root.hidden = false; el.hidden = true;
-    net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`));
+    net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`)); net.session.setHostRaces(players.map((p) => p.race));
     pushGame();   // the lobby (and every guest) starts with the host's current game settings
     net.launch = () => launch();
     hostUi = openHostLobby(root, { lang, code: net.code, session: net.session.toPublic(),
@@ -249,6 +287,7 @@ function setupScreen(opts = lastSetupOpts) {
       },
       onCancel: () => joinAc?.abort(),
       onReady: (v) => { if (net?.role === 'guest') net.room.send(HOST_ID, { t: 'ready', v: !!v }); },
+      onCharacter: () => openCharacters(0),
       onLeave: () => leaveRoomPage() });
   };
   // Seed and region count of the next game (bestiary.pickRegions). Empty seed = a new random game; the seed is shown in the log.
@@ -261,8 +300,8 @@ function setupScreen(opts = lastSetupOpts) {
   const launch = async () => {
       if (net?.role === 'guest' || gameStarted()) return;   // a guest never starts the game, and a running game's settings are never rewritten
       store.set('players', players); store.set('challenge', +ch.value || 0); store.set('timer', +tm.value || 0);
-      // Guests (online) take the first race nobody at the table has; the host picks races for them. seat = the guest's seat number (0 = this device).
-      const seats = [...players.map((p, i) => ({ name: p.name.trim() || `P${i + 1}`, race: p.race, owner: 'local', seat: 0 })), ...(net?.role === 'host' ? net.session.guests().filter((g) => g.peerId && g.connected).map((g) => ({ name: g.name, owner: g.peerId, seat: g.seat, race: null })) : [])].slice(0, 4);
+      // A guest plays the race they picked in the lobby (their name too); one who picked none takes the first race nobody at the table has. seat = the guest's seat number (0 = this device).
+      const seats = [...players.map((p, i) => ({ name: p.name.trim() || `P${i + 1}`, race: p.race, owner: 'local', seat: 0 })), ...(net?.role === 'host' ? net.session.guests().filter((g) => g.peerId && g.connected).map((g) => ({ name: g.name, owner: g.peerId, seat: g.seat, race: g.race })) : [])].slice(0, 4);
       for (const s of seats) if (!s.race) s.race = freeRaceIn(seats.map((x) => x.race).filter(Boolean));
       const rmin = Math.max(5, Math.min(12, +rminIn.value || 5)), rmax = Math.max(rmin, Math.min(12, +rmaxIn.value || 12));
       store.set('rmin', rmin); store.set('rmax', rmax);
@@ -1603,6 +1642,8 @@ function wrapWorldForHost() {
 }
 // ---- v9 lobby and seats. net.session (netsession.js) is the seat table; net.guests (peer id -> name) is derived from it for chat and the HUD.
 let hostUi = null, guestUi = null, statusChip = null;
+let charPaint = null, charNote = null;   // the open Character panel (host or guest) repaints / shows a note when the room changes
+const mySeatOf = (pub, seat) => normSession(pub).seats.find((x) => x.kind === 'guest' && x.seat === seat) || null;
 const lobbyRootEl = () => { let r = $('#lobbyRoot'); if (!r) { r = h('div', { id: 'lobbyRoot', class: 'lobbyRoot' }); r.hidden = true; document.body.append(r); } return r; };
 /** Leaves the room for good: the host forgets the kept room, the guest tells the host (bye); then a clean page (no ?join). */
 function leaveRoomPage() {
@@ -1617,7 +1658,7 @@ function syncGuests() {
 function sessionChanged() {
   net.rev = net.session.rev; net.lobbyAt = Date.now(); syncGuests();
   const pub = net.session.toPublic();
-  if (!net.started) { net.room.broadcast({ t: 'lobby', s: pub }); hostUi?.update(pub); }
+  if (!net.started) { net.room.broadcast({ t: 'lobby', s: pub }); hostUi?.update(pub); charPaint?.(); }
   saveRoomSnap();
 }
 /** Host: writes the room (seats, tokens) so a reloaded page can open it again. Not for ?auto, not after the game or a deliberate leave. */
@@ -1765,10 +1806,14 @@ async function guestHandle(m) {
     case 'welcome': if (Number.isInteger(m.seat)) net.seat = m.seat; return;   // the secret token itself is kept by net.js (room.token / seatStore)
     case 'lobby': {
       if (net.started || !m.s) return;
+      net.lobby = m.s;   // raw: normSession() whitelists it wherever it is read
+      { const me = mySeatOf(m.s, net.seat); if (me) { if (net.pending && me.race === net.pending.race) net.pending = null; if (me.name) net.room.setName?.(me.name); } }   // the name the host kept (it may have added a number) is what a resume sends
+      charPaint?.();
       if (guestUi) { if (!net.inSeats) { net.inSeats = true; guestUi.showSeats(m.s, net.seat); } else guestUi.update(m.s); }
       return;
     }
     case 'full': guestUi?.setError(T.roomFull); guestUi?.setBusy(false); try { net.room.leave(); } catch {} net = null; statusChip?.destroy(); statusChip = null; return;
+    case 'profileNo': net.pending = null; charNote?.(m.why === 'taken' ? T.raceTakenNote : m.why === 'locked' ? T.profileLocked : ''); charPaint?.(); return;   // the host refused a profile change (race taken, game started)
     case 'resumeNo': if (!net.started) net.room.retryNow(); return;   // the lobby forgot this seat: join again as a new guest
     case 'kicked': { try { net.room.leave(); } catch {} closeLobby(); lobbyRootEl().hidden = true; statusChip?.destroy(); await story(T.kicked, ''); location.href = location.pathname; return; }
     case 'start':

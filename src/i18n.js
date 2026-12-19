@@ -111,6 +111,8 @@ export const UI = {
     teamBest: (n) => `Hay nhất: ${n}`, teamBonus: 'Ăn ý: Bóng Tối giảm 1.', councilTitle: 'Hội ý: mảnh gợi ý của cả bàn',
     shardHead: (s) => `${s.who ? s.who + ' · ' : ''}${s.elf ? 'Mắt Elf · ' : ''}Một đáp án ${UI.vi.tierName[s.tier]}${s.partner ? ' · ghép với ' + s.partner : ''}`,
     shardLine: (s) => ({ initials: `Chữ đầu: ${(s.ini || []).join(' ')}`, shape: `${s.n} từ, ${(s.lens || []).join(' + ')} chữ cái`, mask: s.mask, first: `Chữ đầu “${(s.ini || [])[0]}”, ${s.n} từ` })[s.facet] || '',
+    // === Guest character ===
+    charHint: 'Chưa chọn thì sẽ có một tộc được chọn giúp bạn.', raceTaken: 'Đã có người dùng', raceTakenNote: 'Tộc đó vừa có người chọn.', raceAutoBtn: 'Chọn giúp tôi', profileLocked: 'Ván đã bắt đầu, không đổi được nữa.',
   },
   en: {
     title: 'Chronicles of the Paper Ring', sub: 'Paper board game: roll, clear the fog. The rarer the answer, the further you go',
@@ -219,6 +221,8 @@ export const UI = {
     teamBest: (n) => `Best find: ${n}`, teamBonus: 'In tune: Shadow −1.', councilTitle: 'Talk it over: everyone’s hint pieces',
     shardHead: (s) => `${s.who ? s.who + ' · ' : ''}${s.elf ? 'Elf eye · ' : ''}A ${UI.en.tierName[s.tier]} answer${s.partner ? ' · pairs with ' + s.partner : ''}`,
     shardLine: (s) => ({ initials: `First letters: ${(s.ini || []).join(' ')}`, shape: `${s.n} word${s.n === 1 ? '' : 's'}, ${(s.lens || []).join(' + ')} letters`, mask: s.mask, first: `First letter “${(s.ini || [])[0]}”, ${s.n} word${s.n === 1 ? '' : 's'}` })[s.facet] || '',
+    // === Guest character ===
+    charHint: 'Pick none and a race is chosen for you.', raceTaken: 'Taken', raceTakenNote: 'Someone just took that race.', raceAutoBtn: 'Choose for me', profileLocked: 'The game has started.',
   },
 };
 export const COLORS = ['#3d6fb4', '#c0533a', '#4f8a4a', '#b08a2e'];

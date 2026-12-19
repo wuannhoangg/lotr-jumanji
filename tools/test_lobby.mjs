@@ -321,7 +321,7 @@ function memStore() { let v = null; return { load: () => v && { ...v }, save: (o
   const snap = s.serialize(t);
   const json = JSON.stringify(snap);
   ok(!/peerId|"pa"|"pb"/.test(json), 'snapshot has no peer id');
-  eq(Object.keys(snap).sort(), ['code', 'hold', 'hostNames', 'savedAt', 'seats', 'started', 'v'], 'snapshot has only the planned fields');
+  eq(Object.keys(snap).sort(), ['code', 'hold', 'hostNames', 'hostRaces', 'savedAt', 'seats', 'started', 'v'], 'snapshot has only the planned fields');
   eq(snap.seats.map((x) => [x.seat, x.name, x.ready, x.connected]), [[1, 'Ann', true, false], [2, 'Bao', false, false]], 'snapshot seats');
   ok(snap.seats[0].token === a.token, 'snapshot keeps the token so the guest can resume');
 
@@ -360,7 +360,7 @@ function memStore() { let v = null; return { load: () => v && { ...v }, save: (o
   ok(LobbySession.restore(snap, t + RESTORE_MAX_AGE_MS) !== null, 'exactly at the age limit is still accepted');
   eq(LobbySession.restore(snap, t - 120000), null, 'snapshot from the future refused');
   const bads = {
-    'null': null, 'string': 'x', 'array': [], 'no version': { ...snap, v: undefined }, 'bad version': { ...snap, v: 2 },
+    'null': null, 'string': 'x', 'array': [], 'no version': { ...snap, v: undefined }, 'bad version': { ...snap, v: 3 },
     'bad code': { ...snap, code: 'abc' }, 'code with banned letter': { ...snap, code: 'ABCD0' }, 'long code': { ...snap, code: 'ABCDEF' },
     'savedAt string': { ...snap, savedAt: '5000' }, 'hold tiny': { ...snap, hold: 5 }, 'started not boolean': { ...snap, started: 1 },
     'no host names': { ...snap, hostNames: [] }, 'host name type': { ...snap, hostNames: [5] }, 'host name long': { ...snap, hostNames: ['x'.repeat(65)] },

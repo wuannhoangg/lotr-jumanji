@@ -11,9 +11,11 @@
 //   openRestorePrompt(root, ctx) -> { setBusy(b), setError(text), setNote(text), close() }   (host page was reloaded: old room still kept)
 //   closeLobby()
 //   ctx: { lang, code, url?, session (public view from netsession.toPublic()), mySeat?,
-//          onStart(), onLeave(), onKick(seat), onReady(bool), onJoin(code), onCancel(), onCopy(kind, ok), onRetry() }
+//          onStart(), onLeave(), onKick(seat), onReady(bool), onJoin(code), onCancel(), onCopy(kind, ok), onRetry(),
+//          onCharacter() (host and guest: opens the Character panel; a guest edits only their own name and race) }
 import { ROOM_ALPHABET, ROOM_CODE_LENGTH, normalizeRoomCode } from './net.js';
 import { normGame } from './gamesettings.js';
+import { RACES, RACE_KEYS } from './races.js';
 
 export const LSTR = {
   vi: {
@@ -69,14 +71,14 @@ export function normSession(p) {
   for (const s of (Array.isArray(p?.seats) ? p.seats : []).slice(0, 4)) {
     const kind = s?.kind === 'host' || s?.kind === 'guest' ? s.kind : 'empty';
     seats.push({
-      kind, seat: Number.isInteger(s?.seat) ? s.seat : null,
+      kind, seat: Number.isInteger(s?.seat) ? s.seat : null, race: kind !== 'empty' && typeof s?.race === 'string' && RACE_KEYS.includes(s.race) ? s.race : null,   // whitelist: only a known key survives
       name: kind === 'empty' ? '' : [...String(s?.name ?? '').replace(CTRL, ' ').trim()].slice(0, 16).join(''),
       state: SEAT_STATES.includes(s?.state) ? s.state : 'joined', ready: !!s?.ready, connected: !!s?.connected,
       rtt: Number.isFinite(s?.rtt) ? Math.max(0, Math.min(9999, Math.round(s.rtt))) : null,
       hold: Number.isFinite(s?.hold) ? Math.max(0, Math.min(999, Math.round(s.hold))) : 0,
     });
   }
-  while (seats.length < 4) seats.push({ kind: 'empty', seat: null, name: '', state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
+  while (seats.length < 4) seats.push({ kind: 'empty', seat: null, name: '', race: null, state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
   return { canStart: !!p?.canStart, why: WHYS.includes(p?.why) ? p.why : null, locked: !!p?.locked, game: normGame(p?.game), seats };
 }
 /** The host's settings as one read-only line for guests (a fixed list of words and numbers, never network text). */
@@ -98,6 +100,7 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 
+const RACE_CSS = RACE_KEYS.map((k) => `.lby-race[data-race="${k}"] { --race:${RACES[k].color}; }`).join('\n');   // colours from the constant table, never from the network
 const CSS = `
 .lby { --lby-ok:#4a8a3c; --lby-wait:#a39274; --lby-warn:#c98a1b; --lby-bad:#a33;
   position:relative; box-sizing:border-box; width:min(760px,100%); max-height:calc(var(--dvh,1vh) * 100 - 24px); overflow:auto; margin:0 auto;
@@ -125,6 +128,8 @@ const CSS = `
 .lby-who { display:flex; flex-direction:column; min-width:0; }
 .lby-name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .lby-sub { font-size:13px; opacity:.8; }
+.lby-race { display:inline-block; padding:0 6px; border-radius:8px; font-size:12px; font-weight:700; color:#fff; background:var(--race,#8a7a5a); }
+${RACE_CSS}
 .lby-right { display:flex; align-items:center; gap:8px; justify-self:end; font-size:14px; }
 .lby-ping { font-size:12px; font-variant-numeric:tabular-nums; opacity:.8; }
 .lby-ping[data-q="bad"] { color:var(--lby-bad); opacity:1; } .lby-ping[data-q="ok"] { color:var(--lby-warn); opacity:1; }
@@ -209,10 +214,11 @@ function seatList(ctx, T, canKick) {
       if (holdEl) holds.push({ el: holdEl, until: Date.now() + s.hold * 1000 });
       const me = mySeat != null && s.kind === 'guest' && s.seat === mySeat;
       const sub = [tag, stateText].filter(Boolean).join(' · ');
+      const raceChip = s.race ? h('span', { class: 'lby-race', 'data-race': s.race }, RACES[s.race][ctx?.lang === 'en' ? 'en' : 'vi'].name) : null;
       const kick = canKick && s.kind === 'guest' && s.seat != null ? h('button', { type: 'button', class: 'ghost', 'data-k': 'k' + s.seat, 'aria-label': T.kickLabel(s.name), onclick: () => ctx.onKick?.(s.seat) }, T.kick) : null;
-      ul.append(h('li', { class: 'lby-seat', 'data-state': st, 'data-me': me ? '1' : null, 'data-seat': s.seat == null ? null : String(s.seat), 'aria-label': s.kind === 'empty' ? T.empty : T.seatLabel(s.name, tag, stateText) },
+      ul.append(h('li', { class: 'lby-seat', 'data-state': st, 'data-me': me ? '1' : null, 'data-seat': s.seat == null ? null : String(s.seat), 'aria-label': s.kind === 'empty' ? T.empty : T.seatLabel(s.name, tag, [raceChip?.textContent, stateText].filter(Boolean).join(', ')) },
         h('span', { class: 'lby-dot', 'aria-hidden': 'true' }),
-        h('span', { class: 'lby-who' }, h('span', { class: 'lby-name' }, s.kind === 'empty' ? T.empty : s.name + (me ? ` (${T.you})` : '')), s.kind === 'empty' ? null : h('span', { class: 'lby-sub' }, sub, holdEl ? ' · ' : null, holdEl)),
+        h('span', { class: 'lby-who' }, h('span', { class: 'lby-name' }, s.kind === 'empty' ? T.empty : s.name + (me ? ` (${T.you})` : '')), s.kind === 'empty' ? null : h('span', { class: 'lby-sub' }, raceChip, raceChip ? ' ' : null, sub, holdEl ? ' · ' : null, holdEl)),
         h('span', { class: 'lby-right' }, s.kind === 'guest' && s.connected && s.rtt != null ? h('span', { class: 'lby-ping', 'data-q': pingQ(s.rtt) }, T.ping(s.rtt)) : null, kick)));
     }
     if (focusKey) ul.querySelector(`[data-k="${focusKey.replace(/[^\w-]/g, '')}"]`)?.focus();
@@ -316,6 +322,7 @@ export function openGuestLobby(root, ctx = {}) {
     readyBtn = h('button', { type: 'button', class: 'big', 'aria-pressed': 'false', onclick: () => ctx.onReady?.(!(me()?.ready)) }, T.ready);
     el.textContent = ''; clearInterval(c.timer);
     el.append(h('h2', {}, code ? `${T.room} ${code}` : T.room), h('div', { class: 'lby-main' }, list.ul), rules,
+      ctx.onCharacter ? h('div', { class: 'lby-tools' }, h('button', { type: 'button', class: 'lby-tool', 'data-k': 'character', onclick: () => ctx.onCharacter() }, h('span', { 'aria-hidden': 'true' }, '☺'), T.character)) : null,
       h('div', { class: 'lby-foot' }, h('div', { class: 'lby-readywrap', style: 'flex:1 1 100%;order:-1' }, readyBtn), leaveBtn));
     c.timer = setInterval(list.tick, 1000);
     update(sess); readyBtn.focus({ preventScroll: true });

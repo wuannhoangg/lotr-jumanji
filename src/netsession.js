@@ -6,10 +6,11 @@
 //   token      : 128-bit secret, sent privately to the guest who owns the seat ({t:'welcome'}); it is the only thing
 //                that wins the seat back after a drop (a peer id alone proves nothing).
 //
-// Guest -> host message kinds owned here (validateClientMsg): hello, ready, ping, resume, bye. Everything else
+// Guest -> host message kinds owned here (validateClientMsg): hello, ready, ping, resume, bye, profile. Everything else
 // (uiRes, doRoll, chat, voice) stays with main.js.
 import { cleanName, rateLimiter, isValidRoomCode } from './net.js';
 import { normGame, sameGame } from './gamesettings.js';
+import { RACE_KEYS } from './races.js';
 
 export const HOLD_MS = 40000;     // a dropped guest keeps the seat this long
 export const STALE_MS = 15000;    // host: no frame and no ping this long = the guest is gone (silent drop)
@@ -21,7 +22,10 @@ export const SNAPSHOT_INDEX_KEY = SNAPSHOT_KEY + '.index';
 export const SNAPSHOT_MAX_ROOMS = 6;
 export const MAX_PLAYERS = 4;     // host players + guests
 export const GUEST_SLOTS = 3;
-export const SESSION_TYPES = ['hello', 'ready', 'ping', 'resume', 'bye'];
+export const SESSION_TYPES = ['hello', 'ready', 'ping', 'resume', 'bye', 'profile'];
+const RACE_SET = new Set(RACE_KEYS);   // whitelist: a Set never answers to '__proto__' or 'constructor'
+/** A race key from outside: a known key or null (anything else, objects and prototype names included, is null). */
+export const raceOrNull = (r) => (typeof r === 'string' && RACE_SET.has(r) ? r : null);
 const TOKEN_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const NAME_RAW_MAX = 64;          // longer raw names are refused, shorter ones go through cleanName (16 characters)
 
@@ -77,6 +81,18 @@ export function validateClientMsg(msg) {
       return ok(out);
     }
     case 'bye': return ok({ t: 'bye' });
+    case 'profile': {
+      // The guest's own character: name and/or race (race null = "no preference, choose for me"). At least one of them.
+      const out = { t: 'profile' };
+      if (has('name')) { if (typeof msg.name !== 'string') return bad('type'); if (msg.name.length > NAME_RAW_MAX) return bad('long'); out.name = cleanName(msg.name, 'Guest'); }
+      if (has('race')) {
+        if (msg.race !== null && typeof msg.race !== 'string') return bad('type');
+        if (msg.race !== null && !RACE_SET.has(msg.race)) return bad('range');
+        out.race = msg.race;
+      }
+      if (!has('name') && !has('race')) return bad('shape');
+      return ok(out);
+    }
     default: return bad('kind');
   }
 }
@@ -100,6 +116,8 @@ export class LobbySession {
     this.rev = 0;                                     // +1 on every change a viewer can see
     this.game = null;                                 // host's game settings (gamesettings.js normGame), shown read-only to guests
     this.limit = rateLimiter(10, 5);                  // per peer: burst 10, then 5 a second (the room already caps frames)
+    this.profLimit = rateLimiter(4, 0.5);             // per peer: profile changes (name, race) are rare, a person presses them slowly
+    this.hostRaces = [];                              // races of the host device's local players (parallel to hostNames; null = none yet)
     this.badResume = new Map();                       // peer id -> failed resumes
     this.setHostNames(opts.hostNames || ['Host']);
   }
@@ -117,7 +135,44 @@ export class LobbySession {
   setHostNames(names) {
     const list = (Array.isArray(names) ? names : []).slice(0, MAX_PLAYERS).map((n, i) => cleanName(n, 'Host' + (i ? ' ' + (i + 1) : '')));
     if (!list.length || list.length + this.guestCount() > MAX_PLAYERS) return false;
-    this.hostNames = list; this._bump(); return true;
+    this.hostNames = list; this.hostRaces = list.map((_, i) => this.hostRaces[i] ?? null); this._bump(); return true;
+  }
+
+  /** Races of the local players on the host device, parallel to hostNames. A guest who holds one of them loses it (the host's choice wins). Returns the seats that lost their race. */
+  setHostRaces(races) {
+    this.hostRaces = this.hostNames.map((_, i) => raceOrNull((Array.isArray(races) ? races : [])[i]));
+    const lost = [];
+    for (const s of this._seats()) if (s.race && this.hostRaces.includes(s.race)) { s.race = null; lost.push(s.seat); }
+    this._bump(); return lost;
+  }
+
+  /** Races nobody else holds: taken by the host's players or by another guest's seat. */
+  racesTaken(exceptSeat = null) {
+    const t = new Set(this.hostRaces.filter(Boolean));
+    for (const s of this._seats()) if (s !== this.bySeat(exceptSeat) && s.race) t.add(s.race);
+    return t;
+  }
+
+  /**
+   * A guest sets their own name and/or race (lobby only). p = {name?, race?} (race null = no preference). Returns
+   * {ok:true, changed} or {ok:false, reason:'locked'|'noseat'|'taken'|'shape'}. Nothing is applied when the race is taken.
+   */
+  setProfile(seat, p) {
+    const s = this.bySeat(seat);
+    if (!s || s.expired) return { ok: false, reason: 'noseat' };
+    if (this.started) return { ok: false, reason: 'locked' };
+    if (!isObj(p)) return { ok: false, reason: 'shape' };
+    let race = s.race;
+    if (Object.prototype.hasOwnProperty.call(p, 'race')) {
+      race = raceOrNull(p.race);
+      if (p.race !== null && race === null) return { ok: false, reason: 'shape' };
+      if (race && this.racesTaken(seat).has(race)) return { ok: false, reason: 'taken' };
+    }
+    const name = Object.prototype.hasOwnProperty.call(p, 'name') && typeof p.name === 'string' ? this._uniqueName(p.name, s) : s.name;
+    const changed = race !== s.race || name !== s.name;
+    s.race = race; s.name = name;
+    if (changed) this._bump();
+    return { ok: true, changed };
   }
 
   /** The host's game settings (difficulty, time, starting Shadow, seconds per question). Only before the game starts; guests never call this. true = changed. */
@@ -128,7 +183,7 @@ export class LobbySession {
   }
 
   /** Guest seats for the host's own use (start of a game): [{seat, name, peerId, connected, expired}]. Contains peer ids: never send it. */
-  guests() { return this._seats().map((s) => ({ seat: s.seat, name: s.name, peerId: s.peerId, connected: !!s.connected, expired: !!s.expired })); }
+  guests() { return this._seats().map((s) => ({ seat: s.seat, name: s.name, race: s.race || null, peerId: s.peerId, connected: !!s.connected, expired: !!s.expired })); }
   seatOf(peerId) { return this._seats().find((s) => s.peerId === peerId) || null; }
   bySeat(seat) { return this.slots[seat - 1] || null; }
   byToken(token) { return typeof token === 'string' ? this._seats().find((s) => s.token && s.token === token) || null : null; }
@@ -154,7 +209,7 @@ export class LobbySession {
     if (this.started) return { error: 'started' };
     if (!this.canJoin()) return { error: 'full' };
     const idx = this.slots.findIndex((s) => !s);
-    const s = { seat: idx + 1, name: this._uniqueName(name, null), peerId, token: newToken(this.random), ready: false, connected: true, expired: false, lastSeen: now, rtt: null, heldUntil: 0 };
+    const s = { seat: idx + 1, name: this._uniqueName(name, null), peerId, token: newToken(this.random), race: null, ready: false, connected: true, expired: false, lastSeen: now, rtt: null, heldUntil: 0 };
     this.slots[idx] = s; this._bump();
     return { seat: s.seat, token: s.token, resumed: false, name: s.name };
   }
@@ -261,9 +316,9 @@ export class LobbySession {
   /** The view every machine gets: names, states, ping, seconds of hold left. No token, no peer id. */
   toPublic(now = this.now()) {
     const seats = [];
-    this.hostNames.forEach((name, i) => seats.push({ seat: 0, kind: 'host', name, state: 'ready', ready: true, connected: true, rtt: null, hold: 0, local: i }));
-    for (const s of this._seats()) seats.push({ seat: s.seat, kind: 'guest', name: s.name, state: this._stateOf(s), ready: !!s.ready, connected: !!s.connected, rtt: s.connected ? s.rtt : null, hold: s.connected || s.expired ? 0 : Math.max(0, Math.ceil((s.heldUntil - now) / 1000)) });
-    while (seats.length < MAX_PLAYERS) seats.push({ seat: null, kind: 'empty', name: '', state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
+    this.hostNames.forEach((name, i) => seats.push({ seat: 0, kind: 'host', name, race: this.hostRaces[i] || null, state: 'ready', ready: true, connected: true, rtt: null, hold: 0, local: i }));
+    for (const s of this._seats()) seats.push({ seat: s.seat, kind: 'guest', name: s.name, race: s.race || null, state: this._stateOf(s), ready: !!s.ready, connected: !!s.connected, rtt: s.connected ? s.rtt : null, hold: s.connected || s.expired ? 0 : Math.max(0, Math.ceil((s.heldUntil - now) / 1000)) });
+    while (seats.length < MAX_PLAYERS) seats.push({ seat: null, kind: 'empty', name: '', race: null, state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
     return { v: 1, rev: this.rev, code: this.code, locked: this.started, canStart: this.canStart(), why: this.started ? null : this.whyNot(), game: this.game ? { ...this.game } : null, seats: seats.slice(0, MAX_PLAYERS) };
   }
 
@@ -274,8 +329,8 @@ export class LobbySession {
    */
   serialize(now = this.now()) {
     return {
-      v: 1, code: this.code, savedAt: now, hold: this.hold, started: !!this.started, hostNames: [...this.hostNames],
-      seats: this._seats().map((s) => ({ seat: s.seat, kind: 'guest', name: s.name, token: s.token || null, ready: !!s.ready, connected: false, expired: !!s.expired })),
+      v: 2, code: this.code, savedAt: now, hold: this.hold, started: !!this.started, hostNames: [...this.hostNames], hostRaces: [...this.hostRaces],
+      seats: this._seats().map((s) => ({ seat: s.seat, kind: 'guest', name: s.name, race: s.race || null, token: s.token || null, ready: !!s.ready, connected: false, expired: !!s.expired })),
     };
   }
 
@@ -289,10 +344,10 @@ export class LobbySession {
     const snap = validateSnapshot(snapshot, now);
     if (!snap) return null;
     const s = new LobbySession({ ...opts, code: snap.code, hostNames: snap.hostNames, hold: snap.hold });
-    s.started = snap.started;
+    s.started = snap.started; s.hostRaces = snap.hostRaces;
     const heldUntil = Math.max(now + RESTORE_GRACE_MS, Math.min(snap.savedAt, now) + RESTORE_HOLD_MS);
     for (const e of snap.seats) {
-      s.slots[e.seat - 1] = { seat: e.seat, name: e.name, peerId: null, token: e.token, ready: e.ready && !snap.started, connected: false, expired: e.expired, lastSeen: now, rtt: null, heldUntil: e.expired ? 0 : heldUntil };
+      s.slots[e.seat - 1] = { seat: e.seat, name: e.name, race: e.race, peerId: null, token: e.token, ready: e.ready && !snap.started, connected: false, expired: e.expired, lastSeen: now, rtt: null, heldUntil: e.expired ? 0 : heldUntil };
     }
     s._bump();
     return s;
@@ -350,6 +405,15 @@ export class LobbySession {
         if (!res.ok) res.reason = 'locked';
         return res;
       }
+      case 'profile': {
+        this.touch(peerId, now);
+        res.event = 'profile'; res.seat = seated.seat;
+        if (!this.profLimit.take(peerId, now)) { res.reason = 'rate'; return res; }
+        const r = this.setProfile(seated.seat, m);
+        res.ok = r.ok; res.changed = !!r.changed;
+        if (!r.ok) { res.reason = r.reason; res.send.push({ to: peerId, msg: { t: 'profileNo', why: r.reason } }); }
+        return res;
+      }
       case 'bye': {
         const rec = this.leave(peerId);
         res.ok = !!rec; res.changed = !!rec; res.event = 'left'; res.seat = rec?.seat; res.released = rec?.released; return res;
@@ -375,7 +439,7 @@ const isStr = (x, max) => typeof x === 'string' && x.length <= max;
 /** Returns a clean copy of a snapshot or null (wrong format, wrong types or lengths, too old, from the future by over a minute). */
 export function validateSnapshot(snap, now = Date.now()) {
   try {
-    if (!isObj(snap) || snap.v !== 1 || !isStr(snap.code, 5) || !isValidRoomCode(snap.code)) return null;
+    if (!isObj(snap) || (snap.v !== 1 && snap.v !== 2) || !isStr(snap.code, 5) || !isValidRoomCode(snap.code)) return null;
     if (!Number.isFinite(snap.savedAt) || now - snap.savedAt > RESTORE_MAX_AGE_MS || snap.savedAt - now > 60000) return null;
     if (!Number.isFinite(snap.hold) || snap.hold < 1000 || snap.hold > 600000) return null;
     if (typeof snap.started !== 'boolean') return null;
@@ -389,9 +453,13 @@ export function validateSnapshot(snap, now = Date.now()) {
       if (e.token !== null && !(isStr(e.token, 64) && TOKEN_RE.test(e.token))) return null;
       if (typeof e.ready !== 'boolean' || typeof e.expired !== 'boolean') return null;
       if (!e.expired && !e.token) return null;   // a live seat without a secret could never be claimed back
-      used.add(e.seat); seats.push({ seat: e.seat, name: cleanName(e.name, 'Guest'), token: e.token, ready: e.ready, expired: e.expired });
+      used.add(e.seat); seats.push({ seat: e.seat, name: cleanName(e.name, 'Guest'), race: raceOrNull(e.race), token: e.token, ready: e.ready, expired: e.expired });
     }
-    return { v: 1, code: snap.code, savedAt: snap.savedAt, hold: snap.hold, started: snap.started, hostNames: snap.hostNames.map((n) => cleanName(n, 'Host')), seats };
+    // v1 snapshots (before the guests chose their races) have no races: every seat reads null. A race held twice is kept by the first holder only.
+    const hostRaces = snap.hostNames.map((_, i) => raceOrNull(Array.isArray(snap.hostRaces) ? snap.hostRaces[i] : null));
+    const held = new Set(hostRaces.filter(Boolean));
+    for (const e of seats) { if (e.race && held.has(e.race)) e.race = null; else if (e.race) held.add(e.race); }
+    return { v: 2, code: snap.code, savedAt: snap.savedAt, hold: snap.hold, started: snap.started, hostNames: snap.hostNames.map((n) => cleanName(n, 'Host')), hostRaces, seats };
   } catch { return null; }
 }
 const keyOf = (code) => SNAPSHOT_KEY + '.' + code;

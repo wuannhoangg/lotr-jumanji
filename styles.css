@@ -777,3 +777,12 @@ html:not([data-device="phone"]) body.mg-open .voice-box { right: max(12px, calc(
 html[data-device="phone"] .shard span { font-size: 17px; }
 html[data-device="phone"] .trow .tt { font-size: 17px; }
 html[data-device="phone"] .teamstrip { gap: 4px 10px; }
+
+/* === Guest character === */
+.racecard.taken { opacity: .45; cursor: not-allowed; }
+.racecard .rc-taken { font-size: 12px; font-style: normal; font-weight: 700; color: #a33; }
+.racecard .rc-taken:empty { display: none; }
+.racecard.on .rc-taken { color: #f3d9a8; }
+.menu-panel .charnote { min-height: 1.3em; margin: 0 0 8px; }
+.lby-tools .lby-tool { min-height: 44px; }
+html[data-input="touch"] .menu-panel .charname input { min-height: 44px; }
