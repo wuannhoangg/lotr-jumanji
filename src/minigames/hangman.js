@@ -242,7 +242,7 @@ const RIDDLES_VI = [
   { ans: 'BANH MI', disp: 'Bánh Mì', cat: 'Ẩm thực', clue: 'Ổ giòn rụm kẹp pate, thịt, đồ chua, ăn sáng tiện tay, nổi tiếng khắp thế giới.' },
   { ans: 'HOA PHUONG', disp: 'Hoa Phượng', cat: 'Học đường', clue: 'Hoa đỏ rực nở đầy sân trường, báo hiệu mùa thi và kỳ nghỉ hè sắp tới.' },
   { ans: 'HOA SEN', disp: 'Hoa Sen', cat: 'Văn hóa', clue: 'Hoa "gần bùn mà chẳng hôi tanh mùi bùn", biểu tượng thanh cao của Việt Nam.' },
-  { ans: 'NON LA', disp: 'Nón Lá', cat: 'Văn hóa', clue: 'Vật che nắng đội đầu, hình chóp, đi liền với tà áo dài.' },
+  { ans: 'NON LA', disp: 'Nón Lá', cat: 'Văn hóa', clue: 'Đồ đội đầu để che nắng, hình chóp, đi liền với tà áo dài.' },
   { ans: 'AO DAI', disp: 'Áo Dài', cat: 'Văn hóa', clue: 'Trang phục truyền thống thướt tha, hai tà buông xuống, hay mặc ngày lễ Tết.' },
   { ans: 'HOI AN', disp: 'Hội An', cat: 'Địa danh', clue: 'Phố cổ miền Trung, tường vàng, đèn lồng rực rỡ bên sông Hoài.' },
   { ans: 'BUN CHA', disp: 'Bún Chả', cat: 'Ẩm thực', clue: 'Món Hà Nội: thịt nướng than hoa thơm lừng, ăn với bún và bát nước mắm chua ngọt.' },

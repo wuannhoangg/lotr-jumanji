@@ -133,7 +133,7 @@ export class Fog {
   }
   _showTile(id, delay, instant) {
     const w = this.w;
-    if (!w.tiles[id]) w._tileCard(id);
+    if (!w.tiles[id]) { try { w._tileCard(id); } catch (e) { console.error('tile', id, e); return; } }   // one space that fails to draw must not stop the rest
     const t = w.tiles[id]; if (!t || t.userData.shown) return;
     t.userData.shown = true; t.visible = true; t.userData.anim = instant ? 1 : -delay;
     if (instant) { t.position.y = 0.08; t.children[0].rotation.x = -Math.PI / 2; }

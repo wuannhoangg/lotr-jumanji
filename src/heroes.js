@@ -413,17 +413,17 @@ export const HERO_KEYS = ['hobbit', 'elf', 'dwarf', 'wizard', 'orc', 'foxkin', '
 export const RACES_EXTRA = [
   {
     key: 'foxkin', color: '#c8602c', effect: 'trapImmune',
-    vi: { name: 'Tàn Vĩ Hồ Tộc', skill: 'Đuôi tàn', desc: 'Bẫy không giữ chân được bạn: ô Bẫy không khiến bạn mất lượt.' },
+    vi: { name: 'Tàn Vĩ Hồ Tộc', skill: 'Đuôi tàn', desc: 'Bẫy nào cũng chẳng giữ chân được bạn: ô Bẫy không bao giờ làm bạn mất lượt.' },
     en: { name: 'Brokentail Foxkin', skill: 'Broken tails', desc: 'Traps cannot hold you: a Trap never costs you a turn.' },
   },
   {
     key: 'ravenkin', color: '#5a3f78', effect: 'riderImmune',
-    vi: { name: 'Ô Nha Tộc', skill: 'Màng lượn', desc: 'Bạn lượn qua kỵ sĩ đen được. Hắc Kỵ Sĩ và các kỵ sĩ khác không chặn đường bạn.' },
+    vi: { name: 'Ô Nha Tộc', skill: 'Màng lượn', desc: 'Bạn lượn qua được các kỵ sĩ đen: Hắc Kỵ Sĩ và đồng bọn không chặn được đường bạn.' },
     en: { name: 'Ravenkin', skill: 'Gliding membrane', desc: 'Glide past the riders: no rider blocks your path.' },
   },
   {
     key: 'treefolk', color: '#5e7040', effect: 'gateBonus',
-    vi: { name: 'Tịch Căn Mộc Nhân', skill: 'Rễ sâu', desc: 'Khi có người hi sinh ở Cổng Hi Sinh, cả nhóm giảm thêm 1 Bóng Tối.' },
+    vi: { name: 'Tịch Căn Mộc Nhân', skill: 'Rễ sâu', desc: 'Khi có người hi sinh ở Cổng Hi Sinh, cả đoàn được giảm thêm 1 Bóng Tối.' },
     en: { name: 'Hushroot Treefolk', skill: 'Deep roots', desc: 'A sacrifice at a Gate lowers Shadow by 1 more for the whole group.' },
   },
 ];

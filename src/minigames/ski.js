@@ -173,7 +173,7 @@ export default {
       else playSfx(opts, tier === 'krillion' || tier === 'deep' ? 'great' : 'good');
 
       const summary = isVi
-        ? `Trượt ${Math.round(distance)}m (${Math.min(RUN_DURATION, Math.round(elapsed))}/${RUN_DURATION} s), bật ${rampsHit} dốc nhảy.`
+        ? `Trượt ${Math.round(distance)}m (${Math.min(RUN_DURATION, Math.round(elapsed))}/${RUN_DURATION} s), nhảy qua ${rampsHit} dốc.`
         : `Skied ${Math.round(distance)}m (${Math.min(RUN_DURATION, Math.round(elapsed))}/${RUN_DURATION} s), cleared ${rampsHit} jump ramps.`;
 
       finishTimer = setTimeout(() => {
@@ -560,7 +560,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? (lives > 0 ? 'Thoát Đỉnh Gió!' : 'Tuyết Lở Vùi Lấp!') : (lives > 0 ? 'Escaped the Windpeak!' : 'Caught in the Avalanche!'),
+          isVi ? (lives > 0 ? 'Thoát khỏi Đỉnh Gió!' : 'Bị tuyết lở vùi lấp!') : (lives > 0 ? 'Escaped the Windpeak!' : 'Caught in the Avalanche!'),
           isVi ? `Quãng đường: ${Math.round(distance)}m · Dốc nhảy: ${rampsHit}` : `Distance: ${Math.round(distance)}m · Ramps: ${rampsHit}`
         );
       }

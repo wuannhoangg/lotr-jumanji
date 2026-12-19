@@ -355,18 +355,18 @@ function drake() {
 
 // ---- bảng quái ---------------------------------------------------------------------------------------------------
 const SPEC = {
-  yeti:       { make: yeti, flat: true,       vi: 'Tuyết Nhân',  en: 'Yeti',          blurb_vi: 'Gã khổng lồ lông trắng ở đỉnh băng, ẩn trong bão tuyết.', blurb_en: 'A white-furred giant of the ice peaks, hidden in blizzards.' },
-  skeleton:   { make: skeleton, flat: true,   vi: 'Khô Lâu',     en: 'Skeleton',      blurb_vi: 'Xác chết trỗi dậy từ mồ, vẫn cầm thanh kiếm gỉ.', blurb_en: 'The dead rise from their barrows, still holding a rusted blade.' },
-  mudgolem:   { make: mudgolem, flat: true,   vi: 'Nê Nhân',    en: 'Mud golem',     blurb_vi: 'Đất sét nén thành thân người, mắt rực như than hồng.', blurb_en: 'Clay packed into a body, its eyes burning like embers.' },
-  mimic:      { make: mimic, flat: true,      vi: 'Rương nhái',   en: 'Mimic',         blurb_vi: 'Chiếc rương kho báu chờ bạn mở nắp, rồi cắn.', blurb_en: 'A treasure chest that waits to be opened, then bites.' },
-  batswarm:   { make: batswarm, flat: true, scale: 1.3, vi: 'Đàn dơi',      en: 'Bat swarm',     blurb_vi: 'Cả đàn lao xuống từ trần hang, cánh sắc như dao.', blurb_en: 'A flock pours from the cave roof, wings sharp as knives.' },
-  shroom:     { make: shroom, flat: true,     vi: 'Nấm độc',      en: 'Shroom',        blurb_vi: 'Nấm cao bằng người, thở ra bào tử làm mờ mắt.', blurb_en: 'A mushroom as tall as a man that breathes out spores to blind you.' },
-  cavespider: { make: cavespider, flat: true, vi: 'Nhện hang',    en: 'Cave spider',   blurb_vi: 'Nhện mù sống dưới đá, nghe rõ từng bước chân.', blurb_en: 'A blind spider from the deep stone that hears every footstep.' },
-  waterbeast: { make: waterbeast, vi: 'Thủy quái',    en: 'Water serpent',   blurb_vi: 'Con rắn nước trồi lên từ hồ sâu, lật cả thuyền.', blurb_en: 'A serpent surfacing from the deep lake, capsizing boats.' },
-  ghost:      { make: ghost, flat: true,      vi: 'Du Hồn',       en: 'Ghost',         blurb_vi: 'Linh hồn không yên nghỉ, lướt đi không chạm đất.', blurb_en: 'A restless soul that drifts without touching the ground.' },
-  treant:     { make: treant, flat: true,     vi: 'Thụ Nhân',    en: 'Treant',        blurb_vi: 'Cây cổ thụ biết đi, nổi giận khi rừng bị đốn.', blurb_en: 'An ancient tree that walks, furious when its forest is cut.' },
-  wargrider:  { make: wargrider,  vi: 'Lang Kỵ Binh',       en: 'Warg rider',    blurb_vi: 'Lính cưỡi sói quỷ, lao như bão qua đồng cỏ.', blurb_en: 'A raider on a demon wolf, charging like a storm across the plains.' },
-  drake:      { make: drake,      vi: 'Địa Long',     en: 'Drake',         blurb_vi: 'Rồng nhỏ không phun lửa lớn, nhưng cắn rất đau.', blurb_en: 'A small dragon whose bite hurts more than its fire.' },
+  yeti:       { make: yeti, flat: true,       vi: 'Tuyết Nhân',  en: 'Yeti',          blurb_vi: 'Gã khổng lồ lông trắng trên đỉnh băng, ẩn mình trong bão tuyết.', blurb_en: 'A white-furred giant of the ice peaks, hidden in blizzards.' },
+  skeleton:   { make: skeleton, flat: true,   vi: 'Khô Lâu',     en: 'Skeleton',      blurb_vi: 'Xác chết trỗi dậy từ mồ, tay vẫn nắm thanh kiếm gỉ.', blurb_en: 'The dead rise from their barrows, still holding a rusted blade.' },
+  mudgolem:   { make: mudgolem, flat: true,   vi: 'Nê Nhân',    en: 'Mud golem',     blurb_vi: 'Đất sét nắn thành hình người, đôi mắt rực như than hồng.', blurb_en: 'Clay packed into a body, its eyes burning like embers.' },
+  mimic:      { make: mimic, flat: true,      vi: 'Rương nhái',   en: 'Mimic',         blurb_vi: 'Chiếc rương báu kiên nhẫn chờ bạn mở nắp, rồi đớp một phát.', blurb_en: 'A treasure chest that waits to be opened, then bites.' },
+  batswarm:   { make: batswarm, flat: true, scale: 1.3, vi: 'Đàn dơi',      en: 'Bat swarm',     blurb_vi: 'Cả đàn ào xuống từ trần hang, cánh sắc như dao.', blurb_en: 'A flock pours from the cave roof, wings sharp as knives.' },
+  shroom:     { make: shroom, flat: true,     vi: 'Nấm độc',      en: 'Shroom',        blurb_vi: 'Nấm cao ngang người, phả ra bào tử làm mờ mắt.', blurb_en: 'A mushroom as tall as a man that breathes out spores to blind you.' },
+  cavespider: { make: cavespider, flat: true, vi: 'Nhện hang',    en: 'Cave spider',   blurb_vi: 'Nhện mù sống dưới đá, nghe rõ từng bước chân của bạn.', blurb_en: 'A blind spider from the deep stone that hears every footstep.' },
+  waterbeast: { make: waterbeast, vi: 'Thủy quái',    en: 'Water serpent',   blurb_vi: 'Rắn nước trồi lên từ hồ sâu, quẫy một cái là lật cả thuyền.', blurb_en: 'A serpent surfacing from the deep lake, capsizing boats.' },
+  ghost:      { make: ghost, flat: true,      vi: 'Du Hồn',       en: 'Ghost',         blurb_vi: 'Linh hồn không chốn yên nghỉ, lướt đi mà chân chẳng chạm đất.', blurb_en: 'A restless soul that drifts without touching the ground.' },
+  treant:     { make: treant, flat: true,     vi: 'Thụ Nhân',    en: 'Treant',        blurb_vi: 'Cây cổ thụ biết đi, nổi trận lôi đình mỗi khi rừng bị đốn.', blurb_en: 'An ancient tree that walks, furious when its forest is cut.' },
+  wargrider:  { make: wargrider,  vi: 'Lang Kỵ Binh',       en: 'Warg rider',    blurb_vi: 'Lính cưỡi sói quỷ, lao qua đồng cỏ như cơn bão.', blurb_en: 'A raider on a demon wolf, charging like a storm across the plains.' },
+  drake:      { make: drake,      vi: 'Địa Long',     en: 'Drake',         blurb_vi: 'Rồng nhỏ, lửa phun chẳng bao nhiêu nhưng cắn thì đau điếng.', blurb_en: 'A small dragon whose bite hurts more than its fire.' },
 };
 
 export const MONSTER_KEYS = ['yeti', 'skeleton', 'mudgolem', 'mimic', 'batswarm', 'shroom', 'cavespider', 'waterbeast', 'ghost', 'treant', 'wargrider', 'drake'];

@@ -20,7 +20,7 @@ Bàn cờ giấy 3D cho cả nhóm: trả lời câu hỏi "kể tên", đi xa t
 
 ### [https://wuannhoangg.github.io/lotr-jumanji/](https://wuannhoangg.github.io/lotr-jumanji/)
 
-Mở bằng trình duyệt, không cần cài gì. Chơi được trên điện thoại. Muốn chơi với bạn ở xa thì chọn **Chơi online** ở menu (xem [Chơi online](#chơi-online)).
+Mở bằng trình duyệt, không cần cài gì. Chơi được trên điện thoại. Muốn chơi với bạn ở xa thì chọn **Chơi nhiều người** ở menu (xem [Chơi online](#chơi-online)).
 
 <table>
   <tr>
@@ -72,9 +72,9 @@ Mỗi thử thách trả về một hạng độ hiếm, tính như một câu t
 
 ## Chơi online
 
-1. Ở menu chọn **Chơi online**, chủ phòng bấm tạo phòng, nhận mã 5 ký tự.
-2. Gửi mã cho bạn, hoặc gửi link mời dạng `?join=MÃ`.
-3. Mỗi khách vào sảnh và bấm **Sẵn sàng**.
+1. Ở menu chọn **Chơi nhiều người**: phòng được tạo ngay, bạn là chủ phòng và vào sảnh chờ với mã 5 ký tự.
+2. Gửi mã cho bạn, hoặc gửi link mời dạng `?join=MÃ`. Bạn bè chọn **Vào phòng** ở menu rồi nhập mã.
+3. Trong sảnh, nút **Nhân vật** mở bảng chủng tộc, kỹ năng và đặc tính; nút **Cài đặt** mở cài đặt ván. Mỗi khách bấm **Sẵn sàng**.
 4. Chủ phòng bấm **Bắt đầu** khi mọi khách đã sẵn sàng.
 
 Tối đa 4 người, cần internet (PeerJS, kết nối trực tiếp giữa các máy). Muốn thử một mình: mở hai tab cùng trình duyệt với `?net=local`, tab một tạo phòng, tab hai dán mã.

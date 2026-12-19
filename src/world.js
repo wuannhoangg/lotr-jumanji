@@ -128,9 +128,10 @@ export class World {
     this._eye = new THREE.Vector3();
     this._ac = new AbortController();   // every listener of this world hangs on it; dispose() aborts them all
     this.camPan = new THREE.Vector3(); this._panRelease = false; this._lastWant = this.cam.want.clone();
+    this.followId = null; this.distGoal = null; this._holdUntil = 0; this._followBack = null; this._pendingRelease = false;   // v11: whose pawn the camera follows (null = the active one), eased zoom, hand-hold window
     this.view = { y: 0, ty0: 0, region: 1, zoom: 1, tz: 1, applied: 0 };   // phone-portrait framing (see _initFraming)
     this._resize(); window.addEventListener('resize', () => this._resize(), { signal: this._ac.signal });
-    canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { const [lo, hi] = this._distRange(); this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, lo, hi); e.preventDefault(); } }, { passive: false, signal: this._ac.signal });
+    canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { const [lo, hi] = this._distRange(); this.distGoal = null; this._hold(); this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, lo, hi); e.preventDefault(); } }, { passive: false, signal: this._ac.signal });
     this._initTouchCam(); this._initFraming();
     this.boardSig = boardSig();
     const fq = new URLSearchParams(location.search); this.fogSteps = fq.has('fog') ? Math.max(0, Math.min(99, Math.floor(+fq.get('fog') || 0))) : 3;   // how many spaces ahead a pawn sees (?fog=N)
@@ -144,13 +145,17 @@ export class World {
     // A narrow (phone portrait) viewport sees much less across the road at the same distance, so pull the board camera back.
     this.fitK = Math.min(2.1, Math.max(1, 1.15 / this.camera.aspect));
     this.defaultDist = Math.round(62 * this.fitK);
-    if (this.cam && this.mode === 'board' && !this.camLock) this.cam.dist = this.defaultDist;
+    if (this.cam && this.mode === 'board' && !this.camLock) { this.cam.dist = this.defaultDist; this.distGoal = null; }
     // PaperPost.setSize takes CSS pixels and multiplies by the pixel ratio itself (passing w * pr here made its targets pr squared)
     if (this.post) { this.post.setSize(w, h); this.perf?.reapply?.(); }
     if (this.view) { this.view.applied = NaN; this._measureFraming?.(); }   // re-apply the framing offset for the new size
   }
   // ---- camera input and framing: local to each machine (never part of WORLD_METHODS, never broadcast online) --------------------
   _distRange() { return [40, Math.max(170, Math.round(this.defaultDist * 1.35))]; }
+  /** The viewer is moving the camera by hand: for a few seconds the automatic follow leaves the pan and the zoom alone (setActive, dive and surface still take over). */
+  _hold() { this._holdUntil = performance.now() + 4000; }
+  /** Ease the camera distance to `d` (no camLock, so a swipe or a pinch still works). */
+  _easeDist(d) { this.distGoal = d; }
   /** Touch: pinch = zoom (same limits as the wheel), one finger drag (> 8 px) = pan the view (eases back when the pawn moves),
    *  double tap = back to the default frame. Mouse is left to the wheel as before. Only active in 'board' mode. */
   _initTouchCam() {
@@ -159,7 +164,7 @@ export class World {
     cv.style.touchAction = 'none';
     const live = () => this.mode === 'board' && !this.camLock;
     const pair = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-    const resetFrame = () => { this._panRelease = true; this.cam.dist = this.defaultDist; this.cam.yaw = 0; this.cam.pitch = 52 * Math.PI / 180; };
+    const resetFrame = () => { this._panRelease = true; this._holdUntil = 0; this.distGoal = null; this.cam.dist = this.defaultDist; this.cam.yaw = 0; this.cam.pitch = 52 * Math.PI / 180; };
     cv.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -174,11 +179,11 @@ export class World {
       if (g.pinch) {
         if (ptrs.size < 2) return;
         const [lo, hi] = this._distRange();
-        this.cam.dist = THREE.MathUtils.clamp(g.dist0 * g.d0 / pair().d, lo, hi);
+        this.distGoal = null; this._hold(); this.cam.dist = THREE.MathUtils.clamp(g.dist0 * g.d0 / pair().d, lo, hi);
         return;
       }
       if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < DRAG) return;
-      g.moved = true; this._panRelease = false;
+      g.moved = true; this._panRelease = false; this._hold();
       const dx = e.clientX - g.lx, dy = e.clientY - g.ly; g.lx = e.clientX; g.ly = e.clientY;
       const c = this.cam, h = cv.clientHeight || 1, s = 2 * c.dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / h;
       const sinP = Math.max(0.35, Math.sin(c.pitch));
@@ -279,7 +284,11 @@ export class World {
   /** Build the world for the current board (board.js setBoard) when it differs from the one on screen: new ground,
    *  tiles and dressing are made lazily by reveal(). Returns true when it rebuilt. Pawns, riders and the ring are cleared. */
   resetBoard() {
-    const sig = boardSig(); if (sig === this.boardSig) { this.fog.reset(); this.pawns.forEach((p) => { p.group.visible = true; }); return false; }   // same map again: only the fog starts over
+    const sig = boardSig(); if (sig === this.boardSig) {   // same map again: only the fog starts over (and, when pawns already stand on it, the spaces they see are drawn again at once)
+      this.fog.reset(); this.pawns.forEach((p) => { p.group.visible = true; });
+      if (this.pawns.length) { try { this.fog.update(true); } catch (e) { console.error('fog.update after reset', e); } }
+      return false;
+    }
     this.boardSig = sig;
     for (const t of this.tiles) if (t) { this.scene.remove(t); this._disposeTree(t); }
     for (const it of this.dressing) { this.scene.remove(it.group); this._disposeTree(it.group); }
@@ -288,7 +297,7 @@ export class World {
     if (this.groundMesh) { this.scene.remove(this.groundMesh); this.groundMesh.geometry.dispose(); this.groundMesh = null; }
     if (this.ringObj?.parent) this.ringObj.parent.remove(this.ringObj);
     this.tiles = []; this.dressing = []; this.hinges = []; this.built = new Set(); this._tileMats = {};
-    this.riders = new Map(); this.pawns = []; this.revealed = -1; this.focus = null; this._via = [];
+    this.riders = new Map(); this.pawns = []; this.revealed = -1; this.focus = null; this._via = []; this._camReset?.();
     this._buildGround(); this.fog.reset(); this.vfxClear();
     return true;
   }
@@ -342,7 +351,7 @@ export class World {
     const paint = (P) => {
       const base = (lane && LANE_TINT[lane]) || TYPE_BASE[type] || '#efe3c8';
       P.gradient(shade(base, 0.08), shade(base, -0.08), 0.3); P.marks('dot', { color: shade(base, -0.3), alpha: 0.25, size: 0.02, density: 0.5 });
-      P.draw((g) => { g.strokeStyle = shade(base, -0.35); g.lineWidth = 0.05; g.beginPath(); g.roundRect(-1.17, 0.18, 2.34, 2.34, 0.22); g.stroke(); });
+      P.draw((g) => { g.strokeStyle = shade(base, -0.35); g.lineWidth = 0.05; g.beginPath(); if (g.roundRect) g.roundRect(-1.17, 0.18, 2.34, 2.34, 0.22); else g.rect(-1.17, 0.18, 2.34, 2.34); g.stroke(); });   // roundRect: Safari 16+, Chrome 99+
       const ink = '#3a291c';
       if (fork) {   // the fork space: a signpost with one arrow per option, in the option's colour
         P.draw((g) => {
@@ -403,7 +412,7 @@ export class World {
     const r = Math.max(0, Math.min(REGIONS.length - 1, Math.floor(n)));
     this.revealed = Math.max(this.revealed, r);
     if (!this.pawns.length) { if (this.fog.biomeR < 0) { this.fog.biomeR = r; this._applyBiome(r); } return; }
-    this.fog.update(instant);
+    try { this.fog.update(instant); } catch (e) { console.error('fog.update in reveal', e); }
   }
 
   // ---- pawns, riders, ring, fallen -------------------------------------------------------------------------------
@@ -428,7 +437,7 @@ export class World {
     for (const p of this.pawns) this.scene.remove(p.group);
     this.pawns = players.map((pl, i) => this.makePawn({ ...pl, id: pl.id ?? i, n: players.length }));
     this._via = players.map(() => ({}));
-    this.fog.seedPaths(players); this.fog.update(true);   // a resumed game: the road already walked is known
+    try { this.fog.seedPaths(players); this.fog.update(true); } catch (e) { console.error('fog.update in setPlayers', e); }   // a resumed game: the road already walked is known (one broken space must not stop start())
     if (!this.marker) {
       const geo = new THREE.RingGeometry(0.95, 1.25, 40); geo.rotateX(-Math.PI / 2);
       this.marker = new THREE.Mesh(geo, paperMaterial({ color: '#fff3c4', emissive: '#ffd26a', emissiveIntensity: 0.6 })); this.marker.position.y = 0.26; this.scene.add(this.marker);
@@ -468,6 +477,21 @@ export class World {
     }
     return out;
   }
+  /** The pawn the camera looks at: the one that is walking right now (a swapped or pulled companion), else the player whose turn it is. */
+  _camPawn() { return this.followId ?? this.active; }
+  /** A pawn starts to walk on the board: the camera goes with it (and a fork view eases back to the normal distance). */
+  _camStart(k) {
+    if (this.mode !== 'board') return;
+    clearTimeout(this._followBack); this._followBack = null;
+    if (this.focus) { this.focus = null; this._easeDist(this.defaultDist); }
+    this.followId = k === this.active ? null : k;
+  }
+  /** The walk is over: a pawn that was not the active one is left alone for a moment, then the camera returns to the player whose turn it is. */
+  _camEnd(k) {
+    if (this.followId !== k) return;
+    clearTimeout(this._followBack);
+    this._followBack = setTimeout(() => { this._followBack = null; if (this.followId === k) { this.followId = null; this._panRelease = true; if (this.pawns[this.active]) this.cam.want.copy(this._followTarget(this.active)); } }, 750 / SPEED);
+  }
   /** Camera target that keeps the active pawn in the lower middle of the frame (above the dice panel) and looks 2 spaces ahead.
    *  The side lookahead is clamped, so a lane bending away toward the next fork never pushes the pawn out of view. */
   _followTarget(pid) {
@@ -500,7 +524,8 @@ export class World {
     const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
     this.cam.want.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2 + 1.5);
     const span = Math.max(maxX - minX, (maxZ - minZ) * 0.95);
-    this.cam.dist = THREE.MathUtils.clamp((40 + span * 1.25) * (this.fitK || 1), 54, 260);
+    this.followId = null; this._holdUntil = 0; this._panRelease = true;
+    this._easeDist(THREE.MathUtils.clamp((40 + span * 1.25) * (this.fitK || 1), 54, 260));
     this.focus = { id: f.id, ids };
   }
   placeRider(target, tile) {
@@ -517,8 +542,9 @@ export class World {
   /** Make player k active: the camera starts following their pawn along their lane (and zoom back to the normal distance). */
   setActive(k) {
     this.active = k; this.fog.syncPawns();
+    this.followId = null; this._holdUntil = 0; this._followBack = null;   // a new turn always takes the camera back from the viewer's hand
     if (this.mode === 'board') {
-      this.cam.dist = this.defaultDist;
+      this._easeDist(this.defaultDist); this.focus = null; this._panRelease = true;
       if (this.pawns[k]) this.cam.want.copy(this._followTarget(k));
     }
   }
@@ -529,6 +555,7 @@ export class World {
     // remember the fork choices taken along this path so the camera keeps to the pawn's lane
     const via = this._via[k] || (this._via[k] = {});
     for (const id of path) for (const [fid, key] of (NODES[id]?.chain || [])) via[fid] = key;
+    this._camStart(k);
     return new Promise((res) => {
       const pts = path.map((i) => this._slot(i, k, count)); let seg = 0, t = 0; let from = pw.group.position.clone();
       pw.hop = (dt) => {
@@ -536,7 +563,7 @@ export class World {
         const e = Math.min(1, t); pw.group.position.lerpVectors(from, a, e); pw.group.position.y = a.y + Math.sin(e * Math.PI) * 1.1 + this.fog.lift(seg ? path[seg - 1] : pw.tile, path[seg], e);
         pw.card.rotation.y = Math.sin(e * Math.PI) * 0.25;
         pw.card.userData.hop?.(e);
-        if (t >= 1) { this.sound.step({ surface: 'path', foot: seg % 2, distance: 1 }); from = a.clone(); t = 0; seg++; pw.tile = path[seg - 1]; this.fog.update(); if (k === this.active) this.cam.want.copy(this._followTarget(k)); if (seg >= pts.length) { pw.hop = null; pw.card.rotation.y = 0; pw.card.userData.hop?.(null); res(); } }
+        if (t >= 1) { this.sound.step({ surface: 'path', foot: seg % 2, distance: 1 }); from = a.clone(); t = 0; seg++; pw.tile = path[seg - 1]; this.fog.update(); if (k === this._camPawn()) this.cam.want.copy(this._followTarget(k)); if (seg >= pts.length) { pw.hop = null; pw.card.rotation.y = 0; pw.card.userData.hop?.(null); this._camEnd(k); res(); } }
       };
     });
   }
@@ -551,7 +578,7 @@ export class World {
     route[0] = a.clone(); route[route.length - 1] = b.clone();
     const len = [0]; for (let i = 1; i < route.length; i++) len.push(len[i - 1] + route[i].distanceTo(route[i - 1]));
     const at = (u) => { const d = u * len[len.length - 1]; let i = 1; while (i < len.length - 1 && len[i] < d) i++; const t = (d - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]); return route[i - 1].clone().lerp(route[i], Math.max(0, Math.min(1, t))); };
-    pw.group.visible = true; pw.hop = null;
+    pw.group.visible = true; pw.hop = null; this._camStart(k);
     if (!this._swirl) {
       const cl = [];
       for (let i = 0; i < 6; i++) { const [cp, paint] = PC.cloud(rng(60 + i), { w: 3.4, h: 1.7 }); cl.push(this.card(cp, paint, { back: 'mirror', seed: 60 + i, effects: 0, pxPerUnit: 28 })); }
@@ -581,7 +608,7 @@ export class World {
     await this._anim(dur, (e) => {
       const p = at(ease(e)); p.y = base.y + 3.2 + Math.sin(e * Math.PI) * 4.5 - e * 3.0;
       pw.group.position.copy(p); pw.group.rotation.y = e * Math.PI * 2;
-      if (k === this.active && this.mode === 'board') this.cam.want.set(p.x, 0, p.z - 3);
+      if (k === this._camPawn() && this.mode === 'board') this.cam.want.set(p.x, 0, p.z - 3);
     });
     // 3) set down on the old space; an ink stamp blots the paper
     pw.group.position.set(home.x, home.y, home.z); pw.group.rotation.y = 0; pw.tile = toId;
@@ -589,7 +616,7 @@ export class World {
     ink.rotation.x = -Math.PI / 2; ink.position.set(home.x, 0.3, home.z); this.scene.add(ink);
     this.sound.step({ surface: 'path', foot: 0, distance: 1 }); this._bounce(pw.group, 0.5);
     this._anim(1.1, (e) => { ink.scale.setScalar(0.5 + e); ink.material.opacity = 0.55 * (1 - e); if (e >= 1) { this.scene.remove(ink); ink.geometry.dispose(); ink.material.dispose(); } });
-    this.fog.update(); if (k === this.active) this.cam.want.copy(this._followTarget(k));
+    this.fog.update(); if (k === this._camPawn()) this.cam.want.copy(this._followTarget(k));
     await wait(450);
   }
 
@@ -653,7 +680,7 @@ export class World {
   /** Fly into a space and open its paper stage. kind: trial|peril|trap|nazgul|haven|boon|deadly|gate|doom; sign = danger card sign.
    *  race = the pawn's race (its stage hero). The stage backdrop and dressing take the space's region biome. */
   async dive(tile, { kind, sign, color, race, monster = null, info = null }) {
-    this._cancelCamTween();
+    this._cancelCamTween(); this._camReset();
     const ri = regionAt(tile), key = REGIONS[ri].key, biome = biomeFor(ri);
     // 1) swoop down onto the space
     const p = tilePos(tile);
@@ -722,8 +749,12 @@ export class World {
     if (good) { this.creature.set(0, 0.1); this.sound.flap({ size: 1, up: false }); this._bounce(this.hero.group, 0.8); }
     else { const g = this.creature.group, z0 = g.position.z; this._anim(0.6, (e) => { g.position.z = z0 + Math.sin(e * Math.PI) * 2.2; g.position.x = -1.2 + Math.sin(e * Math.PI) * 1.4; }); this.sound.flap({ size: 1, up: true }); }
   }
-  async surface() {
-    this._cancelCamTween();
+  /** Cut-scenes and stage changes take the camera from the viewer's hand and from any follow. */
+  _camReset() { clearTimeout(this._followBack); this._followBack = null; this.followId = null; this.distGoal = null; this._holdUntil = 0; this._pendingRelease = false; this.focus = null; }
+  /** soft: only leave the stage when this machine is still on it (a guest that came back in the middle of an event). */
+  async surface(opts) {
+    if (opts?.soft && this.mode === 'board') return;
+    this._cancelCamTween(); this._camReset();
     this._flash(true); await wait(260);
     for (const h of this.stageHinges || []) h.set(0, 0);
     const tag = document.getElementById('monTag'); if (tag) tag.hidden = true;
@@ -801,7 +832,9 @@ export class World {
       if (v.y === 0 && v.x === 0) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, v.x, v.y, w, h);
     }
     // the pawn moved (the follow target jumped): release the manual pan smoothly
-    if (this.cam.want.distanceToSquared(this._lastWant) > 0.16) { this._lastWant.copy(this.cam.want); if (this.mode === 'board') this._panRelease = true; }
+    const held = performance.now() < this._holdUntil;   // the viewer touched the camera a moment ago: leave the pan alone
+    if (this.cam.want.distanceToSquared(this._lastWant) > 0.16) { this._lastWant.copy(this.cam.want); if (this.mode === 'board') { if (held) this._pendingRelease = true; else this._panRelease = true; } }
+    else if (this._pendingRelease && !held) { this._pendingRelease = false; this._panRelease = true; }
     if (this._panRelease) { this.camPan.lerp(this._zero ||= new THREE.Vector3(), Math.min(1, dt * 2.5)); if (this.camPan.lengthSq() < 0.0025) { this.camPan.set(0, 0, 0); this._panRelease = false; } }
   }
   /** Remove every listener and observer this world installed (the game itself never disposes the world; tests and tools may). */
@@ -824,6 +857,10 @@ export class World {
     this.fog.step(dt * SPEED, this.t);
     this.vfx?.update(dt, this.t);
     if (this.mode === 'board' && !this.camLock) this.cam.target.lerp(this.cam.want, Math.min(1, dt * 2.5));
+    if (this.distGoal != null) {
+      if (this.mode !== 'board' || this.camLock) this.distGoal = null;
+      else { const c = this.cam, d = this.distGoal - c.dist; if (Math.abs(d) < 0.4) { c.dist = this.distGoal; this.distGoal = null; } else c.dist += d * Math.min(1, dt * 4); }
+    }
     if (this.marker && this.pawns[this.active]) { const p = this.pawns[this.active].group.position; this.marker.position.set(p.x, 0.26, p.z); this.marker.scale.setScalar(1 + Math.sin(this.t * 4) * 0.06); this.marker.visible = this.mode === 'board'; }
     if (this.ringObj && this.ringObj.parent && this.ringObj.parent !== this.scene) this.ringObj.rotation.y = this.t * 1.6;
     this._stepFraming(dt);

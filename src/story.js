@@ -11,7 +11,7 @@
 export const CHAPTERS = [
   {
     key: 'hills', biome: 'hills',
-    vi: { name: 'Đồi Xanh', text: 'Đồi giấy nối nhau dưới nắng sớm. Xa xa có vài cửa tròn và khói bếp.' },
+    vi: { name: 'Đồi Xanh', text: 'Những ngọn đồi giấy gối lên nhau dưới nắng sớm. Xa xa, vài ô cửa tròn và một làn khói bếp lững lờ, như thể trên đời chưa từng có chuyện gì đáng lo.' },
     en: { name: 'Green Hills', text: 'Paper hills roll away under the early sun. Far off, round doors and chimney smoke.' },
     tree: {
       len: 2, kind: 'path', types: 'start path',
@@ -33,7 +33,7 @@ export const CHAPTERS = [
   },
   {
     key: 'oldwood', biome: 'oldwood',
-    vi: { name: 'Rừng Già', text: 'Cây cổ thụ cắt từ bìa nâu sẫm mọc sát nhau thành tường, rễ cây không ưa người lạ.' },
+    vi: { name: 'Rừng Già', text: 'Cổ thụ bìa nâu sẫm đứng san sát như một bức tường, và rễ của chúng, xưa nay vẫn thế, chẳng ưa gì kẻ lạ mặt.' },
     en: { name: 'Old Forest', text: 'Ancient trees of dark brown card grow shoulder to shoulder into walls, and their roots distrust strangers.' },
     tree: {
       len: 3, kind: 'path',
@@ -63,7 +63,7 @@ export const CHAPTERS = [
   },
   {
     key: 'windpeak', biome: 'windpeak',
-    vi: { name: 'Đỉnh Gió', text: 'Gió lật trang trên sườn núi trơ trụi. Vòm đá cũ nghiêng vào mây.' },
+    vi: { name: 'Đỉnh Gió', text: 'Gió lật từng trang trên sườn núi trơ trụi. Vòm đá cũ nghiêng mình vào mây, lặng lẽ như đã đứng đó từ thuở xa xưa.' },
     en: { name: 'Windward Peaks', text: 'Wind flips pages on the bare slopes, and old stone arches lean into the cloud.' },
     tree: {
       len: 3, kind: 'path',
@@ -91,7 +91,7 @@ export const CHAPTERS = [
   },
   {
     key: 'mine', biome: 'mine',
-    vi: { name: 'Mỏ Hầm Sâu', text: 'Tuyết giấy phủ kín đèo nên cả nhóm chui xuống lòng đất. Tinh thể phát sáng rọi từng vòm hang, tiếng bước chân vọng lại rất lâu.' },
+    vi: { name: 'Mỏ Hầm Sâu', text: 'Tuyết giấy lấp kín đèo, cả đoàn đành chui xuống lòng đất. Tinh thể phát sáng soi từng vòm hang, và tiếng bước chân cứ vọng mãi, vọng mãi, như có ai đi theo sau.' },
     en: { name: 'Deep Mines', text: 'Paper snow shuts the pass, so the group goes underground. Glowing crystals light each vault, and footsteps echo long.' },
     tree: {
       len: 2, kind: 'path',
@@ -119,7 +119,7 @@ export const CHAPTERS = [
   },
   {
     key: 'goldriver', biome: 'goldriver',
-    vi: { name: 'Rừng Vàng', text: 'Thân cây bạc, tán lá vàng, bóng tối lùi lại một chút. Dòng sông giấy trong veo chia rừng làm hai.' },
+    vi: { name: 'Rừng Vàng', text: 'Thân cây bạc, tán lá vàng, và ở nơi này bóng tối phải lùi lại một bước. Một dòng sông giấy trong vắt chia khu rừng làm đôi.' },
     en: { name: 'Golden Woods', text: 'Silver trunks and golden leaves push the dark back a little. A clear paper river splits the wood in two.' },
     tree: {
       len: 3, kind: 'path',
@@ -147,7 +147,7 @@ export const CHAPTERS = [
   },
   {
     key: 'sky', biome: 'sky',
-    vi: { name: 'Đảo Trời', text: 'Đảo giấy lơ lửng giữa mây, nối nhau bằng cầu dây.' },
+    vi: { name: 'Đảo Trời', text: 'Những hòn đảo giấy lơ lửng giữa trời, níu lấy nhau bằng những chiếc cầu dây mảnh như sợi chỉ.' },
     en: { name: 'Sky Isles', text: 'Paper islands float among the clouds, linked by rope bridges.' },
     tree: {
       len: 2, kind: 'path',
@@ -177,7 +177,7 @@ export const CHAPTERS = [
   },
   {
     key: 'fen', biome: 'fen',
-    vi: { name: 'Đầm Lầy Sương', text: 'Sương giấy phủ quá đầu gối. Những đốm sáng nhỏ lơ lửng trên mặt nước đen.' },
+    vi: { name: 'Đầm Lầy Sương', text: 'Sương giấy dâng quá đầu gối. Trên mặt nước đen, những đốm sáng nhỏ lửng lơ, chập chờn như mời gọi.' },
     en: { name: 'Misty Marsh', text: 'Paper mist reaches your knees. Little lights hang over black water.' },
     tree: {
       len: 3, kind: 'path',
@@ -205,7 +205,7 @@ export const CHAPTERS = [
   },
   {
     key: 'glass', biome: 'glass',
-    vi: { name: 'Sa Mạc Thủy Tinh', text: 'Cát trắng lóe lên những mảnh thủy tinh giấy. Mỗi bước giẫm kêu răng rắc như trang sách khô.' },
+    vi: { name: 'Sa Mạc Thủy Tinh', text: 'Cát trắng lấp lánh những mảnh thủy tinh giấy. Mỗi bước chân lại kêu răng rắc, như ai đang giở một trang sách đã khô giòn.' },
     en: { name: 'Glass Desert', text: 'White sand glints with shards of paper glass. Every step crackles like a dry page.' },
     tree: {
       len: 2, kind: 'path',
@@ -233,7 +233,7 @@ export const CHAPTERS = [
   },
   {
     key: 'ice', biome: 'ice',
-    vi: { name: 'Núi Tuyết', text: 'Tuyết rơi nặng như đá trên những rặng núi trắng. Hơi thở đông lại thành sương giấy.' },
+    vi: { name: 'Núi Tuyết', text: 'Tuyết rơi nặng như đá trên những rặng núi trắng. Hơi thở vừa ra khỏi miệng đã đông lại thành sương giấy.' },
     en: { name: 'Snowbound Peaks', text: 'Snow falls heavy as stone on white ridges, and breath freezes into paper frost.' },
     tree: {
       len: 2, kind: 'path',
@@ -261,7 +261,7 @@ export const CHAPTERS = [
   },
   {
     key: 'volcano', biome: 'volcano',
-    vi: { name: 'Núi Lửa', text: 'Mép giấy cháy sém, tro rơi như tuyết đen, núi gầm lên dưới chân.' },
+    vi: { name: 'Núi Lửa', text: 'Mép giấy cháy sém, tro rơi như tuyết đen, và dưới chân, ngọn núi gầm gừ như một con thú vừa bị đánh thức.' },
     en: { name: 'Fire Mountain', text: 'Paper scorches at the edges, ash falls like black snow, and the mountain growls underfoot.' },
     tree: {
       len: 3, kind: 'path',
@@ -297,7 +297,7 @@ export const CHAPTERS = [
   },
   {
     key: 'coast', biome: 'coast',
-    vi: { name: 'Bờ Biển Tàn Tích', text: 'Sóng vỗ vào những con thuyền giấy đã mục, cát trắng lấp kín bến cũ.' },
+    vi: { name: 'Bờ Biển Tàn Tích', text: 'Sóng vỗ vào những con thuyền giấy đã mục, và cát trắng đã lấp kín bến cũ tự bao giờ.' },
     en: { name: 'Ruined Coast', text: 'Waves slap against old paper boats, and white sand has buried the harbor.' },
     tree: {
       len: 3, kind: 'path',
@@ -325,7 +325,7 @@ export const CHAPTERS = [
   },
   {
     key: 'jungle', biome: 'jungle',
-    vi: { name: 'Rừng Rậm Đá Rêu', text: 'Dây leo buông từ những tán cây dày như mái nhà, tiếng chim lạ gọi nhau khắp nơi.' },
+    vi: { name: 'Rừng Rậm Đá Rêu', text: 'Dây leo buông xuống từ những tán cây dày như mái nhà. Khắp nơi, tiếng chim lạ gọi nhau, chẳng rõ là chào đón hay báo động.' },
     en: { name: 'Mossy Jungle', text: 'Vines hang from canopies as thick as roofs, and strange birds call to each other everywhere.' },
     tree: {
       len: 2, kind: 'path',
@@ -390,31 +390,31 @@ export const BRANCH_NAMES = {
 
 // Danger cards, read when a pawn lands on a trial space (the board's "decoder" shows a sign and a number of steps).
 export const DANGER = [
-  { sign: 'eye', n: 2, vi: 'Mí mắt trên tháp hé ra, tìm ai còn chần chừ.', en: 'An eyelid cracks open on the tower, looking for whoever dawdles.' },
-  { sign: 'rider', n: 2, vi: 'Vó ngựa đen gõ trên đường làng, ai nấy nín thở sau gốc cây.', en: 'Black hooves knock on the lane; everyone holds their breath behind the roots.' },
-  { sign: 'web', n: 3, vi: 'Sợi tơ dính như hồ, càng giãy càng siết.', en: 'Sticky as paste, the thread tightens the harder you pull.' },
-  { sign: 'wolf', n: 1, vi: 'Tiếng hú vọng từ đồi tuyết, sói giấy đã ngửi thấy bạn.', en: 'A howl drifts down the snowy ridge; the paper wolves have your scent.' },
-  { sign: 'fire', n: 3, vi: 'Lửa và bóng tối bốc lên dưới cây cầu hẹp.', en: 'Fire and shadow rise under the narrow bridge.' },
-  { sign: 'storm', n: 1, vi: 'Gió núi xé mép trang, tuyết tạt vào mặt.', en: 'Mountain wind tears at the page edge and flings snow in your face.' },
-  { sign: 'raven', n: 1, vi: 'Đàn quạ lượn vòng trên đầu, thấy hết mọi chuyện.', en: 'Crows circle overhead, seeing everything.' },
-  { sign: 'tree', n: 2, vi: 'Rễ cây tỉnh dậy và quấn lấy mắt cá chân.', en: 'The roots wake and wind around your ankles.' },
-  { sign: 'orc', n: 2, vi: 'Trống trận vang dưới lòng đất, nhịp nào cũng gần hơn.', en: 'War drums sound under the earth, each beat closer than the last.' },
-  { sign: 'water', n: 1, vi: 'Mặt hồ phẳng bỗng gợn, có gì đó dưới nước.', en: 'The still lake ripples; something moves below.' },
-  { sign: 'ring', n: 3, vi: 'Chiếc nhẫn giấy nặng dần và thì thầm rằng bạn nên đeo nó vào.', en: 'The paper ring grows heavy and murmurs that you should put it on.' },
-  { sign: 'marsh', n: 2, vi: 'Đèn nhỏ dưới đầm lầy vẫy gọi, đừng nhìn lâu.', en: 'Little lamps in the marsh beckon; do not stare.' },
-  { sign: 'wraith', n: 3, vi: 'Lưỡi dao lạnh lóe lên trong bóng tối, hơi lạnh bò tới tận tim.', en: 'A cold blade flashes in the dark; the chill creeps to your heart.' },
-  { sign: 'troll', n: 2, vi: 'Đất rung, một gã khổng lồ bằng bìa cứng chắn lối đi.', en: 'The ground shakes; a cardboard giant stands across the path.' },
-  { sign: 'oliphaunt', n: 1, vi: 'Những ngọn tháp biết đi tiến về phía bạn, mỗi bước một tiếng sấm.', en: 'Walking towers march toward you, each step a roll of thunder.' },
-  { sign: 'ash', n: 2, vi: 'Tro phủ kín trời, nước cạn mà đường còn dài.', en: 'Ash blots out the sky; the water is gone and the road is long.' },
+  { sign: 'eye', n: 2, vi: 'Trên ngọn tháp, một mí mắt hé mở, dò tìm kẻ nào còn chần chừ.', en: 'An eyelid cracks open on the tower, looking for whoever dawdles.' },
+  { sign: 'rider', n: 2, vi: 'Tiếng vó ngựa đen gõ dọc đường làng. Ai nấy nép sau gốc cây, nín thở.', en: 'Black hooves knock on the lane; everyone holds their breath behind the roots.' },
+  { sign: 'web', n: 3, vi: 'Tơ nhện dính như hồ, càng vùng vẫy lại càng siết chặt.', en: 'Sticky as paste, the thread tightens the harder you pull.' },
+  { sign: 'wolf', n: 1, vi: 'Tiếng hú vọng xuống từ đồi tuyết. Bầy sói giấy đã đánh hơi thấy bạn.', en: 'A howl drifts down the snowy ridge; the paper wolves have your scent.' },
+  { sign: 'fire', n: 3, vi: 'Dưới chân cây cầu hẹp, lửa và bóng tối cùng cuộn lên.', en: 'Fire and shadow rise under the narrow bridge.' },
+  { sign: 'storm', n: 1, vi: 'Gió núi xé toạc mép trang, tuyết quất vào mặt rát như roi.', en: 'Mountain wind tears at the page edge and flings snow in your face.' },
+  { sign: 'raven', n: 1, vi: 'Đàn quạ lượn vòng trên đầu. Chẳng điều gì thoát khỏi mắt chúng.', en: 'Crows circle overhead, seeing everything.' },
+  { sign: 'tree', n: 2, vi: 'Rễ cây thức giấc và quấn chặt lấy cổ chân.', en: 'The roots wake and wind around your ankles.' },
+  { sign: 'orc', n: 2, vi: 'Dưới lòng đất, trống trận dồn từng hồi. Mỗi nhịp lại gần thêm một chút.', en: 'War drums sound under the earth, each beat closer than the last.' },
+  { sign: 'water', n: 1, vi: 'Mặt hồ đang phẳng lặng bỗng gợn sóng. Có thứ gì đó đang cựa mình dưới nước.', en: 'The still lake ripples; something moves below.' },
+  { sign: 'ring', n: 3, vi: 'Chiếc nhẫn giấy mỗi lúc một nặng thêm, và nó thì thầm rằng bạn nên đeo nó vào, chỉ một lát thôi.', en: 'The paper ring grows heavy and murmurs that you should put it on.' },
+  { sign: 'marsh', n: 2, vi: 'Dưới đầm lầy, những ngọn đèn nhỏ vẫy gọi. Đừng nhìn chúng lâu.', en: 'Little lamps in the marsh beckon; do not stare.' },
+  { sign: 'wraith', n: 3, vi: 'Một lưỡi dao lóe lên trong bóng tối, và cái lạnh cứ thế bò dần tới tim.', en: 'A cold blade flashes in the dark; the chill creeps to your heart.' },
+  { sign: 'troll', n: 2, vi: 'Mặt đất rung chuyển. Một gã khổng lồ bằng bìa cứng sừng sững chắn ngang lối đi.', en: 'The ground shakes; a cardboard giant stands across the path.' },
+  { sign: 'oliphaunt', n: 1, vi: 'Những ngọn tháp biết đi đang tiến về phía bạn, mỗi bước chân là một tiếng sấm.', en: 'Walking towers march toward you, each step a roll of thunder.' },
+  { sign: 'ash', n: 2, vi: 'Tro phủ kín trời, nước đã cạn, mà đường thì vẫn còn dài.', en: 'Ash blots out the sky; the water is gone and the road is long.' },
 ];
 
 export const TEXT = {
   vi: {
-    intro: 'Trên gác mái có một chiếc hộp gỗ cũ, trong đó là bàn cờ giấy và mẩu giấy viết tay: “Đừng bắt đầu nếu không định đi tới cùng.”',
-    win: (n) => `${n} thả chiếc nhẫn giấy vào miệng Núi Lửa. Trang sách bùng sáng, gió thổi bay mọi tấm bìa, và cả nhóm lại thấy mình ngồi quanh bàn học.`,
-    lose: 'Mười vết mực lấp kín Lưới Bóng Tối. Nguyệt Nhãn thấy cả nhóm, cuốn sách khép lại, chiếc hộp nằm im chờ người chơi kế tiếp.',
+    intro: 'Trên gác mái có một chiếc hộp gỗ cũ phủ bụi. Bên trong là một bàn cờ giấy, kèm mẩu giấy viết tay nét chữ run run: “Chớ bắt đầu, nếu không định đi tới cùng.”',
+    win: (n) => `${n} thả chiếc nhẫn giấy vào miệng Núi Lửa. Trang sách bùng sáng, gió cuốn bay hết thảy những tấm bìa, và khi mọi thứ lặng đi, cả đoàn thấy mình lại ngồi quanh chiếc bàn học như chưa từng rời đi.`,
+    lose: 'Mười vết mực đã lấp kín Lưới Bóng Tối. Nguyệt Nhãn nhìn thấu cả đoàn. Cuốn sách khép lại, và chiếc hộp lại nằm im trên gác mái, chờ những kẻ tò mò tiếp theo.',
     loopTitle: 'Con đường tự cuộn lại',
-    loop: (n) => `Mép giấy cong lên, một gốc cây quen hiện ra: ${n} đã trở lại nơi từng đứng. Quãng đường vừa đi thành công cốc.`,
+    loop: (n) => `Mép giấy cong lên, và một gốc cây quen thuộc hiện ra: ${n} đã quay về đúng chỗ cũ. Bao nhiêu bước đường vừa qua, rốt cuộc chẳng đi đến đâu.`,
   },
   en: {
     intro: 'In the attic sits an old wooden box with a paper board and a handwritten note: “Do not begin unless you mean to finish.”',

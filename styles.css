@@ -664,3 +664,80 @@ html[data-device="phone"] body:has(.lby-chip) .lby { padding-top: calc(46px + va
   .arcade-sheet .mg-stage { min-height: 0; padding: 4px; }
   .arcade-sheet .mgt-canvas { --mgt-h: clamp(150px, calc(100dvh - 318px), 352px); }
 }
+
+/* === bản 11: giao diện gọn (menu 4 nút, màn Ván mới một cột, panel Nhân vật và Cài đặt ván) === */
+.menu-more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(58,41,28,.22); }
+.menu-mini { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; min-height: 52px; background: transparent; box-shadow: none; border: 0; color: var(--ink); }
+.menu-mini:hover, .menu-mini:focus-visible { background: rgba(58,41,28,.07); }
+.menu-mini .mm-ico { font-size: 18px; line-height: 1.2; }
+.menu-mini small { font-size: 12px; opacity: .8; }
+.mb-hint { display: block; font-size: 12.5px; opacity: .72; font-weight: 400; }
+.setup.setup-min { width: min(520px, 100%); }
+.setup-min .setup-scroll { display: flex; flex-direction: column; gap: 8px; }
+.setup-min h1 { margin-bottom: 2px; }
+.setup-min h3 { margin: 6px 0 0; }
+.setup-min .plist { display: flex; flex-direction: column; gap: 6px; }
+.setup-min .pentry { margin: 0; }
+.setup-min .prow { display: flex; align-items: center; gap: 8px; }
+.setup-min .prow input { flex: 1; min-width: 0; }
+.racepick { display: flex; flex-direction: column; align-items: flex-start; min-width: 118px; padding: 4px 12px 4px 10px; line-height: 1.2; text-align: left; background: #fffaf0; border-left: 4px solid var(--race, var(--accent)); }
+.racepick b { font-size: 14px; } .racepick small { font-size: 11.5px; opacity: .75; }
+.pdel { width: 36px; min-width: 36px; padding: 0; font-size: 18px; }
+.setup-min .addp { align-self: flex-start; }
+.setup-tools, .lby-tools { display: flex; gap: 8px; margin-top: 6px; }
+.setup-tool { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; font-weight: 600; background: #efe2c8; }
+.setup-tool span { font-size: 18px; line-height: 1; }
+.setup-min .netstatus:empty { display: none; }
+.menu-panel { width: min(640px, 100%); }
+.menu-panel .charfor { justify-content: flex-start; margin-bottom: 10px; }
+.menu-panel .charfor .seg-b::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); margin-right: 6px; vertical-align: 1px; }
+.menu-panel .charname { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.menu-panel .charname input { flex: 1; }
+.racecards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.racecard { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; text-align: left; background: #fffaf0; border-left: 5px solid var(--race); line-height: 1.3; min-height: 0; }
+.racecard .rc-name { font-size: 15px; }
+.racecard .rc-skill { font-size: 13px; font-weight: 600; color: var(--race); }
+.racecard .rc-desc { font-size: 12.5px; opacity: .82; }
+.racecard.on { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--race); }
+.racecard.on .rc-skill { color: #f3d9a8; }
+.gset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.gset label { display: flex; flex-direction: column; gap: 3px; }
+.gset .cinetoggle { flex-direction: row; align-items: center; gap: 8px; }
+.gset input, .gset select { font: inherit; padding: 6px 8px; border: 1px solid #b9a77d; border-radius: 6px; background: #fffaf0; }
+.gset-adv { margin-top: 12px; padding: 8px 10px; border: 1px dashed #b9a77d; border-radius: 8px; }
+.gset-adv summary { cursor: pointer; font-weight: 600; }
+.gset-adv > * + * { margin-top: 8px; }
+.gset-adv label { display: flex; flex-direction: column; gap: 3px; }
+.gset-more { margin-top: 12px; width: 100%; }
+html[data-device="phone"] .gset { grid-template-columns: 1fr; }
+html[data-device="phone"] .racecards { grid-template-columns: 1fr; }
+html[data-device="phone"] .racepick { min-width: 96px; }
+.gset .cinetoggle { grid-column: 1 / -1; }
+.gset #timeHint { margin: 0; }
+.gset-adv .seedrow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
+.gset-adv .seedrow label { flex: 1 1 160px; }
+.gset-adv .seedrow label.rg { flex: 0 1 auto; flex-direction: row; align-items: center; gap: 6px; }
+.gset-adv .seedrow label.rg input { width: 64px; }
+html[data-device="phone"] .setup.setup-min { height: auto; }
+
+/* bản 11: danh sách thả xuống (độ khó, thời gian ván...). Trình duyệt ở chế độ tối vẽ chữ trắng trên nền sáng của ô, nên
+   chữ chỉ hiện khi rê chuột. Ép màu sáng cho cả trang và tô màu từng mục: chữ đen, mục đang chọn in đậm trên nền xám. */
+:root { color-scheme: light; }
+select { color: var(--ink); background-color: #fffaf0; }
+select option { color: #2a1d12; background-color: #fffaf0; font-weight: 400; }
+select option:checked { color: #1f150d; background: #d8d2c6 linear-gradient(#d8d2c6, #d8d2c6); font-weight: 700; }
+select option:hover { background-color: #ece6da; }
+select:focus-visible { outline: 2px solid #8f877a; outline-offset: 1px; }
+
+/* v11: turn view. A screen that does not hold the buttons of a page (not its player's turn) only watches: no button of the page,
+   the choices as plain lines, the one the player presses lights up (main.js showPage / UIS, turnview.js). */
+#panel.watching .actbar, #panel.watching #panelBody button { display: none !important; }
+#panelBody .opt { padding: 8px 14px; border-radius: 5px; background: rgba(58,41,28,.06); box-shadow: inset 0 0 0 1px rgba(58,41,28,.2); transition: background-color .15s, color .15s, box-shadow .15s; }
+#panelBody .opt.shout { font-size: 24px; letter-spacing: .08em; padding: 14px 20px; text-align: center; }
+#panelBody .opt.sel, #panelBody .choice button.sel { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+.watchline { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-style: italic; opacity: .85; }
+.watchline .dots { color: var(--accent); letter-spacing: 2px; font-style: normal; overflow-wrap: anywhere; }
+.timer.run i { width: 100%; transition: none; animation: timerrun linear forwards; }
+@keyframes timerrun { to { width: 0; } }
+/* ?diag: one small line of facts for a device that shows no board (main.js diagShow) */
+#diagStrip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 2px 6px; font: 10px/1.25 ui-monospace, monospace; background: rgba(0,0,0,.72); color: #fff; pointer-events: none; overflow-wrap: anywhere; }

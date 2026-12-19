@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử phim giấy 3D</title>
+<link rel="stylesheet" href="../styles.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "papercraft/": "../vendor/papercraft/" } }
+</script>
+<script type="module" src="../src/device.js"></script>
+<style>
+  /* Trang thử riêng, không thuộc game. Mở bằng http (không file://):
+     tools/film-test.html?film=ID&lang=vi|en&speed=N&short=1&seek=GIÂY&lowfx=1&device=phone
+     film: 1..20 (phát ngay); seek: dừng ở giây nguồn đó (chế độ chụp khung); không có film thì chọn bằng nút. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ftbar { position: fixed; left: 8px; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; gap: 4px; max-width: 70vw; font: 12px sans-serif; }
+  #ftbar button { padding: 4px 8px; cursor: pointer; }
+  #ftlog { position: fixed; left: 8px; bottom: 8px; z-index: 50; font: 12px/1.4 monospace; color: #fff; background: rgba(0,0,0,.55); padding: 4px 8px; max-width: 90vw; white-space: pre-wrap; }
+  body.cine-on #ftbar, body.cine-on #ftlog { visibility: hidden; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="ftbar"></div>
+<div id="ftlog"></div>
+<script type="module">
+import { World } from '../src/world.js';
+import { FILMS, filmDef } from '../src/films/index.js';
+import { startFilm, playFilm } from '../src/films/player.js';
+
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') === 'en' ? 'en' : 'vi';
+const log = document.getElementById('ftlog');
+const say = (m) => { log.textContent = m; };
+const world = new World(document.getElementById('scene'), { lowfx: q.has('lowfx') });
+window.__world = world;
+
+async function run(id, opts = {}) {
+  say('phim ' + id + '...');
+  const before = { ...world.renderer.info.memory };
+  const res = await playFilm(world, id, { lang, short: q.has('short'), ...opts });
+  const after = { ...world.renderer.info.memory };
+  say(JSON.stringify({ id, res, before, after }));
+  return { res, before, after };
+}
+window.__ft = { world, FILMS, filmDef, startFilm, playFilm, run, say, mem: () => ({ ...world.renderer.info.memory, programs: world.renderer.info.programs?.length ?? 0 }) };
+
+const bar = document.getElementById('ftbar');
+for (const f of FILMS) {
+  const b = document.createElement('button'); b.textContent = String(f.id).padStart(2, '0'); b.title = f.title[lang];
+  b.onclick = () => run(f.id);
+  bar.append(b);
+}
+
+const id = q.get('film');
+if (id) {
+  const seek = q.get('seek');
+  if (seek != null) {
+    const ctl = await startFilm(world, +id, { lang, manual: true, keepPaused: true, short: q.has('short'), caption: q.get('caption') !== '0' });
+    ctl.seek(+seek);
+    window.__ctl = ctl; say('film ' + id + ' @ ' + seek + 's, lỗi: ' + JSON.stringify(ctl.errors));
+    document.body.dataset.ready = '1';
+  } else {
+    document.body.dataset.ready = '1';
+    run(+id);
+  }
+} else document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

@@ -716,7 +716,7 @@ function eyeParts() {
 // ============================================================================================================
 const SPEC = {
   rootking: {
-    parts: rootkingParts, size: 1.6, vi: { name: 'Vô Danh Căn Vương', title: 'Cổ thụ không tên', blurb: 'Gốc rễ của khu rừng đã chết, thức dậy giữa đêm và giữ lấy lõi hổ phách trong ngực.' },
+    parts: rootkingParts, size: 1.6, vi: { name: 'Vô Danh Căn Vương', title: 'Cây cổ thụ không tên', blurb: 'Gốc rễ của khu rừng đã chết, thức giấc giữa đêm khuya, ôm chặt lõi hổ phách trong lồng ngực.' },
     en: { name: 'The Nameless Rootking', title: 'The unnamed old tree', blurb: 'The root of a dead forest wakes at night and guards the amber core in its chest.' }, biome: 'forest',
     anim: (P, M, T) => {
       P.trunk.rotation.z = Math.sin(T * 0.8) * 0.012;
@@ -727,7 +727,7 @@ const SPEC = {
     },
   },
   brineemperor: {
-    parts: brineParts, size: 1.2, vi: { name: 'Uyên Hải Đế', title: 'Cua vương của boong chìm', blurb: 'Con cua khổng lồ cõng con tàu gãy đầy chuông đồng, gọi thủy triều về mỗi lần chuông ngân.' },
+    parts: brineParts, size: 1.2, vi: { name: 'Uyên Hải Đế', title: 'Vua cua của những con tàu đắm', blurb: 'Con cua khổng lồ cõng trên lưng một con tàu gãy treo đầy chuông đồng. Mỗi lần chuông ngân, thủy triều lại kéo về.' },
     en: { name: 'The Brine Emperor', title: 'Crab lord of the sunken deck', blurb: 'A giant crab carrying a broken ship hung with bronze bells; each ring calls the tide back.' }, biome: 'coast',
     anim: (P, M, T) => {
       P.tail.rotation.z = Math.sin(T * 0.7) * 0.05;
@@ -738,7 +738,7 @@ const SPEC = {
     },
   },
   shadowmother: {
-    parts: shadowmotherParts, size: 1.4, vi: { name: 'Bách Ảnh Mẫu', title: 'Người mẹ ở ao sen', blurb: 'Bóng những đứa trẻ bị nhấn chìm kéo nàng lên khỏi nước, và nàng ôm lấy cả trăm bóng ấy.' },
+    parts: shadowmotherParts, size: 1.4, vi: { name: 'Bách Ảnh Mẫu', title: 'Người mẹ bên ao sen', blurb: 'Bóng của những đứa trẻ chết đuối đã kéo nàng lên khỏi mặt nước, và nàng dang tay ôm lấy cả trăm cái bóng ấy.' },
     en: { name: 'The Mother of a Hundred Shadows', title: 'The mother in the lotus pond', blurb: 'Shadows of drowned children pull her from the water, and she holds all hundred of them.' }, biome: 'marsh',
     anim: (P, M, T) => {
       P.body.rotation.z = Math.sin(T * 0.6) * 0.02;
@@ -749,7 +749,7 @@ const SPEC = {
     },
   },
   mirrorqueen: {
-    parts: mirrorqueenParts, size: 1.0, vi: { name: 'Toái Kính Hậu', title: 'Người giữ bốn khung gương', blurb: 'Nàng nhìn thấy mọi bước đi của bạn trong gương, và mỗi khung gương vỡ là một lần bạn trượt.' },
+    parts: mirrorqueenParts, size: 1.0, vi: { name: 'Toái Kính Hậu', title: 'Người canh bốn khung gương', blurb: 'Nàng nhìn thấy mọi bước đi của bạn trong gương. Mỗi khung gương vỡ là một lần bạn vấp ngã.' },
     en: { name: 'The Shattered Mirror Queen', title: 'Keeper of four mirror frames', blurb: 'She sees every step you take in the mirrors, and each cracked frame marks a failure.' }, biome: 'glass',
     anim: (P, M, T) => {
       P.armL.rotation.z = Math.sin(T * 0.7) * 0.035;
@@ -760,7 +760,7 @@ const SPEC = {
     },
   },
   spiderqueen: {
-    parts: spiderqueenParts, size: 1.2, vi: { name: 'Lâm Chu Hậu', title: 'Mẹ của tám chân', blurb: 'Nửa người nửa nhện, nàng giăng tơ khắp tán rừng và chờ kẻ lạc đường tự sa vào.' },
+    parts: spiderqueenParts, size: 1.2, vi: { name: 'Lâm Chu Hậu', title: 'Mẹ của loài tám chân', blurb: 'Nửa người nửa nhện, nàng giăng tơ khắp tán rừng rồi lặng lẽ chờ kẻ lạc đường tự sa lưới.' },
     en: { name: 'The Forest Spider Queen', title: 'Mother of eight legs', blurb: 'Half woman and half spider, she spins her silk through the canopy and waits for travelers to walk in.' }, biome: 'jungle',
     anim: (P, M, T) => {
       P.legs.rotation.z = Math.sin(T * 0.8) * 0.02;
@@ -772,7 +772,7 @@ const SPEC = {
     },
   },
   frosttitan: {
-    parts: frosttitanParts, size: 1.8, vi: { name: 'Cổ Băng Cự Nhân', title: 'Tượng băng của núi tuyết', blurb: 'Người khổng lồ được đắp từ băng vạn năm, lõi băng sáng dần mỗi khi nó thở ra hơi lạnh.' },
+    parts: frosttitanParts, size: 1.8, vi: { name: 'Cổ Băng Cự Nhân', title: 'Pho tượng băng của núi tuyết', blurb: 'Gã khổng lồ đắp từ băng vạn năm. Mỗi lần gã thở ra hơi lạnh, lõi băng trong ngực lại sáng thêm một chút.' },
     en: { name: 'The Elder Frost Titan', title: 'Ice colossus of the high snows', blurb: 'A giant built from ten thousand years of ice; its frozen core brightens with each breath of cold.' }, biome: 'snow',
     anim: (P, M, T) => {
       P.body.rotation.x = Math.sin(T * 0.6) * 0.015;
@@ -784,7 +784,7 @@ const SPEC = {
     },
   },
   idolcolossus: {
-    parts: idolParts, size: 1.6, vi: { name: 'Liệt Thần Tượng', title: 'Pho tượng đã vỡ một nửa', blurb: 'Tượng thần ngồi giữa cao nguyên, nửa mặt đã nứt, chỉ còn một mắt hổ phách vẫn canh cửa cổng.' },
+    parts: idolParts, size: 1.6, vi: { name: 'Liệt Thần Tượng', title: 'Pho tượng thần nứt nửa mặt', blurb: 'Tượng thần ngồi giữa cao nguyên, nửa mặt đã nứt toác, chỉ còn một con mắt hổ phách vẫn đăm đăm canh cổng.' },
     en: { name: 'The Cracked Colossus', title: 'The idol cracked in half', blurb: 'A god-statue on the plateau, half its face split open, with one amber eye still guarding the gate.' }, biome: 'plateau',
     anim: (P, M, T) => {
       P.armR.rotation.z = Math.sin(T * 0.5) * 0.05;
@@ -794,7 +794,7 @@ const SPEC = {
     },
   },
   magmaking: {
-    parts: magmaParts, size: 1.6, vi: { name: 'Dung Nham Vương', title: 'Người đá đang nóng chảy', blurb: 'Thân bazan nứt ra từng mạch đỏ, mỗi bước hắn đi để lại vệt dung nham trên đất.' },
+    parts: magmaParts, size: 1.6, vi: { name: 'Dung Nham Vương', title: 'Gã đá đang tan chảy', blurb: 'Thân bazan nứt ra từng mạch đỏ rực. Mỗi bước gã đi qua đều để lại một vệt dung nham trên mặt đất.' },
     en: { name: 'The Magma King', title: 'Basalt giant at boiling point', blurb: 'His basalt body splits into glowing seams, and each step leaves lava on the ground.' }, biome: 'volcano',
     anim: (P, M, T) => {
       P.body.rotation.x = Math.sin(T * 0.8) * 0.012;
@@ -806,7 +806,7 @@ const SPEC = {
     },
   },
   gatelord: {
-    parts: gateParts, size: 1.4, vi: { name: 'Bế Môn Vương', title: 'Kẻ giữ cánh cổng cuối', blurb: 'Hắn đứng trước cánh cổng có ánh vàng, không cho ai đi qua nếu không mang theo xích của hắn.' },
+    parts: gateParts, size: 1.4, vi: { name: 'Bế Môn Vương', title: 'Kẻ canh cánh cổng cuối cùng', blurb: 'Hắn đứng chắn trước cánh cổng ánh vàng, chẳng cho ai qua nếu không mang theo sợi xích của hắn.' },
     en: { name: 'The Gate Lord', title: 'Warden of the last gate', blurb: 'He stands before a golden gate and lets no one through without the chain he holds.' }, biome: 'peaks',
     anim: (P, M, T) => {
       P.body.rotation.x = Math.sin(T * 0.7) * 0.01;
@@ -817,7 +817,7 @@ const SPEC = {
     },
   },
   eyeofnight: {
-    parts: eyeParts, size: 1.0, vi: { name: 'Nguyệt Nhãn', title: 'Con mắt trên đảo trời', blurb: 'Một con mắt khổng lồ mở ra giữa trời đêm, tơ tím rủ xuống như những sợi rễ, và nó chưa từng chớp.' },
+    parts: eyeParts, size: 1.0, vi: { name: 'Nguyệt Nhãn', title: 'Con mắt trên đảo trời', blurb: 'Giữa trời đêm, một con mắt khổng lồ mở ra. Tơ tím rủ xuống như những sợi rễ, và nó chưa từng chớp lấy một lần.' },
     en: { name: 'The Eye at Night\'s End', title: 'The eye above the sky-isle', blurb: 'A giant eye opens in the night sky, violet veils hanging from it like roots; it has never blinked.' }, biome: 'sky',
     anim: (P, M, T) => {
       P.eye.rotation.z = Math.sin(T * 0.4) * 0.03;

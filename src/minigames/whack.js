@@ -195,7 +195,7 @@ export default {
       else playSfx(opts, tier === 'krillion' || tier === 'deep' ? 'great' : 'good');
 
       const summary = isVi
-        ? `Đập ${goblinsHit} yêu tinh, nhầm ${elvesHit} tiên. ${score} điểm.`
+        ? `Đập ${goblinsHit} yêu tinh, đập nhầm ${elvesHit} tiên. ${score} điểm.`
         : `Whacked ${goblinsHit} goblins, ${elvesHit} elves by mistake. ${score} pts.`;
 
       finishTimer = setTimeout(() => {
