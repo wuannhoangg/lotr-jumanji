@@ -260,9 +260,9 @@ const STANCES = [
     rule: { vi: 'Thắng Phép', en: 'Beats Spell' },
     tells: {
       vi: [
-        'Bà Sáu lần tay vào con dao gọt giấy giắt bên gánh, mắt không rời bạn…',
-        'Bà chép miệng: "Dao này bén lắm, cắt gì cũng ngọt…"',
-        'Bà liếc xuống lưỡi dao nhỏ nằm lẫn trong mớ giấy gói.',
+        'Bà Sáu lần tay xuống con dao rọc giấy giắt bên gánh, mắt không rời khỏi bạn…',
+        'Bà chép miệng: "Con dao này bén ngót, cắt cái gì cũng ngọt xớt hà…"',
+        'Bà liếc xuống lưỡi dao nhỏ lẫn trong mớ giấy gói, rồi làm như không có gì.',
       ],
       en: [
         'Auntie Sáu’s hand slides toward the paper knife tucked beside her basket, eyes fixed on you…',
@@ -280,9 +280,9 @@ const STANCES = [
     rule: { vi: 'Thắng Gươm', en: 'Beats Blade' },
     tells: {
       vi: [
-        'Bà Sáu kéo sụp chiếc nón lá giấy, ôm chặt gánh hàng vào lòng…',
-        'Bà lẩm bẩm: "Dao kéo gì cũng vô ích, bà che kín rồi nhé…"',
-        'Bà dựng chiếc mẹt tre chắn ngang trước mặt, dáng rất đề phòng.',
+        'Bà Sáu kéo sụp vành nón lá giấy, ôm khư khư gánh hàng vào lòng…',
+        'Bà lẩm bẩm: "Dao kéo gì cũng vô ích thôi cháu, bà che kín hết rồi…"',
+        'Bà dựng cái mẹt tre chắn ngang trước mặt, coi bộ đề phòng dữ lắm.',
       ],
       en: [
         'Auntie Sáu tugs her paper hat low and hugs the basket to her chest…',
@@ -300,9 +300,9 @@ const STANCES = [
     rule: { vi: 'Thắng Khiên', en: 'Beats Shield' },
     tells: {
       vi: [
-        'Bà Sáu thì thầm mấy câu lạ tai, hơi nước chè bốc lên xoáy quanh bàn tay…',
-        'Bà cười khùng khục: "Khiên dày mấy cũng tan khi khói bay vào mắt…"',
-        'Vài đốm sáng le lói lóe lên giữa hai bàn tay nhăn nheo của bà.',
+        'Bà Sáu lầm rầm mấy câu nghe lạ tai, hơi nước chè bốc lên xoắn quanh hai bàn tay…',
+        'Bà cười khùng khục: "Khiên dày cỡ nào cũng tiêu, khói mà bay vô mắt là hết thấy đường…"',
+        'Vài đốm sáng le lói giữa hai bàn tay nhăn nheo của bà.',
       ],
       en: [
         'Auntie Sáu whispers something odd as steam from her teapot curls around her hands…',
@@ -327,7 +327,7 @@ const TEXT = {
       `Bà Sáu thắng hiệp: ${g} thắng ${p}${bluff ? ' (bà nói bịp)' : ''}`,
     clashTie: (p) => `Hòa (${p} gặp ${p}), đấu lại`,
     endWin: (y, g) => `Thắng Bà Sáu ${y}–${g}`,
-    endNarrow: (y, g) => `Thua sát nút ${y}–${g}, vẫn thoát`,
+    endNarrow: (y, g) => `Thua sát nút ${y}–${g}, nhưng vẫn thoát được`,
     endLose: (y, g) => `Bà Sáu thắng ${g}–${y}`,
     spectator: 'Đang xem Ván Cược Gánh Hàng Bà Sáu',
   },
@@ -359,7 +359,7 @@ export default {
     en: 'Auntie Sáu’s Basket Wager',
   },
   subtitle: {
-    vi: 'Thắng 7 hiệp trước. Đoán bà nói thật hay bịp',
+    vi: 'Thắng đủ 7 hiệp trước bà. Đoán xem bà nói thật hay nói bịp',
     en: 'First to 7 rounds. Guess if she is bluffing',
   },
   controls: {

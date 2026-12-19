@@ -16,14 +16,14 @@ import { ROOM_ALPHABET, ROOM_CODE_LENGTH, normalizeRoomCode } from './net.js';
 
 export const LSTR = {
   vi: {
-    room: 'Phòng', code: 'Mã phòng', copyCode: 'Chép mã', copyLink: 'Chép link', copied: 'Đã chép', copyFail: 'Không chép được',
+    room: 'Phòng', code: 'Mã phòng', copyCode: 'Chép mã', copyLink: 'Chép liên kết', copied: 'Đã chép', copyFail: 'Không chép được',
     host: 'Chủ phòng', guest: 'Khách', empty: 'Trống', you: 'Bạn',
     ready: 'Sẵn sàng', unready: 'Hủy sẵn sàng', notReady: 'Chưa sẵn sàng', disconnected: 'Mất kết nối', expired: 'Đã rời',
     character: 'Nhân vật', settings: 'Cài đặt',
-    start: 'Bắt đầu', leave: 'Rời phòng', kick: 'Đuổi', join: 'Vào', joinTitle: 'Vào phòng', placeholder: 'ABCDE', badCode: 'Mã phòng gồm 5 ký tự.',
-    noguests: 'Chờ khách', notready: 'Chờ sẵn sàng', offline: 'Có người mất kết nối',
-    connecting: 'Đang kết nối', connected: 'Đã kết nối', reconnecting: (a, m) => `Mất kết nối, thử lại ${a}/${m}`, lost: 'Mất kết nối', closed: 'Đã rời', retry: 'Thử lại', hostAway: 'Chủ phòng tạm rời', restoreTitle: 'Phòng cũ còn giữ', restoreLeft: (t) => `Còn ${t}`, restoreResume: 'Tiếp tục phòng', restoreDiscard: 'Bỏ', claiming: (a, m) => `Đang mở lại phòng ${a}/${m}`, claimFail: 'Không mở lại được phòng', restoreBad: 'Phòng này không khôi phục được',
-    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Đuổi ${n}`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Đã chép', waitJoin: 'Đang vào', cancel: 'Hủy',
+    start: 'Bắt đầu', leave: 'Rời phòng', kick: 'Mời ra', join: 'Vào', joinTitle: 'Vào phòng', placeholder: 'ABCDE', badCode: 'Mã phòng gồm 5 ký tự.',
+    noguests: 'Chờ khách', notready: 'Chờ mọi người sẵn sàng', offline: 'Có người mất kết nối',
+    connecting: 'Đang kết nối', connected: 'Đã kết nối', reconnecting: (a, m) => `Mất kết nối, thử lại ${a}/${m}`, lost: 'Mất kết nối', closed: 'Đã rời', retry: 'Thử lại', hostAway: 'Chủ phòng tạm rời', restoreTitle: 'Phòng cũ vẫn còn', restoreLeft: (t) => `Còn ${t}`, restoreResume: 'Tiếp tục phòng', restoreDiscard: 'Bỏ phòng', claiming: (a, m) => `Đang mở lại phòng ${a}/${m}`, claimFail: 'Không mở lại được phòng', restoreBad: 'Phòng này không khôi phục được',
+    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Mời ${n} ra`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Đã chép', waitJoin: 'Đang vào', cancel: 'Hủy',
     stage: { broker: 'Tìm máy chủ', find: 'Tìm phòng', link: 'Nối máy', wait: 'Chờ chủ phòng' },
   },
   en: {

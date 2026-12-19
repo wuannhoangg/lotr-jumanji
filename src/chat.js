@@ -4,7 +4,7 @@
 import { CHAT_MAX } from './net.js';
 
 const TXT = {
-  vi: { title: 'Trò chuyện', chat: 'Chat', hide: 'Ẩn', send: 'Gửi', ph: 'Nhập tin, Enter để gửi', empty: 'Chưa có tin nào.', gap: 'Chậm lại một chút.', long: `Tối đa ${CHAT_MAX} ký tự.`, offline: 'Chưa nối được phòng.' },
+  vi: { title: 'Trò chuyện', chat: 'Chat', hide: 'Ẩn', send: 'Gửi', ph: 'Nhập tin, Enter để gửi', empty: 'Chưa có tin nào.', gap: 'Gửi chậm lại một chút nhé.', long: `Tối đa ${CHAT_MAX} ký tự.`, offline: 'Chưa kết nối được với phòng.' },
   en: { title: 'Chat', chat: 'Chat', hide: 'Hide', send: 'Send', ph: 'Type a message, Enter to send', empty: 'No messages yet.', gap: 'Slow down a little.', long: `Up to ${CHAT_MAX} characters.`, offline: 'Not connected to the room.' },
 };
 const STATUS_KEY = { gap: 'gap', long: 'long', offline: 'offline' };

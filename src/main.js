@@ -504,8 +504,8 @@ async function chooseLane(pid, need) {
 let enc = null, curMods = null, pendingExtra = 0;
 const pendingMoves = [];   // relocations already applied to the state (swap, pull): animated after the panel closes
 const LOCAL = {
-  vi: { randomSeed: 'ngẫu nhiên', seedLabel: 'Hạt giống ván', regions: 'Số vùng', seedHint: '', lastSeed: 'Ván gần nhất',
-    seedLine: (s, n) => `Hạt giống ${s} · ${n} vùng`, ambush: 'Phục kích: thêm một câu khó.' },
+  vi: { randomSeed: 'ngẫu nhiên', seedLabel: 'Mã ván', regions: 'Số vùng', seedHint: '', lastSeed: 'Ván gần nhất',
+    seedLine: (s, n) => `Mã ván ${s} · ${n} vùng`, ambush: 'Phục kích: thêm một câu khó.' },
   en: { randomSeed: 'random', seedLabel: 'Game seed', regions: 'Regions', seedHint: '', lastSeed: 'Last game',
     seedLine: (s, n) => `Seed ${s} · ${n} regions`, ambush: 'Ambush: one more hard question.' },
 };

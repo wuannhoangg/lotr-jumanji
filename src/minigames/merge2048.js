@@ -186,7 +186,7 @@ const TEXT = {
     time: 'Giờ',
     dirs: ['Lên', 'Trái', 'Xuống', 'Phải'],
     hint: 'Gộp ô giống nhau',
-    win2048: (sc) => `Ra ô 2048. Điểm: ${sc}`,
+    win2048: (sc) => `Đã ghép ra ô 2048. Điểm: ${sc}`,
     ended: (maxT, sc, reason) =>
       `${reason === 'time' ? 'Hết giờ' : 'Hết nước đi'}. Ô lớn nhất: ${maxT}, điểm: ${sc}`,
     spectator: 'Đang xem Gộp Số 2048',

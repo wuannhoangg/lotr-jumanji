@@ -38,42 +38,42 @@ const WHO = { vi: 'người giữ nhẫn', en: 'the ring-bearer' };
 // Phụ đề: [t0, t1, vi, en]. {who} được thay bằng names.who hoặc mặc định theo ngôn ngữ.
 const LINES = {
   intro: [
-    [1.4, 4.4, 'Trang sách mở ra, mặt bàn dựng đứng.', 'The pages open, and the tabletop rises.'],
-    [4.8, 7.6, 'Ba người bước ra. Chiếc nhẫn lấp lánh ở giữa.', 'The travelers step out. The ring glimmers between them.'],
-    [8.0, 9.8, 'Chuyến đi bắt đầu, hướng về Núi Lửa.', 'The journey begins, toward Fire Mountain.'],
+    [1.4, 4.4, 'Trang sách lật mở, mặt bàn dựng đứng dậy.', 'The pages open, and the tabletop rises.'],
+    [4.8, 7.6, 'Ba bóng người bước ra. Ở giữa, chiếc nhẫn lấp lánh.', 'The travelers step out. The ring glimmers between them.'],
+    [8.0, 9.8, 'Cuộc hành trình bắt đầu, hướng về Núi Lửa.', 'The journey begins, toward Fire Mountain.'],
   ],
   moria: [
-    [1.2, 4.6, 'Cổng đá nơi hầm mỏ bị bỏ hoang hiện ra.', 'A stone gate rises in the abandoned mine.'],
-    [5.0, 8.0, 'Cầu hẹp bắc qua vực tối đen.', 'A narrow bridge crosses a black abyss.'],
-    [8.6, 10.6, 'Từ dưới vực, ánh lửa đỏ dần lên. Tiếng trống vọng về.', 'Red light climbs from below. Drums answer.'],
+    [1.2, 4.6, 'Cổng đá của hầm mỏ hoang phế hiện ra.', 'A stone gate rises in the abandoned mine.'],
+    [5.0, 8.0, 'Một chiếc cầu hẹp vắt qua vực thẳm tối om.', 'A narrow bridge crosses a black abyss.'],
+    [8.6, 10.6, 'Dưới đáy vực, ánh lửa đỏ rực dần lên. Tiếng trống vọng về.', 'Red light climbs from below. Drums answer.'],
   ],
   ringfall: [
-    [0.4, 2.2, '{who} vấp và ngã xuống.', '{who} stumbles and falls.'],
-    [2.5, 5.0, 'Chiếc nhẫn giấy lăn đi, không ai kịp giữ.', 'The paper ring rolls away, and no one catches it.'],
-    [5.4, 8.2, 'Bóng đen tiến tới từ phía xa.', 'Dark shapes close in from the distance.'],
+    [0.4, 2.2, '{who} trượt chân, ngã xuống.', '{who} stumbles and falls.'],
+    [2.5, 5.0, 'Chiếc nhẫn giấy lăn đi, không ai kịp giữ lại.', 'The paper ring rolls away, and no one catches it.'],
+    [5.4, 8.2, 'Từ phía xa, một bóng đen đang tiến tới.', 'Dark shapes close in from the distance.'],
   ],
   sacrifice: [
     [1.2, 4.4, '{who} ở lại giữ cổng.', '{who} stays behind to hold the gate.'],
-    [4.8, 8.0, 'Cả nhóm đi qua. Cánh cổng đóng lại.', 'The others pass through. The gate closes.'],
-    [8.4, 10.6, 'Không ai ngoảnh lại.', 'No one looks back.'],
+    [4.8, 8.0, 'Cả đoàn đi qua. Cánh cổng khép lại sau lưng.', 'The others pass through. The gate closes.'],
+    [8.4, 10.6, 'Không một ai ngoảnh lại.', 'No one looks back.'],
   ],
   victory: [
     [1.0, 3.6, 'Chiếc nhẫn bay về phía Núi Lửa.', 'The ring flies toward the mountain.'],
-    [5.2, 7.6, 'Lửa nuốt lấy nó. Trang sách bừng sáng.', 'The fire takes it. The page blazes with light.'],
-    [7.8, 8.9, 'Đã tới đích.', 'The journey has reached its end.'],
+    [5.2, 7.6, 'Lửa nuốt chửng lấy nó. Trang sách bừng sáng.', 'The fire takes it. The page blazes with light.'],
+    [7.8, 8.9, 'Hành trình đã tới đích.', 'The journey has reached its end.'],
   ],
   defeat: [
-    [0.9, 3.2, 'Con mắt trên tháp mở ra.', 'The eye on the tower opens.'],
+    [0.9, 3.2, 'Trên ngọn tháp, con mắt mở ra.', 'The eye on the tower opens.'],
     [3.8, 6.4, 'Bóng tối tràn qua từng trang giấy.', 'Darkness spills across every page.'],
-    [6.8, 8.4, 'Lần này, không ai giữ được nhẫn.', 'This time, no one keeps the ring.'],
+    [6.8, 8.4, 'Lần này, không ai giữ nổi chiếc nhẫn.', 'This time, no one keeps the ring.'],
   ],
 };
 // v9: defeat khi hết giờ (opts.reason === 'time'): đồng hồ cát cạn trước khi tới Núi Lửa.
 const TIME_LINES = {
   defeat: [
     [0.9, 3.2, 'Hạt cát cuối cùng rơi xuống đáy bình.', 'The last grain of sand falls to the bottom.'],
-    [3.8, 6.4, 'Đường còn dài.', 'The road is still long.'],
-    [6.8, 8.4, 'Lần này, nhẫn chưa kịp về tay Núi Lửa.', 'This time, the ring never reached the mountain.'],
+    [3.8, 6.4, 'Đường vẫn còn dài lắm.', 'The road is still long.'],
+    [6.8, 8.4, 'Lần này, nhẫn chưa kịp tới Núi Lửa.', 'This time, the ring never reached the mountain.'],
   ],
 };
 
@@ -450,7 +450,7 @@ function makeOverlay(lang) {
   // touch: a real Skip button (>= 44 px, inside the safe area) and a 14 px hint that points at it; text is fixed bilingual here, no i18n dependency
   const skipBtn = el.querySelector('.skip'), en = lang === 'en';
   skipBtn.textContent = en ? 'Skip' : 'Bỏ qua'; skipBtn.setAttribute('aria-label', en ? 'Skip film' : 'Bỏ qua phim');
-  el.querySelector('.hint .t').textContent = en ? 'Tap Skip' : 'Chạm Bỏ qua';
+  el.querySelector('.hint .t').textContent = en ? 'Tap Skip' : 'Chạm để bỏ qua';
   return {
     skipBtn,
     el, sub,

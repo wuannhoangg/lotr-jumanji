@@ -613,7 +613,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? (won ? 'Thành Vững Vàng!' : 'Thành Đã Thất Thủ!') : (won ? 'Citadel Held!' : 'Citadel Fell!'),
+          isVi ? (won ? 'Thành vẫn vững!' : 'Thành đã thất thủ!') : (won ? 'Citadel Held!' : 'Citadel Fell!'),
           isVi ? `Hạ ${totalDestroyed}/39 quân địch · ${score} điểm` : `${totalDestroyed}/39 defeated · ${score} pts`
         );
       }

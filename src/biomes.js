@@ -72,7 +72,7 @@ function river(g, h, cx, sway, k, cols) {
 export const BIOMES = [
   {
     key: 'hills',
-    vi: { name: 'Đồi Xanh', desc: 'Đồi tròn phủ cỏ, nhà tròn cửa xanh, một cối xay gió quay chậm. Người làng vẫn tin đường nào rồi cũng dẫn về nhà.' },
+    vi: { name: 'Đồi Xanh', desc: 'Đồi tròn phủ cỏ, nhà tròn cửa xanh, một cối xay gió chậm rãi quay. Dân làng xưa nay vẫn tin rằng, rồi con đường nào cũng sẽ dẫn về nhà.' },
     en: { name: 'Green Hills', desc: 'Round grassy hills, cottages with blue doors and a windmill turning slowly. Here people still believe every road leads home.' },
     ground: {
       base: '#a7c96e', path: '#f1e3bf', accents: ['#86ad55', '#c5dd8c', '#f2d36b', '#e7a9b0'],
@@ -99,7 +99,7 @@ export const BIOMES = [
   },
   {
     key: 'oldwood',
-    vi: { name: 'Rừng Già', desc: 'Cổ thụ rỗng ruột, rêu rủ như màn, nấm to bằng mặt bàn. Đi vài bước, tiếng chân đã bị rừng nuốt.' },
+    vi: { name: 'Rừng Già', desc: 'Cổ thụ rỗng ruột, rêu rủ như màn, nấm mọc to bằng mặt bàn. Mới đi vài bước, tiếng chân đã bị khu rừng nuốt mất.' },
     en: { name: 'Old Forest', desc: 'Hollow giant oaks hung with moss and toadstools as big as tables. Your footsteps are swallowed by the wood after a few paces.' },
     ground: {
       base: '#3f5a35', path: '#9b8359', accents: ['#2c4327', '#6f8c4a', '#b9612e', '#7d5a3a'],
@@ -121,7 +121,7 @@ export const BIOMES = [
   },
   {
     key: 'windpeak',
-    vi: { name: 'Đỉnh Gió', desc: 'Đỉnh trơ đá. Cờ cầu nguyện bay rách, cột đá gãy đứng nghiêng. Gió thổi đều đến mức cây phải mọc cong.' },
+    vi: { name: 'Đỉnh Gió', desc: 'Đỉnh núi trơ trụi toàn đá. Cờ phướn bay tả tơi, cột đá gãy đứng nghiêng ngả. Gió thổi đều đặn đến nỗi cây cối cũng phải mọc cong.' },
     en: { name: 'Windward Peaks', desc: 'A bare rock summit with tattered prayer flags and broken columns standing askew. The wind blows so steadily that the trees grow bent.' },
     ground: {
       base: '#a39a84', path: '#e6dccb', accents: ['#7d7566', '#c8bfa9', '#dad2bb', '#8d9aa6'],
@@ -147,7 +147,7 @@ export const BIOMES = [
   },
   {
     key: 'mine',
-    vi: { name: 'Mỏ Hầm Sâu', desc: 'Đường ray cũ chạy xuyên hầm. Xà gỗ đỡ vòm đá, tinh thể xanh tím sáng lên trong bóng tối. Xuống càng sâu, tiếng búa càng gần.' },
+    vi: { name: 'Mỏ Hầm Sâu', desc: 'Đường ray cũ chạy xuyên lòng núi. Xà gỗ đỡ vòm đá, tinh thể xanh tím sáng lên trong bóng tối. Càng xuống sâu, tiếng búa của người lùn thuở trước càng vọng gần.' },
     en: { name: 'Deep Mines', desc: 'Old rails run through the tunnels, timber beams prop up stone vaults and blue-violet crystals glow in the dark. The deeper you go, the closer the sound of hammers.' },
     ground: {
       base: '#4b4553', path: '#8c8189', accents: ['#2f2a36', '#65c9c0', '#9d86e0', '#6b6373'],
@@ -175,7 +175,7 @@ export const BIOMES = [
   },
   {
     key: 'goldriver',
-    vi: { name: 'Rừng Vàng', desc: 'Liễu vàng rủ xuống sông xanh, lá rụng trôi theo dòng. Có cầu ván bắc qua, và một chiếc thuyền buộc sẵn ở bờ cho ai cần.' },
+    vi: { name: 'Rừng Vàng', desc: 'Liễu vàng rủ xuống dòng sông xanh, lá rụng thả mình trôi theo nước. Có chiếc cầu ván bắc ngang, và một con thuyền đã buộc sẵn bên bờ, như chờ ai đó.' },
     en: { name: 'Golden Woods', desc: 'Golden willows bow over a green river and drifting leaves ride the current. A plank bridge crosses it, and a small boat is tied at the bank for anyone who needs it.' },
     ground: {
       base: '#d9b35c', path: '#f4e3b8', accents: ['#b98f3a', '#ecd38a', '#4f8fb0', '#f3ffff'],
@@ -198,7 +198,7 @@ export const BIOMES = [
   },
   {
     key: 'fen',
-    vi: { name: 'Đầm Lầy Sương', desc: 'Nước đục lốm đốm lá súng. Nhà sàn treo đèn ma trơi, cây bách rủ rêu xám. Đường lát ván; lệch một bước là ngập bùn.' },
+    vi: { name: 'Đầm Lầy Sương', desc: 'Nước đục lấm tấm lá súng. Nhà sàn treo đèn ma trơi, cây bách rủ rêu xám. Lối đi lát ván, chỉ lệch một bước là ngập tới đầu gối trong bùn.' },
     en: { name: 'Misty Marsh', desc: 'Murky water dotted with lily pads, stilt houses lit by will-o-the-wisp lanterns and cypresses hung with gray moss. The plank path is the only firm ground.' },
     ground: {
       base: '#5d6d52', path: '#8f6e4c', accents: ['#43543e', '#34575a', '#7c8f5e', '#2f4a3d'],
@@ -225,7 +225,7 @@ export const BIOMES = [
   },
   {
     key: 'glass',
-    vi: { name: 'Sa Mạc Thủy Tinh', desc: 'Cồn cát gợn sóng, lấp lánh như mảnh chai vỡ. Thỉnh thoảng lộ ra một vòm đá bị vùi, bên một vũng nước soi bầu trời. Gió ngân lên như tiếng chuông nhỏ.' },
+    vi: { name: 'Sa Mạc Thủy Tinh', desc: 'Cồn cát gợn sóng, lấp lánh như mảnh chai vỡ. Thỉnh thoảng lại trồi lên một vòm đá bị vùi lấp, bên vũng nước soi bóng trời. Gió ngân lên như tiếng chuông nhỏ.' },
     en: { name: 'Glass Desert', desc: 'Rippled dunes glitter like broken bottle glass, and now and then a buried stone arch shows through, beside a pool that mirrors the sky. The wind here rings like small bells.' },
     ground: {
       base: '#dcc5c6', path: '#f3ebe6', accents: ['#b79fa6', '#a9c4d9', '#f7f0f2', '#8fb0c9'],
@@ -254,7 +254,7 @@ export const BIOMES = [
   },
   {
     key: 'ice',
-    vi: { name: 'Núi Tuyết', desc: 'Đỉnh phủ tuyết, thông oằn vai dưới băng. Trong những lều tuyết tròn vẫn ấm. Mặt băng nứt ngay dưới chân, nên bước chậm và nhìn kỹ.' },
+    vi: { name: 'Núi Tuyết', desc: 'Đỉnh núi phủ tuyết, rặng thông oằn mình dưới băng. Bên trong những lều tuyết tròn vẫn ấm áp. Mặt băng có thể rạn ngay dưới chân, nên hãy bước chậm và nhìn cho kỹ.' },
     en: { name: 'Snowbound Peaks', desc: 'Snow-capped ridges, pines bowed under ice and round snow huts warm inside. The ice cracks underfoot, so step slowly and look carefully.' },
     ground: {
       base: '#dfeaf1', path: '#f7fbfd', accents: ['#9dbcd3', '#c4dbe9', '#ffffff', '#7fa6c2'],
@@ -285,7 +285,7 @@ export const BIOMES = [
   },
   {
     key: 'coast',
-    vi: { name: 'Bờ Biển Tàn Tích', desc: 'Thủy triều lên mỗi sáng liếm qua bãi cát vàng. Phía xa, một cổng đá đã nửa chìm. Con tàu đắm nằm nghiêng, san hô đỏ bám trên các cột đổ.' },
+    vi: { name: 'Bờ Biển Tàn Tích', desc: 'Mỗi sớm, thủy triều lại lên liếm qua bãi cát vàng. Phía xa, một cổng đá đã chìm quá nửa. Con tàu đắm nằm nghiêng, san hô đỏ bám kín những cột đổ.' },
     en: { name: 'Ruined Coast', desc: 'Golden sand licked by the tide each morning, and beyond it a stone gate half sunk in the water. A shipwreck lies on its side, and red coral grows on the fallen pillars.' },
     ground: {
       base: '#e7d6a6', path: '#f2e8cf', accents: ['#d3bd86', '#5f9fb4', '#b9dbe0', '#f4fbfc'],
@@ -311,7 +311,7 @@ export const BIOMES = [
   },
   {
     key: 'jungle',
-    vi: { name: 'Rừng Rậm Đá Rêu', desc: 'Cây đa quấn rễ quanh đền đá. Lá to như chiếc ô, lan đỏ bám khắp nơi. Tiếng chim gần đến mức nghe như ai đó đang gọi tên bạn.' },
+    vi: { name: 'Rừng Rậm Đá Rêu', desc: 'Cây đa quấn rễ quanh ngôi đền đá. Lá to như chiếc ô, lan đỏ bám khắp nơi. Tiếng chim gần đến nỗi nghe như có ai đang gọi tên bạn.' },
     en: { name: 'Mossy Jungle', desc: 'Banyan trees wrap their roots around old stone temples, leaves as broad as umbrellas and red orchids cling everywhere. The bird calls sound so close that they seem to call your name.' },
     ground: {
       base: '#3e7450', path: '#b58d5e', accents: ['#2c5b3c', '#5fa465', '#2a4f3a', '#8c5d3a'],
@@ -333,7 +333,7 @@ export const BIOMES = [
   },
   {
     key: 'sky',
-    vi: { name: 'Đảo Trời', desc: 'Mảng đất lơ lửng trên mây, nối với nhau bằng cầu dây và vòng đá phát sáng. Dưới chân chỉ có mây trắng, đừng nhìn xuống lâu.' },
+    vi: { name: 'Đảo Trời', desc: 'Những mảng đất lơ lửng trên mây, nối với nhau bằng cầu dây và những vòng đá phát sáng. Dưới chân chỉ có biển mây trắng xóa. Đừng nhìn xuống lâu.' },
     en: { name: 'Sky Isles', desc: 'Pieces of land hang above the clouds, linked by rope bridges and glowing stone rings. Below your feet there is only white cloud, so do not look down for too long.' },
     ground: {
       base: '#b9cfe9', path: '#f4efe4', accents: ['#eef4fc', '#9db7d8', '#d6e4f3', '#ffffff'],
@@ -356,7 +356,7 @@ export const BIOMES = [
   },
   {
     key: 'volcano',
-    vi: { name: 'Núi Lửa', desc: 'Nền đá đen nứt ra những khe lửa đỏ. Tro xám phủ lên mấy lò rèn bỏ hoang. Núi vẫn thở nhẹ, mỗi tiếng rít lại làm đất rung.' },
+    vi: { name: 'Núi Lửa', desc: 'Nền đá đen nứt toác những khe lửa đỏ. Tro xám phủ dày lên mấy lò rèn bỏ hoang. Ngọn núi vẫn thở nhè nhẹ, và mỗi tiếng rít lại làm mặt đất rùng mình.' },
     en: { name: 'Fire Mountain', desc: 'Black stone splits into red fissures of fire, with gray ash over abandoned forges. The mountain still breathes softly, and every hiss shakes the ground.' },
     ground: {
       base: '#3c322f', path: '#7b5f52', accents: ['#2b221f', '#d8562e', '#6e5d56', '#ff9a4a'],

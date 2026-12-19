@@ -182,7 +182,7 @@ export default {
       else playSfx(opts, tier === 'krillion' || tier === 'deep' ? 'great' : 'good');
 
       const summary = isVi
-        ? `Thu thập ${collected}/${target} Bình Ánh Sáng (${reason === 'time' ? 'hết giờ' : 'chạm chướng ngại'}).`
+        ? `Nhặt được ${collected}/${target} Bình Ánh Sáng (${reason === 'time' ? 'hết giờ' : 'chạm chướng ngại'}).`
         : `Gathered ${collected}/${target} Light Vials (${reason === 'time' ? 'time up' : 'collision'}).`;
 
       finishTimer = setTimeout(() => {
@@ -392,7 +392,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? (collected >= target ? 'Vượt Mê Cung!' : 'Dừng Bước!') : (collected >= target ? 'Labyrinth Cleared!' : 'Game over'),
+          isVi ? (collected >= target ? 'Ra khỏi mê cung!' : 'Dừng bước!') : (collected >= target ? 'Labyrinth Cleared!' : 'Game over'),
           isVi ? `Bình Ánh Sáng: ${collected}/${target}` : `Vials: ${collected}/${target}`
         );
       }

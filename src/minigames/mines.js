@@ -212,8 +212,8 @@ const TEXT = {
     hint: 'Ô đầu tiên luôn an toàn',
     hintTouch: 'Ô đầu tiên luôn an toàn',
     win: (t) => `Dọn sạch, còn ${t} giây`,
-    boom: (ok, tot) => `Nổ mìn. Mở ${ok}/${tot} ô an toàn`,
-    timeout: (ok, tot) => `Hết giờ. Mở ${ok}/${tot} ô an toàn`,
+    boom: (ok, tot) => `Trúng mìn. Đã mở ${ok}/${tot} ô an toàn`,
+    timeout: (ok, tot) => `Hết giờ. Đã mở ${ok}/${tot} ô an toàn`,
     spectator: 'Đang xem Dò Mìn Hầm Mỏ',
   },
   en: {

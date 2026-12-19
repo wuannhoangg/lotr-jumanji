@@ -15,7 +15,7 @@ import {
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
-  vi: 'Chạm đúng đe khi thanh chạm vạch',
+  vi: 'Gõ vào đe khi thanh chạm vạch',
   en: 'Tap the anvil as the rune hits the line',
 };
 

@@ -13,11 +13,11 @@ const TXT = {
   vi: {
     toggle: 'Voice', join: 'Vào voice', leave: 'Rời voice', micOn: 'Bật mic', micOff: 'Tắt mic', speaking: 'đang nói', listen: 'chỉ nghe',
     members: 'Trong voice', none: 'Chưa có ai trong voice.', you: '(bạn)',
-    noPeer: 'Voice không dùng được khi chơi hai tab.',
-    denied: 'Trình duyệt chặn micro. Cho phép Micro cho trang rồi bấm lại. Bạn vẫn nghe được.',
+    noPeer: 'Không dùng được voice khi chơi hai tab.',
+    denied: 'Trình duyệt đang chặn micro. Hãy cho phép trang dùng micro rồi bấm lại. Bạn vẫn nghe được.',
     noDevice: 'Không tìm thấy micro.', inUse: 'Micro đang được ứng dụng khác dùng.',
     insecure: 'Micro cần HTTPS hoặc localhost.', autoplay: 'Trình duyệt chặn phát tiếng: bấm một lần vào trang để nghe.',
-    note: 'Voice nối trực tiếp giữa người chơi (WebRTC): IP của bạn có thể thấy được với người trong phòng.',
+    note: 'Voice kết nối thẳng giữa người chơi (WebRTC), nên người trong phòng có thể thấy địa chỉ IP của bạn.',
   },
   en: {
     toggle: 'Voice', join: 'Join voice', leave: 'Leave voice', micOn: 'Mic on', micOff: 'Mic off', speaking: 'speaking', listen: 'listening only',

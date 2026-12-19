@@ -282,7 +282,7 @@ const TEXT = {
     spectator: 'Đang xem xếp đá khắc chữ.',
     tiers: ['Cá bầy', 'Hiếm', 'Vực sâu', 'Một trong một tỷ'],
     doneWin: (l, s) => `Xếp kín ${l} hàng (${s} điểm).`,
-    doneTop: (l, s) => `Đầy ở ${l} hàng (${s} điểm).`,
+    doneTop: (l, s) => `Đá chạm đỉnh sau ${l} hàng (${s} điểm).`,
   },
   en: {
     lines: 'Lines',

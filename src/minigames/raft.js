@@ -187,7 +187,7 @@ export default {
       const summary = isVi
         ? (survived
           ? `Qua thác rồi! ${leaves} lá vàng, còn ${hearts}/3 tim.`
-          : `Giữ thuyền ${Math.round(elapsed)}/${GAME_DURATION} giây, ${leaves} lá vàng.`)
+          : `Giữ được thuyền ${Math.round(elapsed)}/${GAME_DURATION} giây, ${leaves} lá vàng.`)
         : (survived
           ? `Rapids cleared! ${leaves} golden leaves, ${hearts}/3 hearts left.`
           : `Lasted ${Math.round(elapsed)}/${GAME_DURATION} s, ${leaves} golden leaves.`);
@@ -538,7 +538,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? (survived ? 'Qua Thác Rồi!' : 'Thuyền Hỏng Rồi!') : (survived ? 'Rapids Conquered!' : 'Hull Breached!'),
+          isVi ? (survived ? 'Qua thác rồi!' : 'Thuyền hỏng rồi!') : (survived ? 'Rapids Conquered!' : 'Hull Breached!'),
           isVi ? `Lá vàng: ${leaves} · Sống sót ${Math.round(elapsed)} s` : `Leaves: ${leaves} · Survived ${Math.round(elapsed)} s`
         );
       }

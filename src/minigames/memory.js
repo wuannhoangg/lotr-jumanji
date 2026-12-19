@@ -297,7 +297,7 @@ const TEXT = {
     pairs: 'Cặp',
     moves: 'Lượt',
     time: 'Giờ',
-    hint: 'Ít lượt hơn thì hạng cao hơn',
+    hint: 'Càng ít lượt, hạng càng cao',
     hintTouch: 'Ít lượt hơn thì hạng cao hơn',
     win: (m, t) => `Đủ 8 cặp, ${m} lượt, còn ${t} giây`,
     timeout: (p, m) => `Hết giờ: ${p}/8 cặp, ${m} lượt`,

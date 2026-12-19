@@ -223,7 +223,7 @@ export default {
     en: 'Rune Stone Door',
   },
   subtitle: {
-    vi: 'Thắp sáng cả 16 ô; mỗi lần chạm đảo cả ô kề',
+    vi: 'Thắp sáng cả 16 ô. Mỗi lần chạm sẽ đảo luôn các ô kề bên',
     en: 'Light all 16 tiles; a tap flips its neighbors too',
   },
   controls: {

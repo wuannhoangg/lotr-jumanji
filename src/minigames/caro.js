@@ -264,7 +264,7 @@ const TEXT = {
     aiTurn: 'Bóng Tối đang nghĩ…',
     win: (m) => `Thắng sau ${m} nước`,
     draw: 'Hòa',
-    loss: 'Bóng Tối xếp đủ 4 trước',
+    loss: 'Bóng Tối xếp đủ 4 quân trước',
     spectator: 'Đang xem Bàn Cờ Hội Đồng',
   },
   en: {
@@ -291,7 +291,7 @@ export default {
     en: 'Council Caro',
   },
   subtitle: {
-    vi: 'Xếp 4 liên tiếp trước Bóng Tối',
+    vi: 'Xếp 4 quân liên tiếp trước Bóng Tối',
     en: 'Get 4 in a row before the Shadow',
   },
   controls: {
