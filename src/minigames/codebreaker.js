@@ -1,6 +1,7 @@
 // Mật Mã Sáp Đỏ (Mastermind) / Wax Seal Codebreaker
 // Adapted from joeseesun/mastermind-3d (MIT) — 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -719,6 +720,24 @@ export default {
     window.addEventListener('keydown', onKeyDown);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the guesses with their pegs and the row being filled; never the secret
+    opts.watch?.(() => {
+      const RK = [6, 4, 3, 7, 5, 8];
+      const gs = gridView(CODE_LEN, MAX_TRIES), pg = gridView(CODE_LEN, MAX_TRIES, 0);
+      for (let r = 0; r < MAX_TRIES; r++) {
+        const row = r < history.length ? history[r].guess : r === history.length && !finished ? current : null;
+        for (let c = 0; c < CODE_LEN; c++) {
+          const id = row ? row[c] : null, i = r * CODE_LEN + c;
+          if (id !== null && id !== undefined) { gs.t[i] = RUNES[id].sym; gs.k[i] = RK[id % RK.length]; }
+          if (r < history.length) {
+            const fb = history[r];
+            if (c < fb.exact) { pg.t[i] = '●'; pg.k[i] = 7; } else if (c < fb.exact + fb.partial) { pg.t[i] = '○'; pg.k[i] = 14; }
+          }
+        }
+      }
+      return { g: [gs, pg] };
+    });
 
     return function cleanup() {
       disposed = true;

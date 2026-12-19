@@ -161,6 +161,8 @@ class PeerRoom {
   }
   send(id, obj) { const c = this.conns.get(id); if (c?.open) c.send(encode(obj)); }
   broadcast(obj, except) { const s = encode(obj); for (const [id, c] of this.conns) if (id !== except && c.open) c.send(s); }
+  /** Bytes still waiting in the data channels (the largest of them); spectate.js drops frames while this is high. */
+  backlog() { let m = 0; for (const c of this.conns.values()) m = Math.max(m, c.dataChannel?.bufferedAmount || 0); return m; }
   onJoin(h) { return this.join.on(h); } onLeave(h) { return this.leaveE.on(h); } onMessage(h) { return this.msg.on(h); } onPing(h) { return this.pingE.on(h); }
   /** Host: closes the channel of one guest (kick, or an old channel replaced by a resume). */
   drop(id) { const c = this.conns.get(id); if (c) { try { c.close(); } catch { /* already closed */ } } }
@@ -263,6 +265,7 @@ class LocalRoom {
   }
   send(id, obj) { this.post({ k: 'm', to: id, s: encode(obj) }); }
   broadcast(obj, except) { const s = encode(obj); if (this.role === 'guest') return this.post({ k: 'm', to: HOST_ID, s }); for (const id of this.peers) if (id !== except) this.post({ k: 'm', to: id, s }); }
+  backlog() { return 0; }   // a BroadcastChannel has no send buffer to look at
   onJoin(h) { return this.join.on(h); } onLeave(h) { return this.leaveE.on(h); } onMessage(h) { return this.msg.on(h); } onPing(h) { return this.pingE.on(h); }
   leave() { if (this.left) return; this.post({ k: 'bye' }); this.left = true; if (typeof removeEventListener === 'function') removeEventListener('pagehide', this.unload); setTimeout(() => this.ch.close(), 50); }
   /** Host: cuts one guest off (kick, or an old channel replaced by a resume). */
@@ -497,6 +500,7 @@ export class ResilientRoom {
 
   send(id, obj) { if (!this.inner) return false; this.inner.send(id, obj); return true; }
   broadcast(obj, except) { if (!this.inner) return false; this.inner.broadcast(obj, except); return true; }
+  backlog() { try { return this.inner?.backlog?.() || 0; } catch { return 0; } }
   /** Leaves for good: tells the host (bye), forgets the seat token, stops everything. */
   leave() {
     if (this.closed) return; this.closed = true;

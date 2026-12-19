@@ -23,6 +23,7 @@ import { initMenu } from './menu.js';
 import { initVoice } from './voice.js';
 import { validateSel, selFromGuest, hasAudience, storyLive, storyFallbackDue, lenDots, SEL_DELAY_MS } from './turnview.js';
 import { pickControls } from './minigames/paper_canvas.js';
+import { startSender, createViewer, createCheerLayer, cheerFromGuest, cheerToShow, CHEERS } from './spectate.js';
 import { MINIGAMES, MINIGAME_MAP, pickMinigame, validateMinigameResult, guardMinigameResult, uiResShapeOk } from './minigames/index.js';
 
 const $ = (s) => document.querySelector(s);
@@ -988,6 +989,7 @@ const panel = () => $('#panel');
 // panelWant guards the slide animation: a close that comes before the next frame must win over the open (slow devices).
 let panelWant = false;
 let activeMgCleanup = null;
+let activeCheer = null;   // the floating-cheer layer of the trial on the screen (spectate.js)
 function clearMinigame() {
   if (activeMgCleanup) {
     const fn = activeMgCleanup; activeMgCleanup = null;
@@ -1108,7 +1110,8 @@ const UIS = {
         h('h2', {}, game.title?.[l] || game.title?.vi || game.id),
         game.subtitle?.[l] ? h('p', { class: 'mg-sub' }, game.subtitle[l]) : '',
         pickControls(game, l) ? h('p', { class: 'mg-ctrl' }, pickControls(game, l)) : ''));
-    fill(head, stage, waitLine(o));
+    const stageWrap = h('div', { class: 'mg-stagewrap', style: 'position:relative' }, stage);   // the cheer layer sits next to the stage: a game clears its own container
+    fill(head, stageWrap, waitLine(o));
     panel().classList.add('mg-wide');
     let cleanup = null, cleaned = false;
     const doCleanup = () => {
@@ -1119,6 +1122,19 @@ const UIS = {
     };
     activeMgCleanup = doCleanup;
     if (typeof o.onAbort === 'function') o.onAbort(doCleanup);
+    // v12: the cheers float over the stage of the player and of every watcher; chat and voice move out of the way (body.mg-open)
+    const cheers = createCheerLayer(stageWrap, l);
+    activeCheer = cheers;
+    document.body.classList.add('mg-open');
+    if (!o.live) {   // a watcher: the player's screen as it comes in ({t:'sel'} frames), the game's own "watching" card until the first one
+      const ph = h('div');
+      stage.append(ph);
+      let phOff = null; try { phOff = game.mount(ph, { seed: args.seed, lang: l, difficulty: args.difficulty || 'normal', live: false }); } catch (e) { console.error(e); }
+      const view = createViewer(stage, { lang: l, placeholder: ph, onCheer: net ? sendCheer : null });
+      cleanup = () => { try { view.destroy(); } catch {} try { phOff?.(); } catch {} cheers.destroy(); if (activeCheer === cheers) activeCheer = null; document.body.classList.remove('mg-open'); };
+      return { mirror: view.mirror };
+    }
+    let watch = null;
     cleanup = game.mount(stage, {
       seed: args.seed,
       lang: l,
@@ -1126,12 +1142,17 @@ const UIS = {
       live: o.live,
       music: world?.music,
       sound: world?.sound,
+      watch: (fn) => { watch = typeof fn === 'function' ? fn : null; },   // state games hand over a function that returns what a watcher may see
       done: (res) => {
         const valid = validateMinigameResult(res);
         doCleanup();
         go(valid);
       },
     });
+    const sender = o.sel && o.audience ? startSender({ stage, getWatch: () => watch, send: (v) => o.sel(v), audience: o.audience, backlog: () => net?.room?.backlog?.() || 0, rtt: () => net?.room?.rtt || 0 }) : null;
+    if (sender) window.__game && (window.__game.spectate = sender);
+    const gameCleanup = cleanup;
+    cleanup = () => { try { sender?.stop(); } catch {} try { gameCleanup?.(); } catch {} cheers.destroy(); if (activeCheer === cheers) activeCheer = null; document.body.classList.remove('mg-open'); };
   },
 };
 // Answer that a page gets when the device that owns it leaves the room.
@@ -1172,6 +1193,7 @@ const selGate = rateLimiter(10, 6);   // per guest: mirrored selections (a burst
 function relaySel(pg, v, except) {
   if (!isHost()) return;
   net.sel = { pg, v };
+  if (v && (v.f || v.g) && (net.room.backlog?.() || 0) > 192 * 1024) return;   // a trial's picture is only ever the newest one: drop it while the channel to the viewers is backed up
   net.room.broadcast({ t: 'sel', pg, v }, except);
   if (curPage && !curPage.live && curPage.pg === pg) curPage.mirror?.(v);
 }
@@ -1190,7 +1212,7 @@ function ui(kind, args, actor = st?.turn) {
     openPages.set(fin, () => { try { abortCb?.(); } catch {} return fallbackOf(kind, args); });
     curPage = { pg, live: true };
     panel()?.classList.remove('watching');
-    UIS[kind](args, { live: true, done: fin, sel: (v) => { sent = true; relaySel(pg, v); }, onAbort: (cb) => { abortCb = cb; } });
+    UIS[kind](args, { live: true, done: fin, sel: (v) => { sent = true; relaySel(pg, v); }, audience: () => isHost() && hasAudience('local', [...net.guests.keys()]), onAbort: (cb) => { abortCb = cb; } });
   });
   const id = ++uiSeq;
   curPage = { pg, live: false, mirror: showPage(kind, args, { live: false, wait: actor })?.mirror };
@@ -1532,12 +1554,28 @@ function hostSel(from, m) {
   const r = selFromGuest(from, m, waiting.values(), selGate); if (!r) return;
   r.entry.selSeen = true; relaySel(r.pg, r.v, from);
 }
+/** Host: a watcher cheers ({t:'cheer', k}). Only while a trial is on the screen, never from the seat that plays it, a few a second; passed on with the seat's name. */
+const cheerGate = rateLimiter(3, 1.2);
+function hostCheer(from, m) {
+  const playing = [...waiting.values()].some((w) => w.kind === 'minigame' && w.owner === from);
+  const r = cheerFromGuest(from, m, { limiter: cheerGate, open: net.page?.kind === 'minigame', isPlayer: playing }); if (!r) return;
+  const name = net.session.nameOf(from) || '';
+  activeCheer?.show(r.k, name);
+  net.room.broadcast({ t: 'cheer', k: r.k, from: name }, from);
+}
+/** A watcher presses a cheer button: shown here at once, and sent on (the host passes it to everybody else). */
+function sendCheer(k) {
+  if (!net || !Number.isSafeInteger(k) || k < 0 || k >= CHEERS.length) return;
+  activeCheer?.show(k, '');
+  try { if (net.role === 'host') { if (net.started) net.room.broadcast({ t: 'cheer', k, from: myNetName }); } else net.room.send(HOST_ID, { t: 'cheer', k }); } catch {}
+}
 function hostMessage(from, m) {
   if (isSessionMsg(m)) return hostSession(from, m);
   if (!net.started) return;
   const seat = net.session.seatOf(from); if (!seat || !seat.connected) return;   // only a seated, connected guest is heard
   if (m.t === 'uiRes') return hostUiRes(from, m);
   if (m.t === 'sel') return hostSel(from, m);
+  if (m.t === 'cheer') return hostCheer(from, m);
   if (m.t === 'storyDone') { if (net.storyNow && !net.storyNow.end && net.storyNow.owner === from) storyShut?.(); return; }   // the player whose turn it is pressed Next
   if (m.t === 'doRoll' && turnLive && ownerOf(st.turn) === from) rollTurn();
 }
@@ -1574,10 +1612,11 @@ async function guestHandle(m) {
       if (!Object.hasOwn(UIS, m.kind)) return;
       const pg = Number.isSafeInteger(m.pg) ? m.pg : -1, live = !!m.live;
       // the guest that plays this page mirrors what it presses to the host (which checks it and shows it to the viewers); the text of an answer is not sent (the host gets it with the answer)
-      const o = live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }), sel: (v) => { if (v && v.text === undefined) try { net.room.send(HOST_ID, { t: 'sel', pg, v }); } catch {} } } : { live: false, wait: m.who };
+      const o = live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }), sel: (v) => { if (v && v.text === undefined) try { net.room.send(HOST_ID, { t: 'sel', pg, v }); } catch {} }, audience: () => true } : { live: false, wait: m.who };
       curPage = { pg, live }; const r = showPage(m.kind, m.args, o); if (!live && r?.mirror) curPage.mirror = r.mirror;
       return;
     }
+    case 'cheer': { const c = cheerToShow(m); if (c) activeCheer?.show(c.k, c.from); return; }
     case 'sel': if (curPage && !curPage.live && Number.isSafeInteger(m.pg) && m.pg === curPage.pg && m.v && typeof m.v === 'object') curPage.mirror?.(m.v); return;
     case 'roll': setRollBtn(!!m.on, true); if (m.on) $('#rollBtn').focus(); return;
   }
@@ -1645,7 +1684,9 @@ async function joinRoom(code, name, { signal, onStage } = {}) {
 // Online chat and voice (netchat): main.js only attaches them around openChat/initChat/initVoice; the channel
 // messages ride room.onMessage inside net.js and never pass through hostMessage/guestMessage.
 let netChat = null, netVoice = null, netHub = null;
+let myNetName = '';   // this player's name in the room (the cheers the host sends carry it)
 function attachNetChat(n, myName) {
+  myNetName = String(myName || '');
   netHub = openChat(n.room, { isHost: n.role === 'host', name: myName, nameOf: (id) => n.guests?.get(id) ?? null, onLine: (l) => netChat.add(l.from, l.text, l.kind) });
   netChat = initChat({ send: (t) => netHub.say(t), myName, lang: () => lang });
   netChat.setZ(25);   // setup screen is a z 20 sheet; during the game it drops to 9 in start(), under HUD buttons (z 10)
@@ -1728,7 +1769,7 @@ async function boot() {
   boot.relabel = () => { labelButtons(); setGrip(panel().classList.contains('collapsed')); menu.rerender(); if (!$('#setup').hidden) setupScreen(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.modalOpen() && !$('#arcadeOverlay') && !$('#setup').hidden && !(e.target?.matches?.('input, select'))) $('#backBtn')?.click(); });
   // debug hooks (tests drive a scenario with these; the game itself never calls them from outside)
-  window.__game = { get st() { return st; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS };
+  window.__game = { get st() { return st; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, panelOpen, panelClose };
   // v10: the main menu is the first screen, unless the link already says what to do (bot, seed, invite...): then the old flow starts at once.
   const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax'];
   if ((SKIP.some((k) => params.has(k)) || parseJoinSearch(location.search)) && !params.has('menu')) setupScreen(); else menu.showMain();

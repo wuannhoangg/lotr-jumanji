@@ -3,6 +3,8 @@
 // the player does ({t:'sel', pg, v}) to the host, the host checks it here and passes it on to the viewers. A mirrored message
 // is only ever shown (highlight, "is typing" dots); it never reaches the rules (the real answer is the uiRes message).
 
+import { cleanMg } from './spectate.js';
+
 export const SEL_DELAY_MS = 450;          // a pressed choice stays lit this long before the next page replaces it (online, with viewers)
 export const STORY_FALLBACK_MS = 20000;   // a story whose owner is not connected gets the host's button after this long
 export const ASK_LEN_MAX = 120;           // same cap as the answer itself (main.js VALID.ask)
@@ -23,7 +25,7 @@ export function cleanSelText(t) {
  *   pick:   {i}                 0..offer.length-1 = a suggestion, offer.length = "right", offer.length+1 = "miss"
  *   ask:    {n}                 length typed so far (the text itself is never mirrored while typing)
  *   ask, trusted (host's own):  {done:true, text}   the answer as sent, shown after the player pressed Submit
- *   minigame: {p, s}            short progress label and score, display only
+ *   minigame: {f, h, g, n, p, s}   a small JPEG frame or a state grid of the player's trial, hud lines, one note; display only (spectate.js cleanMg)
  */
 export function validateSel(kind, v, args = {}, { trusted = false } = {}) {
   if (!isObj(v)) return null;
@@ -45,13 +47,7 @@ export function validateSel(kind, v, args = {}, { trusted = false } = {}) {
       if (!onlyKeys(v, ['n']) || !Number.isSafeInteger(v.n) || v.n < 0 || v.n > ASK_LEN_MAX) return null;
       return { n: v.n };
     }
-    case 'minigame': {
-      if (!onlyKeys(v, ['p', 's']) || (!('p' in v) && !('s' in v))) return null;
-      const out = {};
-      if ('p' in v) { if (typeof v.p !== 'string') return null; out.p = cleanSelText(v.p).slice(0, 40); }
-      if ('s' in v) { if (typeof v.s !== 'number' || !Number.isFinite(v.s) || v.s < 0 || v.s > SCORE_MAX) return null; out.s = Math.round(v.s); }
-      return out;
-    }
+    case 'minigame': return cleanMg(v);   // frames and state views of a paper trial, or the old {p, s} label (spectate.js)
     default: return null;
   }
 }

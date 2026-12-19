@@ -1,6 +1,7 @@
 // Ván Cược Gánh Hàng Bà Sáu (Kéo-Búa-Bao Chiến Thuật) / Auntie Sáu's Wager
 // Original paper-world tactical duel — 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -604,6 +605,14 @@ export default {
 
     prepareRound();
     renderRoundStart();
+
+    // v12: what a watcher sees (spectate.js): the round points, the tell the player reads and the two cards after a clash
+    opts.watch?.(() => {
+      const g = gridView(TARGET, 2, 0);
+      for (let i = 0; i < TARGET; i++) { g.k[i] = i < youScore ? 3 : 1; g.k[TARGET + i] = i < rivalScore ? 2 : 1; }
+      const n = locked && golCardEl.textContent.length > 1 ? `${youCardEl.textContent} VS ${golCardEl.textContent} · ${statusEl.textContent}` : tellEl.textContent;
+      return { g: [g], n };
+    });
 
     return function cleanup() {
       disposed = true;
