@@ -4,7 +4,7 @@ Trạng thái: đã nối vào `main.js` (xem mục "Đã nối" ngay dưới). 
 
 ## Đã nối (main.js)
 
-`showFilm(id, o)` (main.js:99) chạy chính sách `filmGate`, phát `{t:'film', id, short}` cho khách rồi phát phim trên máy mình; `queueFilm(id, o)` (116) xếp hàng vào `pendingCine`, chạy sau khi đóng bảng ở `landOn` (~676-684); `guestFilm(m)` (122) và `case 'film'` (1569) cho khách. Phim 1-6 thay các cảnh cũ của `cinematic.js` (còn dùng làm dự phòng khi phim không nạp được). Chỉ chiếu khi khóa `paperring.cine` bật và (không `?auto` hoặc có `&cine`); mỗi máy tự theo khóa của mình.
+`showFilm(id, o)` chạy chính sách `filmGate` rồi `runSeq('film', ...)`: một ĐOẠN CHUNG (xem dưới). `queueFilm(id, o)` xếp hàng vào `pendingCine`, chạy sau khi đóng bảng ở `landOn`; `sharedStory` cho các trang chữ chung. Khách xử lý `{t:'seq'}` ở `guestSeq`. Phim 1-6 thay các cảnh cũ của `cinematic.js` (còn dùng làm dự phòng khi phim không nạp được). Chỉ chiếu khi khóa `paperring.cine` bật và (không `?auto` hoặc có `&cine`); mỗi máy tự theo khóa của mình.
 
 | Phim | Điểm gắn |
 |---|---|
@@ -22,7 +22,7 @@ Trạng thái: đã nối vào `main.js` (xem mục "Đã nối" ngay dưới). 
 | boss01..10 | thắng boss cổng (`gate` ~936) và boss cuối (`doom` ~962): xếp hàng, chiếu sau khi đóng bảng, trước phim 5. Thua thì không chiếu |
 | 7, 9 | chưa nối: vùng đầu đã có phim 1; phim 9 (hầm pha lê) chưa có vùng khớp |
 
-Online: khách nhận `{t:'film'}` trong `guestQueue` nên mọi lệnh World và `{t:'st'}` đến sau được giữ lại tới khi phim kết thúc (hoặc khách bỏ qua); `id` phải khớp đúng một phần tử của `FILMS`, `short` phải là boolean, chặn phim dồn dập (1,5 s) và tối đa 40 giây giữ hàng đợi. Host không đợi khách. Khách nối lại không được gửi lại phim.
+Online (đoạn chung, `src/sequence.js`): host phát `{t:'seq', id, kind:'film', film, short, end, cap}`; mỗi máy tự chiếu trên renderer của mình (nếu khóa `paperring.cine` của máy đó bật; không thì trả lời ngay), tự bấm Bỏ qua, rồi gửi `{t:'seqDone', id}`. Host chờ mọi ghế đang kết nối xong (cộng cả ghế bấm Bỏ qua), trần = độ dài phim (`filmLengthMs`) + 8 s, ghế rớt không bị chờ, rồi mới đi tiếp (`seqEnd`). `film` phải khớp đúng một phần tử của `FILMS`, `short`/`end` là boolean. Máy xong sớm hiện dòng "Đang chờ N người…". Phim kết thúc ván (`end: true`: phim 5, 6 và trận boss cuối) luôn bản đầy đủ, trên mọi máy kể cả điện thoại nhẹ, rồi mới tới trang kết thúc. Khách nối lại không được phát lại gì (`seqEnd` id 0 đóng trang cũ). Phim hiệu ứng (13-20) vẫn không chiếu trên điện thoại. Đồng hồ phim chạy theo thời gian thật (`FILM_TUNING.maxDt` 1 s) nên mọi máy chiếu cùng độ dài; trước đây trần 0,05 s mỗi khung làm máy yếu chiếu chậm nhiều lần và bị cắt ở mốc 40 s.
 
 ## Tệp
 
@@ -82,9 +82,9 @@ Phát khi cả đoàn THẮNG boss. Khóa boss -> trận: `rootking`->boss01, `b
 - Tránh trùng phim 5 (victory) và trận boss ở ô cuối: thứ tự `boss(doom)` đầy đủ 16 giây rồi `victory/5` bản rút gọn (`short`) ở `gameOver` (`main.js:904`); nếu muốn chỉ một phim thì bỏ phim 5 khi `st.film.bossDoom` đã đặt. Với phim 20 (gặp boss), chỉ phát ở `doom`, không phát ở `gate`, để một lần gặp boss không có hai phim.
 - Điện thoại ở chế độ nhẹ: `filmGate` trả `'short'` cho trận boss (8 giây, chạy nhanh gấp đôi).
 
-## Online (đề xuất, chưa làm)
+## Online
 
-Hiện `cineOn()` ở `main.js:69` có `!net`, nên khách không bao giờ thấy phim. Đề xuất: host quyết định, `room.broadcast({ t: 'film', id, short, lang })` ngay trước khi tự phát; khách xử lý ở `case 'film'` cạnh `case 'die'` (`main.js:1495`) bằng `playFilm(world, m.id, { short: !!m.short, lang })` (kiểm `id` thuộc `FILMS`, không `await`; khách có thể bỏ qua trên máy mình). Host chỉ chờ phim của mình, không chờ khách. Cần thêm tin mới `film` vào danh sách tin hợp lệ (nơi dựng tin host -> khách). Khi khách đang phát phim, các tin `{t:'w'}` vẫn áp dụng lên World (không vẽ), hoạt hình tiếp tục khi phim kết thúc. Phim không thay đổi trạng thái ván nên không cần `uiRes`. Đồng thời bỏ `!net` trong `cineOn` cho phim và giữ phim bật theo khóa `paperring.cine` của từng máy.
+Đã làm: xem mục "Đã nối" (đoạn chung). Đề xuất ban đầu (host phát `{t:'film'}`, không chờ khách) đã được thay bằng cơ chế `seq`.
 
 ## Chưa làm / hạn chế
 

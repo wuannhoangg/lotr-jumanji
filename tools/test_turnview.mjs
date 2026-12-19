@@ -1,6 +1,6 @@
 // Offline checks of the turn view (src/turnview.js): what the host accepts as a mirrored selection ({t:'sel'}), spam,
 // wrong page / wrong seat, limits, viewer helpers. Fake data only. Run: node tools/test_turnview.mjs
-import { validateSel, selFromGuest, hasAudience, storyLive, storyFallbackDue, lenDots, cleanSelText, SEL_DELAY_MS, STORY_FALLBACK_MS, ASK_LEN_MAX, SCORE_MAX } from '../src/turnview.js';
+import { validateSel, selFromGuest, hasAudience, lenDots, cleanSelText, SEL_DELAY_MS, ASK_LEN_MAX, SCORE_MAX } from '../src/turnview.js';
 import { rateLimiter } from '../src/net.js';
 
 let n = 0, failed = 0;
@@ -120,16 +120,9 @@ eq(hasAudience('local', ['p1']), true, 'host plays, a guest watches');
 eq(hasAudience('peerA', []), true, 'a guest plays: the host watches');
 eq(hasAudience('peerA', ['peerA']), true, 'a guest plays alone with the host');
 eq(hasAudience('local', undefined), false, 'bad guest list');
-eq(storyLive({ hosting: false, end: false, owner: 'local' }), true, 'hot-seat story has the button');
-eq(storyLive({ hosting: true, end: false, owner: 'local' }), true, 'host plays the turn: button');
-eq(storyLive({ hosting: true, end: false, owner: 'peerA' }), false, 'a guest plays the turn: host has no button');
-eq(storyLive({ hosting: true, end: true, owner: 'peerA' }), true, 'the end page: everybody');
-eq(storyFallbackDue({ elapsedMs: STORY_FALLBACK_MS - 1, ownerConnected: false }), false, 'fallback not yet due');
-eq(storyFallbackDue({ elapsedMs: STORY_FALLBACK_MS, ownerConnected: false }), true, 'fallback due after 20 s with the owner gone');
-eq(storyFallbackDue({ elapsedMs: STORY_FALLBACK_MS * 5, ownerConnected: true }), false, 'owner is still connected: wait');
 eq([lenDots(0), lenDots(5), lenDots(99), lenDots(-3), lenDots(NaN), lenDots('7'), lenDots(2.9)], [0, 5, 24, 0, 0, 7, 2], 'dots shown for the typed length');
 eq(cleanSelText('  a\tb\nc  '), 'a b c', 'cleanSelText folds whitespace');
-ok(SEL_DELAY_MS === 450 && STORY_FALLBACK_MS === 20000, 'constants as agreed');
+ok(SEL_DELAY_MS === 450, 'constants as agreed');
 
 console.log(failed ? `${failed} FAILED of ${n} checks` : `all ${n} turnview checks passed`);
 process.exit(failed ? 1 : 0);

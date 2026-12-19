@@ -116,6 +116,8 @@ export const UI = {
     // === first player and autopilot ===
     lotsTitle: 'Rút thăm', lotsFirst: (n) => `${n} đi đầu`,
     apLeft: (s) => `Tự đi sau ${s} s`, apCapLeft: (s) => `Hết giờ sau ${s} s`, apDid: (n) => `Máy đi giùm ${n}.`, apCapDid: (n) => `${n} hết giờ, tính là Trượt.`, apCapNote: (m) => `Tối đa ${m} phút cho phần này.`,
+    // === Shared sequences ===
+    seqWait: (n) => `Đang chờ ${n} người…`,
   },
   en: {
     title: 'Chronicles of the Paper Ring', sub: 'Paper board game: roll, clear the fog. The rarer the answer, the further you go',
@@ -229,6 +231,8 @@ export const UI = {
     // === first player and autopilot ===
     lotsTitle: 'Drawing lots', lotsFirst: (n) => `${n} goes first`,
     apLeft: (s) => `Auto-play in ${s} s`, apCapLeft: (s) => `Time is up in ${s} s`, apDid: (n) => `The table moved on for ${n}.`, apCapDid: (n) => `${n} ran out of time: a miss.`, apCapNote: (m) => `At most ${m} min for this one.`,
+    // === Shared sequences ===
+    seqWait: (n) => `Waiting for ${n} ${n === 1 ? 'player' : 'players'}…`,
   },
 };
 export const COLORS = ['#3d6fb4', '#c0533a', '#4f8a4a', '#b08a2e'];
