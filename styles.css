@@ -777,3 +777,32 @@ html:not([data-device="phone"]) body.mg-open .voice-box { right: max(12px, calc(
 html[data-device="phone"] .shard span { font-size: 17px; }
 html[data-device="phone"] .trow .tt { font-size: 17px; }
 html[data-device="phone"] .teamstrip { gap: 4px 10px; }
+
+/* === Guest character === */
+.racecard.taken { opacity: .45; cursor: not-allowed; }
+.racecard .rc-taken { font-size: 12px; font-style: normal; font-weight: 700; color: #a33; }
+.racecard .rc-taken:empty { display: none; }
+.racecard.on .rc-taken { color: #f3d9a8; }
+.menu-panel .charnote { min-height: 1.3em; margin: 0 0 8px; }
+.lby-tools .lby-tool { min-height: 44px; }
+html[data-input="touch"] .menu-panel .charname input { min-height: 44px; }
+
+/* === first player and autopilot === */
+.lots { display: grid; gap: 8px; margin: 10px 0; }
+.lot { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px; background: rgba(58,41,28,.06); box-shadow: inset 0 0 0 1px rgba(58,41,28,.2); }
+.lot .ln { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
+.lot .lr { font-size: 22px; letter-spacing: .04em; opacity: 0; animation: lotshow .01s linear var(--d, 0s) forwards; }
+.lot.win { animation: lotwin .5s ease var(--w, 3s) forwards; }
+.lotwin { margin: 8px 0 0; font-weight: 700; text-align: center; opacity: 0; animation: lotshow .01s linear var(--w, 3s) forwards; }
+@keyframes lotshow { to { opacity: 1; } }
+@keyframes lotwin { to { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); } }
+.apcount { position: fixed; left: 50%; top: 54px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; background: rgba(40,28,18,.82); color: #fff6e6; font-size: 13px; pointer-events: none; }
+.apcount[hidden] { display: none; }
+.apcount .apdot { width: 9px; height: 9px; border-radius: 50%; background: #e9b44c; animation: apblink 1s ease-in-out infinite; }
+.apcount.mine { background: #7a2e1b; font-size: 15px; padding: 6px 16px; }
+@keyframes apblink { 50% { opacity: .35; } }
+html[data-device="phone"] .apcount { top: 100px; }
+/* === Shared sequences === */
+.seqwait { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 8; max-width: 80vw; padding: 6px 14px; border-radius: 16px; background: rgba(58,41,28,.82); color: #f6efe2; font-size: 14px; line-height: 1.3; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+body.cine-on .seqwait { visibility: hidden; }
+html[data-device="phone"] .seqwait { bottom: auto; top: calc(96px + env(safe-area-inset-top, 0px)); }

@@ -38,6 +38,22 @@ export function createGame({ players, challenge = 0, seed = Date.now(), regions 
 }
 export function rnd(st) { st.seed ^= st.seed << 13; st.seed ^= st.seed >>> 17; st.seed ^= st.seed << 5; return (st.seed >>> 0) / 4294967296; }
 export const rollD8 = (st) => 1 + Math.floor(rnd(st) * 8);
+/** Who goes first (v12): everyone rolls a d8, the highest goes first; the players tied at the top roll again (up to 8 rounds, then one of
+ *  them by the generator). `rng` is a generator of its own (main.js: rngFrom(boardSeed, 7500)), never the dice stream (rnd(st)), so ?seed=
+ *  replays the same draw and the dice of the game do not move. Returns {first, rolls}: rolls[i] = the numbers player i rolled, one per
+ *  round they were still in. After that the turn goes round by seat number, as before. */
+export function drawFirst(rng, n) {
+  const rolls = Array.from({ length: Math.max(0, n | 0) }, () => []);
+  if (!(n > 1)) return { first: 0, rolls };
+  let alive = rolls.map((_, i) => i);
+  for (let round = 0; round < 8 && alive.length > 1; round++) {
+    for (const i of alive) rolls[i].push(1 + Math.floor(rng() * 8));
+    const top = Math.max(...alive.map((i) => rolls[i][rolls[i].length - 1]));
+    alive = alive.filter((i) => rolls[i][rolls[i].length - 1] === top);
+  }
+  const first = alive.length === 1 ? alive[0] : alive[Math.floor(rng() * alive.length)];
+  return { first, rolls };
+}
 /** A node is taken by a living pawn other than `except`. Nobody shares START; the doom space (LAST) is shared:
  *  the others wait there for the ring holder, and a waiting pawn must never block the holder. */
 export const occupied = (st, node, except) => node !== START && node !== LAST && st.players.some((p) => p.id !== except && !p.fallen && p.pos === node);
@@ -258,7 +274,7 @@ export function nextTurn(st) {
   const n = st.players.length;
   for (let guard = 0; guard < 4 * n; guard++) {
     const nt = (st.turn + 1) % n;
-    if (nt === 0) st.round++;
+    if (nt === (st.first || 0)) st.round++;   // a new round starts when the turn comes back to whoever went first (v12)
     st.turn = nt;
     const q = st.players[nt];
     if (q.fallen) continue;

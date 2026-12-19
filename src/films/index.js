@@ -102,12 +102,13 @@ export const isBossFight = (id) => filmDef(id)?.group === 'boss';
 export const bossWinFilm = (bossKey) => FILM_HOOKS['bosswin:' + bossKey] ?? null;
 
 /**
- * Quyết định có phát phim `id` lúc này không. ctx: { cineOn (người dùng bật phim), lowfx, phone, pid, round, memo, rand }.
+ * Quyết định có phát phim `id` lúc này không. ctx: { cineOn (người dùng bật phim), lowfx, phone, end (phim kết thúc ván: luôn đầy đủ), pid, round, memo, rand }.
  * memo là đối tượng bền theo ván do nơi gọi giữ (vd st.film = {}); hàm ghi dấu vào đó. Trả về 'full' | 'short' | false.
  */
 export function filmGate(id, ctx = {}) {
   const def = filmDef(id);
   if (!def || !ctx.cineOn) return false;
+  if (ctx.end) return 'full';     // phim kết thúc ván (thắng/thua, boss cuối): luôn đầy đủ, trên mọi máy
   if (isBossFight(id)) {          // chỉ phát khi thắng boss; điện thoại ở chế độ nhẹ: bản rút gọn 8 giây; ván online/bot do nơi gọi quyết
     return ctx.lowfx || ctx.phone ? 'short' : 'full';
   }
@@ -122,6 +123,13 @@ export function filmGate(id, ctx = {}) {
   if (seen[id] && rand() > FX_REPEAT_CHANCE) return false;
   seen[id] = (seen[id] | 0) + 1; memo.fxCount = (memo.fxCount | 0) + 1; memo.fxTurn = key;
   return 'short';
+}
+
+/** Thời lượng thật (mili giây, tốc độ 1) của phim ở bản đầy đủ hoặc rút gọn; dùng để đặt trần chờ của đoạn chung. */
+export function filmLengthMs(id, short = false) {
+  const def = filmDef(id); if (!def) return 0;
+  const r = short ? def.short || def.range : def.range, rate = short && def.shortRate ? def.shortRate : 1;
+  return Math.round(((r[1] - r[0]) / rate) * 1000);
 }
 
 /** Có nên bật phim theo cách main.js đang làm (khóa paperring.cine, ?auto, &cine) không. */

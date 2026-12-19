@@ -6,7 +6,6 @@
 import { cleanMg } from './spectate.js';
 
 export const SEL_DELAY_MS = 450;          // a pressed choice stays lit this long before the next page replaces it (online, with viewers)
-export const STORY_FALLBACK_MS = 20000;   // a story whose owner is not connected gets the host's button after this long
 export const ASK_LEN_MAX = 120;           // same cap as the answer itself (main.js VALID.ask)
 export const SCORE_MAX = 1e6;
 
@@ -72,16 +71,6 @@ export function selFromGuest(from, m, entries, limiter) {
 export function hasAudience(owner, guestIds) {
   if (owner !== 'local') return true;
   return Array.isArray(guestIds) ? guestIds.length > 0 : false;
-}
-
-/** Does this machine get the "Next" button of a story? A machine that is not hosting (hot-seat, guest told "live"), the end page, or the host that plays the seat. */
-export function storyLive({ hosting, end, owner }) {
-  return !hosting || !!end || owner === 'local';
-}
-
-/** The host takes the button of a story when its owner is not connected for STORY_FALLBACK_MS. */
-export function storyFallbackDue({ elapsedMs, ownerConnected }) {
-  return !ownerConnected && elapsedMs >= STORY_FALLBACK_MS;
 }
 
 /** Dots shown for "n characters typed" (viewers never see the text): 0 for nothing, at most 24. */

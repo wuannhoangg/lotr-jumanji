@@ -347,6 +347,7 @@ export class ResilientRoom {
     this.connect = connect; this.store = opts.store || null; this.name = opts.name || '';
     const saved = this.store?.load?.() || null;
     this.token = saved?.token || null; this.peerId = saved?.peerId || null; this.seat = null;
+    if (saved?.token && saved.name) this.name = saved.name;   // a seat this tab holds keeps the name last agreed with the host (the lobby profile may have changed it)
     this.state = 'connecting'; this.attempt = 0; this.max = RETRY_MAX; this.retryAt = 0; this.giveUpAt = 0; this.trying = false; this.reason = null;
     this.rtt = null; this.lastHeard = 0; this.pingN = 0; this.pings = new Map();
     this.inner = null; this.offs = []; this.beatT = null; this.firstT = null; this.retryT = null; this.pendT = null; this.closed = false;
@@ -389,7 +390,9 @@ export class ResilientRoom {
     return this;
   }
   /** Sends {t:'resume'} when this tab holds a token (reload, drop), {t:'hello'} otherwise. */
-  hello(name) { if (typeof name === 'string') this.name = name; return this._sendHello(); }
+  hello(name) { if (typeof name === 'string' && !(this.token && this.name)) this.name = name; return this._sendHello(); }
+  /** The guest's name changed in the lobby (profile): a later resume or reload carries the new one. Sends nothing. */
+  setName(name) { if (typeof name === 'string') { this.name = name; this._save(); } }
   _sendHello() {
     if (!this.inner) return false;
     if (this.token) { this.inner.send(HOST_ID, { t: 'resume', token: this.token, name: this.name || undefined }); this._armPending(); }
