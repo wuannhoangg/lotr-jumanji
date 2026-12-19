@@ -1,6 +1,7 @@
 // Cửa Đá Cổ Ngữ (Lights Out) / Rune Stone Door
 // Adapted from misohena/js_lightsout (MIT) — 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -498,6 +499,13 @@ export default {
         finish(false);
       }
     }, 1000);
+
+    // v12: what a watcher sees (spectate.js): the lit and dark tiles
+    opts.watch?.(() => {
+      const g = gridView(W, H);
+      for (let i = 0; i < W * H; i++) g.k[i] = cells[i] ? 10 : 2;
+      return { g: [g] };
+    });
 
     return function cleanup() {
       disposed = true;

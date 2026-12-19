@@ -1,6 +1,7 @@
 // Gộp Số 2048 / Paper 2048
 // Inspired by gabrielecirulli/2048 (MIT) — 100% self-contained papercraft ES module.
 
+import { gridView, tileColour } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -525,6 +526,13 @@ export default {
     }, 150);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the tiles
+    opts.watch?.(() => {
+      const g = gridView(4, 4);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const v = grid[r][c], i = r * 4 + c; if (v) { g.t[i] = String(v); g.k[i] = tileColour(v); } }
+      return { g: [g] };
+    });
 
     return function cleanup() {
       disposed = true;

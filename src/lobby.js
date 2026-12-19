@@ -13,6 +13,7 @@
 //   ctx: { lang, code, url?, session (public view from netsession.toPublic()), mySeat?,
 //          onStart(), onLeave(), onKick(seat), onReady(bool), onJoin(code), onCancel(), onCopy(kind, ok), onRetry() }
 import { ROOM_ALPHABET, ROOM_CODE_LENGTH, normalizeRoomCode } from './net.js';
+import { normGame } from './gamesettings.js';
 
 export const LSTR = {
   vi: {
@@ -20,6 +21,7 @@ export const LSTR = {
     host: 'Chủ phòng', guest: 'Khách', empty: 'Trống', you: 'Bạn',
     ready: 'Sẵn sàng', unready: 'Hủy sẵn sàng', notReady: 'Chưa sẵn sàng', disconnected: 'Mất kết nối', expired: 'Đã rời',
     character: 'Nhân vật', settings: 'Cài đặt',
+    rulesHead: 'Cài đặt của chủ phòng', ruleDiff: 'Độ khó', diffNames: ['Dễ', 'Thường', 'Khó'], ruleTime: 'Thời gian', timeAuto: 'Tự động', timeNone: 'Không giới hạn', timeMin: (n) => `${n} phút`, ruleShadow: 'Bóng Tối ban đầu', ruleQ: (n) => (n ? `${n} s mỗi câu` : 'Không đếm giờ câu'),
     start: 'Bắt đầu', leave: 'Rời phòng', kick: 'Mời ra', join: 'Vào', joinTitle: 'Vào phòng', placeholder: 'ABCDE', badCode: 'Mã phòng gồm 5 ký tự.',
     noguests: 'Chờ khách', notready: 'Chờ mọi người sẵn sàng', offline: 'Có người mất kết nối',
     connecting: 'Đang kết nối', connected: 'Đã kết nối', reconnecting: (a, m) => `Mất kết nối, thử lại ${a}/${m}`, lost: 'Mất kết nối', closed: 'Đã rời', retry: 'Thử lại', hostAway: 'Chủ phòng tạm rời', restoreTitle: 'Phòng cũ vẫn còn', restoreLeft: (t) => `Còn ${t}`, restoreResume: 'Tiếp tục phòng', restoreDiscard: 'Bỏ phòng', claiming: (a, m) => `Đang mở lại phòng ${a}/${m}`, claimFail: 'Không mở lại được phòng', restoreBad: 'Phòng này không khôi phục được',
@@ -31,6 +33,7 @@ export const LSTR = {
     host: 'Host', guest: 'Guest', empty: 'Empty', you: 'You',
     ready: 'Ready', unready: 'Cancel ready', notReady: 'Not ready', disconnected: 'Disconnected', expired: 'Left',
     character: 'Character', settings: 'Settings',
+    rulesHead: 'Host settings', ruleDiff: 'Difficulty', diffNames: ['Easy', 'Normal', 'Hard'], ruleTime: 'Game time', timeAuto: 'Automatic', timeNone: 'No limit', timeMin: (n) => `${n} min`, ruleShadow: 'Starting Shadow', ruleQ: (n) => (n ? `${n} s per question` : 'No question timer'),
     start: 'Start', leave: 'Leave room', kick: 'Kick', join: 'Join', joinTitle: 'Join a room', placeholder: 'ABCDE', badCode: 'Room codes have 5 characters.',
     noguests: 'Waiting for guests', notready: 'Not everyone is ready', offline: 'Someone disconnected',
     connecting: 'Connecting', connected: 'Connected', reconnecting: (a, m) => `Reconnecting ${a}/${m}`, lost: 'Disconnected', closed: 'Closed', retry: 'Retry', hostAway: 'Host is away', restoreTitle: 'Old room kept', restoreLeft: (t) => `${t} left`, restoreResume: 'Continue room', restoreDiscard: 'Discard', claiming: (a, m) => `Reopening the room ${a}/${m}`, claimFail: 'Could not reopen the room', restoreBad: 'This room cannot be restored',
@@ -74,7 +77,12 @@ export function normSession(p) {
     });
   }
   while (seats.length < 4) seats.push({ kind: 'empty', seat: null, name: '', state: 'empty', ready: false, connected: false, rtt: null, hold: 0 });
-  return { canStart: !!p?.canStart, why: WHYS.includes(p?.why) ? p.why : null, locked: !!p?.locked, seats };
+  return { canStart: !!p?.canStart, why: WHYS.includes(p?.why) ? p.why : null, locked: !!p?.locked, game: normGame(p?.game), seats };
+}
+/** The host's settings as one read-only line for guests (a fixed list of words and numbers, never network text). */
+export function gameLine(game, T) {
+  const g = normGame(game); if (!g) return '';
+  return [`${T.ruleDiff}: ${T.diffNames[g.diff - 1]}`, `${T.ruleTime}: ${g.time === 'auto' ? T.timeAuto : g.time === 0 ? T.timeNone : T.timeMin(g.time)}`, `${T.ruleShadow}: ${g.shadow}`, T.ruleQ(g.qsec)].join(' · ');
 }
 
 // ------------------------------------------------------------------ DOM ----------------------------------------------
@@ -136,6 +144,9 @@ const CSS = `
 .lby-prog[hidden] { display:none; }
 .lby-prog::before { content:''; flex:none; width:10px; height:10px; border-radius:50%; background:var(--lby-warn); }
 @media (prefers-reduced-motion:no-preference) { .lby-prog::before { animation:lby-pulse 1s ease-in-out infinite; } @keyframes lby-pulse { 50% { opacity:.25; transform:scale(.7); } } }
+.lby-rules { display:flex; flex-direction:column; gap:2px; padding:8px 12px; border-radius:6px; background:#fffaf0; box-shadow:inset 0 0 0 1px rgba(58,41,28,.28); }
+.lby-rules[hidden] { display:none; }
+.lby-rules p { margin:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
 .lby-readywrap { display:flex; }
 .lby-readywrap .big { width:100%; min-height:60px; font-size:22px; }
 .lby-readywrap .big[aria-pressed="true"] { background:var(--ink,#3a291c); color:var(--paper,#f6efe2); }
@@ -268,6 +279,7 @@ export function openGuestLobby(root, ctx = {}) {
   const cancelBtn = h('button', { type: 'button', class: 'ghost lby-cancel', hidden: '', onclick: () => ctx.onCancel?.() }, T.cancel);
   const prog = h('span', { class: 'lby-prog', role: 'status', 'aria-live': 'polite', hidden: '' });
   let list = null, readyBtn = null, session = null;
+  const rulesText = h('p', {}), rules = h('div', { class: 'lby-rules', role: 'status', 'aria-live': 'polite', hidden: '' }, h('span', { class: 'lby-label' }, T.rulesHead), rulesText);   // read-only: the host's game settings
 
   const paintProg = () => { prog.textContent = `${T.stage[stage] || T.stage.broker} · ${T.seconds(Math.max(0, Math.floor((Date.now() - t0) / 1000)))}`; };
   const sync = () => {
@@ -303,7 +315,7 @@ export function openGuestLobby(root, ctx = {}) {
     const me = () => normSession(session).seats.find((s) => s.kind === 'guest' && s.seat === mySeat) || null;
     readyBtn = h('button', { type: 'button', class: 'big', 'aria-pressed': 'false', onclick: () => ctx.onReady?.(!(me()?.ready)) }, T.ready);
     el.textContent = ''; clearInterval(c.timer);
-    el.append(h('h2', {}, code ? `${T.room} ${code}` : T.room), h('div', { class: 'lby-main' }, list.ul),
+    el.append(h('h2', {}, code ? `${T.room} ${code}` : T.room), h('div', { class: 'lby-main' }, list.ul), rules,
       h('div', { class: 'lby-foot' }, h('div', { class: 'lby-readywrap', style: 'flex:1 1 100%;order:-1' }, readyBtn), leaveBtn));
     c.timer = setInterval(list.tick, 1000);
     update(sess); readyBtn.focus({ preventScroll: true });
@@ -313,6 +325,7 @@ export function openGuestLobby(root, ctx = {}) {
     if (!list) return;
     const s = normSession(sess);
     list.fill(s, mySeat);
+    rulesText.textContent = gameLine(s.game, T); rules.hidden = !rulesText.textContent;
     const mine = s.seats.find((x) => x.kind === 'guest' && x.seat === mySeat);
     const on = !!mine?.ready;
     if (readyBtn) { readyBtn.textContent = on ? T.unready : T.ready; readyBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); readyBtn.disabled = !mine || !mine.connected || s.locked; }

@@ -1,6 +1,7 @@
 // Dò Mìn Hầm Mỏ / Cavern Minesweeper
 // 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -617,6 +618,18 @@ export default {
     }, 150);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the opened numbers, the flags and the mine that went off; never a closed mine
+    opts.watch?.(() => {
+      const g = gridView(SIZE, SIZE, 14);
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const c = cells[i];
+        if (c.boom) { g.t[i] = '✹'; g.k[i] = 3; }
+        else if (c.open) { g.k[i] = 1; g.t[i] = c.adj > 0 ? String(c.adj) : ''; }
+        else if (c.flag) g.t[i] = '⚑';
+      }
+      return { g: [g] };
+    });
 
     return function cleanup() {
       disposed = true;

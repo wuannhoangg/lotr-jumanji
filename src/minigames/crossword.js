@@ -1,6 +1,7 @@
 // Ô Chữ Việt Nam / Mini Crossword
 // 100% self-contained papercraft ES module — everyday Vietnamese & universal puzzles.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -1043,6 +1044,19 @@ export default {
     }, 150);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the letters typed so far (never the solution), the clue being worked on
+    opts.watch?.(() => {
+      const g = gridView(puzzle.cols, puzzle.rows, 0);
+      for (let r = 0; r < puzzle.rows; r++) {
+        for (let c = 0; c < puzzle.cols; c++) {
+          if (!sol[r][c]) continue;
+          const i = r * puzzle.cols + c;
+          g.t[i] = user[r][c] || ''; g.k[i] = wrongMark[r][c] ? 7 : hinted[r][c] ? 10 : r === curR && c === curC ? 6 : user[r][c] ? 14 : 1;
+        }
+      }
+      return { g: [g], n: activeClueEl.textContent };
+    });
 
     return function cleanup() {
       disposed = true;

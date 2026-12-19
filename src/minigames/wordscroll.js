@@ -1,6 +1,7 @@
 // Ô Chữ 5 Ký Tự (Wordle Song Ngữ) / Parchment Word Scroll
 // Adapted from vanmars/wordle-clone (MIT) — 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -1358,6 +1359,20 @@ export default {
     window.addEventListener('keydown', onKeyDown);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the guesses with their colours, the row being typed and the clue once it is shown
+    opts.watch?.(() => {
+      const g = gridView(WORD_LEN, MAX_ROWS);
+      const KC = { correct: 4, present: 6, absent: 9 };
+      for (let r = 0; r < MAX_ROWS; r++) {
+        for (let c = 0; c < WORD_LEN; c++) {
+          const i = r * WORD_LEN + c;
+          if (r < guesses.length) { g.t[i] = guesses[r].word[c]; g.k[i] = KC[guesses[r].states[c]] || 1; }
+          else if (r === guesses.length && !finished && current[c]) g.t[i] = current[c];
+        }
+      }
+      return { g: [g], n: clueEl.textContent };
+    });
 
     return function cleanup() {
       disposed = true;

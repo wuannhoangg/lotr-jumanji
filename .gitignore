@@ -39,3 +39,4 @@ scratchpad/
 # Báo cáo nội bộ có đường dẫn máy (xóa dòng này nếu muốn công bố)
 docs/merge-v9/
 docs/audit-vi/
+.claude/worktrees/
