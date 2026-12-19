@@ -746,3 +746,34 @@ body.mg-open .chat-root, body.mg-open .voice-box { z-index: 12 !important; }
 /* desktop and tablet: the trial panel takes the right side, so chat and voice sit left of it (chat beside the player cards) */
 html:not([data-device="phone"]) body.mg-open .chat-root { right: auto; left: 232px; }
 html:not([data-device="phone"]) body.mg-open .voice-box { right: max(12px, calc(min(760px, 94vw) + 20px)); }
+
+/* === Krillion team === */
+.shards, .council { display: grid; gap: 6px; margin: 8px 0; }
+.shard { padding: 7px 10px; border-radius: 6px; background: rgba(255,248,236,.7); border: 1px dashed rgba(58,41,28,.35); display: grid; gap: 2px; }
+.shard b { font-size: 12px; letter-spacing: .02em; font-weight: 700; color: var(--c, inherit); }
+.shard span { font-size: 19px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.shard.elf { border-color: #2f5d6e; color: #2f5d6e; }
+.teamstrip { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; }
+.tmem { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
+.tmem .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.tmem .tick { visibility: hidden; color: #3a7a3a; font-size: 15px; }
+.tmem.done .tick { visibility: visible; animation: tmpop .25s ease-out; }
+@keyframes tmpop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.teambox { display: grid; gap: 3px; margin: 4px 0; }
+.teamlocked { font-style: italic; color: inherit; opacity: .8; }
+.trows { display: grid; gap: 6px; margin: 10px 0; }
+.trow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dot name rank" "text text text"; gap: 1px 8px; align-items: baseline; padding: 7px 10px; border-radius: 6px; background: rgba(255,248,236,.7); opacity: 0; transform: translateY(6px); animation: trowin .35s ease-out forwards; }
+.trow .dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+.trow .tn { grid-area: name; font-size: 13px; opacity: .75; }
+.trow .tt { grid-area: text; font-size: 19px; font-style: italic; overflow-wrap: anywhere; }
+.trow .tr { grid-area: rank; font-style: normal; font-size: 13px; font-weight: 700; color: var(--c, var(--accent)); }
+.trow.s-dup { opacity: .55; } .trow.s-dup .tt { text-decoration: line-through; }
+.trow.s-empty .tt, .trow.s-miss .tt { opacity: .6; }
+@keyframes trowin { to { opacity: 1; transform: none; } }
+.trow.s-dup { animation-name: trowindup; } @keyframes trowindup { to { opacity: .55; transform: none; } }
+.tsum { opacity: 0; animation: trowin .35s ease-out forwards; margin: 6px 0; }
+.tsum p { margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .trow, .tsum { animation-duration: .01s; animation-delay: 0s !important; } .tmem.done .tick { animation: none; } }
+html[data-device="phone"] .shard span { font-size: 17px; }
+html[data-device="phone"] .trow .tt { font-size: 17px; }
+html[data-device="phone"] .teamstrip { gap: 4px 10px; }

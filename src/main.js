@@ -23,6 +23,7 @@ import { initChat } from './chat.js';
 import { initMenu } from './menu.js';
 import { initVoice } from './voice.js';
 import { validateSel, selFromGuest, hasAudience, storyLive, storyFallbackDue, lenDots, SEL_DELAY_MS } from './turnview.js';
+import * as TA from './teamask.js';
 import { pickControls } from './minigames/paper_canvas.js';
 import { startSender, createViewer, createCheerLayer, cheerFromGuest, cheerToShow, CHEERS } from './spectate.js';
 import { MINIGAMES, MINIGAME_MAP, pickMinigame, validateMinigameResult, guardMinigameResult, uiResShapeOk } from './minigames/index.js';
@@ -646,9 +647,11 @@ const goodShare = (p) => { const n = p.answers.length || 1; return p.answers.fil
  *  answer well, hard the one they answer least (best of 6 draws). The rules are kept for the next ask(). */
 function drawQ(forced = null) {
   const mods = quizMods(st, enc ? enc.effect : null); if (forced) mods.difficulty = forced; curMods = mods;
+  let draws = 6;
+  if (!mods.difficulty && teamOnline()) { mods.difficulty = 'hard'; draws = TA.hardDraws(partySize()); }   // a party of several minds meets a harder sheet (see tools/sim_team.mjs)
   if (!mods.difficulty) return deck.draw();
   let best = null, bs = 0;
-  for (let i = 0; i < 6; i++) { const p = deck.draw(), s = goodShare(p); if (!best || (mods.difficulty === 'easy' ? s > bs : s < bs)) { best = p; bs = s; } }
+  for (let i = 0; i < draws; i++) { const p = deck.draw(), s = goodShare(p); if (!best || (mods.difficulty === 'easy' ? s > bs : s < bs)) { best = p; bs = s; } }
   return best;
 }
 function takeMods() { const m = curMods || quizMods(st, enc ? enc.effect : null); curMods = null; return m; }
@@ -764,7 +767,7 @@ async function trial(pid, card) {
   let res = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   world.react(Q.TIERS.indexOf(res.tier) >= 3);
   let cancel = false;
-  if (res.tier === 'miss' && liveCount() > 1) cancel = await rescue(prompt, pid, [res.input]);
+  if (res.tier === 'miss' && liveCount() > 1 && !res.team) cancel = await rescue(prompt, pid, [res.input]);   // a party phase already had everybody's answer
   await applyOutcome(pid, res, card.n, { cancel, prompt });
 }
 const liveCount = () => st.players.filter((q) => !q.fallen).length;
@@ -819,17 +822,27 @@ async function peril(pid) {
   }
   const prompt = drawQ(); await say(evTitle, T.peril);
   const used = [], fails = [];
-  // Only the living answer; the one who landed starts.
-  const live = st.players.filter((q) => !q.fallen), at = Math.max(0, live.findIndex((q) => q.id === pid));
-  const order = live.map((_, k) => live[(at + k) % live.length]);
   let shadowTotal = 0;
-  for (const q of order) {
-    const r = await ask(prompt, q.id, { title: T.youAnswer(q.name), exclude: used }); used.push(r.input);
-    q.depth += Q.POINTS[r.tier]; q.answers++;
-    const fx = enc ? encounterFx(q.id, r.tier) : null; pushShift(q.id, fx?.move);
-    const sh = fx?.shadow ?? ownShadow(q.id, r.tier, r.tier === 'miss' ? 1 : 0); shadowTotal += sh;
-    if (r.tier === 'miss') fails.push(q);
-    await result(prompt, r, r.tier === 'miss' ? T.shadowUp(sh).replace(' · ', '') : '', { short: true, actor: q.id });
+  const settle = (q, tier) => {   // one player's answer: depth, the monster's effect, the Shadow of a miss
+    q.depth += Q.POINTS[tier]; q.answers++;
+    const fx = enc ? encounterFx(q.id, tier) : null; pushShift(q.id, fx?.move);
+    const sh = fx?.shadow ?? ownShadow(q.id, tier, tier === 'miss' ? 1 : 0); shadowTotal += sh;
+    if (tier === 'miss') fails.push(q);
+    return sh;
+  };
+  if (teamOnline()) {
+    // everybody answers at the same time; the same answer twice counts once, the later player's copy is a miss (they had to find another one)
+    const tr = await askTeam(prompt, pid, { perPid: true });
+    for (const row of tr.team?.rows || []) settle(st.players[row.pid], row.tierEff);
+  } else {
+    // Only the living answer; the one who landed starts.
+    const live = st.players.filter((q) => !q.fallen), at = Math.max(0, live.findIndex((q) => q.id === pid));
+    const order = live.map((_, k) => live[(at + k) % live.length]);
+    for (const q of order) {
+      const r = await askOne(prompt, q.id, { title: T.youAnswer(q.name), exclude: used }); used.push(r.input);
+      const sh = settle(q, r.tier);
+      await result(prompt, r, r.tier === 'miss' ? T.shadowUp(sh).replace(' · ', '') : '', { short: true, actor: q.id });
+    }
   }
   world.react(!fails.length);
   if (!fails.length) { const s = R.planShift(st, pid, 2); st._pendingShift = st._pendingShift || []; st._pendingShift.push({ pid, s }); }
@@ -1026,6 +1039,8 @@ const extraLine = (p, src) => ((p.srcs ? p.srcs.includes(src) : p.answers.some((
 /** Shows page `kind`. A screen that does not hold the buttons (`o.live` false) is a viewer: `#panel.watching`, and the renderer builds no button.
  *  The renderer may return {mirror(v)}: it shows what the player of that page does ({t:'sel'}, see turnview.js). */
 function showPage(kind, args, o) { panel()?.classList.toggle('watching', !o.live); return UIS[kind](args, o); }
+/** One hint piece (teamask.js makeShards) as a card: its rank, who it pairs with, and what it says. */
+const shardCard = (s) => h('div', { class: 'shard t-' + s.tier + (s.elf ? ' elf' : '') }, h('b', {}, T.shardHead(s)), h('span', {}, T.shardLine({ ...s, mask: TA.maskText(s) })));
 const UIS = {
   say({ title, text, badge }, o) {
     const go = once(o), btn = o.live ? h('button', { class: 'big', onclick: () => go() }, T.next) : '';
@@ -1043,7 +1058,7 @@ const UIS = {
     const btns = options.map((t, i) => h('button', { class: big ? 'big shout' : i ? 'ghost' : 'big', onclick: () => { if (pressed) return; pressed = true; btns[i].classList.add('sel'); o.sel?.({ i }); go(i); } }, t));
     fill(h('h2', {}, title), ...btns.map(row));
   },
-  ask({ prompt, pid, title, exclude = [], allowSkip, timer: secs, elfHint, muted }, o) {
+  ask({ prompt, pid, title, exclude = [], allowSkip, timer: secs, elfHint, muted, shards }, o) {
     const p = st.players[pid], go = once(o);
     const head = [h('div', { class: 'who' }, h('span', { class: 'dot', style: `background:${p.color}` }, ''), title || T.youAnswer(p.name)),
       h('h2', { class: 'q' }, prompt.q), prompt.hint && !muted ? h('p', { class: 'hint' }, prompt.hint) : ''];
@@ -1076,21 +1091,22 @@ const UIS = {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(input.value); });
     // the viewers see how long the answer is, not what it says: at most one frame per 400 ms, only when the length changed
     input.addEventListener('input', () => { const n = Math.min(120, input.value.length), now = Date.now(); if (n === lastN || now - lastTyped < 400) return; lastTyped = now; lastN = n; o.sel?.({ n }); });
-    fill(...head, elfHint ? h('p', { class: 'hint elf' }, elfHint) : '', used, secs ? bar : '', input, warn, h('div', { class: 'row' }, submit, give), src);
+    fill(...head, elfHint ? h('p', { class: 'hint elf' }, elfHint) : '', shards?.length ? h('div', { class: 'council' }, h('p', { class: 'small' }, T.councilTitle), ...shards.map(shardCard)) : '', used, secs ? bar : '', input, warn, h('div', { class: 'row' }, submit, give), src);
     if (window.__game) window.__game.prompt = prompt;
     input.focus();
     if (secs) timer = setInterval(() => { left -= 0.1; bar.firstChild.style.width = `${Math.max(0, left / secs) * 100}%`; if (left <= 0) { warn.textContent = T.timeUp; finish(input.value || '', input.value ? false : true); } }, 100);
   },
-  pick({ prompt, s, solo, offer = [] }, o) {
-    const go = once(o), yes = solo ? T.unlistedSolo : T.unlistedGroup, q = h('h2', { class: 'q' }, prompt.q), echo = h('p', { class: 'answerEcho' }, `“${s}”`), ask = h('p', {}, offer.length ? T.didYouMean : T.unlisted);
-    if (!o.live) {   // a viewer: the choices as plain lines; the one the referee presses lights up
-      const lines = [...offer.map((n) => T.meant(n)), yes, T.unlistedNo].map((t) => h('div', { class: 'opt' }, t));
+  /** "Did you mean": the player who typed an answer that is not on the sheet picks one of the sheet's answers it looks like (or none). No group vote. */
+  pick({ prompt, s, offer = [], pid }, o) {
+    const go = once(o), q = h('h2', { class: 'q' }, prompt.q), echo = h('p', { class: 'answerEcho' }, `“${s}”`), ask = h('p', {}, T.didYouMean);
+    if (!o.live) {   // a viewer: the choices as plain lines; the one the player presses lights up
+      const lines = [...offer.map((n) => T.meant(n)), T.unlistedNo].map((t) => h('div', { class: 'opt' }, t));
       fill(q, echo, ask, ...lines.map((l) => h('div', { class: 'choice' }, l)), waitLine(o));
       return { mirror: (v) => { const i = Number.isInteger(v?.i) ? v.i : -1; lines.forEach((e, k) => e.classList.toggle('sel', k === i)); } };
     }
     const press = (b, i, v) => { b.classList.add('sel'); o.sel?.({ i }); go(v); };
     const btns = [...offer.map((n, i) => h('button', { class: 'offer', onclick: (e) => press(e.currentTarget, i, i) }, T.meant(n))),
-      h('button', { class: offer.length ? 'ghost' : 'big', onclick: (e) => press(e.currentTarget, offer.length, true) }, yes), h('button', { class: 'ghost', onclick: (e) => press(e.currentTarget, offer.length + 1, false) }, T.unlistedNo)];
+      h('button', { class: 'ghost', onclick: (e) => press(e.currentTarget, offer.length, false) }, T.unlistedNo)];
     fill(q, echo, ask, ...btns);
   },
   result({ prompt, r, effect, short }, o) {
@@ -1105,6 +1121,47 @@ const UIS = {
       !mg && r.matched && r.matched.toLowerCase() !== String(r.input || '').toLowerCase() ? h('p', { class: 'small' }, T.matched(r.matched)) : '',
       pts ? h('p', { class: 'depth' }, T.depth(pts)) : '', note ? h('p', { class: effect ? 'effect' : '' }, note) : '',
       btn, waitLine(o));
+    if (o.live) btn.focus();
+  },
+  /** The party phase (teamask.js): one question, every screen answers at the same time. A screen with a seat has its own hint pieces and an
+   *  answer box (a row per player it holds when each answers for themselves); the others only watch. Everybody sees who is done, never the text.
+   *  Returns {tick(list of member pids)}. The answer goes once, as {ans: [{pid, raw}], gaveUp}. */
+  team({ prompt, secs, members = [], mine, muted }, o) {
+    const go = once(o), total = secs || TA.TEAM_DEFAULT_SECS;
+    const strip = h('div', { class: 'teamstrip' }, ...members.map((m) => h('span', { class: 'tmem', 'data-pid': String(m.pid) }, h('i', { class: 'dot', style: `background:${m.color}` }), m.name, h('b', { class: 'tick', 'aria-hidden': 'true' }, '✓'))));
+    const tick = (list) => { for (const e of strip.children) e.classList.toggle('done', Array.isArray(list) && list.includes(+e.dataset.pid)); };
+    const bar = h('div', { class: 'timer run' }, h('i', { style: `animation-duration:${total}s` }));
+    const head = [h('div', { class: 'who' }, T.teamTitle), h('h2', { class: 'q' }, prompt.q), prompt.hint && !muted ? h('p', { class: 'hint' }, prompt.hint) : ''];
+    const src = srcLine(prompt) ? h('p', { class: 'small src' }, srcLine(prompt)) : '';
+    if (!o.live || !mine?.rows?.length) { fill(...head, bar, strip, h('p', { class: 'watchline' }, T.teamTalking), src); return { tick }; }
+    const rows = mine.rows;
+    const inputs = rows.map((r) => h('input', { class: 'answer', maxlength: String(TA.ANS_LEN_MAX), placeholder: rows.length > 1 ? r.name : T.answerPh, 'aria-label': r.name, autocomplete: 'off', spellcheck: 'false' }));
+    const lock = h('p', { class: 'warn teamlocked' });   // empty until the answer is sent (the line also keeps the box clear of the sticky buttons on a phone)
+    let done = false, timer = null, left = total;
+    const submit = h('button', { class: 'big', onclick: () => finish(false) }, T.submit), give = h('button', { class: 'ghost', onclick: () => finish(true) }, T.giveup);
+    const finish = (gaveUp) => {
+      if (done) return; done = true; clearInterval(timer);
+      inputs.forEach((i) => { i.disabled = true; }); submit.disabled = true; give.disabled = true; lock.textContent = T.teamLocked;
+      for (const e of strip.children) if (String(mine.key) === e.dataset.pid || rows.some((r) => String(r.pid) === e.dataset.pid)) e.classList.add('done');   // your own tick at once; the host's list confirms it
+      go({ ans: rows.map((r, i) => ({ pid: r.pid, raw: gaveUp ? '' : inputs[i].value })), gaveUp: !!gaveUp });
+    };
+    inputs.forEach((inp, i) => inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (i < inputs.length - 1) inputs[i + 1].focus(); else finish(false); } }));
+    const boxes = rows.length > 1 ? inputs.map((inp, i) => h('label', { class: 'teambox' }, h('span', { class: 'who' }, h('span', { class: 'dot', style: `background:${rows[i].color}` }, ''), rows[i].name), inp)) : inputs;
+    fill(...head, bar, strip, mine.hints?.length ? h('div', { class: 'shards' }, ...mine.hints.map(shardCard)) : '', ...boxes, lock, h('div', { class: 'row' }, submit, give), src);
+    inputs[0].focus();
+    timer = setInterval(() => { left -= 0.1; if (left <= 0) finish(false); }, 100);
+    return { tick };
+  },
+  /** The reveal: the answers of the whole party, lowest rank first, one after the other; a repeated answer says so. */
+  teamrev({ prompt, rows = [], bonus, best }, o) {
+    const go = once(o), btn = o.live ? h('button', { class: 'big', onclick: () => go() }, T.next) : '';
+    const step = 0.55;
+    const list = rows.map((r, i) => h('div', { class: `trow s-${r.state} t-${r.tier}`, style: `animation-delay:${(i * step).toFixed(2)}s` },
+      h('i', { class: 'dot', style: `background:${r.color}` }), h('span', { class: 'tn' }, r.name),
+      h('span', { class: 'tt' }, r.state === 'empty' ? T.teamNone : `“${r.text}”`),
+      h('em', { class: 'tr' }, r.state === 'dup' ? T.teamSame : r.state === 'empty' ? '' : T.tierName[r.tier])));
+    const sum = h('div', { class: 'tsum', style: `animation-delay:${(rows.length * step + 0.15).toFixed(2)}s` }, best ? h('p', { class: 'small' }, T.teamBest(best.name)) : '', bonus ? h('p', { class: 'effect' }, T.teamBonus) : '');
+    fill(h('h2', { class: 'q' }, prompt.q), h('div', { class: 'trows' }, ...list), sum, btn, waitLine(o));
     if (o.live) btn.focus();
   },
   minigame(args, o) {
@@ -1165,12 +1222,13 @@ const UIS = {
   },
 };
 // Answer that a page gets when the device that owns it leaves the room.
-const FALLBACK = { say: undefined, result: undefined, choice: (a) => a.fallback ?? a.options.length - 1, ask: (a) => ({ raw: '', gaveUp: a.allowSkip ? 'skip' : true }), pick: false, minigame: () => ({ tier: 'miss', score: 0, summary: '' }) };
+const FALLBACK = { say: undefined, result: undefined, choice: (a) => a.fallback ?? a.options.length - 1, ask: (a) => ({ raw: '', gaveUp: a.allowSkip ? 'skip' : true }), pick: false, team: () => ({ ans: [], gaveUp: true }), teamrev: undefined, minigame: () => ({ tier: 'miss', score: 0, summary: '' }) };
 // What the host accepts back from a guest for each page.
 const VALID = {
   say: () => undefined, result: () => undefined,
   choice: (v, a) => (Number.isInteger(v) && v >= 0 && v < a.options.length ? v : FALLBACK.choice(a)),
-  pick: (v, a) => (v === true || (Number.isInteger(v) && v >= 0 && v < (a.offer?.length || 0)) ? v : false),
+  pick: (v, a) => (Number.isInteger(v) && v >= 0 && v < (a.offer?.length || 0) ? v : false),
+  team: (v, a) => TA.validateTeamRes(v, (a.mine?.rows || []).map((r) => r.pid)), teamrev: () => undefined,
   ask: (v, a) => ({ raw: typeof v?.raw === 'string' ? v.raw.slice(0, 120) : '', gaveUp: v?.gaveUp === 'skip' && a.allowSkip ? 'skip' : v?.gaveUp === true }),
   minigame: validateMinigameResult,
 };
@@ -1188,7 +1246,7 @@ function abortPages() {
  *  `forOwner`: the copy for the seat that plays the page; only that copy carries the Elf's hint (a reward for that player, not for the viewers). */
 function wireArgs(args, forOwner = false) {
   let a = args;
-  if (!forOwner && a && typeof a === 'object' && 'elfHint' in a) { const { elfHint, ...rest } = a; a = rest; }
+  if (!forOwner && a && typeof a === 'object' && ('elfHint' in a || 'shards' in a || 'mine' in a)) { const { elfHint, shards, mine, ...rest } = a; a = rest; }   // the owner's own hints (Elf, hint pieces) never go to the viewers
   const p = a?.prompt;
   if (!p || typeof p !== 'object') return a;
   const srcs = [...new Set((p.answers || []).map((x) => x.src).filter(Boolean))];
@@ -1270,15 +1328,19 @@ function story(title, text, { end, actor, live, fromHost } = {}) {
     }
   });
 }
-/** Ask one player one prompt. Resolves { tier, input, matched, exact, skipped }. */
-async function ask(prompt, pid, { title, exclude = [], allowSkip = false } = {}) {
+/** Ask a prompt. Online, with players on two or more screens, it is a phase of the whole party (askTeam); otherwise one player answers
+ *  (askOne), and on a shared screen the hint pieces of every player are shown to the table ("council"). Resolves { tier, input, matched, exact, skipped, team? }. */
+function ask(prompt, pid, o = {}) { return !o.allowSkip && teamOnline() ? askTeam(prompt, pid) : askOne(prompt, pid, o); }
+async function askOne(prompt, pid, { title, exclude = [], allowSkip = false } = {}) {
   window.__game.prompt = prompt;
   const mods = takeMods();
-  const { raw, gaveUp } = await ui('ask', { prompt, pid, title: title || T.youAnswer(st.players[pid].name), exclude, allowSkip, timer: mods.timeLimit || cfg.timer, muted: !!mods.muteHints, elfHint: st.players[pid].race === 'elf' && !mods.muteHints ? elfHintFor(prompt) : null }, pid);
+  const council = allowSkip || mods.muteHints ? null : councilShards(prompt, mods);
+  const { raw, gaveUp } = await ui('ask', { prompt, pid, title: title || T.youAnswer(st.players[pid].name), exclude, allowSkip, timer: mods.timeLimit || cfg.timer, muted: !!mods.muteHints, shards: council,
+    elfHint: !council && st.players[pid].race === 'elf' && !mods.muteHints ? elfHintFor(prompt) : null }, pid);
   const s = (raw || '').trim();
   let res;
   if (gaveUp || !s) res = { tier: 'miss', input: s, skipped: gaveUp === 'skip' };
-  else { const hit = Q.lookup(prompt, s); res = hit ? { ...hit, input: s } : learned(prompt, s) || modelHit(prompt, s) || await judgeUnlisted(prompt, s); }
+  else res = resolveOffline(prompt, s) || await offerPick(prompt, s, pid);
   if (!res.skipped && !st?.over) { recordAnswer(prompt, res); countTier(res.tier); }
   return res;
 }
@@ -1290,32 +1352,139 @@ function elfHintFor(prompt) {
   const letter = Array.from(name)[0].toLocaleUpperCase(lang);
   return T.elfHint(letter, name.split(/\s+/).length);
 }
-/** Matching, all offline: quiz.js rules first, then answers this group already accepted, then the small model (judge.js),
- *  then the group vote, where the model's best guesses are offered as "did you mean". */
+/** Matching, all offline: quiz.js rules first, then answers an older game accepted, then the small model (judge.js). Null = nothing matched.
+ *  What matches nothing is a miss, unless the player picks one of the sheet's answers it looks like (offerPick). There is no vote any more. */
+function resolveOffline(prompt, s) {
+  const hit = Q.lookup(prompt, s);
+  return hit ? { ...hit, input: s } : learned(prompt, s) || modelHit(prompt, s);
+}
 function modelHit(prompt, s) {
   const j = J.judge(prompt, s); if (!j.accept) return null;
   return { tier: j.accept.a.tier, input: s, matched: j.accept.name, exact: false, how: 'model' };
 }
 const learnKey = (prompt) => (prompt.source || '') + '|' + Q.keyOf(prompt.q);
+/** Answers that an earlier version of the game accepted by vote (kept in this browser; nothing new is written to it). */
 function learned(prompt, s) {
   const t = store.get('learned', {})[learnKey(prompt)]?.[Q.keyOf(s)]; if (!t) return null;
   msg(T.learnedHit); return { tier: t, input: s, matched: s, exact: false, unlisted: true, how: 'learned' };
 }
-function learn(prompt, s, tier) {
-  if (params.has('auto')) return;
-  const all = store.get('learned', {}), k = learnKey(prompt); (all[k] ??= {})[Q.keyOf(s)] = tier;
-  const keys = Object.keys(all); if (keys.length > 400) delete all[keys[0]];
-  store.set('learned', all);
-}
-async function judgeUnlisted(prompt, s) {
-  const solo = st.players.length === 1, cap = solo ? 'rare' : 'deep';
+/** "Did you mean": the sheet's answers this text looks like, picked by the player who typed it. Nothing close, or none picked = Miss. */
+async function offerPick(prompt, s, pid) {
   const offer = J.ready() ? J.judge(prompt, s).offer.map((o) => ({ name: o.name, tier: o.a.tier })) : Q.suggest(prompt, s);
-  // Online, the host decides for the group (the host is the referee); offline, the players at this device do.
-  const pick = await ui('pick', { prompt, s, solo, offer: offer.map((o) => o.name) }, isHost() ? null : st.turn);
+  if (!offer.length || (isHost() && !deviceUp(ownerOf(pid)))) return { tier: 'miss', input: s };
+  const pick = await ui('pick', { prompt, s, offer: offer.map((o) => o.name), pid }, pid);
   if (Number.isInteger(pick) && offer[pick]) return { tier: offer[pick].tier, input: s, matched: offer[pick].name, exact: false, how: 'offer' };
-  if (pick !== true) return { tier: 'miss', input: s };
-  const tier = Q.unlistedTier(prompt, cap); learn(prompt, s, tier);
-  return { tier, input: s, matched: s, exact: false, unlisted: true, how: 'vote' };
+  return { tier: 'miss', input: s };
+}
+
+// ---- the party phase (teamask.js) ------------------------------------------------------------------------------
+let teamSeq = 0;
+const nameOf = (pid) => st.players[pid]?.name ?? '';
+const deviceUp = (owner) => owner === 'local' || !!net?.guests?.has(owner);
+/** Online host, living players on two or more connected screens: every Krillion question is a phase of the whole party. */
+function teamOnline() {
+  if (!isHost() || !st || st.over) return false;
+  const owners = new Set();
+  for (const q of st.players) if (!q.fallen && deviceUp(ownerOf(q.id))) owners.add(ownerOf(q.id));
+  return owners.size >= 2;
+}
+const partySize = () => new Set(st.players.filter((q) => !q.fallen && deviceUp(ownerOf(q.id))).map((q) => ownerOf(q.id))).size;
+/** Hint pieces for `ids` (teamask.makeShards) as plain data for those screens: {...piece, who, partner}. Nothing when the monster muted the hints. */
+function pieceList(prompt, ids, mods, elfIds = ids.filter((i) => st.players[i]?.race === 'elf')) {
+  if (mods.muteHints || !ids.length) return {};
+  const rng = rngFrom((st.boardSeed ?? 1) >>> 0, 7000 + (st.round | 0) * 41 + (++teamSeq));   // not R.rnd(st): the dice stay where they were
+  const r = TA.makeShards(prompt, ids, { difficulty: st.difficulty ?? 2, rng, elf: elfIds });
+  const out = {};
+  for (const id of ids) out[id] = (r.shards[id] || []).map(({ with: w, ...s }) => ({ ...s, who: nameOf(id), partner: w != null ? nameOf(w) : undefined }));
+  return out;
+}
+/** One screen, several players (hot-seat, or the host's own seats): the pieces of all of them are shown openly to the table. */
+function councilShards(prompt, mods) {
+  const mine = st.players.filter((q) => !q.fallen && ownerOf(q.id) === 'local').map((q) => q.id);
+  if (mine.length < 2) return null;
+  const per = pieceList(prompt, mine, mods), all = mine.flatMap((i) => per[i] || []);
+  return all.length ? all : null;
+}
+/**
+ * Host: one question for the whole party. Every connected screen with a living player gets its own page: its hint pieces, an answer box
+ * (a box per player on it when `perPid`: Peril, where everybody answers for themselves), a clock; the others see who has answered. The answers
+ * come together, are matched here (a guest never says a rank), shown all at once and scored as one (teamask.scoreTeam).
+ * Resolves like ask(), plus `team: {rows, bonus}` (rows[i].tierEff = what a player of that row gets in Peril).
+ */
+async function askTeam(prompt, pid, { perPid = false } = {}) {
+  window.__game.prompt = prompt;
+  const mods = takeMods();
+  const live = st.players.filter((q) => !q.fallen && deviceUp(ownerOf(q.id))).map((q) => q.id);
+  const devs = TA.groupByOwner(live, ownerOf, pid, { perPid }).map((d) => ({ ...d, key: d.primary }));
+  const receivers = perPid ? live : devs.map((d) => d.primary);
+  const elfIds = receivers.filter((r) => (perPid ? [r] : devs.find((d) => d.primary === r).pids).some((i) => st.players[i].race === 'elf'));   // a device with an Elf gets the Elf's extra piece
+  const pieces = pieceList(prompt, receivers, mods, elfIds);
+  const label = (d) => d.pids.map(nameOf).join(' & ');
+  for (const d of devs) d.mine = { key: d.primary, rows: d.rows.map((r) => ({ pid: r, name: nameOf(r), color: st.players[r].color })), hints: (perPid ? d.pids : [d.primary]).flatMap((i) => pieces[i] || []).map(({ who, ...x }) => (d.pids.length > 1 ? { who, ...x } : x)) };   // the name only where one screen holds several players
+  const members = devs.flatMap((d) => (perPid ? d.rows.map((r) => ({ pid: r, name: nameOf(r), color: st.players[r].color })) : [{ pid: d.primary, name: label(d), color: st.players[d.primary].color }]));
+  const secs = mods.timeLimit || cfg.timer || TA.TEAM_DEFAULT_SECS;
+  const results = await uiTeam({ prompt, secs, members, muted: !!mods.muteHints, perPid }, devs, secs);
+  if (st.over) return { tier: 'miss', input: '' };
+  // one entry per answer box, in the order of the devices (the turn player's first): that order settles who is "the same answer" first
+  const entries = [];
+  devs.forEach((d, di) => { for (const r of d.rows) entries.push({ pid: r, raw: TA.cleanAns(results[di].ans.find((a) => a.pid === r)?.raw), dev: d }); });
+  for (const e of entries) e.res = e.raw ? resolveOffline(prompt, e.raw) : null;
+  for (const e of entries) if (e.raw && !e.res) e.res = await offerPick(prompt, e.raw, e.pid);   // the one who typed it decides on "did you mean"
+  const scored = TA.scoreTeam(entries.map((e) => ({ pid: e.pid, name: perPid ? nameOf(e.pid) : label(e.dev), text: e.raw, tier: e.res?.tier || 'miss', matched: e.res?.matched })), perPid ? entries.length : devs.length);
+  for (const e of entries) if (e.raw && !params.has('auto')) recordAnswer(prompt, { ...e.res, input: e.raw, tier: e.res?.tier || 'miss' });
+  countTier(scored.tier);
+  const rows = TA.revealOrder(scored.rows).map((r) => ({ pid: r.pid, name: r.name, color: st.players[r.pid].color, text: r.text, state: r.state, tier: r.tier }));
+  await ui('teamrev', { prompt, rows, bonus: scored.bonus, best: scored.best && entries.length > 1 ? { name: scored.best.name } : null }, pid);
+  if (scored.best && entries.length > 1) msg(`${T.teamBest(scored.best.name)} · ${T.tierName[scored.tier]}`);
+  if (scored.bonus && !st.over) { R.addShadow(st, TA.TEAM_BONUS_SHADOW); drawHud(); msg(T.teamBonus); }
+  const b = scored.best;
+  return { tier: scored.tier, input: b?.text || '', matched: b?.matched || null, exact: false, how: 'team', team: { rows: scored.rows, bonus: scored.bonus } };
+}
+/**
+ * Host: shows the party page and waits until every connected device has answered, or the clock (plus a short grace) ends.
+ * Guests are served like any other page (a `waiting` entry each, so a guest that comes back gets its page again); the host's own
+ * screen answers through openPages. A device that drops does not block the phase. Resolves [{ans, gaveUp}] in the order of `devs`.
+ */
+function uiTeam(pub, devs, secs) {
+  const pg = ++pgSeq, got = new Map();
+  net.page = { kind: 'team', args: wireArgs(pub), who: null, pg }; net.sel = null; net.team = { pg, done: [] };
+  const ownerNow = (d) => d.entry?.owner ?? d.owner;
+  const doneList = () => devs.filter((d) => got.has(d.key)).flatMap((d) => (pub.perPid ? d.rows : [d.primary]));
+  return new Promise((resolve) => {
+    let over = false, poll = null, dl = null;
+    const lastUp = new Map(devs.map((d) => [d.key, Date.now()]));
+    const alive = (key) => { const d = devs.find((x) => x.key === key); if (deviceUp(ownerNow(d))) { lastUp.set(key, Date.now()); return true; } return Date.now() - lastUp.get(key) < TA.TEAM_DROP_MS; };   // a short drop is waited for
+    const check = () => { if (TA.phaseComplete(devs.map((d) => ({ key: d.key, owner: d.key })), new Set(got.keys()), alive)) finish(); };
+    const finish = () => {
+      if (over) return; over = true; clearInterval(poll); clearTimeout(dl);
+      for (const d of devs) { if (d.entry) for (const [id, w] of [...waiting]) if (w === d.entry) waiting.delete(id); if (d.fin) openPages.delete(d.fin); }
+      net.team = null;
+      resolve(devs.map((d) => got.get(d.key) || { ans: [], gaveUp: true }));
+    };
+    const mark = (d, v) => {
+      if (over || got.has(d.key)) return;
+      got.set(d.key, v);
+      const list = doneList(); if (net.team) net.team.done = list;
+      net.room.broadcast({ t: 'tm', pg, done: list }); if (curPage?.pg === pg) curPage.tick?.(list);
+      check();
+    };
+    for (const d of devs) if (d.owner !== 'local') {
+      const id = ++uiSeq, args = { ...pub, mine: d.mine };
+      d.entry = { owner: d.owner, kind: 'team', args, res: (v) => mark(d, v), t: Date.now(), pg };
+      waiting.set(id, d.entry);
+      net.room.send(d.owner, { t: 'ui', id, kind: 'team', args: wireArgs(args, true), live: true, pg });
+    }
+    for (const gid of net.guests.keys()) if (!devs.some((d) => d.owner === gid)) net.room.send(gid, { t: 'ui', kind: 'team', args: wireArgs(pub), live: false, who: null, pg });   // the others watch
+    const local = devs.find((d) => d.owner === 'local');
+    if (local) {
+      const fin = (v) => { openPages.delete(fin); mark(local, v); };
+      local.fin = fin; openPages.set(fin, () => fallbackOf('team'));
+      curPage = { pg, live: true }; panel()?.classList.remove('watching');
+      curPage.tick = UIS.team({ ...pub, mine: local.mine }, { live: true, done: fin, sel() {}, onAbort() {} })?.tick;
+    } else { curPage = { pg, live: false }; curPage.tick = showPage('team', pub, { live: false })?.tick; }
+    dl = setTimeout(finish, secs * 1000 + TA.TEAM_GRACE_MS);
+    poll = setInterval(check, 400);
+  });
 }
 /** Real answers, kept in this browser, so the estimated Vietnamese rarity can be recalibrated (tools/recalibrate.mjs). */
 function recordAnswer(prompt, r) {
@@ -1535,6 +1704,7 @@ function resyncGuest(id) {
     send({ t: 'panel', open: true }); send({ t: 'ui', kind: net.page.kind, args: net.page.args, live: false, who: net.page.who, pg: net.page.pg });
     if (net.sel && net.sel.pg === net.page.pg) send({ t: 'sel', pg: net.sel.pg, v: net.sel.v });   // what the player has pressed so far
   } else if (!live) send({ t: 'panel', open: false });   // nothing is waiting: a page this guest still shows from before the host reloaded is closed
+  if (net.team && (net.page?.pg === net.team.pg || [...waiting.values()].some((w) => w.owner === id && w.pg === net.team.pg))) send({ t: 'tm', pg: net.team.pg, done: net.team.done });   // the ticks of a party question in progress
   if (turnLive && ownerOf(st.turn) === id) send({ t: 'roll', on: true });
 }
 // Guest answers to pages. Only the seat that owns a page can answer it, once: the entry leaves `waiting` on the first
@@ -1622,10 +1792,11 @@ async function guestHandle(m) {
       const pg = Number.isSafeInteger(m.pg) ? m.pg : -1, live = !!m.live;
       // the guest that plays this page mirrors what it presses to the host (which checks it and shows it to the viewers); the text of an answer is not sent (the host gets it with the answer)
       const o = live ? { live: true, done: (v) => net.room.send(HOST_ID, { t: 'uiRes', id: m.id, value: v }), sel: (v) => { if (v && v.text === undefined) try { net.room.send(HOST_ID, { t: 'sel', pg, v }); } catch {} }, audience: () => true } : { live: false, wait: m.who };
-      curPage = { pg, live }; const r = showPage(m.kind, m.args, o); if (!live && r?.mirror) curPage.mirror = r.mirror;
+      curPage = { pg, live }; const r = showPage(m.kind, m.args, o); if (!live && r?.mirror) curPage.mirror = r.mirror; if (r?.tick) curPage.tick = r.tick;
       return;
     }
     case 'cheer': { const c = cheerToShow(m); if (c) activeCheer?.show(c.k, c.from); return; }
+    case 'tm': if (curPage && m.pg === curPage.pg) { const l = TA.validateTicks(m.done); if (l) curPage.tick?.(l); } return;   // who has answered the party question (never the text)
     case 'sel': if (curPage && !curPage.live && Number.isSafeInteger(m.pg) && m.pg === curPage.pg && m.v && typeof m.v === 'object') curPage.mirror?.(m.v); return;
     case 'roll': setRollBtn(!!m.on, true); if (m.on) $('#rollBtn').focus(); return;
   }
@@ -1779,7 +1950,7 @@ async function boot() {
   boot.relabel = () => { labelButtons(); setGrip(panel().classList.contains('collapsed')); menu.rerender(); if (!$('#setup').hidden) setupScreen(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.modalOpen() && !$('#arcadeOverlay') && !$('#setup').hidden && !(e.target?.matches?.('input, select'))) $('#backBtn')?.click(); });
   // debug hooks (tests drive a scenario with these; the game itself never calls them from outside)
-  window.__game = { get st() { return st; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, panelOpen, panelClose };
+  window.__game = { get st() { return st; }, get cfg() { return cfg; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, ask, askTeam, teamOnline, panelOpen, panelClose, drawQ, result };
   // v10: the main menu is the first screen, unless the link already says what to do (bot, seed, invite...): then the old flow starts at once.
   const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax'];
   if ((SKIP.some((k) => params.has(k)) || parseJoinSearch(location.search)) && !params.has('menu')) setupScreen(); else menu.showMain();

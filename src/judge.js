@@ -1,7 +1,7 @@
 // Offline "is this a variant of a listed answer?" judge. No API, no network: a small tree ensemble
 // (tools/train_judge/) scores (typed answer, listed name) pairs from string features only.
 // It catches spelling, typing, regional-spelling and partial-name variants that the rules in quiz.js miss.
-// It cannot tell whether an answer that is in no list is true: that stays with the group vote.
+// It cannot tell whether an answer that is in no list is true: that is a miss (there is no vote any more): the player may pick a close listed answer (main.js offerPick).
 import { keyOf, lev, toks, sound, untype } from './quiz.js';
 
 const grams = (s, n) => { const g = new Map(); const t = ` ${s} `; for (let i = 0; i + n <= t.length; i++) { const x = t.slice(i, i + n); g.set(x, (g.get(x) || 0) + 1); } return g; };

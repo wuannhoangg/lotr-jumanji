@@ -29,7 +29,7 @@ Những việc dưới đây cần máy thật, mạng thật hoặc người ch
 18. **Đáp án còn yếu:** vài chủ đề nhỏ (nhà mạng, hãng bay, app giao đồ ăn) còn ít đáp án hiếm; đáp án dài (ca dao, câu chúc Tết) khó gõ kịp giờ.
 19. **Nghi vấn của qwen4** (`docs/AUDIT-QWEN4.md`): 659 mục trên 10.386 đáp án (bản 7), độ chính xác lấy mẫu khoảng 15%. Chỉ là hàng đợi đọc lại. Muốn bỏ đáp án nào thì thêm vào DROP trong `tools/build_vn_dives.mjs` (bank Gemini) hoặc sửa tay (bank vi, genz, youtube).
 20. **Kênh Cương Quàng:** mới đọc được 3 trên khoảng 478 video. Muốn thêm: chạy `yt-dlp` trên máy có mạng (lệnh ở DATA-VI.md) rồi soạn câu.
-21. **Model chấm** chỉ nhận cách viết khác của đáp án có sẵn. Đáp án đúng ngoài mọi bảng vẫn do nhóm bỏ phiếu (giới hạn có chủ ý, xem CLAUDE.md).
+21. **Model chấm** chỉ nhận cách viết khác của đáp án có sẵn. Đáp án đúng ngoài mọi bảng thì tính Trượt, không còn bỏ phiếu (giới hạn có chủ ý, xem CLAUDE.md); nhật ký `paperring.answers` là chỗ để cân lại bảng.
 
 ## Quái, hình giấy, văn phong
 22. **Hình còn yếu** (`docs/MODEL-REVIEW.md`, mục "Còn lại"): `bellwalker`, `floatmask`, `coalsmith`, `scissorbird`, `crystalcrab`, `wargrider2`, `idolcolossus`, `mumak`. Kiểm lại mọi quái ở cỡ 60 đến 90 px trong game.
