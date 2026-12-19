@@ -84,7 +84,7 @@ Tối đa 4 người, cần internet (PeerJS, kết nối trực tiếp giữa c
 - **Máy chủ ghép phòng không vào được** (báo "Không vào được máy chủ ghép phòng"): máy chủ công cộng hay quá tải hoặc bị mạng chặn. Cách chắc nhất là chạy máy chủ riêng: `npx -p peer peerjs --port 9000` (cần Node.js), đặt nó ra internet (máy chủ thuê, Render, Fly.io, hoặc tunnel như `cloudflared tunnel --url http://localhost:9000`), rồi mở game với `?signal=https://địa-chỉ-máy-chủ/`. Link mời tự mang theo `signal`, khách không phải gõ lại.
 - **Thấy phòng nhưng không nối được** (báo "mạng hai bên không nối thẳng được"): hai máy ở hai mạng chặn kết nối thẳng (4G/5G, mạng công ty, ký túc xá). Cần một máy chủ TURN chuyển tiếp: đăng ký TURN miễn phí hoặc tự chạy coturn, rồi thêm `?turn=turn:địa-chỉ:3478|tên|mật-khẩu` (nhiều máy chủ cách nhau bằng dấu phẩy). TURN không đi theo link mời vì có mật khẩu; ai ở mạng khó thì tự thêm.
 
-Hai giá trị này được nhớ trong trình duyệt; `?signal=off` hoặc `?turn=off` để quên.
+Hai giá trị này chỉ được nhớ trong tab đang mở (tải lại trang vẫn giữ, tab khác hay lần sau thì không); `?signal=off` hoặc `?turn=off` để quên. Máy chủ TURN công cộng mặc định của PeerJS không còn hoạt động, nên hai mạng khó nối thì phải có TURN riêng.
 
 ## Chạy trên máy
 

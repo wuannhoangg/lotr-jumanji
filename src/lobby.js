@@ -5,12 +5,13 @@
 // from styles.css (--paper, --ink, --kraft, --accent) with fallbacks; layout follows <html data-device> (src/device.js).
 //
 //   openHostLobby(root, ctx)  -> { update(session), close() }
-//   openGuestLobby(root, ctx) -> { showSeats(session, mySeat), update(session), setBusy(b), setError(text), close() }
+//   openGuestLobby(root, ctx) -> { showSeats(session, mySeat), update(session), setBusy(b), setStage(name), setError(text), close() }
+//     while busy: a progress line ("Finding room · 7 s", updated each second) and a Cancel button (ctx.onCancel()); setStage('broker'|'find'|'link'|'wait')
 //   renderStatusChip(root, ctx) -> { update(status), destroy() }
 //   openRestorePrompt(root, ctx) -> { setBusy(b), setError(text), setNote(text), close() }   (host page was reloaded: old room still kept)
 //   closeLobby()
 //   ctx: { lang, code, url?, session (public view from netsession.toPublic()), mySeat?,
-//          onStart(), onLeave(), onKick(seat), onReady(bool), onJoin(code), onCopy(kind, ok), onRetry() }
+//          onStart(), onLeave(), onKick(seat), onReady(bool), onJoin(code), onCancel(), onCopy(kind, ok), onRetry() }
 import { ROOM_ALPHABET, ROOM_CODE_LENGTH, normalizeRoomCode } from './net.js';
 
 export const LSTR = {
@@ -21,7 +22,8 @@ export const LSTR = {
     start: 'Bắt đầu', leave: 'Rời phòng', kick: 'Đuổi', join: 'Vào', joinTitle: 'Vào phòng', placeholder: 'ABCDE', badCode: 'Mã phòng gồm 5 ký tự.',
     noguests: 'Chờ khách', notready: 'Chờ sẵn sàng', offline: 'Có người mất kết nối',
     connecting: 'Đang kết nối', connected: 'Đã kết nối', reconnecting: (a, m) => `Mất kết nối, thử lại ${a}/${m}`, lost: 'Mất kết nối', closed: 'Đã rời', retry: 'Thử lại', hostAway: 'Chủ phòng tạm rời', restoreTitle: 'Phòng cũ còn giữ', restoreLeft: (t) => `Còn ${t}`, restoreResume: 'Tiếp tục phòng', restoreDiscard: 'Bỏ', claiming: (a, m) => `Đang mở lại phòng ${a}/${m}`, claimFail: 'Không mở lại được phòng', restoreBad: 'Phòng này không khôi phục được',
-    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Đuổi ${n}`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Đã chép', waitJoin: 'Đang vào',
+    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Đuổi ${n}`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Đã chép', waitJoin: 'Đang vào', cancel: 'Hủy',
+    stage: { broker: 'Tìm máy chủ', find: 'Tìm phòng', link: 'Nối máy', wait: 'Chờ chủ phòng' },
   },
   en: {
     room: 'Room', code: 'Room code', copyCode: 'Copy code', copyLink: 'Copy link', copied: 'Copied', copyFail: 'Could not copy',
@@ -30,7 +32,8 @@ export const LSTR = {
     start: 'Start', leave: 'Leave room', kick: 'Kick', join: 'Join', joinTitle: 'Join a room', placeholder: 'ABCDE', badCode: 'Room codes have 5 characters.',
     noguests: 'Waiting for guests', notready: 'Not everyone is ready', offline: 'Someone disconnected',
     connecting: 'Connecting', connected: 'Connected', reconnecting: (a, m) => `Reconnecting ${a}/${m}`, lost: 'Disconnected', closed: 'Closed', retry: 'Retry', hostAway: 'Host is away', restoreTitle: 'Old room kept', restoreLeft: (t) => `${t} left`, restoreResume: 'Continue room', restoreDiscard: 'Discard', claiming: (a, m) => `Reopening the room ${a}/${m}`, claimFail: 'Could not reopen the room', restoreBad: 'This room cannot be restored',
-    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Kick ${n}`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Copied', waitJoin: 'Joining',
+    seconds: (n) => `${n} s`, ping: (n) => `${n} ms`, kickLabel: (n) => `Kick ${n}`, seatLabel: (n, t, s) => `${n}, ${t}${s ? ', ' + s : ''}`, copyOk: 'Copied', waitJoin: 'Joining', cancel: 'Cancel',
+    stage: { broker: 'Server', find: 'Finding room', link: 'Linking', wait: 'Waiting for host' },
   },
 };
 const L = (ctx) => LSTR[ctx?.lang === 'en' ? 'en' : 'vi'];
@@ -124,6 +127,10 @@ const CSS = `
 .lby-field { display:flex; flex-direction:column; align-items:center; gap:10px; padding:12px; }
 .lby-input { width:100%; max-width:340px; text-align:center; text-transform:uppercase; font:inherit; font-size:clamp(32px,10vw,48px); font-weight:700; letter-spacing:.2em; padding:8px 6px 8px calc(6px + .2em); min-height:60px; }
 .lby-err { min-height:1.3em; font-size:14px; font-weight:700; color:var(--lby-bad); }
+.lby-prog { display:flex; align-items:center; justify-content:center; gap:8px; max-width:100%; min-height:1.3em; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; text-align:center; }
+.lby-prog[hidden] { display:none; }
+.lby-prog::before { content:''; flex:none; width:10px; height:10px; border-radius:50%; background:var(--lby-warn); }
+@media (prefers-reduced-motion:no-preference) { .lby-prog::before { animation:lby-pulse 1s ease-in-out infinite; } @keyframes lby-pulse { 50% { opacity:.25; transform:scale(.7); } } }
 .lby-readywrap { display:flex; }
 .lby-readywrap .big { width:100%; min-height:60px; font-size:22px; }
 .lby-readywrap .big[aria-pressed="true"] { background:var(--ink,#3a291c); color:var(--paper,#f6efe2); }
@@ -242,16 +249,24 @@ export function openHostLobby(root, ctx = {}) {
 // ------------------------------------------------------------------ guest --------------------------------------------
 export function openGuestLobby(root, ctx = {}) {
   const T = L(ctx);
-  let mySeat = ctx.mySeat ?? null, busy = false, code = sanitizeCode(ctx.code);
+  let mySeat = ctx.mySeat ?? null, busy = false, code = sanitizeCode(ctx.code), stage = 'broker', t0 = 0, progT = null;
   const el = h('section', { class: 'lby', 'data-role': 'guest', role: 'region', 'aria-label': T.joinTitle });
-  const c = mount(root, el);
+  const c = mount(root, el, () => clearInterval(progT));
   const err = h('span', { class: 'lby-err', role: 'alert' });
   const input = h('input', { class: 'lby-input', type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: '120', enterkeyhint: 'go', placeholder: T.placeholder, 'aria-label': T.code });
   const joinBtn = h('button', { type: 'button', class: 'big', onclick: () => go() }, T.join);
   const leaveBtn = h('button', { type: 'button', class: 'ghost', onclick: () => ctx.onLeave?.() }, T.leave);
+  const cancelBtn = h('button', { type: 'button', class: 'ghost lby-cancel', hidden: '', onclick: () => ctx.onCancel?.() }, T.cancel);
+  const prog = h('span', { class: 'lby-prog', role: 'status', 'aria-live': 'polite', hidden: '' });
   let list = null, readyBtn = null, session = null;
 
-  const sync = () => { joinBtn.disabled = busy || code.length !== ROOM_CODE_LENGTH; input.disabled = busy; };
+  const paintProg = () => { prog.textContent = `${T.stage[stage] || T.stage.broker} · ${T.seconds(Math.max(0, Math.floor((Date.now() - t0) / 1000)))}`; };
+  const sync = () => {
+    joinBtn.disabled = busy || code.length !== ROOM_CODE_LENGTH; input.disabled = busy;
+    cancelBtn.hidden = !busy; leaveBtn.hidden = busy; prog.hidden = !busy;
+    if (busy && !progT) { t0 = Date.now(); paintProg(); progT = setInterval(paintProg, 1000); }
+    else if (!busy && progT) { clearInterval(progT); progT = null; prog.textContent = ''; stage = 'broker'; }
+  };
   const onType = (e) => {
     if (e?.isComposing) return;   // soft keyboards compose words: touch the value only when the composition ends
     const next = sanitizeCode(input.value);
@@ -263,14 +278,14 @@ export function openGuestLobby(root, ctx = {}) {
   async function go() {
     if (busy) return;
     if (code.length !== ROOM_CODE_LENGTH) { err.textContent = T.badCode; return; }
-    busy = true; sync(); joinBtn.textContent = T.waitJoin;
+    busy = true; err.textContent = ''; sync(); joinBtn.textContent = T.waitJoin;
     try { await ctx.onJoin?.(code); } catch { /* the caller shows its own error through setError */ }
     busy = false; joinBtn.textContent = T.join; sync();
   }
   const showEnter = () => {
     el.textContent = '';
-    el.append(h('h2', {}, T.joinTitle), h('div', { class: 'lby-field' }, h('span', { class: 'lby-label' }, T.code), input, err),
-      h('div', { class: 'lby-foot' }, leaveBtn, h('span', { class: 'lby-grow' }), joinBtn));
+    el.append(h('h2', {}, T.joinTitle), h('div', { class: 'lby-field' }, h('span', { class: 'lby-label' }, T.code), input, err, prog),
+      h('div', { class: 'lby-foot' }, leaveBtn, cancelBtn, h('span', { class: 'lby-grow' }), joinBtn));
     input.value = code; sync(); input.focus({ preventScroll: true });
   };
   const showSeats = (sess, seat) => {
@@ -297,6 +312,8 @@ export function openGuestLobby(root, ctx = {}) {
   return {
     el, update, showSeats, showEnter,
     setBusy(b) { busy = !!b; sync(); },
+    /** 'broker' | 'find' | 'link' | 'wait': which step of joining the progress line shows (unknown names are ignored). */
+    setStage(name) { if (Object.hasOwn(T.stage, name)) { stage = name; if (busy) paintProg(); } },
     setError(text) { err.textContent = String(text ?? ''); },
     setCode(cd) { code = sanitizeCode(cd); input.value = code; sync(); },
     close: closeLobby,

@@ -71,20 +71,22 @@ export function iceServers(cfg = netConfig()) {
 }
 
 /**
- * Where the room is brokered and relayed. Both come from the URL first, then localStorage (so a setting survives a reload):
- *   ?signal=https://my-peer.example.com:443/myapp   or  localStorage 'paperring.signal'  (a PeerJS server: `npx -p peer peerjs --port 9000`)
- *   ?turn=turn:relay.example.com:3478|user|pass[,turns:...|user|pass]  or  localStorage 'paperring.turn'
+ * Where the room is brokered and relayed. Both come from the URL and are kept only for this tab (sessionStorage: survives a
+ * reload, never reaches other tabs or later visits, so a stranger's invite link cannot re-point this browser for good):
+ *   ?signal=https://my-peer.example.com:443/myapp   (a PeerJS server: `npx -p peer peerjs --port 9000`)
+ *   ?turn=turn:relay.example.com:3478|user|pass[,turns:...|user|pass]
+ * ?signal=off / ?turn=off (or empty) forgets the value. Old values in localStorage are ignored (and deleted).
  * No ?signal = the free public PeerJS cloud (0.peerjs.com), which is often slow or down. Host and every guest must use the
  * same signalling server; the invite link carries ?signal for that reason (never ?turn, which holds a password).
  */
 export function netConfig(search = typeof location !== 'undefined' ? location.search : '') {
   const q = new URLSearchParams(search);
-  // a value in the URL is also kept in localStorage (an invite link sets the guest up once); ?signal=off / ?turn=off forgets it
   const read = (k) => {
-    const v = q.get(k);
-    try { if (v != null) { if (v === 'off' || v === '') localStorage.removeItem('paperring.' + k); else localStorage.setItem('paperring.' + k, v); } } catch { /* private mode */ }
+    const v = q.get(k), key = 'paperring.' + k;
+    try { localStorage.removeItem(key); } catch { /* private mode */ }
+    try { if (v != null) { if (v === 'off' || v === '') sessionStorage.removeItem(key); else sessionStorage.setItem(key, v); } } catch { /* private mode */ }
     if (v != null) return v === 'off' ? '' : v;
-    try { return localStorage.getItem('paperring.' + k) || ''; } catch { return ''; }
+    try { return sessionStorage.getItem(key) || ''; } catch { return ''; }
   };
   let peer = null; const sig = read('signal').trim();
   if (sig) {
@@ -174,20 +176,36 @@ class PeerRoom {
   }
 }
 
-/** extra (optional): { peerId (guest: try this id first), timeoutMs }. */
+/**
+ * extra (optional): { peerId (guest: try this id first), timeoutMs, signal (AbortSignal: abort = reject Error('cancelled'), peer destroyed),
+ * onStage(name) with name 'broker' (making the Peer) | 'find' (Peer open, asking for the host) | 'link' (ICE running) | 'open' (channel open) }.
+ * Rejects: 'taken' | 'notfound' | 'webrtc' | 'cancelled' | 'broker' (no Peer open; .slow = true when it hung until the time limit) |
+ * 'nat' (Peer open but no channel: ICE failed, the connection errored, or the time ran out) | 'closed' (channel closed before it opened).
+ */
 async function joinPeer(role, code, extra = {}) {
+  const stage = (n) => { try { extra.onStage?.(n); } catch (e) { console.error(e); } };
+  const sig = extra.signal;
+  stage('broker');
+  if (sig?.aborted) throw new Error('cancelled');
   const { Peer } = await loadPeerJs();
+  if (sig?.aborted) throw new Error('cancelled');
   return new Promise((resolve, reject) => {
     const nc = netConfig(), opts = { ...(nc.peer || {}), config: { iceServers: iceServers(nc) }, debug: 1 };
     const wantId = role === 'guest' && peerIdOk(extra.peerId) ? extra.peerId : null;
     const peer = role === 'host' ? new Peer(PEER_ID_PREFIX + code, opts) : wantId ? new Peer(wantId, opts) : new Peer(opts);
-    let settled = false;
-    const fail = (e) => { if (settled) return; settled = true; clearTimeout(timer); try { peer.destroy(); } catch {} reject(e); };
-    const timer = setTimeout(() => fail(new Error('timeout')), extra.timeoutMs || JOIN_TIMEOUT_MS);
+    let settled = false, opened = false, linked = false;
+    const onAbort = () => fail(new Error('cancelled'));
+    const done = () => { settled = true; clearTimeout(timer); sig?.removeEventListener?.('abort', onAbort); };
+    const fail = (e) => { if (settled) return; done(); try { peer.destroy(); } catch {} reject(e); };
+    const timer = setTimeout(() => {
+      // never spin forever: no Peer open = the room server hung (slow: no quiet retry); Peer open but no channel = the two networks cannot reach each other
+      if (!opened) { const e = new Error('broker'); e.slow = true; fail(e); } else fail(new Error('nat'));
+    }, extra.timeoutMs || JOIN_TIMEOUT_MS);
+    sig?.addEventListener?.('abort', onAbort, { once: true });
     peer.on('error', (err) => {
       if (settled) return;
       // the broker still holds our old id (the dead link was not noticed there yet): same room with a fresh id; the token wins the seat back
-      if (err.type === 'unavailable-id' && wantId) { settled = true; clearTimeout(timer); try { peer.destroy(); } catch {} return resolve(joinPeer(role, code, { ...extra, peerId: null })); }
+      if (err.type === 'unavailable-id' && wantId) { done(); try { peer.destroy(); } catch {} return resolve(joinPeer(role, code, { ...extra, peerId: null })); }
       if (err.type === 'unavailable-id') fail(new Error('taken'));
       else if (err.type === 'peer-unavailable') fail(new Error('notfound'));
       // the signalling server itself cannot be reached (public PeerJS cloud down, blocked network, wrong ?signal)
@@ -195,15 +213,26 @@ async function joinPeer(role, code, extra = {}) {
       else if (err.type === 'browser-incompatible') fail(new Error('webrtc'));
       else fail(new Error(err.message || String(err.type)));
     });
+    // the broker socket closed before the Peer ever opened: fail now (a late error event would only repeat it)
+    peer.on('disconnected', () => { if (!opened) fail(new Error('broker')); });
     peer.on('open', () => {
       if (settled) return;
+      opened = true;
       const room = new PeerRoom(peer, role, code);
-      if (role === 'host') { settled = true; clearTimeout(timer); return resolve(room); }
+      if (role === 'host') { done(); return resolve(room); }
+      stage('find');
       const conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true, serialization: 'raw' });
       room.attach(conn);
-      conn.on('open', () => { if (settled) return; settled = true; clearTimeout(timer); resolve(room); });
+      conn.on('open', () => { if (settled) return; done(); stage('open'); resolve(room); });
       // the host was found through the broker, but no direct or relayed path opened: NAT/firewall without a working TURN relay
-      conn.on('iceStateChanged', (s) => { if (s === 'failed' && !settled) { fail(new Error('nat')); } });
+      conn.on('iceStateChanged', (s) => {
+        if (settled) return;
+        if (s === 'failed') fail(new Error('nat'));
+        else if (!linked && s !== 'closed' && s !== 'disconnected') { linked = true; stage('link'); }
+      });
+      // an error or a close before the channel opened: say so now instead of waiting for the time limit
+      conn.on('error', () => { if (!settled) fail(new Error('nat')); });
+      conn.on('close', () => { if (!settled) fail(new Error('closed')); });
     });
   });
 }
@@ -245,18 +274,24 @@ function joinLocal(role, code, extra = {}) {
   const room = new LocalRoom(role, code);
   if (role === 'host') return Promise.resolve(room);
   return new Promise((res, rej) => {
-    const t = setTimeout(() => { room.leave(); rej(new Error('notfound')); }, Math.min(extra.timeoutMs || 4000, 4000));
-    room._welcome = () => { clearTimeout(t); room._welcome = null; room.join.emit(HOST_ID); res(room); };
+    const sig = extra.signal;
+    const onAbort = () => { clearTimeout(t); room.leave(); rej(new Error('cancelled')); };
+    const t = setTimeout(() => { sig?.removeEventListener?.('abort', onAbort); room.leave(); rej(new Error('notfound')); }, Math.min(extra.timeoutMs || 4000, 4000));
+    if (sig?.aborted) return onAbort();
+    sig?.addEventListener?.('abort', onAbort, { once: true });
+    room._welcome = () => { clearTimeout(t); sig?.removeEventListener?.('abort', onAbort); room._welcome = null; room.join.emit(HOST_ID); try { extra.onStage?.('open'); } catch {} res(room); };
+    try { extra.onStage?.('find'); } catch {}
     room.post({ k: 'hello', to: HOST_ID });
   });
 }
 
-/** Opens a room. role 'host' | 'guest'. kind 'peer' | 'local'. Rejects with Error('taken' | 'notfound' | 'timeout' | …). */
+/** Opens a room. role 'host' | 'guest'. kind 'peer' | 'local'. Rejects with Error('taken' | 'notfound' | 'broker' | 'nat' | 'closed' | 'cancelled' | …); extra.onStage and extra.signal: see joinPeer. */
 export function openRoom(role, code, kind = 'peer', extra = {}) {
   if (kind === 'local') return joinLocal(role, code, extra);
   if (role === 'host' && extra.claim) return claimRoom(() => joinPeer(role, code, extra), extra);
   // the public PeerJS cloud often drops the first socket: one quiet retry after 2 s before telling the player
-  return joinPeer(role, code, extra).catch((e) => (e.message === 'broker' && !extra.noRetry ? new Promise((r) => setTimeout(r, 2000)).then(() => joinPeer(role, code, extra)) : Promise.reject(e)));
+  // (only a FAST broker error: one that hung until the time limit is already 20 s old and is reported as it is)
+  return joinPeer(role, code, extra).catch((e) => (e.message === 'broker' && !e.slow && !extra.noRetry && !extra.signal?.aborted ? new Promise((r) => setTimeout(r, 2000)).then(() => joinPeer(role, code, extra)) : Promise.reject(e)));
 }
 
 /**
@@ -473,11 +508,11 @@ export class ResilientRoom {
 
 /**
  * Joins a room as a guest with automatic reconnection. Resolves to a ResilientRoom (same API as openRoom's room, plus
- * onStatus, hello, retryNow, status) once the first connection is up; rejects like openRoom. opts: { name, store, timers }.
+ * onStatus, hello, retryNow, status) once the first connection is up; rejects like openRoom. opts: { name, store, timers, onStage(name), signal (AbortSignal) }.
  */
 export async function openGuestRoom(code, kind = 'peer', opts = {}) {
   const store = opts.store === undefined ? seatStore(code) : opts.store;
-  const room = new ResilientRoom(({ peerId, timeoutMs }) => openRoom('guest', code, kind, { peerId: kind === 'peer' ? (peerId || guestPeerId()) : undefined, timeoutMs }), { ...opts, store });
+  const room = new ResilientRoom(({ peerId, timeoutMs }) => openRoom('guest', code, kind, { peerId: kind === 'peer' ? (peerId || guestPeerId()) : undefined, timeoutMs, onStage: opts.onStage, signal: opts.signal }), { ...opts, store });
   await room.start();
   return room;
 }
