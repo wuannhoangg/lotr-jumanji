@@ -20,7 +20,7 @@ export function cleanSelText(t) {
  * Checks a mirrored selection `v` for a page of `kind` with the page's `args` (what the host sent). Returns the clean value, or
  * null (drop it). Unknown keys, wrong types and out-of-range values are all dropped.
  *   choice: {i}                 i = option index (the live page already ends there)
- *   pick:   {i}                 0..offer.length-1 = a suggestion, offer.length = "right", offer.length+1 = "miss"
+ *   pick:   {i}                 0..offer.length-1 = a suggestion ("did you mean", chosen by the player who typed it), offer.length = "none of these"
  *   ask:    {n}                 length typed so far (the text itself is never mirrored while typing)
  *   ask, trusted (host's own):  {done:true, text}   the answer as sent, shown after the player pressed Submit
  *   minigame: {p, s}            short progress label and score, display only
@@ -34,7 +34,7 @@ export function validateSel(kind, v, args = {}, { trusted = false } = {}) {
       return { i: v.i };
     }
     case 'pick': {
-      if (!onlyKeys(v, ['i']) || !isIdx(v.i, (Array.isArray(args.offer) ? args.offer.length : 0) + 2)) return null;
+      if (!onlyKeys(v, ['i']) || !isIdx(v.i, (Array.isArray(args.offer) ? args.offer.length : 0) + 1)) return null;
       return { i: v.i };
     }
     case 'ask': {

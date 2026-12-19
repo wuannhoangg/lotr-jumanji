@@ -14,7 +14,7 @@ Mỗi người chơi chọn một trong 8 chủng tộc ở màn hình bắt đ�
 | Tộc | Kỹ năng |
 |---|---|
 | Hobbit | Bóng Tối từ câu trả lời của chính bạn giảm 1 (không xuống dưới 0). Hobbit mang nhẫn lúc đầu; không có Hobbit thì người chơi 0 mang. |
-| Elf | Trang trả lời hiện chữ cái đầu và số chữ của một đáp án Cá bầy hoặc Hiếm. |
+| Elf | Trang trả lời hiện chữ cái đầu và số chữ của một đáp án Cá bầy hoặc Hiếm. Khi chơi online cả đoàn, Elf nhận thêm một mảnh gợi ý (xem "Cả đoàn cùng lặn"). |
 | Lùn | Lần đầu thất bại ở ô Tử Địa thì không ngã, chỉ Bóng Tối +1. |
 | Pháp sư | Trả lời Hiếm trở lên thì Bóng Tối giảm thêm 1. |
 | Orc | Mỗi lần tung xúc xắc đi thêm 1 bước (trừ khi bước thêm sẽ vượt ô cuối). |
@@ -54,7 +54,7 @@ Nhánh dài thường an toàn/có lợi; nhánh ngắn thường có hại/tử
 | Ô thưởng | Chọn nhận thưởng ngay, hoặc chơi một thử thách giấy trước (Trượt thì mất thưởng; còn lại cộng điểm độ sâu theo hạng, Một trong một tỷ thêm 1 thánh vật). Rồi hiện 2 trong 3 phần thưởng ngẫu nhiên (tiến 2 bước, Bóng Tối −1, nhận 1 thánh vật), chọn một. |
 | Bẫy | Một câu hỏi (hoặc thử thách giấy, qua khi không Trượt): Cá bầy trở lên thì thoát. Trượt thì bị giữ lại: các lượt sau tung 5 hoặc 8 mới thoát, lần thứ 4 tự thoát (quá 3 lần thì tự ra). Tàn Vĩ Hồ Tộc không bao giờ bị giữ. |
 | Kỵ sĩ đen | Một câu hỏi. Cá bầy trở lên: kỵ sĩ bay đi chặn người dẫn đầu khác (không ai thì thôi). Trượt: kỵ sĩ chặn bạn (ô ngay trước người đó), và Trượt thì thêm Bóng Tối +1. Ô Nha Tộc không bao giờ bị chặn. |
-| Hiểm cảnh | Cả nhóm cùng trả lời một câu, lần lượt từ người đang đứng ở ô xuống; đáp án đã có người nêu thì người sau không được trùng. Ai Trượt thì Bóng Tối +1 mỗi người (Hobbit/Pháp sư giảm theo tộc). Nếu không ai Trượt, người đứng ở ô này tiến 2 bước. Nếu ô này rút ra thử thách giấy thì chỉ người đứng ở ô chơi: không Trượt thì tiến 2 bước, Trượt thì Bóng Tối +1. |
+| Hiểm cảnh | Cả nhóm cùng trả lời một câu, lần lượt từ người đang đứng ở ô xuống; đáp án đã có người nêu thì người sau không được trùng (online nhiều máy: mọi người nộp cùng lúc, đáp án nộp trùng thì bản sau tính Trượt). Ai Trượt thì Bóng Tối +1 mỗi người (Hobbit/Pháp sư giảm theo tộc). Nếu không ai Trượt, người đứng ở ô này tiến 2 bước. Nếu ô này rút ra thử thách giấy thì chỉ người đứng ở ô chơi: không Trượt thì tiến 2 bước, Trượt thì Bóng Tối +1. |
 | Tử Địa | Một câu khó, cần Hiếm trở lên. Trượt thì ngã xuống, trừ khi có thánh vật (dùng 1) hoặc là Lùn lần đầu. |
 | Cổng Hi Sinh | Cuối nhánh Tử địa. Gặp boss của vùng. (a) Ở lại giữ cổng: bạn ngã, mọi người còn sống khác trong vùng chưa qua ô gộp được chuyển tới đoạn đuôi, Bóng Tối −2 (−3 nếu trong nhóm có Tịch Căn Mộc Nhân). (b) Liều một câu: Hiếm trở lên thì qua cổng và nhận 1 thánh vật. Trượt thì Bóng Tối +2 và lùi về ngã ba gần nhất của nhánh. |
 | Núi Lửa (doom) | Ô cuối cùng. Chỉ người giữ nhẫn mới trả lời câu cuối; Cá bầy trở lên thì thắng (bấm nút hô "Hô to: Giấy không rách, bóng không thắng!"), trượt thì lùi 3 bước và Bóng Tối +1. Người không giữ nhẫn tới đây thì chờ. |
@@ -81,7 +81,19 @@ Nhánh dài thường an toàn/có lợi; nhánh ngắn thường có hại/tử
 | Vực sâu (Deep Cut) | 85 m | Tiến 2, Bóng Tối −1 |
 | Một trong một tỷ (One in a Krillion) | 100 m | Tiến 3, Bóng Tối −2, nhận 1 thánh vật |
 
-Cứu bạn: khi một người Trượt ở ô Thử thách, những người còn sống được thử lần lượt một đáp án khác; ai đạt Cá bầy trở lên thì xóa hình phạt. Hoặc dùng 1 thánh vật để xóa hình phạt.
+Cứu bạn: khi một người Trượt ở ô Thử thách, những người còn sống được thử lần lượt một đáp án khác; ai đạt Cá bầy trở lên thì xóa hình phạt. Hoặc dùng 1 thánh vật để xóa hình phạt. (Online nhiều máy thì cả đoàn đã trả lời cùng lúc nên không có bước Cứu bạn.)
+
+## Cả đoàn cùng lặn (câu hỏi kiểu Krillion)
+Không còn bỏ phiếu. Đáp án chỉ được nhận khi khớp bảng đáp án (gồm lỗi gõ, không dấu, Telex, vùng miền), hoặc model chấm offline đủ chắc, hoặc người gõ tự chọn một đáp án gần giống trong bảng ở trang "Ý bạn là". Không khớp gì thì Trượt.
+- **Online, từ 2 máy có người còn sống**: mỗi câu hỏi (Thử thách, Bẫy, Kỵ sĩ đen, Tử Địa, Cổng Hi Sinh, Núi Lửa, câu phục kích, Hiểm cảnh) là một pha chung. Mọi máy cùng gõ, không ai phải chờ lượt.
+  - **Mảnh gợi ý**: mỗi máy nhận gợi ý riêng, chỉ máy đó thấy. Hai máy ghép cặp giữ hai nửa của MỘT đáp án (nửa chữ cái đầu, nửa số chữ), phải nói chuyện (chat, voice) mới ghép được. Máy lẻ cuối nhận một gợi ý nhỏ về đáp án Cá bầy. Chưa bao giờ là đáp án hạng Một trong một tỷ, chưa bao giờ là cả đáp án. Độ khó Dễ: gợi ý đủ (chữ đầu cộng độ dài); Thường: nửa chữ cái đầu + nửa độ dài; Khó: chỉ chữ cái đầu của từ đầu cộng độ dài, máy lẻ không có gợi ý. Elf nhận thêm một mảnh. Quái làm mù gợi ý thì không ai có mảnh.
+  - **Nộp một lần, giấu tới khi lộ**: ai cũng thấy dấu tích "đã nộp" của nhau, không thấy chữ. Hết giờ (giây mỗi câu của phòng, mặc định 90 giây) hoặc khi mọi máy còn kết nối đã nộp thì lộ cùng lúc, từ hạng thấp đến cao. Máy mất kết nối quá 8 giây không chặn pha (về kịp thì vẫn thấy lại trang và mảnh của mình).
+  - **Hạng của đoàn** là hạng cao nhất trong các đáp án khác nhau. Cùng một đáp án (cùng mục trong bảng, hoặc cùng chữ sau khi bỏ dấu và từ chung) chỉ tính một lần, bản sau hiện "Trùng". Hiệu ứng thật (bước, Bóng Tối, quái) áp lên người có lượt như cũ theo hạng của đoàn.
+  - **Thưởng ăn ý**: từ Cá bầy trở lên, có đủ số đáp án khác nhau (cả hai người trong đoàn hai, 3 người nếu đoàn từ 3) và phủ ít nhất hai hạng thì Bóng Tối −1. Đáp án Sinh vật phù du, Quá lắt léo, Trượt không tính. Trang lộ ghi tên người có đáp án hay nhất.
+  - **Câu hỏi khó hơn theo số máy**: đoàn càng đông, câu được rút là câu khó nhất trong 2×số máy lần rút (tối đa 8), trừ khi quái buộc câu dễ (xem `tools/sim_team.mjs`).
+  - **Hiểm cảnh**: mỗi người nộp đáp án cho chính mình; trùng thì người sau trong thứ tự (người ở ô trước) tính Trượt; Bóng Tối +1 cho mỗi người Trượt như cũ.
+- **Một máy nhiều người (hot-seat)**: người có lượt vẫn là người gõ, nhưng mảnh gợi ý của mọi người trên máy hiện công khai ở khối "Hội ý" để cả bàn bàn nhau.
+- **Một người**: như trước (Elf vẫn có gợi ý riêng), không có mảnh ghép, không bỏ phiếu.
 
 ## Ngã, nhẫn, thánh vật
 - Người ngã bỏ lượt, quân cờ thành bia mộ giấy nằm trên ô và không chặn ô.
@@ -105,7 +117,7 @@ Cứu bạn: khi một người Trượt ở ô Thử thách, những người c
 - Chủ phòng tạo phòng bằng mã 5 ký tự (ví dụ ABCDE), tối đa 4 người tính cả người chơi trên máy của chủ phòng. Mỗi khách là một người. Người vào phòng được chủ phòng gán chủng tộc còn trống.
 - **Sảnh**: khách vào bằng mã rồi bấm **Sẵn sàng** (sau đó là **Hủy sẵn sàng**). Chủ phòng bấm **Bắt đầu** khi có ít nhất một khách và mọi khách đã sẵn sàng; chủ phòng bấm **Đuổi** để đuổi một khách. Khách mất kết nối thì tự thử lại và giữ ghế 40 giây; hết giờ ghế thành Đã rời và AI chơi thay, nhưng khách quay lại vẫn lấy lại được ghế giữa ván. Khi chủ phòng tải lại trang, mọi ghế khách được giữ 180 giây.
 - Ai đến lượt thì máy người đó mới bấm được xúc xắc và trả lời. Các máy khác xem cùng bàn cờ, cùng câu hỏi và kết quả.
-- Đáp án không có trong bảng: chủ phòng quyết định đúng hay sai.
+- Đáp án không có trong bảng: không còn chủ phòng bỏ phiếu. Chỉ "Ý bạn là" do chính người gõ chọn (xem "Cả đoàn cùng lặn"). Chủ phòng chấm mọi đáp án; khách chỉ gửi chữ đã gõ (tối đa 80 ký tự) và chỉ cho đúng các ô mình giữ, một lần mỗi pha.
 - **Kiểm tra phía chủ phòng (chống gian lận)**: chủ phòng không tin gói tin của khách.
   - Kết quả thử thách giấy chạy trên máy của khách nên chủ phòng chỉ kiểm tính khả dĩ (`guardMinigameResult`, `MIN_SECONDS` trong `src/minigames/index.js`), không chơi lại ván. Chủ phòng ghi giờ gửi trang; nếu thời gian chờ ngắn hơn mức người thật cần cho hạng đó thì hạng bị hạ xuống hạng cao nhất còn khả dĩ, dưới 3 giây thì tính Trượt. Ghế của chủ phòng không bị kiểm. Một người chờ đủ lâu mà vẫn báo hạng cao thì kiểm tra này không bắt được; muốn chặn hẳn phải để chủ phòng chạy lại ván từ bản ghi thao tác (chưa làm).
   - Chữ tóm tắt và điểm do khách gửi không bao giờ được hiển thị hay cộng: chủ phòng tự viết dòng tóm tắt từ hạng và id trò, điểm kẹp trong [0, 1 000 000], khóa lạ bị bỏ.

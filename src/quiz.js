@@ -173,18 +173,6 @@ export function sound(ws) {
     .replace(/(ng|nh)$/, 'n').replace(/(ch|c)$/, 't')).join('');
 }
 
-/** For a valid answer that is not on the (sampled) sheet: the tier where most answers are missing from the list. */
-export function unlistedTier(prompt, cap = 'deep') {
-  if (!prompt.sampled) return cap === 'deep' ? 'rare' : cap;          // hand-written banks list the common answers
-  let best = 'rare', gap = -1;
-  for (const t of ['krillion', 'deep', 'rare', 'schooler', 'plankton']) {
-    const listed = prompt.answers.filter((a) => a.tier === t).length, g = (prompt.counts[t] || 0) - listed;
-    if (g > gap) { gap = g; best = t; }
-  }
-  if (best === 'krillion') best = 'deep';
-  return TIERS.indexOf(best) > TIERS.indexOf(cap) ? cap : best;
-}
-
 /** The sheet shown after an answer: per tier, up to n sample names. */
 export function sheet(prompt, n = 6) {
   const order = ['krillion', 'deep', 'rare', 'schooler', 'tooclever', 'plankton'];

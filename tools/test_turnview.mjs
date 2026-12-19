@@ -29,11 +29,10 @@ for (const bad of [null, undefined, 5, 'x', true, [], [0], () => 1]) eq(validate
 
 // ---- pick ----
 eq(validateSel('pick', { i: 0 }, pickArgs), { i: 0 }, 'pick suggestion');
-eq(validateSel('pick', { i: 2 }, pickArgs), { i: 2 }, 'pick right (offer.length)');
-eq(validateSel('pick', { i: 3 }, pickArgs), { i: 3 }, 'pick miss (offer.length + 1)');
-eq(validateSel('pick', { i: 4 }, pickArgs), null, 'pick past the end');
-eq(validateSel('pick', { i: 0 }, { offer: [] }), { i: 0 }, 'pick without suggestions: right');
-eq(validateSel('pick', { i: 2 }, { offer: [] }), null, 'pick without suggestions: past the end');
+eq(validateSel('pick', { i: 2 }, pickArgs), { i: 2 }, 'pick none of these (offer.length)');
+eq(validateSel('pick', { i: 3 }, pickArgs), null, 'pick past the end');
+eq(validateSel('pick', { i: 0 }, { offer: [] }), { i: 0 }, 'pick without suggestions: none of these');
+eq(validateSel('pick', { i: 1 }, { offer: [] }), null, 'pick without suggestions: past the end');
 eq(validateSel('pick', { i: 0, done: true }, pickArgs), null, 'pick unknown key');
 
 // ---- ask ----
@@ -98,7 +97,7 @@ for (const k of ['say', 'result', 'note', 'bogus', '', undefined, null, 5]) eq(v
   for (const bad of [null, undefined, 3, 'sel', [], true]) eq(selFromGuest('peerA', bad, entries, mk()), null, 'frame is not an object: ' + String(bad));
   eq(selFromGuest('peerA', { t: 'sel', pg: 7, v: { i: 1 } }, [], mk()), null, 'no page waiting');
   eq(selFromGuest('peerA', { t: 'sel', pg: 7, v: { i: 1 } }, [null, undefined, entries[0]], mk())?.pg, 7, 'holes in the entry list are skipped');
-  eq(selFromGuest('peerA', { t: 'sel', pg: 9, v: { i: 3 } }, new Set(entries).values(), mk())?.v, { i: 3 }, 'any iterable of entries');
+  eq(selFromGuest('peerA', { t: 'sel', pg: 9, v: { i: 2 } }, new Set(entries).values(), mk())?.v, { i: 2 }, 'any iterable of entries');
   // spam: a burst of 4, then 2 a second
   const sp = mk(); let accepted = 0;
   for (let k = 0; k < 50; k++) if (selFromGuest('peerA', { t: 'sel', pg: 7, v: { i: 0 } }, entries, sp)) accepted++;

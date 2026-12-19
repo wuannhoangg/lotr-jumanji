@@ -28,7 +28,7 @@ export const UI = {
     tierNote: { miss: 'Chưa qua.', plankton: 'Ai mà chẳng nghĩ ra.', tooclever: 'Hơi lắt léo đấy.', schooler: 'Chắc tay đấy.', rare: 'Khéo lắm!', deep: 'Giỏi thật!', krillion: 'Hiếm có khó tìm!' },
     move: (k) => (k > 0 ? `Tiến ${k} bước` : k < 0 ? `Lùi ${-k} bước` : 'Đứng yên'), shadowUp: (k) => (k > 0 ? ` · Bóng Tối +${k}` : k < 0 ? ` · Bóng Tối −${-k}` : ''),
     depth: (m) => `+${m} m độ sâu`, sheet: 'Bảng đáp án (một phần)', samples: 'mẫu', ofCount: (n) => `${n} đáp án`, matched: (s) => `Khớp: ${s}`, fuzzy: '',
-    unlisted: 'Không có trong bảng. Tính là đúng chứ?', unlistedGroup: 'Cả đoàn công nhận', unlistedSolo: 'Tôi chắc là đúng', unlistedNo: 'Tính là trượt', didYouMean: 'Ý bạn là:', meant: (n) => `Ý tôi là “${n}”`, learnedHit: 'Ván trước đã duyệt đáp án này.',
+    unlistedNo: 'Không phải, tính là trượt', didYouMean: 'Ý bạn là:', meant: (n) => `Ý tôi là “${n}”`, learnedHit: 'Một ván trước đã nhận đáp án này.',
     rescue: (n) => `${n} trượt rồi. Ai cứu được không?`, rescuer: (n) => `${n} thử cứu`, rescued: (n) => `${n} cứu cả đoàn, hình phạt được xóa sạch.`, noRescue: 'Không ai cứu được.', skip: 'Bỏ qua',
     relic: (k) => `Thánh vật: ${k}`, useRelic: 'Dùng thánh vật để xóa hình phạt', relicUsed: 'Đã xóa hình phạt.',
     peril: 'Cả đoàn trả lời, mỗi người một đáp án khác.', perilAll: 'Cả đoàn vượt qua!', perilSome: (k) => `${k} người trượt: Bóng Tối +${k}.`,
@@ -106,6 +106,11 @@ export const UI = {
     statsClear: 'Xóa', statsClearTitle: 'Xóa thống kê?', statsClearOk: 'Xóa',
     statsRow: (r) => `${r.date} · ${r.result} · vòng ${r.round} · ${r.answers} câu`, statsWin: 'Thắng', statsLose: 'Thua', statsTimeout: 'Hết giờ',
     gripCollapse: 'Thu gọn bảng', gripExpand: 'Mở rộng bảng', menuBtnLabel: 'Menu và cài đặt', soundLabel: 'Bật hoặc tắt âm thanh', fxLabel: 'Hiệu ứng nhẹ',
+    // === Krillion team ===
+    teamTitle: 'Cả đoàn cùng lặn', teamTalking: 'Cả đoàn đang bàn nhau…', teamLocked: 'Đã chốt. Chờ đồng đội…', teamNone: 'Bỏ trống', teamSame: 'Trùng',
+    teamBest: (n) => `Hay nhất: ${n}`, teamBonus: 'Ăn ý: Bóng Tối giảm 1.', councilTitle: 'Hội ý: mảnh gợi ý của cả bàn',
+    shardHead: (s) => `${s.who ? s.who + ' · ' : ''}${s.elf ? 'Mắt Elf · ' : ''}Một đáp án ${UI.vi.tierName[s.tier]}${s.partner ? ' · ghép với ' + s.partner : ''}`,
+    shardLine: (s) => ({ initials: `Chữ đầu: ${(s.ini || []).join(' ')}`, shape: `${s.n} từ, ${(s.lens || []).join(' + ')} chữ cái`, mask: s.mask, first: `Chữ đầu “${(s.ini || [])[0]}”, ${s.n} từ` })[s.facet] || '',
   },
   en: {
     title: 'Chronicles of the Paper Ring', sub: 'Paper board game: roll, clear the fog. The rarer the answer, the further you go',
@@ -131,7 +136,7 @@ export const UI = {
     tierNote: { miss: 'Not this time.', plankton: 'Everyone thinks of it.', tooclever: 'A bit sneaky.', schooler: 'A steady hand.', rare: 'Nicely done.', deep: 'Well played.', krillion: 'Nearly perfect.' },
     move: (k) => (k > 0 ? `Forward ${k}` : k < 0 ? `Back ${-k}` : 'Stay'), shadowUp: (k) => (k > 0 ? ` · Shadow +${k}` : k < 0 ? ` · Shadow −${-k}` : ''),
     depth: (m) => `+${m} m depth`, sheet: 'Answer sheet (partial)', samples: 'samples', ofCount: (n) => `${n} answers`, matched: (s) => `Matched: ${s}`, fuzzy: '',
-    unlisted: 'Not on the sheet. Is it right?', unlistedGroup: 'The group says yes', unlistedSolo: "I'm sure it's right", unlistedNo: 'Count it as a miss', didYouMean: 'Did you mean:', meant: (n) => `I meant “${n}”`, learnedHit: 'Accepted in an earlier game.',
+    unlistedNo: 'None of these, count it as a miss', didYouMean: 'Did you mean:', meant: (n) => `I meant “${n}”`, learnedHit: 'Accepted in an earlier game.',
     rescue: (n) => `${n} missed. Can anyone help?`, rescuer: (n) => `${n} tries a rescue`, rescued: (n) => `${n} saved the group, penalty cancelled.`, noRescue: 'Nobody could help.', skip: 'Skip',
     relic: (k) => `Relics: ${k}`, useRelic: 'Spend a relic to cancel the penalty', relicUsed: 'Penalty cancelled.',
     peril: 'Everyone answers, no repeats.', perilAll: 'The group makes it through!', perilSome: (k) => `${k} missed: Shadow +${k}.`,
@@ -209,6 +214,11 @@ export const UI = {
     statsClear: 'Clear', statsClearTitle: 'Clear the stats?', statsClearOk: 'Clear',
     statsRow: (r) => `${r.date} · ${r.result} · round ${r.round} · ${r.answers} answers`, statsWin: 'Won', statsLose: 'Lost', statsTimeout: "Time's up",
     gripCollapse: 'Collapse panel', gripExpand: 'Expand panel', menuBtnLabel: 'Menu and settings', soundLabel: 'Sound on or off', fxLabel: 'Lite mode',
+    // === Krillion team ===
+    teamTitle: 'The party dives together', teamTalking: 'The party is talking it over…', teamLocked: 'Locked in. Waiting for the others…', teamNone: 'Left blank', teamSame: 'Same',
+    teamBest: (n) => `Best find: ${n}`, teamBonus: 'In tune: Shadow −1.', councilTitle: 'Talk it over: everyone’s hint pieces',
+    shardHead: (s) => `${s.who ? s.who + ' · ' : ''}${s.elf ? 'Elf eye · ' : ''}A ${UI.en.tierName[s.tier]} answer${s.partner ? ' · pairs with ' + s.partner : ''}`,
+    shardLine: (s) => ({ initials: `First letters: ${(s.ini || []).join(' ')}`, shape: `${s.n} word${s.n === 1 ? '' : 's'}, ${(s.lens || []).join(' + ')} letters`, mask: s.mask, first: `First letter “${(s.ini || [])[0]}”, ${s.n} word${s.n === 1 ? '' : 's'}` })[s.facet] || '',
   },
 };
 export const COLORS = ['#3d6fb4', '#c0533a', '#4f8a4a', '#b08a2e'];
