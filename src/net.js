@@ -57,16 +57,46 @@ export function normalizeRoomCode(s) { return String(s || '').toUpperCase().repl
 export function isValidRoomCode(c) { return c.length === ROOM_CODE_LENGTH && [...c].every((ch) => ROOM_ALPHABET.includes(ch)); }
 export function formatRoomCode(c) { return c.length > 3 ? `${c.slice(0, 3)}-${c.slice(3)}` : c; }
 export function parseJoinSearch(search) { const raw = new URLSearchParams(search).get('join'); if (raw == null) return null; const c = normalizeRoomCode(raw); return isValidRoomCode(c) ? c : null; }
-export function inviteUrl(code) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('join', code); const t = new URLSearchParams(location.search).get('net'); if (t) u.searchParams.set('net', t); return u.toString(); }
+export function inviteUrl(code) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('join', code); const q = new URLSearchParams(location.search), t = q.get('net'); if (t) u.searchParams.set('net', t); const sg = netConfig().signal; if (sg) u.searchParams.set('signal', sg); return u.toString(); }
 
-/** STUN first, then the public TURN relay that PeerJS 1.5.5 itself ships (free, no SLA). Same list as lotr-monopoly ice.ts. */
-export function iceServers() {
+/** STUN first, then the public TURN relay that PeerJS 1.5.5 itself ships (free, no SLA). Same list as lotr-monopoly ice.ts.
+ *  Your own TURN relay (netConfig().turn) goes first: without a working relay, two players behind strict NAT (4G/5G, many
+ *  company or dorm networks) never connect, even though both reach the signalling server. */
+export function iceServers(cfg = netConfig()) {
   return [
+    ...cfg.turn,
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
     { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
   ];
 }
 
+/**
+ * Where the room is brokered and relayed. Both come from the URL first, then localStorage (so a setting survives a reload):
+ *   ?signal=https://my-peer.example.com:443/myapp   or  localStorage 'paperring.signal'  (a PeerJS server: `npx -p peer peerjs --port 9000`)
+ *   ?turn=turn:relay.example.com:3478|user|pass[,turns:...|user|pass]  or  localStorage 'paperring.turn'
+ * No ?signal = the free public PeerJS cloud (0.peerjs.com), which is often slow or down. Host and every guest must use the
+ * same signalling server; the invite link carries ?signal for that reason (never ?turn, which holds a password).
+ */
+export function netConfig(search = typeof location !== 'undefined' ? location.search : '') {
+  const q = new URLSearchParams(search);
+  // a value in the URL is also kept in localStorage (an invite link sets the guest up once); ?signal=off / ?turn=off forgets it
+  const read = (k) => {
+    const v = q.get(k);
+    try { if (v != null) { if (v === 'off' || v === '') localStorage.removeItem('paperring.' + k); else localStorage.setItem('paperring.' + k, v); } } catch { /* private mode */ }
+    if (v != null) return v === 'off' ? '' : v;
+    try { return localStorage.getItem('paperring.' + k) || ''; } catch { return ''; }
+  };
+  let peer = null; const sig = read('signal').trim();
+  if (sig) {
+    try {
+      const u = new URL(/^[a-z]+:\/\//i.test(sig) ? sig : 'https://' + sig);
+      const secure = u.protocol === 'https:' || u.protocol === 'wss:';
+      peer = { host: u.hostname, port: +u.port || (secure ? 443 : 80), path: u.pathname || '/', secure, key: u.searchParams.get('key') || 'peerjs' };
+    } catch { peer = null; }
+  }
+  const turn = read('turn').split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const [urls, username, credential] = x.split('|'); return /^turns?:/.test(urls) ? { urls, username, credential } : null; }).filter(Boolean);
+  return { peer, turn, signal: peer ? sig : '' };
+}
 class Emitter { constructor() { this.hs = new Set(); } on(h) { this.hs.add(h); return () => this.hs.delete(h); } emit(...a) { for (const h of [...this.hs]) { try { h(...a); } catch (e) { console.error(e); } } } }
 const encode = (obj) => { const s = JSON.stringify(obj); if (s.length > MAX_FRAME) console.warn('net frame too large', s.length); return s; };
 // Only objects with a string kind `t` are app messages; arrays, numbers and anything else are dropped here.
@@ -148,7 +178,7 @@ class PeerRoom {
 async function joinPeer(role, code, extra = {}) {
   const { Peer } = await loadPeerJs();
   return new Promise((resolve, reject) => {
-    const opts = { config: { iceServers: iceServers() }, debug: 1 };
+    const nc = netConfig(), opts = { ...(nc.peer || {}), config: { iceServers: iceServers(nc) }, debug: 1 };
     const wantId = role === 'guest' && peerIdOk(extra.peerId) ? extra.peerId : null;
     const peer = role === 'host' ? new Peer(PEER_ID_PREFIX + code, opts) : wantId ? new Peer(wantId, opts) : new Peer(opts);
     let settled = false;
@@ -160,6 +190,9 @@ async function joinPeer(role, code, extra = {}) {
       if (err.type === 'unavailable-id' && wantId) { settled = true; clearTimeout(timer); try { peer.destroy(); } catch {} return resolve(joinPeer(role, code, { ...extra, peerId: null })); }
       if (err.type === 'unavailable-id') fail(new Error('taken'));
       else if (err.type === 'peer-unavailable') fail(new Error('notfound'));
+      // the signalling server itself cannot be reached (public PeerJS cloud down, blocked network, wrong ?signal)
+      else if (['network', 'server-error', 'socket-error', 'socket-closed', 'ssl-unavailable'].includes(err.type)) fail(new Error('broker'));
+      else if (err.type === 'browser-incompatible') fail(new Error('webrtc'));
       else fail(new Error(err.message || String(err.type)));
     });
     peer.on('open', () => {
@@ -169,6 +202,8 @@ async function joinPeer(role, code, extra = {}) {
       const conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true, serialization: 'raw' });
       room.attach(conn);
       conn.on('open', () => { if (settled) return; settled = true; clearTimeout(timer); resolve(room); });
+      // the host was found through the broker, but no direct or relayed path opened: NAT/firewall without a working TURN relay
+      conn.on('iceStateChanged', (s) => { if (s === 'failed' && !settled) { fail(new Error('nat')); } });
     });
   });
 }
@@ -220,7 +255,8 @@ function joinLocal(role, code, extra = {}) {
 export function openRoom(role, code, kind = 'peer', extra = {}) {
   if (kind === 'local') return joinLocal(role, code, extra);
   if (role === 'host' && extra.claim) return claimRoom(() => joinPeer(role, code, extra), extra);
-  return joinPeer(role, code, extra);
+  // the public PeerJS cloud often drops the first socket: one quiet retry after 2 s before telling the player
+  return joinPeer(role, code, extra).catch((e) => (e.message === 'broker' && !extra.noRetry ? new Promise((r) => setTimeout(r, 2000)).then(() => joinPeer(role, code, extra)) : Promise.reject(e)));
 }
 
 /**
