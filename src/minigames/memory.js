@@ -1,6 +1,7 @@
 // Lật Thẻ Tìm Cặp / Memory Match
 // 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -513,6 +514,15 @@ export default {
     }, 150);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the cards that are face up and the pairs found; the others stay backs
+    opts.watch?.(() => {
+      const g = gridView(4, 4, 8);
+      deck.forEach((d, i) => {
+        if (d.matched || d.flipped) { g.t[i] = String(d.sym[lang] || d.sym.key).slice(0, 5); g.k[i] = d.matched ? 9 : 6; } else g.t[i] = '?';
+      });
+      return { g: [g] };
+    });
 
     return function cleanup() {
       disposed = true;

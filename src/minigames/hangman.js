@@ -1,6 +1,7 @@
 // Đố Vui Đoán Chữ / Riddle Hangman
 // 100% self-contained papercraft ES module — everyday Vietnamese riddles & universal English riddles.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -563,6 +564,22 @@ export default {
     window.addEventListener('keydown', onKeyDown);
 
     render();
+
+    // v12: what a watcher sees (spectate.js): the word with the letters found so far (blanks stay blank), the keys used, the riddle
+    opts.watch?.(() => {
+      const COLS = 14, rows = Math.max(1, Math.ceil(target.length / COLS));
+      const w = gridView(Math.min(COLS, Math.max(1, target.length)), rows, 0);
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i]; if (ch === ' ') continue;
+        w.k[i] = guessed.has(ch) ? 4 : 1; if (guessed.has(ch)) w.t[i] = ch;
+      }
+      const kb = gridView(13, 2, 14);
+      for (let i = 0; i < 26; i++) {
+        const ch = String.fromCharCode(65 + i); kb.t[i] = ch;
+        if (guessed.has(ch)) kb.k[i] = targetLetters.has(ch) ? 4 : 7;
+      }
+      return { g: [w, kb], n: `${entry.cat}: ${entry.clue}` };
+    });
 
     return function cleanup() {
       disposed = true;

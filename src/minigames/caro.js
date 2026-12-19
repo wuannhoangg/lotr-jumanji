@@ -1,6 +1,7 @@
 // Bàn Cờ Hội Đồng / Council Caro (Gomoku)
 // Adapted from TranHuuDat2004/Caro-Board (MIT) — 100% self-contained papercraft ES module.
 
+import { gridView } from '../spectate.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -707,6 +708,16 @@ export default {
       }
     }
     window.addEventListener('keydown', onKeyDown);
+
+    // v12: what a watcher sees of this trial (spectate.js): the stones, the last one lit, the status line
+    opts.watch?.(() => {
+      const g = gridView(SIZE, SIZE);
+      for (let i = 0; i < board.length; i++) {
+        if (board[i] === 1) { g.t[i] = '✦'; g.k[i] = 3; } else if (board[i] === 2) { g.t[i] = '◉'; g.k[i] = 2; }
+        if (i === lastIdx && board[i]) g.k[i] = board[i] === 1 ? 7 : 8;
+      }
+      return { g: [g], n: statusEl.textContent };
+    });
 
     return function cleanup() {
       disposed = true;

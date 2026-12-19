@@ -739,3 +739,10 @@ select:focus-visible { outline: 2px solid #8f877a; outline-offset: 1px; }
 #diagStrip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 2px 6px; font: 10px/1.25 ui-monospace, monospace; background: rgba(0,0,0,.72); color: #fff; pointer-events: none; overflow-wrap: anywhere; }
 /* === host-only-settings === */
 .set-gameinfo { margin: 6px 0 0; font-size: 14px; font-weight: 600; opacity: .85; }
+
+/* === spectate (watching a paper trial: cheer buttons stay usable on a watching panel; chat and voice step aside) === */
+#panel.watching #panelBody .mgs-cheers button { display: inline-flex !important; align-items: center; justify-content: center; }
+body.mg-open .chat-root, body.mg-open .voice-box { z-index: 12 !important; }
+/* desktop and tablet: the trial panel takes the right side, so chat and voice sit left of it (chat beside the player cards) */
+html:not([data-device="phone"]) body.mg-open .chat-root { right: auto; left: 232px; }
+html:not([data-device="phone"]) body.mg-open .voice-box { right: max(12px, calc(min(760px, 94vw) + 20px)); }
