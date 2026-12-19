@@ -24,6 +24,7 @@ import { initMenu } from './menu.js';
 import { initVoice } from './voice.js';
 import { validateSel, selFromGuest, hasAudience, storyLive, storyFallbackDue, lenDots, SEL_DELAY_MS } from './turnview.js';
 import * as TA from './teamask.js';
+import { Autopilot, AFK_MS, WARN_MS, ASK_CAP_MS, GAME_CAP_MS, waitMode, defaultFor, autoLane, cleanApMsg } from './autopilot.js';
 import { pickControls } from './minigames/paper_canvas.js';
 import { startSender, createViewer, createCheerLayer, cheerFromGuest, cheerToShow, CHEERS } from './spectate.js';
 import { MINIGAMES, MINIGAME_MAP, pickMinigame, validateMinigameResult, guardMinigameResult, uiResShapeOk } from './minigames/index.js';
@@ -59,6 +60,9 @@ try { localStorage.removeItem('paperring.judge'); } catch {}
 let lang = store.get('lang', params.get('lang') || 'vi'), T = UI[lang];
 let world, st, deck, cfg, imported = [];
 let net = null, turnLive = false;
+// v12 autopilot (autopilot.js): the host plays the easy default for a player who is silent too long (online, two or more devices). ?afk=MS shortens it, for tests only.
+const AFK_TEST = Math.max(0, +params.get('afk') || 0);
+const AP = new Autopilot(AFK_TEST ? { afkMs: AFK_TEST, askCapMs: AFK_TEST * 2, gameCapMs: AFK_TEST * 3, warnMs: Math.min(WARN_MS, Math.floor(AFK_TEST * 0.6)) } : { afkMs: AFK_MS, askCapMs: ASK_CAP_MS, gameCapMs: GAME_CAP_MS, warnMs: WARN_MS });
 const netKind = params.get('net') === 'local' || globalThis.__PAPERRING_NET === 'local' ? 'local' : 'peer';   // a preview build with no WebRTC sets __PAPERRING_NET
 const banks = {};
 const RARE_UP = ['rare', 'deep', 'krillion'];
@@ -398,6 +402,8 @@ async function start(saved = null) {
   if (!saved) cfg.regions = pickRegions(cfg.seed, { min: cfg.rmin, max: cfg.rmax });
   st = saved ? saved.st : R.createGame({ players: cfg.players, challenge: cfg.challenge, seed: cfg.seed, regions: cfg.regions, boardSeed: cfg.seed, difficulty: cfg.difficulty });
   if (!saved) { st.difficulty = cfg.difficulty; st.clock = makeClock(st.regions.length, cfg.difficulty, cfg.timeLimit); }
+  // v12: who goes first is drawn (seeded, so ?seed= repeats it; not the dice stream). One player: nothing to draw.
+  if (!saved && st.players.length > 1) { const d = R.drawFirst(rngFrom(st.boardSeed, 31000), st.players.length); st.first = d.first; st.lots = d.rolls; }   // st.turn moves there after the opening story (drawLots)
   st.clock ??= { limit: 0, left: 0, used: 0, warn: 0 };   // a save without a clock: no limit
   R.boardOf(st); world.resetBoard();   // the board of this game is current (REGIONS, NODES...), and the 3D board is rebuilt for it
   if (net?.role === 'host') net.room.broadcast({ t: 'board', regions: st.regions, seed: st.boardSeed, difficulty: st.difficulty });
@@ -419,6 +425,7 @@ async function start(saved = null) {
   // A game restored after a host reload: seats whose guest came back while the banks were loading (net.started was still false, so
   // rebindOwner skipped them) are 'seat:N' in cfg. Re-read the owners from the seat table before the dice are handed out.
   if (saved && net?.role === 'host') syncOwnersFromSession();
+  if (!saved) await drawLots();
   drawHud(); enableRoll(true); saveGame(); scheduleBoardCheck();
   // A game restored after a host reload: guests who came back while the banks were loading were not synced (net.started was still false). Do it now.
   if (saved && net?.role === 'host') for (const g of net.session.guests()) if (g.peerId && g.connected && !g.expired) resyncGuest(g.peerId);
@@ -503,6 +510,8 @@ function enableRoll(on) {
   setRollBtn(on && owner === 'local', true);
   net.room.broadcast({ t: 'roll', on: false }, on && owner !== 'local' ? owner : undefined);
   if (on && owner !== 'local') { net.room.send(owner, { t: 'roll', on: true }); msg(T.rollWait(st.players[st.turn].name)); }
+  if (on) { const pid = st.turn; apBegin({ kind: 'roll', args: null, actor: pid, owner, pg: 0, alive: () => turnLive && st.turn === pid && !st.over, settle: () => rollTurn() }); }
+  else if (AP.cur?.kind === 'roll') AP.clear();
 }
 /** Ring marker on the board: on its holder, or lying on its node. */
 const syncRing = () => world?.setRing?.(st.ring.holder ?? null, st.ring.node ?? null);
@@ -600,7 +609,9 @@ async function chooseLane(pid, need) {
   if (!opts.length) return need.options[0];
   world.focusFork?.(fork.id);
   // Hint line: danger tag · the branch's own note (autoplay.js reads the tag from this line).
-  const i = await choice(T.forkTitle, opts.map((l) => l[lang].name), { actor: pid, fallback: Math.max(0, opts.reduce((best, l, k) => (l.kind !== 'deadly' && (best < 0 || l.len < opts[best].len) ? k : best), -1)),   // the shortest road that is not deadly (a long safe-looking road may fold back)
+  // AFK for a minute: a random lane that is not deadly, from the game's own generator (not the dice stream)
+  const auto = autoLane(opts.map((l) => l.kind), rngFrom(st.boardSeed ?? 1, 8000 + pid * 97 + need.nodeId * 13 + (st.round | 0))());
+  const i = await choice(T.forkTitle, opts.map((l) => l[lang].name), { actor: pid, auto, fallback: Math.max(0, opts.reduce((best, l, k) => (l.kind !== 'deadly' && (best < 0 || l.len < opts[best].len) ? k : best), -1)),   // the shortest road that is not deadly (a long safe-looking road may fold back)
      hints: opts.map((l) => laneHint(l.kind, l[lang].hint)) });   // no length: a long road that folds back must not be guessable
   return opts[i]?.key ?? opts[0].key;
 }
@@ -942,7 +953,7 @@ async function boon(pid) {
   }
   const drop = Math.floor(R.rnd(st) * 3), kinds = ['move', 'shadow', 'relic'].filter((_, i) => i !== drop);
   const label = { move: T.boonMove, shadow: T.boonShadow, relic: T.boonRelic };
-  const i = await choice(T.boonTitle, kinds.map((k) => label[k]), { actor: pid, fallback: 0 });
+  const i = await choice(T.boonTitle, kinds.map((k) => label[k]), { actor: pid, fallback: 0, auto: Math.max(0, kinds.indexOf('shadow')) });   // AFK: less Shadow for everybody
   const k = kinds[i] ?? kinds[0];
   if (k === 'move') { st._pendingShift = st._pendingShift || []; st._pendingShift.push({ pid, s: R.planShift(st, pid, 2) }); }
   else if (k === 'shadow') R.addShadow(st, -1);
@@ -959,7 +970,7 @@ async function deadly(pid) {
   const fx = encounterFx(pid, r.tier); if (fx.shadow != null) R.addShadow(st, fx.shadow); if (pass) pushShift(pid, fx.move);
   if (pass) { await result(prompt, r, T.deadlyPass); return; }
   if (p.race === 'dwarf' && !p.stone) { p.stone = true; R.addShadow(st, 1); await result(prompt, r, T.deadlyStone(p.name)); drawHud(); return; }
-  if (p.relics && await choice(T.relic(p.relics), [T.deadlyUseRelic, T.skip], { actor: pid, fallback: 1 }) === 0) { p.relics--; msg(T.deadlySaved(p.name)); await result(prompt, r, T.deadlySaved(p.name)); return; }
+  if (p.relics && await choice(T.relic(p.relics), [T.deadlyUseRelic, T.skip], { actor: pid, fallback: 1, auto: 0 }) === 0) { p.relics--; msg(T.deadlySaved(p.name)); await result(prompt, r, T.deadlySaved(p.name)); return; }
   if (st.ring.holder === pid) queueFilm('ringfall', { who: p.name });
   R.fallPlayer(st, pid); world.markFallen(pid); syncRing();
   msg(T.fallenMsg(p.name)); await result(prompt, r, T.deadlyFall(p.name)); drawHud();
@@ -1203,6 +1214,16 @@ const UIS = {
     fill(h('h2', { class: 'q' }, prompt.q), h('div', { class: 'trows' }, ...list), sum, btn, waitLine(o));
     if (o.live) btn.focus();
   },
+  /** The draw for who goes first (rules.drawFirst): one row per player, the numbers appear one after the other, the winner is lit. No button. */
+  lots({ title, rows = [], first = 0 }, o) {
+    const nm = (r) => String(r?.name ?? '').slice(0, 40);
+    const lines = rows.slice(0, 4).map((r, i) => {
+      const nums = (Array.isArray(r.rolls) ? r.rolls : []).slice(0, 8).filter((n) => Number.isInteger(n) && n >= 1 && n <= 8);
+      return h('div', { class: 'lot' + (i === first ? ' win' : ''), style: `--d:${(i * 0.65).toFixed(2)}s; --w:${(rows.length * 0.65 + 0.6).toFixed(2)}s` },
+        h('i', { class: 'dot', style: `background:${String(r.color || '').replace(/[^#0-9a-zA-Z(),. %]/g, '')}` }), h('span', { class: 'ln' }, nm(r)), h('b', { class: 'lr' }, nums.join(' › ')));
+    });
+    fill(h('h2', {}, title), h('div', { class: 'lots' }, ...lines), h('p', { class: 'lotwin' }, T.lotsFirst(nm(rows[first]))));
+  },
   minigame(args, o) {
     const go = once(o);
     const game = MINIGAME_MAP[args.gameId];
@@ -1304,9 +1325,10 @@ function relaySel(pg, v, except) {
   if (curPage && !curPage.live && curPage.pg === pg) curPage.mirror?.(v);
 }
 /** The page asked for the seat's owner: this screen plays it (hot-seat, host's own seat) or only watches it. */
-function ui(kind, args, actor = st?.turn) {
+function ui(kind, args, actor = st?.turn, auto) {
   if (st?.over) return Promise.resolve(fallbackOf(kind, args));   // no new page once the game is over
   const host = isHost(), owner = host ? ownerOf(actor) : 'local', pg = host ? ++pgSeq : 0;
+  if (host) AP.clear();
   if (host) { net.page = { kind, args: wireArgs(args), who: actor ?? null, pg }; net.sel = null; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false, who: actor ?? null, pg }, owner === 'local' ? undefined : owner); }
   if (owner === 'local') return new Promise((res) => {
     let abortCb = null, sent = false;
@@ -1319,17 +1341,94 @@ function ui(kind, args, actor = st?.turn) {
     curPage = { pg, live: true };
     panel()?.classList.remove('watching');
     UIS[kind](args, { live: true, done: fin, sel: (v) => { sent = true; relaySel(pg, v); }, audience: () => isHost() && hasAudience('local', [...net.guests.keys()]), onAbort: (cb) => { abortCb = cb; } });
+    if (host) apBegin({ kind, args, actor, owner, pg, auto, alive: () => openPages.has(fin), settle: (v) => { try { abortCb?.(); } catch {} fin(v); } });
   });
   const id = ++uiSeq;
   curPage = { pg, live: false, mirror: showPage(kind, args, { live: false, wait: actor })?.mirror };
   net.room.send(owner, { t: 'ui', id, kind, args: wireArgs(args, true), live: true, pg });
-  return new Promise((res) => waiting.set(id, { owner, kind, args, res, t: Date.now(), pg }));   // t: when the host sent the page (minigame plausibility check)
+  return new Promise((res) => {
+    waiting.set(id, { owner, kind, args, res, t: Date.now(), pg });   // t: when the host sent the page (minigame plausibility check)
+    apBegin({ kind, args, actor, owner, pg, auto, alive: () => waiting.has(id), settle: (v) => { waiting.delete(id); res(v); } });
+  });
 }
 function show(kind, args) { if (isHost()) { net.page = { kind, args: wireArgs(args), who: null, pg: ++pgSeq }; net.sel = null; net.room.broadcast({ t: 'ui', kind, args: net.page.args, live: false, pg: net.page.pg }); } showPage(kind, args, { live: false }); }
-function say(title, text, { badge, actor } = {}) { return ui('say', { title, text, badge }, actor); }
-function choice(title, options, { big, actor, fallback, hints } = {}) {
+
+// ---- v12: autopilot and the drawing of lots ------------------------------------------------------------------------
+/** Only a running game with a player on another device (a seat the host's own machine does not play) has an autopilot. */
+const apOnline = () => isHost() && !st?.over && !!cfg?.players?.some((p) => p.owner !== 'local');
+/** The host calls this where a wait starts (a page for a seat, the roll button). w: {kind, args, actor, owner, pg, auto, alive(), settle(value)}. */
+function apBegin(w) {
+  if (!isHost()) return;
+  const mode = waitMode(w.kind, w.args, { online: apOnline(), timer: cfg.timer });
+  if (mode === 'off' || (mode === 'afk' && !defaultFor(w.kind, w.args, w.auto).ok)) { AP.clear(); return; }
+  AP.begin({ ...w, mode, name: st.players[w.actor]?.name || '' });
+  if (mode === 'cap') msg(T.apCapNote(Math.round((w.kind === 'minigame' ? AP.gameCapMs : AP.askCapMs) / 60000 * 10) / 10));
+}
+/** The countdown line: the player whose turn it is reads "Auto-play in 12 s", the others only see a dot and the number. */
+let apKey = null, apEl = null;
+function apDraw(left, cap, mine) {
+  if (!apEl) { apEl = h('div', { id: 'apcount', class: 'apcount', hidden: '', 'aria-live': 'polite' }, h('i', { class: 'apdot' }), h('span', { class: 'aptext' })); document.body.append(apEl); }
+  if (left == null) { apEl.hidden = true; return; }
+  apEl.hidden = false; apEl.classList.toggle('mine', !!mine);
+  apEl.querySelector('.aptext').textContent = mine ? (cap ? T.apCapLeft(left) : T.apLeft(left)) : String(left);
+}
+function apShow(left, cap, owner) {
+  const key = `${left}|${cap}|${owner}`; if (key === apKey) return; apKey = key;
+  apDraw(left, cap, owner === 'local');
+  if (owner !== 'local') net.room.send(owner, { t: 'ap', left, cap, mine: true });
+  net.room.broadcast({ t: 'ap', left, cap, mine: false }, owner === 'local' ? undefined : owner);
+}
+function apHide() { if (apKey === null) return; apKey = null; apDraw(null); try { net?.room?.broadcast({ t: 'ap', left: null }); } catch {} }
+/** Time is up for this wait: the host plays what a click would play (the same functions), and the player's own screen closes tidily. */
+async function apFire(w) {
+  const cap = w.mode === 'cap';
+  const v = cap ? fallbackOf(w.kind, w.args) : w.kind === 'roll' ? undefined : defaultFor(w.kind, w.args, w.auto).value;
+  msg(cap ? T.apCapDid(w.name) : T.apDid(w.name));
+  if (w.kind !== 'roll') {
+    // the page of that player turns into the viewer copy, so no button of it can be pressed twice; the chosen line lights up for everybody
+    if (w.owner !== 'local') net.room.send(w.owner, { t: 'ui', kind: w.kind, args: wireArgs(w.args), live: false, who: w.actor ?? null, pg: w.pg });
+    else if (!cap) curPage = { pg: w.pg, live: false, mirror: showPage(w.kind, w.args, { live: false, wait: w.actor })?.mirror };
+    if (w.kind === 'choice' || w.kind === 'pick') { relaySel(w.pg, { i: v === false ? (w.args.offer?.length || 0) : v }); await wait(SEL_DELAY_MS); }
+  }
+  if (w.alive()) w.settle(v);
+}
+function apTick() {
+  if (!isHost()) { if (apKey !== null) { apKey = null; apDraw(null); } return; }
+  const w = AP.cur;
+  if (!w || st?.over || !w.alive()) { if (w) AP.clear(); apHide(); return; }
+  if (w.actor != null) w.owner = ownerOf(w.actor);   // a guest that came back has a new connection id: the wait follows the seat, as the pages in `waiting` do
+  const ev = AP.tick(!deviceUp(w.owner));   // that device is away: the seat mechanism (40 s hold, then the host's device plays it) has its own rules
+  if (!ev) { apHide(); return; }
+  if (ev.type === 'warn') return apShow(ev.left, ev.cap, w.owner);
+  apHide(); apFire(w);
+}
+setInterval(apTick, 500);
+/** Any input of a player counts as "still here": the host listens to its own device, a guest tells the host ({t:'act'}, at most one every 2 s). */
+let actAt = 0;
+for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel', 'pointermove']) addEventListener(ev, (e) => {
+  if (ev === 'pointermove' && !e.buttons) return;
+  if (isHost()) { AP.touch('local'); return; }
+  if (net?.role !== 'guest' || !net.started) return;
+  const now = Date.now(); if (now - actAt < 2000) return; actAt = now;
+  try { net.room.send(HOST_ID, { t: 'act' }); } catch {}
+}, { passive: true, capture: true });
+const actGate = rateLimiter(3, 1);   // per guest
+/** The draw: everybody rolls a d8 on every screen (the numbers come from the host's seeded draw), the highest goes first. A few seconds, nothing to press. */
+async function drawLots() {
+  if (!st || st.players.length < 2 || !st.lots) return;
+  st.turn = st.first || 0; world.setActive(st.turn); drawHud();   // the opening story was read with the usual first seat; from here the drawn player has the turn
+  const rows = st.players.map((q, i) => ({ name: q.name, color: q.color, rolls: st.lots[i] })), first = st.first || 0, name = st.players[first].name;
+  const quick = params.has('auto') && !params.has('cine');
   const wasHidden = !panelWant; if (wasHidden) panelOpen();
-  return ui('choice', { title, options, big, fallback, hints }, actor).then((i) => { if (wasHidden) panelClose(); return i; });
+  show('lots', { title: T.lotsTitle, rows, first });
+  await wait(quick ? 300 : 1400 + rows.length * 650 + (Math.max(...st.lots.map((r) => r.length)) - 1) * 900 + 1500);
+  msg(T.lotsFirst(name));
+  if (wasHidden) panelClose();
+}
+function say(title, text, { badge, actor } = {}) { return ui('say', { title, text, badge }, actor); }
+function choice(title, options, { big, actor, fallback, hints, auto } = {}) {
+  const wasHidden = !panelWant; if (wasHidden) panelOpen();
+  return ui('choice', { title, options, big, fallback, hints }, actor, auto).then((i) => { if (wasHidden) panelClose(); return i; });
 }
 function result(prompt, r, effect, { short, actor } = {}) { return ui('result', { prompt, r: { tier: r.tier, input: r.input, matched: r.matched, exact: r.exact }, effect, short }, actor); }
 /** The story page ("Next" belongs to the player whose turn it is; the others read along). One device with several players, a guest's own page and the end page: everybody has the button.
@@ -1772,7 +1871,7 @@ function hostUiRes(from, m) {
 /** Host: a guest mirrors what it presses ({t:'sel'}). Checked by turnview.js (page waiting, sent by its owner, valid value, not spam), then shown on the other screens. Display only. */
 function hostSel(from, m) {
   const r = selFromGuest(from, m, waiting.values(), selGate); if (!r) return;
-  r.entry.selSeen = true; relaySel(r.pg, r.v, from);
+  r.entry.selSeen = true; AP.touch(from); relaySel(r.pg, r.v, from);
 }
 /** Host: a watcher cheers ({t:'cheer', k}). Only while a trial is on the screen, never from the seat that plays it, a few a second; passed on with the seat's name. */
 const cheerGate = rateLimiter(3, 1.2);
@@ -1796,6 +1895,7 @@ function hostMessage(from, m) {
   if (m.t === 'uiRes') return hostUiRes(from, m);
   if (m.t === 'sel') return hostSel(from, m);
   if (m.t === 'cheer') return hostCheer(from, m);
+  if (m.t === 'act') { if (actGate.take(from)) AP.touch(from); return; }   // "still here" from the seat that is being waited on
   if (m.t === 'storyDone') { if (net.storyNow && !net.storyNow.end && net.storyNow.owner === from) storyShut?.(); return; }   // the player whose turn it is pressed Next
   if (m.t === 'doRoll' && turnLive && ownerOf(st.turn) === from) rollTurn();
 }
@@ -1843,6 +1943,7 @@ async function guestHandle(m) {
     case 'cheer': { const c = cheerToShow(m); if (c) activeCheer?.show(c.k, c.from); return; }
     case 'tm': if (curPage && m.pg === curPage.pg) { const l = TA.validateTicks(m.done); if (l) curPage.tick?.(l); } return;   // who has answered the party question (never the text)
     case 'sel': if (curPage && !curPage.live && Number.isSafeInteger(m.pg) && m.pg === curPage.pg && m.v && typeof m.v === 'object') curPage.mirror?.(m.v); return;
+    case 'ap': { const a = cleanApMsg(m); if (a) apDraw(a.left, a.cap, a.mine); return; }
     case 'roll': setRollBtn(!!m.on, true); if (m.on) $('#rollBtn').focus(); return;
   }
 }
@@ -1995,7 +2096,7 @@ async function boot() {
   boot.relabel = () => { labelButtons(); setGrip(panel().classList.contains('collapsed')); menu.rerender(); if (!$('#setup').hidden) setupScreen(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.modalOpen() && !$('#arcadeOverlay') && !$('#setup').hidden && !(e.target?.matches?.('input, select'))) $('#backBtn')?.click(); });
   // debug hooks (tests drive a scenario with these; the game itself never calls them from outside)
-  window.__game = { get st() { return st; }, get cfg() { return cfg; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, ask, askTeam, teamOnline, panelOpen, panelClose, drawQ, result };
+  window.__game = { get st() { return st; }, get cfg() { return cfg; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, ask, askTeam, teamOnline, panelOpen, panelClose, drawQ, result, say, AP };
   // v10: the main menu is the first screen, unless the link already says what to do (bot, seed, invite...): then the old flow starts at once.
   const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax'];
   if ((SKIP.some((k) => params.has(k)) || parseJoinSearch(location.search)) && !params.has('menu')) setupScreen(); else menu.showMain();
