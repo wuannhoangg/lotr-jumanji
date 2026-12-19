@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = ['src', 'src/minigames', 'tools', 'tools/train_judge'];
+const DIRS = ['src', 'src/minigames', 'src/films', 'tools', 'tools/train_judge'];
 const files = [];
 for (const d of DIRS) {
   const dir = path.join(root, d);
