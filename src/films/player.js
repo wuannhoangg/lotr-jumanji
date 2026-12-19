@@ -162,6 +162,7 @@ export async function startFilm(world, id, opts = {}) {
   const fail = (e) => { ctl.errors.push(String(e && e.message || e)); console.error('film', def.id, e); finish(true); };
   const onKey = (e) => {
     if (!skippable) return;
+    if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;   // typing in the chat must not skip the film
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown') finish(true); }
   };
   if (skippable) {

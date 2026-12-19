@@ -10,6 +10,7 @@ import { RACES, RACE_KEYS, defaultRace, raceOf } from './races.js';
 import * as Q from './quiz.js';
 import * as J from './judge.js';
 import { playCutscene } from './cinematic.js';
+import { filmDef, filmGate, bossWinFilm, filmForRegion, isFx, isBossFight } from './films/index.js';   // light registry; the scenes (three, kit) load only when a film plays
 import viText from './data/bank_vi.js';
 import genzText from './data/bank_vi_genz.js';
 import geminiText from './data/bank_vi_gemini.js';
@@ -78,6 +79,57 @@ const cine = (id, names = {}, extra = {}) => {
     races: st?.players?.map((p) => p.race), colors: st?.players?.map((p) => p.color), holder: st?.ring?.holder ?? 0,
   }).finally(() => { cineBusy--; });
 };
+
+// ---------------------------------------------------------------- paper films (src/films, docs/INTEGRATION-films.md) ----
+// The host decides which film plays (filmGate: policy and limits) and tells the guests ({t:'film', id, short}); every machine plays it
+// on its own renderer, if its own paperring.cine switch is on. The host waits only for its own film, never for a guest. A guest that
+// skips only skips locally. On a guest the message waits in guestQueue, so every world command and state that follows is applied after
+// the film (playFilm pauses the World's render loop and puts world.mode back when it ends).
+const FILM_OLD = { 1: 'intro', 2: 'moria', 3: 'ringfall', 4: 'sacrifice', 5: 'victory', 6: 'defeat' };   // the older cutscene (cinematic.js) stands in when a film cannot load
+const FILM_QUEUE = { ringfall: 3, sacrifice: 4 };   // names pendingCine used before the films
+const filmBase = () => !params.has('auto') || params.has('cine');
+const filmMine = () => filmBase() && store.get('cine', true);
+const isPhoneDev = () => window.__device?.device === 'phone';
+async function playLocalFilm(id, short, signal) {
+  try { const { playFilm } = await import('./films/player.js'); return await playFilm(world, id, { lang, short, signal }); }
+  catch (e) { console.error('film', id, e); return null; }
+}
+/** Host or single device: play film `id` if the policy says so. Resolves true when a film (or its older stand-in) ran, false when none did.
+ *  o: {pid (whose turn for the per-turn limit), short (force the short cut), end (allowed after st.over), cineArgs: [names, extra] for the stand-in} */
+async function showFilm(id, o = {}) {
+  const def = filmDef(id);
+  if (!def || !st || !world || (st.over && !o.end)) return false;
+  const online = isHost() && net.started, mine = filmMine();
+  const mode = filmGate(def.id, { cineOn: filmBase() && (mine || online), lowfx: !!world.lowfx, phone: isPhoneDev(), pid: o.pid ?? st.turn, round: st.round, memo: (st.film ??= {}) });
+  if (!mode) return false;
+  const short = !!o.short || mode === 'short';
+  cineBusy++;
+  try {
+    if (online) net.room.broadcast({ t: 'film', id: def.id, short });
+    if (!mine) return false;
+    if (await playLocalFilm(def.id, short)) return true;
+    if (FILM_OLD[def.id]) { const names = o.cineArgs?.[0] ?? {}, extra = o.cineArgs?.[1] ?? {}; return !!(await cine(FILM_OLD[def.id], names, extra)); }
+    return false;
+  } finally { cineBusy--; }
+}
+/** Film wanted by an event that runs inside a panel: queued, shown after the panel closed (see landOn). */
+function queueFilm(id, o = {}) {
+  if (!st || !filmBase() || pendingCine.some((q) => q[0] === id)) return;
+  pendingCine.push([id, o]);
+}
+let filmLastAt = 0;
+/** Guest: the host's film. The id must be one of FILMS (strict), short is a boolean; nothing else of the message is used. */
+async function guestFilm(m) {
+  if (!m || typeof m !== 'object' || !net?.started || !world) return;
+  const def = filmDef(m.id);
+  if (!def || def.id !== m.id || !filmMine()) return;
+  const lite = !!world.lowfx || isPhoneDev();
+  if (isFx(def.id) && lite && isPhoneDev()) return;
+  const now = performance.now(); if (now - filmLastAt < 1500) return; filmLastAt = now;   // a host cannot flood films
+  const short = m.short === true || (isBossFight(def.id) && lite);
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 40000);   // never hold the message queue longer than that
+  try { await playLocalFilm(def.id, short, ac.signal); } finally { clearTimeout(timer); }
+}
 
 // ---------------------------------------------------------------- setup -----------------------------------------
 let lastSetupOpts = {};
@@ -308,10 +360,9 @@ async function start(saved = null) {
   $('#hud').hidden = false; drawHud();
   if (!saved) {
     st.cine = {};   // paper cutscenes already shown in this game (mine once per game; see rollTurn)
-    const film = cineOn();
-    await cine('intro');
+    const told = await showFilm(1, { cineArgs: [{}] });
     // with the film the intro is already told, so the attic text is skipped
-    await story(REGIONS[0][lang].name, film ? REGIONS[0][lang].text : TEXT[lang].intro + '\n\n' + REGIONS[0][lang].text);
+    await story(REGIONS[0][lang].name, told ? REGIONS[0][lang].text : TEXT[lang].intro + '\n\n' + REGIONS[0][lang].text);
     st.chapterSeen = 0; if (hobbit) msg(T.hobbitRing(hobbit.name));
   }
   if (!saved) { store.set('seed', String(st.boardSeed)); msg(L('seedLine')(st.boardSeed, st.regions.length)); }
@@ -416,7 +467,7 @@ function pickRing(pid, path = []) {
 const ownShadow = (pid, tier, k) => {
   const p = st.players[pid]; let d = k;
   if (d > 0 && p.race === 'hobbit') d = Math.max(0, d - 1);          // Hobbit: own answers add 1 less Shadow
-  if (p.race === 'wizard' && RARE_UP.includes(tier)) d -= 1;         // Wizard: Rare or better lowers the Shadow 1 more
+  if (p.race === 'wizard' && RARE_UP.includes(tier)) { d -= 1; queueFilm(17, { pid }); }   // Wizard: Rare or better lowers the Shadow 1 more
   return d;
 };
 /** A roll can pass several forks: ask for each lane until the walk needs no more choice. picks = {forkId: laneKey}. */
@@ -442,6 +493,7 @@ async function rollTurn() {
   // The ring-bearer already stands on the last space (it came by a shift or a ring pass, so no landing ran): answer the Mountain question now.
   if (p.pos === LAST && st.ring.holder === pid) { await landOn(pid, typeAt(LAST)); return endTurn(); }
   const roll = R.rollD8(st); await showDie(roll);
+  if (roll === 8) await showFilm(13, { pid });
   if (p.trapped) {
     if (roll === 5 || roll === 8) { p.trapped = 0; msg(`${p.name}: ${roll} · ${T.trapFree}`); }
     else { p.trapped++; if (p.trapped > 3) { p.trapped = 0; msg(T.trapAuto); } else msg(`${p.name}: ${roll} · ${T.trapStay}`); return endTurn(); }
@@ -459,7 +511,9 @@ async function rollTurn() {
   const ci = chapterAt(plan.to);
   if (ci > (st.chapterSeen ?? 0)) {
     st.chapterSeen = ci;
-    if (REGIONS[ci].key === 'mine' && !st.cine?.mine) { st.cine = { ...st.cine, mine: true }; await cine('moria'); }
+    const rk = REGIONS[ci].key;
+    if (rk === 'mine' && !st.cine?.mine) { st.cine = { ...st.cine, mine: true }; await showFilm(2, { pid, cineArgs: [{}] }); }
+    else if (rk !== 'mine' && filmForRegion(rk) && !st.cine?.[rk]) { st.cine = { ...st.cine, [rk]: true }; await showFilm(filmForRegion(rk), { pid }); }
     await story(REGIONS[ci][lang].name, REGIONS[ci][lang].text);
   }
   if (plan.path.length) await landOn(pid, typeAt(plan.to));
@@ -562,7 +616,13 @@ const phaseOf = (tier) => (tier && tier !== 'miss' ? 'right' : 'wrong');
  *  (shadow, move: null = normal) are for the caller. */
 function encounterFx(pid, tier) {
   if (!enc) return { shadow: null, move: null, extraQ: 0 };
+  const hadRing = st.ring.holder === pid;
   const fx = resolveEffect(st, pid, enc.effect, phaseOf(tier));
+  // films of the effects (queued, shown after the panel closed; showFilm limits them: short, one per player and round, 8 a game)
+  if (hadRing && st.ring.holder !== pid) queueFilm('ringfall', { who: st.players[pid].name });
+  else if (enc.effect === 'shadow_surge' && fx.shadow === 3) queueFilm(14, { pid });
+  else if (enc.effect === 'lantern_boon' && fx.moveAdd === 1) queueFilm(15, { pid });
+  else if (enc.effect === 'sandglass_rush' && fx.move === -1 && fx.shadow === 2) queueFilm(16, { pid });
   for (const m of fx.moves) if (m.path?.length) pendingMoves.push(m);
   for (const t of fx.teamShifts) { const s = R.planShift(st, t.pid, t.k); if (s.path.length) (st._pendingShift ??= []).push({ pid: t.pid, s }); }
   pendingExtra += fx.extraQ || 0;
@@ -599,6 +659,7 @@ async function landOn(pid, type) {
   if (window.__game && enc) (window.__game.encounters ??= []).push({ t: type, m: enc.monster, fx: enc.effect, r: REGIONS[chapterAt(p.pos)].key });
   await world.dive(p.pos, { kind: type, sign: card?.sign, color: p.color, race: p.race, monster: enc, info: enc ? encInfo(enc) : null });
   if (type === 'gate' || type === 'doom') world.vfxBoss?.(p.pos);
+  if (type === 'gate' && enc?.monster === 'gatelord') await showFilm(20, { pid });   // the film is about the Gate Lord; the other bosses have their fight when they are beaten
   panelOpen();
   try {
     // the monster, its name and what its effect does, before the event's own page
@@ -616,7 +677,11 @@ async function landOn(pid, type) {
     for (let i = 0; i < pendingExtra && !st.over; i++) await extraQuestion(pid);
   } finally { panelClose(); await world.surface(); await flushShifts(); enc = null; pendingExtra = 0; }
   // paper cutscenes queued by this space (ring fell, a sacrifice): shown on the board, after the panel closed
-  for (const [id, names] of pendingCine.splice(0)) await cine(id, names);
+  for (const [qid, o] of pendingCine.splice(0)) {
+    const fid = FILM_QUEUE[qid] ?? qid;
+    if (st.over && !o.end) continue;   // a game that ended meanwhile shows only its end films
+    await showFilm(fid, { ...o, cineArgs: [o, {}] });
+  }
 }
 const pendingCine = [];
 /** A loop space (board.js): the long road folds back. R.applyMove already put the pawn on its target fork (st._loop); tell it and hop home. */
@@ -779,6 +844,7 @@ async function trap(pid) {
   p.depth += Q.POINTS[r.tier]; p.answers++;
   const fox = !good && p.effect === 'trapImmune';   // Brokentail Foxkin: a trap never keeps them back a turn
   if (!good && !fox) p.trapped = 1;
+  if (fox) queueFilm(18, { pid });
   const fx = enc ? encounterFx(pid, r.tier) : null; pushShift(pid, fx?.move);
   const sh = fx?.shadow ?? ownShadow(pid, r.tier, r.tier === 'miss' ? 1 : 0); R.addShadow(st, sh);
   await result(prompt, r, good ? T.trapEscape : fox ? T.trapImmune : T.trapCaught + (r.tier === 'miss' ? T.shadowUp(sh) : '')); drawHud();
@@ -793,7 +859,7 @@ async function nazgul(pid) {
     const t = R.riderTarget(st, pid);
     if (t !== pid && !st.players[t].fallen && st.players[t].pos !== LAST) { const tile = R.placeRider(st, t); world.placeRider(t, tile); text = T.nazgulSend(st.players[t].name); }
     else text = T.nazgulGone;
-  } else if (p.effect === 'riderImmune') { text = T.nazgulGlide; }   // Ravenkin: the rider never blocks this pawn
+  } else if (p.effect === 'riderImmune') { text = T.nazgulGlide; queueFilm(19, { pid }); }   // Ravenkin: the rider never blocks this pawn
   else { const tile = R.placeRider(st, pid); world.placeRider(pid, tile); text = T.nazgulBlock; if (r.tier === 'miss') { const sh = ownShadow(pid, r.tier, 1); R.addShadow(st, sh); text += T.shadowUp(sh); } }
   await result(prompt, r, text); drawHud();
 }
@@ -832,7 +898,7 @@ async function deadly(pid) {
   if (pass) { await result(prompt, r, T.deadlyPass); return; }
   if (p.race === 'dwarf' && !p.stone) { p.stone = true; R.addShadow(st, 1); await result(prompt, r, T.deadlyStone(p.name)); drawHud(); return; }
   if (p.relics && await choice(T.relic(p.relics), [T.deadlyUseRelic, T.skip], { actor: pid, fallback: 1 }) === 0) { p.relics--; msg(T.deadlySaved(p.name)); await result(prompt, r, T.deadlySaved(p.name)); return; }
-  if (st.ring.holder === pid) pendingCine.push(['ringfall', { who: p.name }]);
+  if (st.ring.holder === pid) queueFilm('ringfall', { who: p.name });
   R.fallPlayer(st, pid); world.markFallen(pid); syncRing();
   msg(T.fallenMsg(p.name)); await result(prompt, r, T.deadlyFall(p.name)); drawHud();
 }
@@ -843,7 +909,7 @@ async function gate(pid) {
   const i = await choice(T.gateTitle, [T.gateStay, T.gateDare], { actor: pid, fallback: 1, hints: [T.gateStayHint, T.gateDareHint] });   // the rule sits under the two buttons, no page of its own
   if (i === 0) {
     const g = R.gateSacrifice(st, pid);
-    pendingCine.push(['sacrifice', { who: p.name }]);
+    queueFilm('sacrifice', { who: p.name });
     if (!p.fallen) R.fallPlayer(st, pid);
     world.markFallen(pid); syncRing();
     for (const m of g.moves || []) {
@@ -867,6 +933,7 @@ async function gate(pid) {
   const fxg = encounterFx(pid, r.tier); if (fxg.shadow != null) R.addShadow(st, fxg.shadow);
   if (pass) {
     p.relics++;
+    const won = enc && bossWinFilm(enc.monster); if (won) queueFilm(won, { pid });   // the boss is beaten: its fight plays once the page is closed
     const to = nextOf(p.pos)[0];
     if (to != null) { await world.movePawn(pid, [to], st.players.length); R.applyMove(st, pid, to); }
     await result(prompt, r, T.gatePass); drawHud(); return;
@@ -892,6 +959,7 @@ async function doom(pid) {
   if (good) {
     await result(prompt, r, T.tierNote[r.tier]);
     await choice(T.title, [T.shout], { big: true, actor: pid });
+    const won = enc && bossWinFilm(enc.monster); if (won) { (st.film ??= {}).bossDoom = true; queueFilm(won, { pid, end: true }); }   // after the page, before the victory film (gameOver)
     st.over = { win: true, pid }; world.sound.flap({ size: 1, up: true }); return;
   }
   await result(prompt, r, T.doomFail + ' ' + T.move(-3) + T.shadowUp(1));
@@ -903,7 +971,8 @@ async function gameOver() {
   const timeout = st.over.reason === 'time';
   if (!params.has('auto') && !(net && net.role === 'guest')) menu?.recordGame({ win: !!st.over.win, reason: st.over.reason, round: st.round, tiers: runStats.tiers, players: st.players.length, diff: st.difficulty, regions: st.regions?.length, used: st.clock?.used });
   window.__game.over = { win: !!st.over.win, reason: st.over.reason || null, scores: st.players.map((q) => q.depth), used: Math.round(st.clock?.used || 0), limit: st.clock?.limit || 0, difficulty: st.difficulty ?? 2 };
-  await cine(st.over.win ? 'victory' : 'defeat', { who: st.players[st.over.pid ?? 0]?.name ?? '' }, { reason: st.over.reason });
+  const who = { who: st.players[st.over.pid ?? 0]?.name ?? '' };
+  await showFilm(st.over.win ? 5 : 6, { end: true, short: !!(st.over.win && st.film?.bossDoom), cineArgs: [who, { reason: st.over.reason }] });   // after the boss fight, the victory film is the short cut
   if (st.over.win) { world.celebrate(); world.music.win(); const w = st.players[st.over.pid]; await story(T.win, TEXT[lang].win(w.name) + '\n\n' + scoreLine(), { end: true }); }
   else { world.music.lose(); await story(timeout ? T.timeOut : T.lose, (timeout ? T.timeOutText : TEXT[lang].lose) + '\n\n' + scoreLine(), { end: true }); }
   if (!params.has('auto')) location.reload();
@@ -1497,6 +1566,7 @@ async function guestHandle(m) {
     case 'clk': if (st?.clock && Number.isFinite(+m.left) && Number.isFinite(+m.used)) { st.clock.left = +m.left; st.clock.used = +m.used; drawClock(); } return;
     case 'msg': msg(String(m.s)); return;
     case 'die': return showDie(m.n | 0);
+    case 'film': return guestFilm(m);   // awaited by guestQueue: the world commands and states after it wait until the film ends (or is skipped here)
     case 'story': story(String(m.title), String(m.text), { end: !!m.end, live: !!m.live, fromHost: true }).then(() => { if (m.end) location.reload(); }); return;
     case 'storyClose': storyShut?.(); return;
     case 'panel': return m.open ? panelOpen() : panelClose();
@@ -1658,7 +1728,7 @@ async function boot() {
   boot.relabel = () => { labelButtons(); setGrip(panel().classList.contains('collapsed')); menu.rerender(); if (!$('#setup').hidden) setupScreen(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.modalOpen() && !$('#arcadeOverlay') && !$('#setup').hidden && !(e.target?.matches?.('input, select'))) $('#backBtn')?.click(); });
   // debug hooks (tests drive a scenario with these; the game itself never calls them from outside)
-  window.__game = { get st() { return st; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS };
+  window.__game = { get st() { return st; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS };
   // v10: the main menu is the first screen, unless the link already says what to do (bot, seed, invite...): then the old flow starts at once.
   const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax'];
   if ((SKIP.some((k) => params.has(k)) || parseJoinSearch(location.search)) && !params.has('menu')) setupScreen(); else menu.showMain();

@@ -1,6 +1,28 @@
 # Phim giấy 3D (films): tích hợp
 
-Trạng thái: các tệp mới ở `src/films/` và `tools/film-test.html`, chưa nối vào `main.js`. Không đụng `world.js`, `cinematic.js`, `i18n.js`, `styles.css`, `index.html`.
+Trạng thái: đã nối vào `main.js` (xem mục "Đã nối" ngay dưới). Các số dòng trong bảng gắn phía dưới là của đề xuất ban đầu và đã lệch; dùng mục "Đã nối". Không đụng `world.js`, `cinematic.js`, `i18n.js`, `styles.css`, `index.html`.
+
+## Đã nối (main.js)
+
+`showFilm(id, o)` (main.js:99) chạy chính sách `filmGate`, phát `{t:'film', id, short}` cho khách rồi phát phim trên máy mình; `queueFilm(id, o)` (116) xếp hàng vào `pendingCine`, chạy sau khi đóng bảng ở `landOn` (~676-684); `guestFilm(m)` (122) và `case 'film'` (1569) cho khách. Phim 1-6 thay các cảnh cũ của `cinematic.js` (còn dùng làm dự phòng khi phim không nạp được). Chỉ chiếu khi khóa `paperring.cine` bật và (không `?auto` hoặc có `&cine`); mỗi máy tự theo khóa của mình.
+
+| Phim | Điểm gắn |
+|---|---|
+| 1 | `start()` ~363 (thay `cine('intro')`; có phim thì bỏ đoạn kể trong gác mái) |
+| 2, 8, 10, 11, 12 | vào vùng lần đầu, `rollTurn` ~515 (`mine` -> 2, còn lại `filmForRegion`) |
+| 3 | người giữ nhẫn ngã (`deadly` ~901) hoặc rơi nhẫn do `ring_drop` (`encounterFx` ~622) |
+| 4 | Cổng Hi Sinh, ở lại (`gate` ~912) |
+| 5, 6 | `gameOver` ~975; thắng sau trận boss cuối thì chiếu bản `short` |
+| 13 | tung ra 8 (`rollTurn` ~496) |
+| 14, 15, 16 | `encounterFx` ~623-625 |
+| 17 | Pháp sư giảm Bóng tối (`ownShadow` ~470) |
+| 18 | Tàn Vĩ Hồ miễn bẫy (`trap` ~847) |
+| 19 | Ô Nha miễn kỵ sĩ (`nazgul` ~862) |
+| 20 | gặp Bế Môn Vương ở ô cổng (`landOn` ~662); phim kể đúng boss này nên chỉ chiếu khi `enc.monster === 'gatelord'` |
+| boss01..10 | thắng boss cổng (`gate` ~936) và boss cuối (`doom` ~962): xếp hàng, chiếu sau khi đóng bảng, trước phim 5. Thua thì không chiếu |
+| 7, 9 | chưa nối: vùng đầu đã có phim 1; phim 9 (hầm pha lê) chưa có vùng khớp |
+
+Online: khách nhận `{t:'film'}` trong `guestQueue` nên mọi lệnh World và `{t:'st'}` đến sau được giữ lại tới khi phim kết thúc (hoặc khách bỏ qua); `id` phải khớp đúng một phần tử của `FILMS`, `short` phải là boolean, chặn phim dồn dập (1,5 s) và tối đa 40 giây giữ hàng đợi. Host không đợi khách. Khách nối lại không được gửi lại phim.
 
 ## Tệp
 
