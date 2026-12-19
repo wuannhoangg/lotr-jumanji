@@ -2,7 +2,7 @@
 // (net.js ResilientRoom, with a fake clock and fake rooms), one real BroadcastChannel round trip, and lobby.js pure helpers.
 // Run: node tools/test_lobby.mjs
 import { LobbySession, validateClientMsg, newToken, HOLD_MS, STALE_MS, isSessionMsg, RESTORE_HOLD_MS, RESTORE_MAX_AGE_MS, RESTORE_GRACE_MS, SNAPSHOT_KEY, SNAPSHOT_INDEX_KEY, SNAPSHOT_MAX_ROOMS, listSnapshots, validateSnapshot, saveSnapshot, loadSnapshot, clearSnapshot, peekSnapshot, pickRestorable, seatOwner, restorePromptAllowed } from '../src/netsession.js';
-import { ResilientRoom, openRoom, openGuestRoom, claimRoom, HOST_ID, HEARTBEAT_MS, DEAD_MS, RETRY_MAX, RETRY_WINDOW_MS, CLAIM_DELAYS_MS } from '../src/net.js';
+import { ResilientRoom, openRoom, openGuestRoom, claimRoom, netConfig, HOST_ID, HEARTBEAT_MS, DEAD_MS, RETRY_MAX, RETRY_WINDOW_MS, CLAIM_DELAYS_MS } from '../src/net.js';
 import { sanitizeCode, inviteLink, normSession, clockText } from '../src/lobby.js';
 
 let n = 0, failed = 0;
@@ -522,6 +522,40 @@ function memStore() { let v = null; return { load: () => v && { ...v }, save: (o
   eq(r2.close, ['p-old'], 'old connection is closed');
   eq([seatOwner(null), seatOwner({ seat: 2, expired: true, connected: false, peerId: null }), seatOwner({ seat: 2, expired: false, connected: false, peerId: 'x' })], ['local', 'local', 'seat:2'], 'seatOwner: no guest or expired = host device; disconnected = seat:N');
   eq([restorePromptAllowed('?net=local'), restorePromptAllowed('?net=local&join=ABCDE'), restorePromptAllowed('?join=zz'), restorePromptAllowed('?auto&players=1'), restorePromptAllowed('', true), restorePromptAllowed('')], [true, false, false, false, false, true], 'restore prompt: not for an invite link, a bot run or a tab that already has a room');
+}
+
+// netConfig: ?signal and ?turn are kept per tab (sessionStorage), never in localStorage, and an old localStorage value is ignored
+{
+  const mkStore = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), has: (k) => m.has(k) }; };
+  const ls = mkStore({ 'paperring.signal': 'evil.example.com', 'paperring.turn': 'turn:evil:3478|a|b' }), ss = mkStore();
+  const keep = [Object.getOwnPropertyDescriptor(globalThis, 'localStorage'), Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')];
+  Object.defineProperty(globalThis, 'localStorage', { value: ls, configurable: true }); Object.defineProperty(globalThis, 'sessionStorage', { value: ss, configurable: true });
+  eq([netConfig('').signal, netConfig('').turn.length, ls.has('paperring.signal')], ['', 0, false], 'netConfig: an old localStorage value is ignored and removed');
+  eq(netConfig('?signal=my.example.com:9000/app').peer?.host, 'my.example.com', 'netConfig: ?signal is used');
+  eq([ls.has('paperring.signal'), ss.getItem('paperring.signal')], [false, 'my.example.com:9000/app'], 'netConfig: ?signal goes to sessionStorage only');
+  eq(netConfig('').peer?.host, 'my.example.com', 'netConfig: kept for this tab after a reload');
+  eq(netConfig('?signal=off').peer, null, 'netConfig: ?signal=off forgets it');
+  eq(netConfig('').peer, null, 'netConfig: forgotten stays forgotten');
+  eq(netConfig('?turn=turn:r.example.com:3478|u|p').turn.length, 1, 'netConfig: ?turn is used');
+  eq([ls.has('paperring.turn'), netConfig('').turn.length, netConfig('?turn=').turn.length, netConfig('').turn.length], [false, 1, 0, 0], 'netConfig: ?turn per tab; empty forgets');
+  for (const [i, d] of [['localStorage', keep[0]], ['sessionStorage', keep[1]]]) { if (d) Object.defineProperty(globalThis, i, d); else delete globalThis[i]; }
+}
+
+// guest join (BroadcastChannel): onStage, cancel by AbortSignal (room left, no answer), and the 'notfound' time limit
+{
+  const code = 'STG' + (2 + Math.floor(Math.random() * 8)) + 'M', stages = [];
+  const ac = new AbortController();
+  const p = openRoom('guest', code, 'local', { signal: ac.signal, onStage: (x) => stages.push(x) });
+  ac.abort();
+  let e = null; try { await p; } catch (x) { e = x; }
+  eq([e?.message, stages], ['cancelled', ['find']], 'join: abort rejects with cancelled');
+  const ac2 = new AbortController(); ac2.abort(); e = null;
+  try { await openRoom('guest', code, 'local', { signal: ac2.signal }); } catch (x) { e = x; }
+  eq(e?.message, 'cancelled', 'join: an already aborted signal rejects at once');
+  e = null; try { await openGuestRoom(code, 'local', { signal: ac2.signal, store: null }); } catch (x) { e = x; }
+  eq(e?.message, 'cancelled', 'openGuestRoom passes the signal down');
+  e = null; try { await openRoom('guest', code, 'local', { timeoutMs: 300 }); } catch (x) { e = x; }
+  eq(e?.message, 'notfound', 'join: nobody there -> notfound');
 }
 
 console.log(failed ? `${failed} FAILED of ${n}` : `all checks passed (${n})`);

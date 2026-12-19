@@ -145,7 +145,8 @@ export class World {
     this.fitK = Math.min(2.1, Math.max(1, 1.15 / this.camera.aspect));
     this.defaultDist = Math.round(62 * this.fitK);
     if (this.cam && this.mode === 'board' && !this.camLock) this.cam.dist = this.defaultDist;
-    if (this.post) this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+    // PaperPost.setSize takes CSS pixels and multiplies by the pixel ratio itself (passing w * pr here made its targets pr squared)
+    if (this.post) { this.post.setSize(w, h); this.perf?.reapply?.(); }
     if (this.view) { this.view.applied = NaN; this._measureFraming?.(); }   // re-apply the framing offset for the new size
   }
   // ---- camera input and framing: local to each machine (never part of WORLD_METHODS, never broadcast online) --------------------

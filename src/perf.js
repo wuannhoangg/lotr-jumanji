@@ -30,7 +30,7 @@ export class PerfMonitor {
     this.world = world; this.r = world.renderer;
     this.r.info.autoReset = false;          // count every pass of a frame (scene + shadow + post), reset in beginFrame()
     this.auto = autoQualityOn();
-    this.step = 0; this.log = [];
+    this.step = 0; this.log = []; this.tapCap = 0;
     this.t0 = performance.now(); this.lastCheck = this.t0 + WARMUP_MS; this.win = [];
     this.all = { board: [], stage: [], cine: [] };   // frame times (ms) since the overlay was opened, by screen
     this.last = performance.now();
@@ -60,12 +60,17 @@ export class PerfMonitor {
     // far below the target (under 15 fps): two steps at once, so a weak machine gets playable within seconds
     if (med > TARGET_MS && this.stepDown()) { if (med > 3 * TARGET_MS) this.stepDown(); this.lastCheck = now + COOLDOWN_MS - WINDOW_MS; }
   }
+  /** PaperPost.setSize recomputes the DOF sample count on every resize: put the cap of an earlier step back (World._resize calls this). */
+  reapply() {
+    const P = this.world.post;
+    if (this.tapCap && P && P.dof.defines.TAPS > this.tapCap) { P.dof.defines.TAPS = this.tapCap; P.dof.needsUpdate = true; }
+  }
   /** One quality step down. Returns false when nothing is left to lower. */
   stepDown() {
     const w = this.world, r = this.r, P = w.post, pr = r.getPixelRatio();
     let what = null;
     if (pr > 1.01) { r.setPixelRatio(Math.max(1, Math.round((pr - 0.25) * 4) / 4)); w._resize(); what = 'pr ' + r.getPixelRatio(); }
-    else if (P && P.dof.defines.TAPS > 20) { P.dof.defines.TAPS = 20; P.dof.needsUpdate = true; what = 'dof 20'; }
+    else if (P && P.dof.defines.TAPS > 20) { this.tapCap = 20; this.reapply(); what = 'dof 20'; }
     else if (P && P.rtScene.samples > 0) { P.rtScene.samples = 0; P.rtScene.dispose(); what = 'msaa 0'; }
     else if (P) { w.post = null; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; what = 'no post'; }
     if (!what) return false;
