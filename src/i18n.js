@@ -82,6 +82,8 @@ export const UI = {
     // v10: menu chính, cài đặt, hướng dẫn, thống kê (chỉ giữ tên tính năng, không câu giải thích)
     menuAria: 'Menu chính', menuBack: 'Menu',
     menuResume: 'Tiếp tục', menuResumeHint: (s) => `Vòng ${s.round} · ${s.players} người`,
+    menuHost: 'Chơi nhiều người', menuHostHint: 'Tạo phòng, bạn là chủ phòng', menuJoin: 'Vào phòng', menuJoinHint: 'Nhập mã phòng bạn bè gửi', menuMoreAria: 'Mục khác',
+    charBtn: 'Nhân vật', gameSetBtn: 'Cài đặt ván', charTitle: 'Chọn nhân vật', gameSetTitle: 'Cài đặt ván', advanced: 'Nâng cao', moreSet: 'Âm thanh, hiển thị, ngôn ngữ', done: 'Xong', hosting: 'Đang tạo phòng…', addLocal: '+ Thêm người cùng máy', retryRoom: 'Thử lại',
     menuNew: 'Ván mới', menuOnline: 'Chơi online', menuArcade: 'Thử thách giấy', menuSettings: 'Cài đặt', menuGuide: 'Hướng dẫn', menuStats: 'Thống kê',
     close: 'Đóng', cancel: 'Hủy',
     confirmNewTitle: 'Ghi đè ván đang lưu?', confirmNewOk: 'Ván mới', confirmNewNo: 'Giữ ván cũ',
@@ -183,6 +185,8 @@ export const UI = {
     // v10: main menu, settings, guide, stats (feature names only, no explanatory sentences)
     menuAria: 'Main menu', menuBack: 'Menu',
     menuResume: 'Continue', menuResumeHint: (s) => `Round ${s.round} · ${s.players} ${s.players === 1 ? 'player' : 'players'}`,
+    menuHost: 'Multiplayer', menuHostHint: 'Create a room and host it', menuJoin: 'Join a room', menuJoinHint: 'Enter the code a friend sent', menuMoreAria: 'More',
+    charBtn: 'Character', gameSetBtn: 'Game settings', charTitle: 'Choose a character', gameSetTitle: 'Game settings', advanced: 'Advanced', moreSet: 'Sound, display, language', done: 'Done', hosting: 'Creating the room…', addLocal: '+ Add a player on this device', retryRoom: 'Try again',
     menuNew: 'New game', menuOnline: 'Online', menuArcade: 'Trials', menuSettings: 'Settings', menuGuide: 'How to play', menuStats: 'Stats',
     close: 'Close', cancel: 'Cancel',
     confirmNewTitle: 'Replace the saved game?', confirmNewOk: 'New game', confirmNewNo: 'Keep it',

@@ -19,6 +19,7 @@ export const LSTR = {
     room: 'Phòng', code: 'Mã phòng', copyCode: 'Chép mã', copyLink: 'Chép link', copied: 'Đã chép', copyFail: 'Không chép được',
     host: 'Chủ phòng', guest: 'Khách', empty: 'Trống', you: 'Bạn',
     ready: 'Sẵn sàng', unready: 'Hủy sẵn sàng', notReady: 'Chưa sẵn sàng', disconnected: 'Mất kết nối', expired: 'Đã rời',
+    character: 'Nhân vật', settings: 'Cài đặt',
     start: 'Bắt đầu', leave: 'Rời phòng', kick: 'Đuổi', join: 'Vào', joinTitle: 'Vào phòng', placeholder: 'ABCDE', badCode: 'Mã phòng gồm 5 ký tự.',
     noguests: 'Chờ khách', notready: 'Chờ sẵn sàng', offline: 'Có người mất kết nối',
     connecting: 'Đang kết nối', connected: 'Đã kết nối', reconnecting: (a, m) => `Mất kết nối, thử lại ${a}/${m}`, lost: 'Mất kết nối', closed: 'Đã rời', retry: 'Thử lại', hostAway: 'Chủ phòng tạm rời', restoreTitle: 'Phòng cũ còn giữ', restoreLeft: (t) => `Còn ${t}`, restoreResume: 'Tiếp tục phòng', restoreDiscard: 'Bỏ', claiming: (a, m) => `Đang mở lại phòng ${a}/${m}`, claimFail: 'Không mở lại được phòng', restoreBad: 'Phòng này không khôi phục được',
@@ -29,6 +30,7 @@ export const LSTR = {
     room: 'Room', code: 'Room code', copyCode: 'Copy code', copyLink: 'Copy link', copied: 'Copied', copyFail: 'Could not copy',
     host: 'Host', guest: 'Guest', empty: 'Empty', you: 'You',
     ready: 'Ready', unready: 'Cancel ready', notReady: 'Not ready', disconnected: 'Disconnected', expired: 'Left',
+    character: 'Character', settings: 'Settings',
     start: 'Start', leave: 'Leave room', kick: 'Kick', join: 'Join', joinTitle: 'Join a room', placeholder: 'ABCDE', badCode: 'Room codes have 5 characters.',
     noguests: 'Waiting for guests', notready: 'Not everyone is ready', offline: 'Someone disconnected',
     connecting: 'Connecting', connected: 'Connected', reconnecting: (a, m) => `Reconnecting ${a}/${m}`, lost: 'Disconnected', closed: 'Closed', retry: 'Retry', hostAway: 'Host is away', restoreTitle: 'Old room kept', restoreLeft: (t) => `${t} left`, restoreResume: 'Continue room', restoreDiscard: 'Discard', claiming: (a, m) => `Reopening the room ${a}/${m}`, claimFail: 'Could not reopen the room', restoreBad: 'This room cannot be restored',
@@ -118,6 +120,9 @@ const CSS = `
 .lby-right { display:flex; align-items:center; gap:8px; justify-self:end; font-size:14px; }
 .lby-ping { font-size:12px; font-variant-numeric:tabular-nums; opacity:.8; }
 .lby-ping[data-q="bad"] { color:var(--lby-bad); opacity:1; } .lby-ping[data-q="ok"] { color:var(--lby-warn); opacity:1; }
+.lby-tools { display:flex; gap:8px; margin:12px 0 4px; }
+.lby-tool { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; font-weight:600; }
+.lby-tool span { font-size:18px; line-height:1; }
 .lby-foot { position:sticky; bottom:-14px; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 -16px -14px; padding:10px 16px 14px; background:var(--paper,#f6efe2); box-shadow:0 -8px 12px var(--paper,#f6efe2); }
 .lby-why { flex:1 1 100%; min-height:1.2em; font-size:14px; font-style:italic; opacity:.85; }
 .lby-foot .lby-grow { flex:1 1 0; }
@@ -232,6 +237,10 @@ export function openHostLobby(root, ctx = {}) {
       h('div', { class: 'lby-codecard' }, h('span', { class: 'lby-label' }, T.code), codeEl,
         h('div', { class: 'lby-actions' }, h('button', { type: 'button', onclick: () => copy('code') }, T.copyCode), h('button', { type: 'button', onclick: () => copy('link') }, T.copyLink)), toast),
       list.ul),
+    // bản 11: two buttons open their own panels (main.js menu.panel): races and skills, and the room settings
+    (ctx.onCharacter || ctx.onSettings) ? h('div', { class: 'lby-tools' },
+      ctx.onCharacter ? h('button', { type: 'button', class: 'lby-tool', 'data-k': 'character', onclick: () => ctx.onCharacter() }, h('span', { 'aria-hidden': 'true' }, '☺'), T.character) : null,
+      ctx.onSettings ? h('button', { type: 'button', class: 'lby-tool', 'data-k': 'settings', onclick: () => ctx.onSettings() }, h('span', { 'aria-hidden': 'true' }, '⚙'), T.settings) : null) : null,
     h('div', { class: 'lby-foot' }, why, leaveBtn, h('span', { class: 'lby-grow' }), startBtn));
   const c = mount(root, el, () => clearTimeout(toastT));
   const update = (session) => {

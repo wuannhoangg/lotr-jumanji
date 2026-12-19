@@ -220,14 +220,16 @@ export function initMenu(D) {
     const t = T(), sv = D.getSave(), lang = D.getLang();
     const item = (ico, label, hint, fn, primary = false) => h('button', { type: 'button', class: 'menu-btn' + (primary ? ' primary' : ''), onclick: fn },
       h('span', { class: 'mb-ico', 'aria-hidden': 'true' }, ico), h('span', { class: 'mb-txt' }, h('b', { class: 'mb-label' }, label), hint ? h('small', { class: 'mb-hint' }, hint) : null), h('span', { class: 'mb-go', 'aria-hidden': 'true' }, '›'));
+    // bản 11: four main buttons; the rest sits in one row of small icon buttons under them
     const list = h('nav', { class: 'menu-list', 'aria-label': t.menuAria },
       sv ? item('▶', t.menuResume, t.menuResumeHint({ round: sv.round, players: sv.players }), () => D.actions.resume(), true) : null,
       item('+', t.menuNew, '', () => D.actions.newGame(), !sv),
-      item('⇄', t.menuOnline, '', () => D.actions.online()),
-      item('✦', t.menuArcade, '', () => D.actions.arcade()),
-      item('≡', t.menuSettings, '', () => openSettings()),
-      item('?', t.menuGuide, '', () => openGuide()),
-      item('▥', t.menuStats, '', () => openStats()));
+      item('⇄', t.menuHost, t.menuHostHint, () => D.actions.host()),
+      item('⤷', t.menuJoin, t.menuJoinHint, () => D.actions.join()));
+    const mini = (ico, label, fn) => h('button', { type: 'button', class: 'menu-mini', title: label, onclick: fn }, h('span', { class: 'mm-ico', 'aria-hidden': 'true' }, ico), h('small', {}, label));
+    const more = h('div', { class: 'menu-more', role: 'group', 'aria-label': t.menuMoreAria },
+      mini('✦', t.menuArcade, () => D.actions.arcade()), mini('⚙', t.menuSettings, () => openSettings()),
+      mini('?', t.menuGuide, () => openGuide()), mini('▥', t.menuStats, () => openStats()));
     list.addEventListener('keydown', (e) => {
       const bs = [...list.querySelectorAll('.menu-btn')], i = bs.indexOf(document.activeElement);
       const k = e.key; if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(k)) return;
@@ -239,7 +241,7 @@ export function initMenu(D) {
       h('button', { type: 'button', class: l === lang ? 'on' : 'ghost', 'aria-pressed': l === lang ? 'true' : 'false', lang: l, onclick: () => { D.setLang(l); renderMain(); root.querySelector(`.menu-langs button[lang="${l}"]`)?.focus(); } }, n)));
     root.replaceChildren(h('div', { class: 'sheet menu-sheet' },
       h('header', { class: 'menu-head' }, h('div', { class: 'menu-ring', 'aria-hidden': 'true' }), h('h1', { class: 'menu-title' }, t.title)),
-      list,
+      list, more,
       h('footer', { class: 'menu-foot' }, langs)));
   }
   let offered = false;
@@ -257,5 +259,7 @@ export function initMenu(D) {
   function hideMain() { if (root) root.hidden = true; }
   function rerender() { if (root && !root.hidden) renderMain(); }
 
-  return { showMain, hideMain, rerender, openSettings, openGuide, openStats, confirm, recordGame, summarize, modalOpen: () => stack.length > 0, applyAudio, get settings() { return { ...S }; } };
+  /** bản 11: a panel opened by a button (main.js: Character, Game settings). render(m) as modal(); m.refresh(sel) redraws. */
+  const panel = (render, opts = {}) => modal(render, { ...opts, cls: 'menu-panel ' + (opts.cls || '') });
+  return { panel, showMain, hideMain, rerender, openSettings, openGuide, openStats, confirm, recordGame, summarize, modalOpen: () => stack.length > 0, applyAudio, get settings() { return { ...S }; } };
 }

@@ -54,7 +54,7 @@ try { localStorage.removeItem('paperring.judge'); } catch {}
 let lang = store.get('lang', params.get('lang') || 'vi'), T = UI[lang];
 let world, st, deck, cfg, imported = [];
 let net = null, turnLive = false;
-const netKind = params.get('net') === 'local' ? 'local' : 'peer';
+const netKind = params.get('net') === 'local' || globalThis.__PAPERRING_NET === 'local' ? 'local' : 'peer';   // a preview build with no WebRTC sets __PAPERRING_NET
 const banks = {};
 const RARE_UP = ['rare', 'deep', 'krillion'];
 // v9: đồng hồ cả ván. Tự động = số vùng × phút theo độ khó (Dễ 7, Thường 5, Khó 4), làm tròn lên bội 5.
@@ -80,7 +80,7 @@ const cine = (id, names = {}, extra = {}) => {
 
 // ---------------------------------------------------------------- setup -----------------------------------------
 let lastSetupOpts = {};
-/** opts.fromMenu: vào từ menu chính (có nút quay lại). opts.online: mở sẵn phần chơi online. */
+/** opts.fromMenu: vào từ menu chính (có nút quay lại). opts.host: tạo phòng ngay và mở sảnh chờ. opts.join: mở ô nhập mã phòng. */
 function setupScreen(opts = lastSetupOpts) {
   lastSetupOpts = opts;
   const el = $('#setup'); el.innerHTML = ''; el.hidden = false; T = UI[lang]; $('#menu')?.setAttribute('hidden', '');
@@ -91,19 +91,39 @@ function setupScreen(opts = lastSetupOpts) {
   const langName = (n) => String(n ?? '').replace(/^(Người chơi|Player) (\d+)$/, (_, __, k) => (lang === 'vi' ? 'Người chơi ' : 'Player ') + k);
   const players = stored.slice(0, 4).map((p, i) => ({ name: langName(p.name), race: RACE_KEYS.includes(p.race) ? p.race : defaultRace(i) }));
   const list = h('div', { class: 'plist' });
+  // bản 11: one line per player (colour, name, race button). Races, skills and traits open in the Character panel.
+  const guestView = () => net?.role === 'guest';
   const row = (p, i) => {
     const info = raceOf(p.race)[lang];
     return h('div', { class: 'pentry' },
-      h('div', { class: 'prow' }, h('span', { class: 'dot', style: `background:${COLORS[i]}` }), h('input', { value: p.name, maxlength: 16, 'data-i': i, oninput: (e) => { players[i].name = e.target.value; } }),
-        players.length > 1 ? h('button', { class: 'ghost', onclick: () => { players.splice(i, 1); redraw(); } }, T.remove) : null),
-      // All eight races are visible at once as paper chips (pick one per player); the selected race's skill is shown below.
-      h('div', { class: 'racechips', role: 'radiogroup', 'aria-label': T.raceLabel },
-        ...RACE_KEYS.map((k) => h('button', { type: 'button', disabled: net?.role === 'guest' ? '' : null, class: 'racechip' + (p.race === k ? ' on' : ''), role: 'radio', 'aria-checked': p.race === k ? 'true' : 'false',
-          style: `--race:${RACES[k].color}`, title: RACES[k][lang].skill, onclick: () => { players[i].race = k; redraw(); } }, RACES[k][lang].name))),
-      h('p', { class: 'small racedesc', style: `border-left-color:${raceOf(p.race).color}` }, `${info.skill}: ${firstSentence(info.desc)}`));
+      h('div', { class: 'prow' }, h('span', { class: 'dot', style: `background:${COLORS[i]}` }), h('input', { value: p.name, maxlength: 16, 'data-i': i, 'aria-label': T.name, oninput: (e) => { players[i].name = e.target.value; } }),
+        h('button', { type: 'button', class: 'racepick', style: `--race:${raceOf(p.race).color}`, 'aria-label': `${T.raceLabel}: ${info.name}`, onclick: () => openCharacters(i) }, h('b', {}, info.name), h('small', {}, info.skill)),
+        players.length > 1 ? h('button', { type: 'button', class: 'ghost pdel', 'aria-label': `${T.remove} ${p.name}`, title: T.remove, onclick: () => { players.splice(i, 1); redraw(); hostNamesChanged(); } }, '×') : null));
   };
-  const redraw = () => { list.innerHTML = ''; players.forEach((p, i) => list.append(row(p, i))); addBtn.hidden = players.length + (net?.guests?.size || 0) >= 4 || net?.role === 'guest'; };
-  const addBtn = h('button', { class: 'ghost', onclick: () => { players.push({ name: (lang === 'vi' ? 'Người chơi ' : 'Player ') + (players.length + 1), race: freeRaceIn(players.map((p) => p.race)) }); redraw(); } }, T.add);
+  const canAdd = () => players.length + (net?.guests?.size || 0) < 4 && !guestView();
+  const redraw = () => { list.innerHTML = ''; players.forEach((p, i) => list.append(row(p, i))); addBtn.hidden = !canAdd(); };
+  const addPlayer = () => { players.push({ name: (lang === 'vi' ? 'Người chơi ' : 'Player ') + (players.length + 1), race: freeRaceIn(players.map((p) => p.race)) }); redraw(); hostNamesChanged(); };
+  /** Host in the lobby: names and local seats changed in a panel go to the room at once. */
+  const hostNamesChanged = () => { if (net?.role === 'host' && !net.started) { net.session.setHostNames(players.map((p, i) => p.name.trim() || `P${i + 1}`)); sessionChanged(); } };
+  let charFor = 0;
+  const openCharacters = (i = charFor) => {
+    charFor = Math.max(0, Math.min(i, players.length - 1));
+    menu.panel((m) => {
+      const p = players[charFor];
+      const who = players.length > 1 ? h('div', { class: 'seg charfor', role: 'tablist', 'aria-label': T.players }, ...players.map((q, j) =>
+        h('button', { type: 'button', role: 'tab', class: 'seg-b' + (j === charFor ? ' on' : ''), 'aria-selected': j === charFor ? 'true' : 'false', style: `--dot:${COLORS[j]}`, onclick: () => { charFor = j; m.refresh('.charfor .on'); } }, q.name.trim() || `P${j + 1}`))) : null;
+      const name = h('label', { class: 'charname' }, T.name, h('input', { value: p.name, maxlength: 16, oninput: (e) => { p.name = e.target.value; }, onchange: () => hostNamesChanged() }));
+      const cards = h('div', { class: 'racecards', role: 'radiogroup', 'aria-label': T.raceLabel }, ...RACE_KEYS.map((k) => {
+        const r = RACES[k][lang], on = p.race === k;
+        return h('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: 'racecard' + (on ? ' on' : ''), 'data-k': k, disabled: guestView() ? '' : null, style: `--race:${RACES[k].color}`, 'data-autofocus': on ? '' : null,
+          onclick: () => { p.race = k; m.refresh(`.racecard[data-k="${k}"]`); } },
+          h('b', { class: 'rc-name' }, r.name), h('span', { class: 'rc-skill' }, r.skill), h('small', { class: 'rc-desc' }, r.desc));
+      }));
+      const add = canAdd() ? h('button', { type: 'button', class: 'ghost', onclick: () => { addPlayer(); charFor = players.length - 1; m.refresh('.racecard.on'); } }, net ? T.addLocal : T.add) : null;
+      return { title: T.charTitle, body: [who, name, cards].filter(Boolean), foot: [add, h('button', { type: 'button', class: 'big', onclick: () => m.close() }, T.done)] };
+    }, { cls: 'menu-chars', onClose: () => { if (!guestView()) store.set('players', players); redraw(); hostNamesChanged(); } });
+  };
+  const addBtn = h('button', { class: 'ghost addp', onclick: () => addPlayer() }, T.add);
   const ch = h('input', { type: 'number', min: 0, max: 6, value: store.get('challenge', 0) }), tm = h('input', { type: 'number', min: 0, max: 120, value: store.get('timer', 45) });
   // v9: độ khó (1 Dễ, 2 Thường, 3 Khó) và thời gian cả ván (auto = theo độ khó và số vùng; 0 = không giới hạn). URL: ?diff=, ?timer=PHÚT.
   const dInit = [1, 2, 3].includes(+params.get('diff')) ? +params.get('diff') : [1, 2, 3].includes(store.get('diff', 2)) ? store.get('diff', 2) : 2;
@@ -146,13 +166,22 @@ function setupScreen(opts = lastSetupOpts) {
     net.launch = () => launch();
     hostUi = openHostLobby(root, { lang, code: net.code, session: net.session.toPublic(),
       onStart: () => { if (!net.session.canStart()) return; net.session.lock(); sessionChanged(); closeLobby(); root.hidden = true; launch(); },
-      onLeave: () => leaveRoomPage(), onKick: (seat) => kickSeat(seat) });
+      onLeave: () => leaveRoomPage(), onKick: (seat) => kickSeat(seat),
+      onCharacter: () => openCharacters(0), onSettings: () => openGameSettings() });
   };
-  const hostBtn = h('button', { class: 'ghost', onclick: async () => {
-    status.textContent = T.connecting; hostBtn.disabled = joinBtn.disabled = true; world?.sound.unlock();
+  // bản 11: "Chơi nhiều người" in the menu creates the room at once and opens the waiting lobby (no extra screen).
+  let hosting = false;
+  const startHosting = async () => {
+    if (hosting || net) return; hosting = true;
+    status.textContent = T.hosting; world?.sound.unlock();
     try { await createRoom(); attachNetChat(net, (players[0].name || '').trim() || 'Host'); if (backBtn) backBtn.hidden = true; status.textContent = ''; openHostLobbyUi(); }
-    catch (e) { hostBtn.disabled = joinBtn.disabled = false; status.textContent = T.netErr(e.message); }
-  } }, T.createRoom);
+    catch (e) {
+      status.textContent = T.netErr(e.message); hosting = false;
+      if (await menu.confirm({ title: T.netErr(e.message), ok: T.retryRoom, no: T.close })) return startHosting();
+      return;
+    }
+    hosting = false;
+  };
   const openGuestUi = () => {
     world?.sound.unlock();
     const root = lobbyRootEl(); root.hidden = false; el.hidden = true;
@@ -168,9 +197,6 @@ function setupScreen(opts = lastSetupOpts) {
       onReady: (v) => { if (net?.role === 'guest') net.room.send(HOST_ID, { t: 'ready', v: !!v }); },
       onLeave: () => leaveRoomPage() });
   };
-  const joinBtn = h('button', { class: 'ghost', onclick: () => openGuestUi() }, T.joinRoom);
-  const online = h('details', { class: 'online', open: joinCode || opts.online ? '' : null }, h('summary', {}, T.online),
-    h('div', { class: 'row' }, hostBtn, joinBtn), status);
   // Seed and region count of the next game (bestiary.pickRegions). Empty seed = a new random game; the seed is shown in the log.
   const seedIn = h('input', { class: 'seedIn', value: params.get('seed') || '', placeholder: L('randomSeed'), inputmode: 'numeric', maxlength: 12, autocomplete: 'off' });
   const rminIn = h('input', { type: 'number', min: 5, max: 12, value: params.get('rmin') || store.get('rmin', 5) });
@@ -178,7 +204,6 @@ function setupScreen(opts = lastSetupOpts) {
   const lastSeed = store.get('seed', '');
   const seedRow = h('div', { class: 'seedrow' }, h('label', {}, L('seedLabel'), seedIn), h('label', { class: 'rg' }, L('regions'), rminIn, ' – ', rmaxIn),
     lastSeed && lastSeed !== seedIn.value ? h('p', { class: 'small' }, L('lastSeed') + ': ' + lastSeed) : null);
-  const arcadeBtn = h('button', { class: 'ghost arcadeBtn', id: 'arcadeBtn', type: 'button', onclick: () => openArcade() }, T.arcadeBtn);
   const launch = async () => {
       if (net?.role === 'guest') return;
       store.set('players', players); store.set('challenge', +ch.value || 0); store.set('timer', +tm.value || 0);
@@ -200,18 +225,28 @@ function setupScreen(opts = lastSetupOpts) {
   // v10: nút "Mở bàn cờ" (và "Menu" khi vào từ menu chính) nằm ngoài vùng cuộn, ở chân khung.
   const backBtn = opts.fromMenu && !net ? h('button', { class: 'ghost backBtn', id: 'backBtn', type: 'button', onclick: () => { store.set('players', players); menu.showMain(); } }, '← ' + T.menuBack) : null;
   const foot = h('div', { class: 'setup-foot' }, backBtn, startBtn);
-  el.append(h('div', { class: 'sheet setup' },
+  // bản 11: the game settings live in their own panel; the rarely used ones (seed, regions, question import, answer data) fold
+  // under "Nâng cao". The same panel opens from this screen and from the host's waiting lobby.
+  const chLabel = h('label', {}, T.challenge, ch), tmLabel = h('label', {}, T.timer, tm), diffLabel = h('label', {}, T.diff, diffSel), tlLabel = h('label', {}, T.timeLabel, tlSel, timeHint);
+  const fileLabel = h('label', {}, T.import, file), credits = h('p', { class: 'small credits' }, T.creditsLine);
+  const openGameSettings = () => menu.panel((m) => ({
+    title: T.gameSetTitle,
+    body: [h('div', { class: 'gset' }, diffLabel, tlLabel, chLabel, tmLabel, cineLabel),
+      h('details', { class: 'gset-adv' }, h('summary', {}, T.advanced), seedRow, fileLabel, info, stats, credits),
+      h('button', { type: 'button', class: 'ghost gset-more', onclick: () => menu.openSettings() }, '⚙ ' + T.moreSet)],
+    foot: [h('button', { type: 'button', class: 'big', 'data-autofocus': '', onclick: () => m.close() }, T.done)],
+  }), { cls: 'menu-gameset' });
+  const tools = h('div', { class: 'setup-tools' },
+    h('button', { type: 'button', class: 'setup-tool', id: 'charBtn', onclick: () => openCharacters(0) }, h('span', { 'aria-hidden': 'true' }, '☺'), T.charBtn),
+    h('button', { type: 'button', class: 'setup-tool', id: 'gameSetBtn', onclick: () => openGameSettings() }, h('span', { 'aria-hidden': 'true' }, '⚙'), T.gameSetBtn));
+  el.append(h('div', { class: 'sheet setup setup-min' },
     h('div', { class: 'setup-scroll' },
       h('h1', {}, T.title),
-      h('div', { class: 'langs' }, h('span', {}, T.lang + ': '), ...['vi', 'en'].map((l) => h('button', { class: l === lang ? 'on' : 'ghost', disabled: net ? '' : null, onclick: () => { store.set('players', players); lang = l; store.set('lang', l); netChat?.setLang(); setupScreen(); } }, l === 'vi' ? 'Tiếng Việt' : 'English'))),
-      h('h3', {}, T.players), list, addBtn, arcadeBtn,
-      h('label', {}, T.challenge, ch), h('label', {}, T.timer, tm),
-      h('label', {}, T.diff, diffSel), h('label', {}, T.timeLabel, tlSel), timeHint, seedRow,
-      resumeBtn, cineLabel, h('label', {}, T.import, file), info, stats, online,
-      h('p', { class: 'small credits' }, T.creditsLine)),
+      h('h3', {}, T.players), list, addBtn, tools, resumeBtn, status),
     foot));
   redraw();
-  if (opts.online && !joinCode) requestAnimationFrame(() => { online.scrollIntoView({ block: 'center' }); online.querySelector('summary')?.focus({ preventScroll: true }); });
+  if (opts.host && !net && !joinCode) requestAnimationFrame(startHosting);
+  if (opts.join && !net && !joinCode) requestAnimationFrame(openGuestUi);
   if (joinCode && !net) requestAnimationFrame(openGuestUi);   // an invite link goes straight to the code box (name and Join are the guest's click)
   if (net?.role === 'host' && !net.started && net.reopen) { net.reopen = false; requestAnimationFrame(openHostLobbyUi); }   // the host page was reloaded: the reopened room shows its lobby again
 }
@@ -1487,7 +1522,9 @@ async function boot() {
         if (i && !(await menu.confirm({ title: T.confirmNewTitle, ok: T.confirmNewOk, no: T.confirmNewNo, danger: true }))) return;
         menu.hideMain(); setupScreen({ fromMenu: true });
       },
-      online: () => { menu.hideMain(); setupScreen({ fromMenu: true, online: true }); },
+      host: () => { menu.hideMain(); setupScreen({ fromMenu: true, host: true }); },
+      join: () => { menu.hideMain(); setupScreen({ fromMenu: true, join: true }); },
+      online: () => { menu.hideMain(); setupScreen({ fromMenu: true, host: true }); },
       arcade: () => openArcade(),
       // Back to the menu: the game saved itself at the start of this turn; reload with a clean link (no param that skips the menu).
       home: async () => { if (await menu.confirm({ title: T.homeTitle, text: net ? T.homeTextNet : '', ok: T.homeOk, no: T.homeNo })) { try { if (net?.role === 'host') clearRoomSnap(); net?.room.leave(); } catch {} location.href = location.pathname; } },

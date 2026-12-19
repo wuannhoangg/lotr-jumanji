@@ -51,13 +51,14 @@ const CSS = `
 .voice-box .voice-member{display:flex;align-items:center;gap:6px;padding:1px 0}
 .voice-box .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 1px 0 rgba(0,0,0,.3)}
 /* phone: closed by default (it covered the top half of the board); a 44 px button opens it, left of the Chat tab */
-.voice-toggle{display:none}
+/* bản 11: closed on every device (one "Voice" button), it opens when pressed */
+.voice-box{padding:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:auto}
 html[data-device="phone"] .voice-box{top:calc(var(--sat,0px) + 64px);right:calc(78px + var(--sar,0px));width:auto;max-width:calc(100vw - 86px - var(--sal,0px) - var(--sar,0px));padding:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 html[data-device="phone"][data-orient="landscape"] .voice-box{top:calc(var(--sat,0px) + 58px)}
-html[data-device="phone"] .voice-toggle{display:block;min-height:44px;min-width:64px;padding:8px 10px;background:#f6efe2;font-weight:700;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
-html[data-device="phone"] .voice-toggle[aria-expanded="true"]{background:#3a291c;color:#f6efe2}
-html[data-device="phone"] .voice-box:not([data-open="1"]) .voice-panel{display:none}
-html[data-device="phone"] .voice-panel{width:min(250px,calc(100vw - 86px - var(--sal,0px) - var(--sar,0px)));background:#f6efe2;border-radius:6px;padding:10px 12px;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
+.voice-toggle{display:block;min-height:44px;min-width:64px;padding:8px 10px;background:#f6efe2;font-weight:700;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
+.voice-toggle[aria-expanded="true"]{background:#3a291c;color:#f6efe2}
+.voice-box:not([data-open="1"]) .voice-panel{display:none}
+.voice-panel{width:min(250px,calc(100vw - 86px - var(--sal,0px) - var(--sar,0px)));background:#f6efe2;border-radius:6px;padding:10px 12px;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18)}
 html[data-device="phone"] .voice-box button{min-height:44px}
 html[data-device="phone"] .voice-box .voice-row button{flex:1 1 0;min-width:0}
 `;
