@@ -1,4 +1,4 @@
-// Registry and helpers for the 20 Papercraft Minigames.
+// Registry and helpers for the 30 Papercraft Minigames (19 action, 11 puzzle/logic/word/duel).
 import { UI } from '../i18n.js';
 import snake from './snake.js';
 import ski from './ski.js';
@@ -20,6 +20,22 @@ import mines from './mines.js';
 import memory from './memory.js';
 import crossword from './crossword.js';
 import hangman from './hangman.js';
+import runner from './runner.js';
+import slice from './slice.js';
+import dodge from './dodge.js';
+import cannon from './cannon.js';
+import fishing from './fishing.js';
+import stack from './stack.js';
+import jumper from './jumper.js';
+import brawl from './brawl.js';
+import parry from './parry.js';
+import tug from './tug.js';
+import quickquiz from './quickquiz.js';
+import batswarm from './batswarm.js';
+import meteor from './meteor.js';
+import skyriver from './skyriver.js';
+import speedway from './speedway.js';
+import pong from './pong.js';
 
 export const MINIGAMES = [
   // Action & Reflex (9)
@@ -32,6 +48,12 @@ export const MINIGAMES = [
   rhythm,
   whack,
   raft,
+  // v13 Action (10): runner, slice, dodge, cannon, fishing, stack, jumper, brawl, parry, tug
+  runner, slice, dodge, cannon, fishing, stack, jumper, brawl, parry, tug,
+  // v14 ports of MIT-licensed games (docs/DESIGN-V14.md section 6)
+  batswarm, meteor, skyriver, speedway, pong,
+  // v14: multiple-choice quiz from the web (Open Trivia DB + Vietnamese facts)
+  quickquiz,
   // Puzzle, Logic, Word & Duel (11)
   tetris,
   caro,
@@ -59,7 +81,9 @@ export function pickMinigame(rndFn, role, recentIds = []) {
   const base = byRole.length ? byRole : MINIGAMES;
   const recent = new Set(Array.isArray(recentIds) ? recentIds : []);
   const fresh = base.filter((g) => !recent.has(g.id));
-  const pool = fresh.length ? fresh : base;
+  const flat = fresh.length ? fresh : base;
+  // v13: action games weigh double, so the plain-play kind comes up about three times in four.
+  const pool = flat.flatMap((g) => (g.category === 'action' ? [g, g] : [g]));
   const r = typeof rndFn === 'function' ? Number(rndFn()) : Math.random();
   const clamped = Number.isFinite(r) ? Math.min(0.999999999, Math.max(0, r)) : 0;
   return pool[Math.floor(clamped * pool.length)] || pool[0];
@@ -129,6 +153,22 @@ export const MIN_SECONDS = {
   memory:      { rare: 8,  deep: 11, krillion: 14 },   // 50 s clock, 8 pairs
   crossword:   { rare: 10, deep: 14, krillion: 18 },   // 75 s clock, about 15 letters to type
   hangman:     { rare: 5,  deep: 4,  krillion: 3.5 },  // a word of 5 to 8 letters
+  runner:      { rare: 10, deep: 16, krillion: 24 },   // 35 s run, tier by distance and coins
+  slice:       { rare: 10, deep: 16, krillion: 24 },   // 32 s clock
+  dodge:       { rare: 12, deep: 20, krillion: 28 },   // 35 s survival with stars to collect
+  cannon:      { rare: 8,  deep: 12, krillion: 16 },   // 6 shots, aim and power by drag
+  fishing:     { rare: 12, deep: 20, krillion: 28 },   // 40 s clock, a few fish
+  stack:       { rare: 8,  deep: 13, krillion: 18 },   // 30 s clock, one drop per swing
+  jumper:      { rare: 12, deep: 20, krillion: 28 },   // 35 s climb
+  brawl:       { rare: 12, deep: 20, krillion: 28 },   // 32 s of waves
+  parry:       { rare: 10, deep: 14, krillion: 18 },   // 8 exchanges of about 3 s
+  batswarm:    { rare: 10, deep: 16, krillion: 24 },   // 35 s of waves
+  meteor:      { rare: 10, deep: 16, krillion: 24 },   // 35 s of asteroids
+  skyriver:    { rare: 10, deep: 16, krillion: 24 },   // 35 s flight
+  speedway:    { rare: 10, deep: 16, krillion: 24 },   // 35 s race
+  pong:        { rare: 8,  deep: 14, krillion: 22 },   // first to a few points against the AI
+  quickquiz:   { rare: 9,  deep: 12, krillion: 15 },   // 7 questions, a couple of seconds to read and tap each
+  tug:         { rare: 8,  deep: 14, krillion: 22 },   // 34 s clock, rounds against the monster
 };
 const DEFAULT_MIN_SECONDS = { rare: 6, deep: 10, krillion: 15 };   // a game id the table does not know
 const DIFF_SCALE = { easy: 0.8, normal: 1, hard: 1 };

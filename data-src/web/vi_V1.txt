@@ -1,0 +1,132 @@
+# Kể tên một món đặc sản Ninh Bình ~ Món ăn, bánh hoặc rượu quà quê
+P: Cơm cháy; Dê núi; Bánh gai
+T: Miến lươn; Cá kho Vũ Đại; Phở bò Giao Cù; Chạo chân giò Kim Sơn
+S: Nem Yên Mạc; Giò trứng Nộn Khê; Gỏi cá nhệch; Bánh nhãn Hải Hậu; Rượu Kim Sơn
+R: Bánh xíu páo; Kẹo Sìu Châu; Bánh đa quạt Phúc Hạ; Chuối ngự Đại Hoàng; Gà móng Duy Tiên; Mật ong sú vẹt Kim Sơn
+D: Chè kho; Rượu làng Vọc; Rượu cần Nho Quan; Nem nắm Giao Thủy; Bún cá rô đồng
+
+# Kể tên một món đặc sản Hải Phòng ~ Đặc sản quen thuộc của thành phố cảng
+P: Bánh đa cua; Nem cua bể; Bánh mì cay
+T: Bánh bèo; Chả cá thu; Cháo khoái; Bánh cuốn; Lẩu cua đồng
+S: Pa tê gan lợn; Xôi thịt; Bánh bao nhân thịt; Bún cá cay; Ốc xào cay
+R: Giá bể xào; Canh riêu; Trà cúc; Bánh đa đỏ; Chả lá lốt; Cơm chiên thập cẩm
+
+# Kể tên một món đặc sản Thanh Hóa ~ Đặc sản xứ Thanh
+P: Nem chua; Chả tôm; Chè lam Phủ Quảng
+T: Bánh gai Tứ Trụ; Mắm tép; Bánh răng bừa; Nem nướng; Vịt Cổ Lũng
+S: Chẻo nhệch; Canh lá đắng; Bánh đúc sốt; Mắm cáy; Bưởi tiến vua; Ốc mút Thanh Hóa; Măng đắng; Bánh nhè
+R: Bánh khoái; Rượu Chi Nê; Bánh ít; Nem lợn mán ống luồng; Bánh đa Minh Châu; Nước mắm Ba Làng
+
+# Kể tên một món đặc sản Nghệ An ~ Đặc sản xứ Nghệ
+P: Cháo lươn; Miến lươn; Nhút Thanh Chương
+T: Súp lươn; Bánh mướt; Cháo nghêu Cửa Lò; Mực nháy Cửa Lò; Kẹo cu đơ; Tương Nam Đàn
+S: Bánh đa xúc hến; Bánh đúc hến; Mọc cua bể; Giò me; Bánh ngào
+R: Cam Xã Đoài; Bánh gai xứ Dừa; Nước mắm Cửa Lò; Cháo canh
+
+# Kể tên một món đặc sản Bắc Ninh ~ Đặc sản quê hương quan họ
+P: Nem Bùi; Bánh phu thê Đình Bảng; Bánh đa Kế
+T: Gà Hồ Lạc Thổ; Dồi dê Định Sơn; Bánh tẻ làng Chờ; Bánh cuốn Mão Điền; Rượu làng Vân; Cháo cá Tích Nghi
+S: Phở gan cháy; Bánh khúc làng Diềm; Tương Đình Tổ; Bánh khoai Thị Cầu; Ốc Phù Lưu; Dưa gang muối
+R: Cháo lươn Bắc Ninh; Chim trời
+
+# Kể tên một món đặc sản Lạng Sơn ~ Món ăn và bánh của xứ Lạng
+P: Phở chua; Vịt quay lá mắc mật; Nem nướng Hữu Lũng
+T: Khâu nhục; Bánh áp chao; Bánh ngải
+S: Bánh cuốn trứng; Bánh chưng đen
+
+# Kể tên một món đặc sản Quảng Ninh ~ Hải sản và đặc sản vùng biển, vùng đồi
+P: Chả mực Hạ Long; Sá sùng; Ghẹ Trà Cổ
+T: Sam biển; Bánh cuốn chả mực; Ruốc lỗ Hoành Bồ; Gà đồi Tiên Yên; Chả rươi Đông Triều; Bánh gật gù
+S: Hải sản khô; Miến dong Bình Liêu; Rượu mơ Yên Tử; Nem chua Quảng Yên; Ruốc tôm Quảng Ninh; Sữa chua trân châu Hạ Long
+R: Bánh tài lồng ệp; Cháo hà; Cù kỳ; Ngán biển; Nước mắm Cái Rồng
+
+# Kể tên một món đặc sản Thái Bình ~ Đặc sản quê lúa
+P: Bánh cáy làng Nguyễn; Gỏi nhệch; Canh cá Quỳnh Côi
+T: Giò chả Tiền Hải; Nem chạo Vị Thủy; Bánh giò Bến Hiệp; Nộm sứa Thái Thụy; Bánh gai Đại Đồng
+S: Bánh đa Quỳnh Côi; Kẹo lạc làng Nguyễn; Bún bung; Bánh cuốn nhân tôm Diêm Điền; Chả rươi Kiến Xương; Cốm Thanh Hương
+R: Bánh nghệ; Nước mắm Diêm Điền; Bánh khúc Vũ Thư; Bánh giầy đền Tiên La; Ổi bo; Bánh đúc đậu phụ Thanh Hương
+
+# Kể tên một món đặc sản Hà Tĩnh ~ Đặc sản núi rừng và biển xứ Nghệ Tĩnh
+P: Kẹo cu đơ; Mực nhảy Hà Tĩnh; Dê núi Hương Sơn
+T: Bánh ngào; Hến xúc bánh đa Đức Thọ; Bún bò Đò Trai; Gỏi cá đục; Sữa chua Lộc Chương
+S: Ram bánh mướt; Cháo canh
+
+# Kể tên một món đặc sản Đồng Nai ~ Đặc sản vùng đất đỏ Biên Hòa
+P: Gỏi cá Biên Hòa; Canh chua lá giang; Gỏi bưởi Tân Triều
+T: Gà nướng xôi chiên phồng; Gà hấp bưởi Tân Triều; Lẩu lá khổ qua rừng
+S: Sữa tươi Long Thành; Trứng vịt lộn hấp nước dừa
+
+# Kể tên một thương hiệu bánh kẹo quen thuộc ở Việt Nam ~ Bánh, kẹo đóng gói trên kệ siêu thị
+P: Kinh Đô; Bibica; Orion|ChocoPie
+T: Hải Hà; Bảo Minh; Hải Châu; Tràng An
+S: Oishi; Biscafun
+
+# Kể tên một nhãn sữa của Vinamilk ~ Các nhãn trong danh mục sản phẩm của Vinamilk
+P: Dielac; Optimum; Ông Thọ
+T: Sure; Probi; SuSu; Green Farm
+S: Ridielac; YokoGold; Yomilk
+R: Ngôi Sao Phương Nam; Mộc Châu Creamery
+
+# Kể tên một loại nấm ăn phổ biến ở Việt Nam ~ Nấm chợ nào cũng có
+P: Nấm rơm; Nấm hương; Nấm tai mèo
+T: Nấm kim châm; Nấm mỡ; Nấm sò
+S: Nấm hầu thủ; Nấm bạch tuyết; Nấm linh chi
+R: Nấm thông; Nấm tuyết; Nấm măng; Nấm yến; Nấm đầu ông lão; Nấm ngọc thạch
+D: Nấm trà tân; Nấm thủy tinh trắng; Nấm sữa; Nấm hải sản; Nấm ngọc bích; Nấm Thái dương
+
+# Kể tên một loại gia vị khô trong bếp Việt ~ Hạt, bột hoặc vỏ cây đem phơi khô
+P: Hồ tiêu; Ớt; Đại hồi
+T: Quế chi; Đinh hương; Ngũ vị hương; Bột cà ri; Vừng; Nghệ
+S: Hạt thì là; Hạt mắc khén; Bạch đậu khấu
+R: Hạt ngò; Hạt dổi; Sa nhân; Dương tiểu hồi; Tiêu thất; Bột đao
+D: Bột dành dành; Tiểu hồi cần; Mù tạc
+
+# Kể tên một cây hoặc vị thuốc Nam quen thuộc ~ Cây trồng quanh nhà, dùng làm thuốc dân gian
+P: Gừng; Ngải cứu; Rau muống
+T: Rau răm; Kinh giới; Rau sam; Đậu xanh; Cải cúc; Nhài
+S: Tre; Hoa hồng; Ngọc lan; Thược dược; Cà độc dược; Mào gà
+R: Vòi voi; Cóc mẳn; Mộc hương; Chùm kết
+
+# Kể tên một món kẹo dân gian của Việt Nam ~ Kẹo làm từ dừa, mè, đường mạch nha
+P: Kẹo dừa; Chè lam; Mè xửng
+T: Kẹo cu đơ; Kẹo gương; Kẹo kéo
+S: Kẹo dồi; Kẹo lạc làng Nguyễn
+
+# Kể tên một phương tiện chở khách dân dã của Việt Nam ~ Xe chạy trên phố xưa và nay
+P: Xích lô; Xe ôm; Xe lam
+T: Xe ba gác; Xe thổ mộ; Xe kéo
+S: Xích lô máy; Ba gác máy
+
+# Kể tên một vị thánh, thần hoặc Mẫu được thờ ở Việt Nam ~ Thánh và Mẫu trong tín ngưỡng dân gian
+P: Thánh Gióng|Phù Đổng Thiên Vương; Liễu Hạnh|Mẫu Liễu Hạnh; Tản Viên Sơn Thánh|Tản Viên
+T: Chử Đồng Tử; Mẫu Thượng Ngàn; Mẫu Thoải
+S: Mẫu Cửu Trùng Thiên; Ông Hoàng Cả
+R: Cô Bơ Thoải Cung; Cô Tư Địa Cung; Quế Hoa Công Chúa; Quan Lớn Đệ Nhị Thượng Ngàn
+D: Ngọc Hoàng Thượng Đế|Ngọc Hoàng; Vua Cha Bát Hải Động Đình|Bát Hải Động Đình
+
+# Kể tên một ga đường sắt của Việt Nam ~ Ga lớn hoặc ga có tiếng trên các tuyến
+P: Ga Sài Gòn|Sài Gòn; Ga Hà Nội|Hà Nội; Ga Đà Nẵng|Đà Nẵng
+T: Ga Nha Trang; Ga Đồng Hới; Ga Ninh Bình; Ga Đông Hà
+S: Ga Văn Điển; Ga Giáp Bát; Ga Mỹ Tho; Ga Sóng Thần; Ga Núi Thành; Ga Hoàn Lão
+R: Ga Cầu Bây; Ga Bàu Cá; Ga Thọ Lộc; Ga Lệ Kỳ; Ga Khoa Trường; Ga Trường Lâm
+
+# Kể tên một loại bánh tráng hoặc bánh đa nổi tiếng theo địa phương ~ Tên gọi theo làng, xã hay vùng đất
+P: Bánh đa Kế; Bánh tráng Trảng Bàng|Bánh tráng phơi sương Trảng Bàng; Bánh tráng trộn
+T: Bánh đa Đô Lương; Bánh đa làng Chòm; Bánh tráng Mỹ Lồng; Bánh tráng nướng
+S: Bánh tráng Hòa Đa; Bánh đa Triêu Dương; Bánh tráng Đại Lộc; Bánh tráng xoài
+
+# Kể tên một loại bánh nướng hoặc bánh dẻo Trung thu ~ Bánh có nhân, in hoa văn trong dịp Tết Trung thu
+P: Bánh dẻo; Bánh nướng thập cẩm; Bánh nướng nhân đậu xanh
+T: Bánh nướng chay; Bánh nướng nhân khoai môn; Bánh nướng nhân hạt sen
+S: Bánh đoàn viên; Bánh trăng
+
+# Kể tên một đồ chơi hoặc vật phẩm Trung thu truyền thống ~ Đèn, đồ chơi và hình con vật trẻ em hay có
+P: Đèn ông sao; Đèn kéo quân; Tò he
+T: Đèn ông sư; Lồng đèn; Trống bỏi; Mặt nạ
+S: Đèn cá chép|Đèn con cá; Đầu sư tử; Chong chóng
+R: Mô hình tàu thủy; Bươm bướm; Bọ ngựa; Voi; Ngựa; Kỳ lân; Hươu; Rồng
+
+# Kể tên một thương hiệu nước mắm Phan Thiết ~ Nhãn nước mắm truyền thống xứ Phan Thiết
+P: Con cá Vàng; Tam Tài; Tĩn
+T: Hải Thắng; Thanh Thể; Ngọc Định
+S: Tứ Tuyệt; Bà Hai; Liên Thành

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử giao diện trận giấy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 5h22v22H5z' fill='%23e9dcc2' stroke='%233a291c' stroke-width='2'/%3E%3Cpath d='m10 22 6-12 6 12' fill='none' stroke='%2377895c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { min-height: 100vh; padding: 18px; background: var(--paper,#e9dcc2); color: var(--ink,#3a291c); font: 16px/1.45 Georgia,serif; }
+  .duel-demo { width: min(760px,100%); margin: 0 auto 18px; padding: 14px; border: 1px solid #b99a6a; border-radius: 8px; background: rgba(255,250,240,.72); box-shadow: 0 3px 12px rgba(58,41,28,.12); }
+  .duel-demo h1 { margin: 0 0 12px; font-size: 19px; }
+  .duel-demo-content { min-height: 180px; }
+  .duel-demo-result { min-height: 22px; color: #6b573c; font-size: 13px; }
+  .duel-demo-controls { display: flex; gap: 8px; margin: 0 auto 18px; justify-content: center; }
+  .duel-demo-controls button { min-height: 44px; padding: 8px 14px; }
+</style>
+</head>
+<body>
+<div class="duel-demo-controls">
+  <button type="button" id="langBtn">English / Tiếng Việt</button>
+</div>
+<main id="examples"></main>
+<script type="module">
+  import { DUEL_UIS } from '../src/rpg/duelui.js';
+
+  const languageButton = document.querySelector('#langBtn');
+  const examples = document.querySelector('#examples');
+  let lang = 'vi';
+  const stanceNames = {
+    strike: { vi: 'Công', en: 'Strike', desc: { vi: 'Đòn mạnh, dễ hở sườn', en: 'Hard hit, leaves you open' } },
+    steady: { vi: 'Vững', en: 'Steady', desc: { vi: 'Giữ nhịp và sức', en: 'Keep your balance' } },
+    guard: { vi: 'Thủ', en: 'Guard', desc: { vi: 'Đỡ đòn, đánh nhẹ', en: 'Block well, strike lightly' } },
+  };
+  const cases = [
+    ['duelIntro', {
+      mon: { key: 'moss_guardian', vi: 'Vệ thần Rêu', en: 'Moss Guardian', power: 82, gan: 49, effectName: 'Lá chắn' },
+      P: 96, MP: 82, ratio: 0.85, verdict: 'edge', canRetreat: true,
+      blurb: { vi: 'Một bóng hình bằng giấy bước ra khỏi tán lá.', en: 'A paper figure steps from beneath the leaves.' },
+    }],
+    ['duelStance', {
+      round: 2, maxRounds: 3, nerve: 31, ganMax: 49, hp: 72, hpMax: 100,
+      weapon: { name: { vi: 'Kiếm lá non', en: 'Young-leaf sword' }, trait: { vi: 'Nặng tay', en: 'Heavy hand', desc: { vi: 'Đòn mạnh hơn', en: 'Stronger strike' } } },
+      traitText: { vi: 'Ánh thép dịu lại trong sương.', en: 'The steel gleams softly in the mist.' },
+      stances: stanceNames,
+      last: { text: { vi: 'Bạn gây 18; quái đánh trả 6.', en: 'You dealt 18; the creature struck for 6.' }, dealt: 18, taken: 6, crit: false, dodged: false },
+    }],
+    ['duelRound', {
+      text: { vi: 'Bạn gây 22 (chí mạng), quái đánh trả 0.', en: 'You dealt 22 (critical hit); the creature struck for 0.' },
+      dealt: 22, taken: 0, crit: true, dodged: true, nerve: 9, ganMax: 49, hp: 72, hpMax: 100,
+    }],
+  ];
+
+  function render() {
+    document.documentElement.lang = lang;
+    examples.replaceChildren();
+    for (const [kind, args] of cases) {
+      const card = document.createElement('section');
+      card.className = 'duel-demo';
+      const title = document.createElement('h1');
+      title.textContent = kind;
+      const content = document.createElement('div');
+      content.className = 'duel-demo-content';
+      const result = document.createElement('p');
+      result.className = 'duel-demo-result';
+      card.append(title, content, result);
+      examples.append(card);
+      DUEL_UIS[kind]({ ...args, lang }, {
+        live: true,
+        container: content,
+        sel: ({ i }) => { result.textContent = lang === 'en' ? `Selected: ${i}` : `Đã chọn: ${i}`; },
+        done: (value) => { result.textContent = lang === 'en' ? `Result: ${value}` : `Kết quả: ${value}`; },
+      });
+    }
+  }
+
+  languageButton.addEventListener('click', () => {
+    lang = lang === 'vi' ? 'en' : 'vi';
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

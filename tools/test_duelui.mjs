@@ -1,0 +1,20 @@
+import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
+import { DUEL_FALLBACK, DUEL_UIS, DUEL_VALID, hpBarEl } from '../src/rpg/duelui.js';
+
+const source = await readFile(new URL('../src/rpg/duelui.js', import.meta.url), 'utf8');
+assert.match(source, /export const DUEL_UIS/);
+assert.equal(typeof globalThis.document, 'undefined');
+assert.deepEqual(Object.keys(DUEL_UIS), ['duelIntro', 'duelStance', 'duelRound']);
+assert.deepEqual(Object.keys(DUEL_VALID), Object.keys(DUEL_UIS));
+assert.equal(DUEL_VALID.duelIntro(0, { canRetreat: false }), 0);
+assert.equal(DUEL_VALID.duelIntro(1, { canRetreat: false }), 0);
+assert.equal(DUEL_VALID.duelIntro(1, { canRetreat: true }), 1);
+assert.equal(DUEL_VALID.duelStance(2), 2);
+assert.equal(DUEL_VALID.duelStance(3), 1);
+assert.equal(DUEL_VALID.duelRound(0), 0);
+assert.equal(DUEL_FALLBACK.duelIntro({ canRetreat: true }), 0);
+assert.equal(DUEL_FALLBACK.duelStance(), 1);
+assert.equal(DUEL_FALLBACK.duelRound, 0);
+assert.equal(typeof hpBarEl, 'function');
+console.log('Kiểm thử giao diện trận giấy đạt.');

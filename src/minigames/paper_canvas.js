@@ -570,6 +570,8 @@ export function createReadyGate(ui, opts = {}) {
   const begin = () => {
     if (phase === 'wait') { phase = 'count'; t = 0; }
   };
+  // v13: when the how-to card (minigames/guide.js) already asked "Start", skip the second "press any key".
+  if (ui.canvas.closest?.('[data-guided]')) begin();
   ui.canvas.addEventListener('pointerdown', begin, { signal });
   ui.touchEl?.addEventListener('pointerdown', begin, { signal });
   window.addEventListener('keydown', (e) => {
@@ -862,4 +864,17 @@ export function playSfx(opts, kind) {
   } catch {
     // Ignore audio context errors when autoplay is locked
   }
+}
+
+/**
+ * Power perk handed to a minigame (see src/rpg/perk.js and docs/DESIGN-V13.md section 3).
+ * Always returns a full, clamped object; a game without opts.perk gets the neutral one (no effect).
+ */
+export function perkOf(opts) {
+  const v = opts && typeof opts.perk === 'object' && opts.perk ? opts.perk : {};
+  const n = (x, a, b, d) => (Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : d);
+  return {
+    life: Math.round(n(v.life, 0, 2, 0)), slow: n(v.slow, 0.85, 1, 1), grace: n(v.grace, 0, 0.2, 0),
+    gain: n(v.gain, 1, 1.15, 1), luck: n(v.luck, 0, 0.15, 0),
+  };
 }

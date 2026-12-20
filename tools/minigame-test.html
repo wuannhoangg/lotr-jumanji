@@ -8,6 +8,7 @@
 <script type="importmap">
 { "imports": { "three": "../vendor/three/three.module.js", "papercraft/": "../vendor/papercraft/" } }
 </script>
+<script type="module" src="../src/device.js"></script>
 <style>
   /* Trang thử riêng, không thuộc game: mở từng minigame để chơi thử. Mở bằng http, không mở file://. */
   html, body { overflow: auto; height: auto; }
@@ -27,6 +28,7 @@
 <script type="module">
 import { MINIGAMES } from '../src/minigames/index.js';
 import { pickControls } from '../src/minigames/paper_canvas.js';
+import { mountWithGuide } from '../src/minigames/guide.js';
 
 const MG_ICON = { quick: '⚡', puzzle: '🧩', skill: '🎯', luck: '🎲' };
 const bar = document.getElementById('bar');
@@ -61,7 +63,7 @@ function run(game) {
   const seed = Number(q.get('seed')) || Math.floor(Math.random() * 1e6);
   log.textContent = `Đang chơi: ${game.id}  (seed ${seed}, ${lang}, ${diff})\n`;
   try {
-    cleanup = game.mount(stage, {
+    cleanup = mountWithGuide(game, stage, {
       seed, lang, difficulty: diff, live: true, music: null, sound: null,
       done: (res) => {
         log.textContent += 'Kết quả: ' + JSON.stringify(res) + '\n';

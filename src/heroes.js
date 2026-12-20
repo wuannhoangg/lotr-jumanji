@@ -462,6 +462,17 @@ export function makeHero(raceKey, colorHex = '#c9a24a', opts = {}) {
   for (const [name, [x, y, z]] of Object.entries(spec.pivots)) {
     const p = new THREE.Group(); p.position.set(x, y, z); sway.add(p); pivots[name] = p;
   }
+  const anchors = {};
+  const anchor = (name, parent, x, y, z) => {
+    const point = new THREE.Group(); point.position.set(x, y, z); parent.add(point); anchors[name] = point;
+  };
+  anchor('rightHand', pivots.armR, 0.18, -1.02, 0.28);
+  anchor('leftHand', pivots.armL, -0.18, -1.02, 0.28);
+  anchor('head', sway, 0, 2.45, 0.34);
+  anchor('back', sway, 0, 1.48, -0.38);
+  anchor('body', sway, 0, 1.12, 0.38);
+  anchor('leftFoot', pivots.legL, 0, -0.02, 0.16);
+  anchor('rightFoot', pivots.legR, 0, -0.02, 0.16);
   spec.parts.forEach((pt, i) => {
     const [pts, paint] = P2.drawnPiece(pt.draw, { w: 2 * pt.R + 0.8, h: pt.Y + 0.8, res: RES, name: pt.id });   // hộp rộng hơn một chút để không cắt nét ở mép
     const painter = pt.extra ? (P) => { paint(P); pt.extra(P); } : paint;
@@ -492,5 +503,13 @@ export function makeHero(raceKey, colorHex = '#c9a24a', opts = {}) {
   };
   root.userData.race = key;
   root.userData.parts = pivots;
+  root.userData.anchors = anchors;
+  root.userData.paper = paper;
+  root.userData.fallen = false;
+  const setFallen = root.userData.setFallen;
+  root.userData.setFallen = (b) => {
+    root.userData.fallen = !!b; setFallen(b);
+    for (const { group } of root.userData.gearCache?.values?.() || []) group.visible = !root.userData.fallen;
+  };
   return root;
 }

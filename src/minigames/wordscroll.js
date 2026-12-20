@@ -274,10 +274,13 @@ const CSS = `
   .mgw-board { gap: 4px; margin: 0 auto 6px; max-width: 260px; }
   .mgw-row { gap: 4px; }
   .mgw-cell { height: 34px; font-size: 1.1rem; border-width: 1.5px; }
-  .mgw-kb { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
-  html[data-input] .mgw-kb .mgw-key { min-width: 0; min-height: 0; height: 38px; font-size: 0.9rem; padding: 0; }
+  .mgw-kb { grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; }
+  html[data-input] .mgw-kb .mgw-key { min-width: 44px; min-height: 44px; height: 44px; font-size: 0.9rem; padding: 0; }
   html[data-input] .mgw-kb .mgw-key.is-wide { grid-column: span 2; font-size: 0.75rem; }
   .mgw-status { margin-top: 4px; font-size: 0.76rem; min-height: 1.1em; }
+  @media (max-width: 360px) {
+    .mgw-kb { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+  }
 }
 @media (max-width: 700px) {
   .mgw-dock {

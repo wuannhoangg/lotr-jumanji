@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử hình giấy RPG</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body { padding: 6px 18px; color: #382719; background: #e9ddc7; font: 14px/1.25 Arial, sans-serif; }
+  h1 { margin: 0 0 3px; font-size: 25px; }
+  h2 { margin: 5px 0 2px; font-size: 17px; }
+  p { margin: 0 0 3px; color: #705f4b; }
+  .shape-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .rarity-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .cell { min-width: 0; min-height: 0; display: grid; justify-items: center; align-content: center; gap: 0; background: #f7efdf; border: 1px solid #d5c6ad; border-radius: 9px; }
+  .cell svg { display: block; width: 96px; height: 96px; overflow: visible; }
+  .cell span { font: 10px/1.1 ui-monospace, monospace; text-align: center; overflow-wrap: anywhere; }
+  @media (max-width: 850px) { .shape-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 580px) {
+    body { padding: 10px; }
+    .shape-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rarity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<h1>Biểu tượng trang bị giấy gấp</h1>
+<p>Đủ 56 hình ở độ hiếm Sử Thi, sau đó so ba hình qua sáu bậc độ hiếm.</p>
+<h2>Tất cả hình · Sử Thi</h2>
+<main id="shapes" class="shape-grid" aria-label="56 hình biểu tượng"></main>
+<section id="comparisons" aria-label="So sánh màu theo độ hiếm"></section>
+<script type="module">
+import { iconEl, SHAPES } from '../src/rpg/icons.js';
+
+const rarities = [
+  ['common', 'Phàm'], ['fine', 'Tinh'], ['rare', 'Hiếm'],
+  ['epic', 'Sử Thi'], ['legendary', 'Huyền Thoại'], ['mystic', 'Thần Bí'],
+];
+const makeCell = (shape, rarity, label) => {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.append(iconEl({
+    icon: { shape, hue: 212, accent: 32 },
+    rarity,
+    tier: rarities.findIndex(([key]) => key === rarity),
+    name: { vi: shape },
+  }, 96));
+  const caption = document.createElement('span');
+  caption.textContent = label;
+  cell.append(caption);
+  return cell;
+};
+
+const shapeGrid = document.getElementById('shapes');
+for (const shape of SHAPES) shapeGrid.append(makeCell(shape, 'epic', shape));
+const comparisons = document.getElementById('comparisons');
+for (const [shape, vi] of [['sword', 'Kiếm'], ['shield_round', 'Khiên tròn'], ['helm_iron', 'Mũ sắt']]) {
+  const heading = document.createElement('h2');
+  heading.textContent = `${vi} · sáu độ hiếm`;
+  comparisons.append(heading);
+  const row = document.createElement('div');
+  row.className = 'rarity-grid';
+  for (const [rarity, rarityVi] of rarities) row.append(makeCell(shape, rarity, rarityVi));
+  comparisons.append(row);
+}
+</script>
+</body>
+</html>

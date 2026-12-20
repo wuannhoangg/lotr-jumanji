@@ -311,13 +311,13 @@ const CSS = `
   .mgk-rows { gap: 3px; margin-bottom: 5px; }
   .mgk-row { padding: 2px 6px; gap: 6px; }
   .mgk-slots { gap: 5px; }
-  html[data-input] .mgk-rows .mgk-slot { width: 30px; height: 30px; min-width: 0; min-height: 0; font-size: 0.9rem; }
+  html[data-input] .mgk-rows .mgk-slot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 0.9rem; }
   .mgk-pegs { grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; padding: 2px; }
   .mgk-peg { width: 10px; height: 10px; }
   .mgk-legend { margin-bottom: 5px; font-size: 0.7rem; gap: 2px 10px; }
   .mgk-palette { gap: 4px; margin-bottom: 5px; }
   html[data-input] .mgk-rune-btn { min-height: 44px; padding: 3px 2px; }
-  html[data-input] .mgk-btn { min-height: 42px; padding: 4px 10px; }
+  html[data-input] .mgk-btn { min-height: 44px; padding: 4px 10px; }
   .mgk-status { margin-top: 4px; font-size: 0.76rem; min-height: 1.1em; }
 }
 @media (max-width: 700px) {

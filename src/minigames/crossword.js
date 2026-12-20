@@ -318,11 +318,14 @@ const CSS = `
   .mgcw-grid { gap: 3px; padding: 4px; margin-bottom: 2px; }
   .mgcw-cell { min-height: 0; font-size: 1rem; }
   .mgcw-num { font-size: 0.5rem; top: 1px; left: 2px; }
-  .mgcw-kb { max-width: none; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
-  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-width: 0; min-height: 40px; }
+  .mgcw-kb { max-width: none; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; }
+  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-width: 44px; min-height: 44px; }
   .mgcw-key { font-size: 0.95rem; }
   .mgcw-btn { padding: 3px 10px; font-size: 0.8rem; }
   .mgcw-dock { gap: 5px; }
+  @media (max-width: 360px) {
+    .mgcw-kb { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+  }
 }
 @media (max-width: 700px) {
   .mgcw-clues { display: none; }
@@ -351,7 +354,7 @@ const CSS = `
   .mgcw-active-clue { margin-bottom: 6px; padding: 4px 8px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-height: 34px; }
+  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-height: 44px; }
   .mgcw-key { font-size: 0.9rem; }
 }
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 820px) and (min-height: 521px) {
