@@ -10,6 +10,7 @@ import * as PC from './pieces.js';
 import * as BIO from './biomes.js';
 import { NODES, REGIONS, FORKS, START, LAST, EDGES, forkAt, regionAt, pos2d } from './board.js';
 import { makeHero, setHeroPaper, HERO_KEYS } from './heroes.js';
+import { applyGear, setGearPaper } from './rpg/gear3d.js';
 import { buildMonster2, MONSTER2_KEYS, MONSTER2_INFO } from './monsters2.js';
 import { buildBoss, BOSS_KEYS, BOSS_INFO } from './bosses.js';
 import { buildMonster, MONSTER_KEYS, MONSTER_INFO } from './monsters.js';
@@ -114,6 +115,7 @@ export class World {
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
     this.paper = paperTextures(r, { color: '#f6efe2', seed: 11 });
     setHeroPaper(this.paper);   // paper heroes (heroes.js) cut from this world's paper textures
+    setGearPaper(this.paper);
     this.lights = paperLights(this.scene, { shadowExtent: 34, mapSize: lowfx ? 1024 : 2048, distance: 70 });
     this.baseKeyInt = this.lights.key.intensity;
     if (!lowfx) enableSoftShadows(this.lights.key);
@@ -429,12 +431,12 @@ export class World {
     const fig = this.heroFigure(player.race, player.color, PAWN_H);
     poseFigure(fig);
     const g = new THREE.Group(); g.add(fig); this.scene.add(g);
-    const o = { id: k, group: g, card: fig, tile: player.pos ?? START, hop: null, fallen: false };
+    const o = { id: k, group: g, card: fig, hero: fig, tile: player.pos ?? START, hop: null, fallen: false };
     g.position.copy(this._slot(o.tile, k, n));
     return o;
   }
   setPlayers(players) {
-    for (const p of this.pawns) this.scene.remove(p.group);
+    for (const p of this.pawns) { applyGear(p.hero, {}); this.scene.remove(p.group); }
     this.pawns = players.map((pl, i) => this.makePawn({ ...pl, id: pl.id ?? i, n: players.length }));
     this._via = players.map(() => ({}));
     try { this.fog.seedPaths(players); this.fog.update(true); } catch (e) { console.error('fog.update in setPlayers', e); }   // a resumed game: the road already walked is known (one broken space must not stop start())
@@ -443,11 +445,15 @@ export class World {
       this.marker = new THREE.Mesh(geo, paperMaterial({ color: '#fff3c4', emissive: '#ffd26a', emissiveIntensity: 0.6 })); this.marker.position.y = 0.26; this.scene.add(this.marker);
     }
   }
+  setGear(pid, equip) {
+    const pawn = this.pawns[pid];
+    if (pawn) applyGear(pawn.hero || pawn.card, equip || {});
+  }
   /** The pawn of a fallen player becomes a paper gravestone lying flat, on the same space. */
   markFallen(pid) {
     const pw = this.pawns[pid]; if (!pw || pw.fallen) return;
     pw.fallen = true; pw.hop = null;
-    pw.card.userData.setFallen?.(true);
+    pw.hero?.userData.setFallen?.(true);
     pw.group.remove(pw.card);
     const paint = (P) => {
       P.gradient('#d8d2c4', '#b7b0a0', 0.3);
@@ -852,7 +858,11 @@ export class World {
       m.rotation.x = -Math.PI / 2 - (1 - ease(e)) * Math.PI; t.position.y = 0.08 + Math.sin(e * Math.PI) * 1.4;
       if (e > 0 && !t.userData.snd) { t.userData.snd = 1; this.sound.flap({ size: 0.4, up: true, distance: 3 }); }
     }
-    for (const pw of this.pawns) { if (pw.hop) pw.hop(dt); pw.card.userData.tick?.(dt, this.t); }
+    for (const pw of this.pawns) {
+      if (pw.hop) pw.hop(dt);
+      pw.card.userData.tick?.(dt, this.t);
+      pw.hero?.userData.gearTick?.(dt, this.t);
+    }
     this.anims = this.anims.filter((a) => { a.t += dt; const e = Math.min(1, a.t / a.dur); a.fn(e); if (e >= 1) { a.res(); return false; } return true; });
     this.fog.step(dt * SPEED, this.t);
     this.vfx?.update(dt, this.t);

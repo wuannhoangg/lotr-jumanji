@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử giao diện hành trang RPG</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "papercraft/": "../vendor/papercraft/" } }
+</script>
+<style>
+  html, body { height: auto; min-height: 100%; overflow: auto; }
+  body { padding: 24px; color: #3a291c; background: #e9dcc2; }
+  .rpg-preview { max-width: 760px; margin: 0 auto; padding: 24px; background: #f6efe2; border: 1px solid #c9a97a; box-shadow: var(--shadow); }
+  .rpg-preview > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+<main class="rpg-preview">
+  <h1>Hành trang trên đường xa</h1>
+  <p>Hai lữ khách, vài món đồ và một ít vàng để thử cửa tiệm.</p>
+  <div id="rpg-test"></div>
+  <p id="rpg-status" role="status"></p>
+</main>
+<script type="module">
+import * as R from '../src/rpg/core.js';
+import { ITEMS } from '../src/rpg/data.js';
+import { createRpgUI } from '../src/rpg/ui.js';
+
+const cssResponse = await fetch('../styles.css');
+if (!cssResponse.ok) throw new Error(`Không tải được styles.css: ${cssResponse.status}`);
+const css = await cssResponse.text();
+const style = document.createElement('style');
+style.textContent = css.replaceAll('url(assets/', 'url(../assets/');
+document.head.append(style);
+
+const players = [
+  { id: 0, name: 'An', race: 'dwarf', color: '#b4532f', pos: 0 },
+  { id: 1, name: 'Linh', race: 'elf', color: '#4d8390', pos: 3 },
+];
+for (const p of players) {
+  p.rpg = R.newRpg(p.race);
+  p.rpg.level = 8;
+  p.rpg.exp = 55;
+  p.rpg.points = p.id === 0 ? 4 : 2;
+  p.rpg.gold = 500;
+}
+const st = { seed: 812, round: 6, shadow: 3, players };
+
+R.addItem(players[0], 'sword_0');
+R.addItem(players[0], 'hat_cloth_0');
+R.addItem(players[0], 'cloak_short_2');
+R.addItem(players[0], 'relic_seed');
+R.addItem(players[0], 'paper_cake', 2);
+R.addItem(players[0], 'oil_lamp', 3);
+R.equip(players[0], players[0].rpg.bag[0].uid);
+R.addItem(players[1], 'bow_1');
+R.addItem(players[1], 'ring_gem_3');
+R.addItem(players[1], 'spring_water');
+R.grantReward(st, 0, { kind: 'quest', tier: 'rare', region: 3, regions: 8, diff: 1, salt: 'ui-preview' });
+
+const status = document.getElementById('rpg-status');
+const ui = createRpgUI({
+  getState: () => st,
+  getLang: () => 'vi',
+  mySeats: () => [0, 1],
+  canAct: () => true,
+  atHaven: (pid) => players[pid].pos === 0,
+  regionOf: (pid) => players[pid].pos,
+  async act(pid, op, arg) {
+    const p = players[pid];
+    try {
+      if (op === 'equip') R.equip(p, arg);
+      else if (op === 'unequip') R.unequip(p, arg);
+      else if (op === 'use') R.useItem(st, pid, arg);
+      else if (op === 'drop') R.dropItem(p, arg);
+      else if (op === 'sell') R.sellItem(p, arg, p.pos === 0);
+      else if (op === 'buy') {
+        const item = ITEMS.find((entry) => entry.key === arg);
+        R.buyItem(p, arg, R.shopPrice(item, p.pos === 0));
+      } else if (op === 'enhance') R.enhance(p, arg, () => 0);
+      else if (op === 'stat') R.spendPoint(p, arg);
+      else if (op === 'auto') R.autoEquip(p);
+      ui.refresh();
+      status.textContent = 'Đã cập nhật hành trang.';
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  },
+});
+document.getElementById('rpg-test').append(ui.el);
+ui.open(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+# Kể tên một loài khủng long ~ Tên thường gọi trong sách thiếu nhi
+P: Tyrannosaurus|T. rex|Bạo chúa; Triceratops; Stegosaurus; Velociraptor
+T: Apatosaurus|Brontosaurus; Brachiosaurus; Allosaurus; Iguanodon
+S: Megalosaurus; Plateosaurus; Deinonychus; Utahraptor; Coelophysis
+R: Microraptor; Camarasaurus; Psittacosaurus; Mamenchisaurus; Shantungosaurus
+
+# Kể tên một loài thuộc họ Mèo ~ Từ mèo nhà đến báo và sư tử
+P: Sư tử|Lion; Hổ|Tiger; Mèo nhà|Mèo; Báo đốm|Leopard
+T: Báo săn|Báo gêpa|Cheetah; Báo tuyết|Snow leopard; Báo hoa mai|Jaguar; Linh miêu Canada|Lynx
+S: Báo gấm|Clouded leopard; Mèo gấm Ocelot|Ocelot; Mèo Pampas|Mèo pampa; Linh miêu đuôi cộc
+R: Mèo Geoffroy; Mèo Pantanal; Mèo núi Andes; Mèo đốm Margay; Linh miêu Iberia
+
+# Kể tên một loài chim không biết bay ~ Có loài chạy rất nhanh, có loài bơi giỏi
+P: Đà điểu|Ostrich; Chim cánh cụt|Penguin; Kiwi
+T: Emu; Rhea|Đà điểu Nam Mỹ; Takahe
+S: Moa; Đà điểu đầu mào|Cassowary; Chim voi|Elephant bird
+
+# Kể tên một loài sinh vật biển ~ Từ cá đến bạch tuộc, thú biển
+P: Cá mập|Shark; Cá voi|Whale; Bạch tuộc|Octopus; Mực ống|Mực|Squid
+T: Hải cẩu|Seal; Cá đuối; Hải sâm; Cá nhám cưa
+S: Cá thu; Cá mập đầu búa|Cá búa; Cá mập trắng lớn|Cá mập trắng; Cá mập lùn đèn lồng
+R: Cá mập báo; Cá mập đầu bò; Cá mập thằn lằn
+
+# Kể tên một giống chó ~ Có giống nhỏ xinh, có giống to khỏe
+P: Chó Phú Quốc|Phú Quốc; Golden Retriever|Golden; Chihuahua; Pug; Dachshund|Chó xúc xích
+T: Chó Husky Sibir|Husky; Dobermann|Doberman; Chó Shiba|Shiba; Akita Inu|Akita
+S: Chó Bắc Kinh|Pekingese; Chó ngao Tây Tạng; St. Bernard|St Bernard; Alaskan Malamute|Malamute
+R: Basenji; Chó Kangal; Chó Jindo; Chó Kintamani; Chó Canaan; Chó Pungsan
+
+# Kể tên một loài thú có túi ~ Phần lớn sống ở châu Úc
+P: Kangaroo|Kanguru|Chuột túi; Koala|Gấu koala; Quỷ Tasmania|Tasmanian devil
+T: Gấu túi mũi trần|Wombat; Chuột túi Wallaby|Wallaby; Chó sói Tasmania|Thylacine; Possum sọc
+S: Numbat; Bandicoot; Cuscus; Possum lùn
+R: Potoroo; Dunnart; Antechinus; Monito del monte; Mèo túi
+
+# Kể tên một thủ đô ở châu Âu
+P: Paris; London|Luân Đôn; Berlin; Rome|Roma; Vienna
+T: Athens; Amsterdam; Dublin; Brussels|Bruxelles; Prague|Praha; Budapest
+S: Copenhagen; Oslo; Warsaw|Warszawa; Lisbon; Reykjavík|Reykjavik
+R: Minsk; Tirana; Sofia; Riga; Vilnius; Zagreb; Sarajevo; Luxembourg; Monaco; Valletta; Chisinau; Podgorica; Vaduz
+
+# Kể tên một thủ đô ở châu Á
+P: Tokyo; Seoul; Hà Nội; Bắc Kinh|Beijing; New Delhi|Delhi; Jakarta; Manila
+T: Kuala Lumpur; Tehran; Kathmandu; Dhaka
+S: Astana; Bishkek; Ulan Bator|Ulaanbaatar; Viêng Chăn|Vientiane; Phnom Penh; Kabul; Amman; Beirut; Doha; Muscat
+R: Manama; Islamabad; Thimphu; Naypyidaw; Bandar Seri Begawan; Malé
+
+# Kể tên một kỳ quan thế giới, cổ đại hoặc thiên nhiên
+P: Kim tự tháp Giza|Kim tự tháp; Vịnh Hạ Long|Hạ Long; Grand Canyon|Hẻm núi Grand Canyon; Great Barrier Reef|Rạn san hô Great Barrier
+T: Uluru; Angel Falls|Thác Angel; Galapagos|Quần đảo Galápagos; Vườn treo Babylon|Vườn treo Ba-bi-lon; Thác Iguazú|Iguazu
+S: Komodo|Đảo Komodo; Biển Chết|Dead Sea; Kilimanjaro; Đảo Jeju|Jeju; Hải đăng Alexandria
+R: Tượng thần Zeus ở Olympia; Đền Artemis; Lăng mộ Mausolus|Lăng mộ Mausolos; Rừng ngập mặn Sundarbans|Sundarbans; Amazon|Rừng Amazon; Yushan; Wadi Rum; Milford Sound
+
+# Kể tên một hành tinh hoặc hành tinh lùn của hệ Mặt Trời ~ Thường gọi tên tiếng Việt như trong sách giáo khoa
+P: Sao Hỏa|Hỏa tinh|Mars; Sao Kim|Kim tinh|Venus; Trái Đất|Địa cầu|Earth; Sao Mộc|Mộc tinh|Jupiter
+T: Sao Thổ|Thổ tinh|Saturn; Sao Thủy|Thủy tinh|Mercury; Sao Hải Vương|Hải Vương tinh|Neptune; Sao Thiên Vương|Thiên Vương tinh|Uranus
+S: Sao Diêm Vương|Diêm Vương tinh|Pluto; Ceres; Eris; Sedna
+R: Haumea; Makemake; Quaoar; Cung Công
+
+# Kể tên một chòm sao ~ Tên tiếng Việt trong sách thiên văn
+P: Bạch Dương; Song Tử; Cự Giải; Bảo Bình
+T: Thiên Nga|Cygnus; Thiên Ưng|Aquila; Thiên Long|Draco; Vũ Tiên|Hercules
+S: Tiên Nữ|Andromeda; Tiên Hậu|Cassiopeia; Kình Ngư|Cetus; Ô Nha|Corvus; Nam Thập Tự|Crux; Đại Khuyển|Canis Major; Ngự Phu|Auriga; Mục Phu|Boötes
+R: Điêu Cụ; Viên Quy; Hải Đồn; Thiên Lô; Cự Tước; Thiên Hạc; Tiểu Mã; Ba Giang; Tức Đồng; Thiên Yến; Lộc Báo; Yển Diên
+
+# Kể tên một nguyên tố hóa học ~ Có thể gõ tên hoặc ký hiệu
+P: Hiđrô|Hydro|H; Oxy|Oxi|O; Carbon|Cacbon|C; Sắt|Fe; Đồng|Cu
+T: Natri|Na; Nhôm|Al; Heli|He; Nitơ|N
+S: Kẽm|Zn; Kali|K; Canxi|Calci|Ca; Magnesi|Mg; Lưu huỳnh|S; Silic|Si; Neon|Ne; Argon|Ar; Clo|Chlor|Cl; Coban|Cobalt|Co; Niken|Nickel|Ni
+R: Berili|Be; Bo|Bor|B; Liti|Lithi|Li; Flo|Fluor|F; Photpho|Phosphor|P; Scandi; Vanadi; Crom|Chromi; Mangan; Gali; Gecmani|Germani; Asen|Arsenic; Selen|Seleni; Brom; Krypton; Rubidi; Stronti; Yttri; Zirconi
+
+# Kể tên một ngôn ngữ lập trình ~ Có ngôn ngữ dùng để viết web, có ngôn ngữ dùng để học
+P: Python; Java; JavaScript|JS; PHP
+T: Ruby; Kotlin; Go|Golang; Rust
+S: Perl; Lua; Haskell; Fortran; Visual Basic|VB
+R: F#|F sharp; Factor; Forth; FOCAL; FoxPro|Visual FoxPro; Fortress; Frink
+
+# Kể tên một hệ điều hành ~ Chạy trên máy tính, điện thoại hoặc máy chủ
+P: Windows|Microsoft Windows; Android; iOS; Linux
+T: Mac OS|macOS|Mac OS X; Ubuntu; Chrome OS; MS-DOS|DOS
+S: Fedora; Linux Mint; UNIX; FreeBSD; Solaris; Symbian|Symbian OS; HarmonyOS|Harmony OS
+R: AmigaOS; BeOS; MorphOS; OpenVMS; OS/2; QNX; ReactOS; GNU Hurd; Red Star OS; OSv; BSD
+
+# Kể tên một hãng công nghệ lớn trên thế giới ~ Xếp theo doanh thu
+P: Apple|Táo khuyết; Alphabet|Google; Microsoft; Samsung|Samsung Electronics; Intel; Amazon; Meta|Facebook; IBM; Huawei
+T: Sony; Nvidia; Xiaomi; Lenovo; Oracle; Cisco; HP
+S: Dell|Dell Technologies; Tencent; Alibaba; LG|LG Electronics; Panasonic; Hitachi; Accenture; Uber; TSMC; Broadcom; Midea; JD.com; Foxconn
+R: Wistron; Quanta|Quanta Computer; SK Hynix
+
+# Kể tên một truyện cổ tích của anh em nhà Grimm ~ Truyện cổ tích Đức
+P: Cô bé quàng khăn đỏ|Quàng khăn đỏ; Bạch Tuyết và bảy chú lùn|Bạch Tuyết; Cô bé Lọ Lem|Lọ Lem; Hänsel và Gretel|Hansel và Gretel; Người đẹp ngủ trong rừng|Công chúa ngủ trong rừng
+T: Rapunzel; Hoàng tử Ếch|Hoàng tử ếch; Cô gái chăn ngỗng; Những nhạc sĩ thành Bremen|Nhạc sĩ thành Bremen
+S: Bảy con quạ; Sáu con thiên nga; Chú thợ may nhỏ dũng cảm; Hans người nhím; Con sói và bảy con dê con
+R: Mười hai nàng công chúa khiêu vũ; Con rắn trắng; Người nhạc sĩ tài ba; Sáu người hầu; Ông lão đánh cá và người vợ
+
+# Kể tên một truyện cổ tích của Hans Christian Andersen ~ Truyện cổ tích Đan Mạch
+P: Nàng tiên cá; Bộ quần áo mới của hoàng đế|Quần áo mới của hoàng đế; Chú vịt con xấu xí|Vịt con xấu xí; Cô bé bán diêm; Chú lính chì dũng cảm|Lính chì
+T: Chim họa mi; Bà chúa Tuyết; Cây vân sam; Chiếc bóng; Nàng công chúa nằm trên hạt đậu|Công chúa và hạt đậu
+S: Thiên thần; Đôi giầy màu đỏ; Người tuyết; Chiếc va-li bay; Claus nhỏ và Claus lớn; Tommelise; Vườn địa đàng
+R: Những con thiên nga hoang; Con cóc tía; Ông hoàng độc ác; Kho vàng; Ole Lukøie; Lúa kiều mạch; Chuông nhà thờ cũ; Bé Tuk; Ngọn đèn đường phố cũ
+
+# Kể tên một vị thần trong thần thoại Hy Lạp ~ Sống trên đỉnh Olympus hoặc dưới địa phủ
+P: Zeus; Hera; Poseidon; Athena; Apollo; Aphrodite
+T: Hades; Ares; Hermes; Dionysus; Demeter
+S: Persephone; Helios; Eros; Pan; Gaia
+R: Cronus|Cronos; Rhea; Oceanus; Themis; Mnemosyne; Tethys; Phoebe; Theia; Metis; Hyperion; Iapetus; Coeus; Uranus; Hestia
+
+# Kể tên một vị thần trong thần thoại Ai Cập cổ đại ~ Nhiều vị thần có đầu thú
+P: Ra|Re|Thần Mặt Trời; Osiris; Isis; Horus; Anubis
+T: Set|Seth; Thoth; Amun|Amon; Hathor
+S: Ptah; Sobek; Khnum; Khonsu; Khepri; Atum; Nut; Geb; Shu; Nephthys; Aten; Tefnut; Nun
+R: Amunet; Hauhet; Heh; Kauket; Kek; Naunet; Apep|Apophis
+
+# Kể tên một đế chế lịch sử ~ Đế chế từng là đế quốc lớn nhất trong thời của nó
+P: Đế quốc La Mã|La Mã; Đế quốc Mông Cổ|Mông Cổ; Đế quốc Ba Tư|Ba Tư|Persia; Đế quốc Ottoman|Ottoman; Đế quốc Inca|Inca; Đế quốc Aztec|Aztec
+T: Đế quốc Anh Quốc|Đế quốc Anh|British Empire; Đế quốc Nga|Nga; Đế quốc Pháp|Pháp; Đế quốc Nhật Bản|Nhật Bản
+S: Đế quốc Macedonia|Macedonia; Đế quốc Khmer|Khmer; Đế quốc Mughal|Mughal; Đế quốc Tây Ban Nha|Tây Ban Nha; Đế quốc Hà Lan|Hà Lan
+R: Đế quốc Akkad; Đế quốc Assyria; Đế quốc Media; Đế quốc Lydia; Đế quốc Parthia; Đế quốc Ghana; Đế quốc Đông La Mã|Đông La Mã; Đế quốc Tân Babylon
+
+# Kể tên một nhạc cụ dây ~ Gảy, kéo hoặc khảy
+P: Guitar|Ghi-ta; Violin|Vĩ cầm|Violon; Đàn hạc|Harp; Cello|Viôlông-xen
+T: Viola; Mandolin; Banjo|Băng cầm; Sitar
+S: Contrebasse|Đàn contrabass|Contrabass; Koto; Shamisen; Đàn tỳ bà|Tỳ bà; Bouzouki; Đàn lute|Lute
+R: Zither; Đàn đáy; Đàn nguyệt; Lyre|Đàn lyre; Cithara; Rebec; Pandura; Tamburs; Gittern; Rabab
+
+# Kể tên một loại cam quýt ~ Quả thuộc chi Cam quýt
+P: Cam ngọt|Cam; Quýt; Chanh vàng|Chanh; Bưởi
+T: Cam sành; Quất; Cam Valencia; Quýt Yuzu|Yuzu
+S: Chanh không hạt; Phật thủ; Cam máu; Thanh yên
+R: Cam đắng; Cam Bigarade; Chanh Kaffir; Chanh Rangpur; Chanh Volkamer; Chanh Eureka; Cam Palestin; Cam Úc; Chanh kiên; Chanh quất; Cam quất; Quýt lai
+
+# Kể tên một đại dương hoặc biển trên thế giới ~ Có đại dương lớn nhất hành tinh
+P: Thái Bình Dương; Đại Tây Dương; Ấn Độ Dương; Địa Trung Hải
+T: Biển Đỏ; Biển Đen; Bắc Băng Dương; Biển Caspi
+S: Biển Aral; Nam Đại Dương

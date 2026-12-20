@@ -13,7 +13,7 @@ export const ASK_CAP_MS = 120000;   // a question without a clock (cfg.timer = 0
 export const GAME_CAP_MS = 180000;  // a paper trial without a clock, online: the longest game runs 75 s, plus time to read the controls
 
 /** Pages that wait on a button or an easy choice. */
-const AFK_KINDS = new Set(['say', 'result', 'choice', 'pick', 'teamrev', 'roll']);
+const AFK_KINDS = new Set(['say', 'result', 'choice', 'pick', 'teamrev', 'roll', 'duelIntro', 'duelStance', 'duelRound']);
 
 /** 'afk' | 'cap' | 'off' for a wait. `opts`: {online, timer (cfg.timer seconds, 0 = none)}. `team` and anything unknown are 'off'. */
 export function waitMode(kind, args, { online = false, timer = 0 } = {}) {
@@ -36,6 +36,13 @@ export function defaultFor(kind, args, auto) {
     case 'say': case 'result': case 'teamrev': return { ok: true, value: undefined };
     case 'roll': return { ok: true, value: undefined };
     case 'pick': return { ok: true, value: false };
+    case 'duelIntro': return { ok: true, value: 0 };
+    case 'duelStance': {
+      const hp = Number(args?.hp), hpMax = Number(args?.hpMax);
+      const nerve = Number(args?.nerve), ganMax = Number(args?.ganMax);
+      return { ok: true, value: hpMax > 0 && hp / hpMax < 0.4 ? 2 : ganMax > 0 && nerve / ganMax < 0.3 ? 0 : 1 };
+    }
+    case 'duelRound': return { ok: true, value: 0 };
     case 'choice': {
       const n = Array.isArray(args?.options) ? args.options.length : 0;
       const pick = [auto, args?.fallback].find((v) => Number.isInteger(v) && v >= 0 && v < n);

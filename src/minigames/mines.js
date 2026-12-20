@@ -195,8 +195,15 @@ const CSS = `
   .mgm-head { border: 0; padding: 0; margin: 0 0 6px; justify-content: center; }
   .mgm-hud { gap: 4px; margin-bottom: 6px; }
   .mgm-pill { flex: 1 1 auto; min-width: 0; padding: 4px 4px; font-size: 0.72rem; }
-  .mgm-grid { max-width: 420px; gap: 2px; padding: 4px; margin: 0 auto 6px; }
-  html[data-input] .mgm-grid .mgm-cell { min-width: 0; min-height: 0; font-size: 1rem; }
+  .mgm-grid {
+    max-width: 420px;
+    width: max-content;
+    grid-template-columns: repeat(7, 44px);
+    gap: 2px;
+    padding: 4px;
+    margin: 0 auto 6px;
+  }
+  html[data-input] .mgm-grid .mgm-cell { min-width: 44px; min-height: 44px; font-size: 1rem; }
 }
 `;
 

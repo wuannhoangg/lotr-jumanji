@@ -15,6 +15,7 @@ import viText from './data/bank_vi.js';
 import genzText from './data/bank_vi_genz.js';
 import geminiText from './data/bank_vi_gemini.js';
 import youtubeText from './data/bank_vi_youtube.js';
+import webText from './data/bank_vi_web.js';
 import { openRoom, openGuestRoom, keepAwake, generateRoomCode, parseJoinSearch, HOST_ID, openChat, rateLimiter } from './net.js';
 import { LobbySession, isSessionMsg, saveSnapshot, listSnapshots, clearSnapshot, pickRestorable, seatOwner, restorePromptAllowed } from './netsession.js';
 import { openHostLobby, openGuestLobby, openRestorePrompt, renderStatusChip, closeLobby, LSTR, normSession } from './lobby.js';
@@ -27,8 +28,17 @@ import { SeqTracker, HOST as SEQ_HOST, SEQ_TEXT_MAX_MS, SEQ_GUEST_HARD_MS, seqCa
 import * as TA from './teamask.js';
 import { Autopilot, AFK_MS, WARN_MS, ASK_CAP_MS, GAME_CAP_MS, waitMode, defaultFor, autoLane, cleanApMsg } from './autopilot.js';
 import { pickControls } from './minigames/paper_canvas.js';
+import { mountWithGuide } from './minigames/guide.js';
 import { startSender, createViewer, createCheerLayer, cheerFromGuest, cheerToShow, CHEERS } from './spectate.js';
 import { MINIGAMES, MINIGAME_MAP, pickMinigame, validateMinigameResult, guardMinigameResult, uiResShapeOk } from './minigames/index.js';
+import { createRpgUI } from './rpg/ui.js';
+import * as RPG from './rpg/core.js';
+import { ITEMS, ITEM_BY_KEY, SLOTS } from './rpg/data.js';
+import * as Combat from './rpg/combat.js';
+import { DUEL_UIS, DUEL_VALID, DUEL_FALLBACK, hpBarEl } from './rpg/duelui.js';
+import { rpgApply, rewardCtx } from './rpg/glue.js';
+import { validateRpgAct } from './rpg/net.js';
+import { perkFrom, liftTier } from './rpg/perk.js';
 
 const $ = (s) => document.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c))); return e; };
@@ -41,13 +51,13 @@ const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('p
 function saveGame() {
   if (params.has('auto') || !st || st.over || !cfg) return;
   if (net) { if (net.role === 'host' && net.started) saveNetGame(); return; }
-  store.set('save', { v: 5, lang, ts: Date.now(), cfg: { timer: cfg.timer, challenge: cfg.challenge, difficulty: cfg.difficulty, timeLimit: cfg.timeLimit ?? null, players: cfg.players.map((p) => ({ name: p.name, color: p.color, race: p.race, effect: raceOf(p.race).effect || null, owner: 'local' })) }, st: { ...st, seen: world?.fog?.exportSeen?.(), _pendingShift: undefined }, stats: runStats });
+  store.set('save', { v: 5, lang, ts: Date.now(), cfg: { timer: cfg.timer, challenge: cfg.challenge, difficulty: cfg.difficulty, timeLimit: cfg.timeLimit ?? null, players: cfg.players.map((p) => ({ name: p.name, color: p.color, race: p.race, effect: raceOf(p.race).effect || null, owner: 'local' })) }, st: { ...st, combat: st.combat === true, seen: world?.fog?.exportSeen?.(), _pendingShift: undefined }, stats: runStats });
 }
 // v9 online: the host's running game goes under its own key ('save_net', v6 = v5 + net:{code, owners, kind}) so it never overwrites
 // a one-device save. owners[k] = the guest SEAT number of player k (0 = played on the host device), never a peer id.
 function saveNetGame() {
   store.set('save_net', { v: 6, lang, ts: Date.now(), cfg: { timer: cfg.timer, challenge: cfg.challenge, difficulty: cfg.difficulty, timeLimit: cfg.timeLimit ?? null, players: cfg.players.map((p) => ({ name: p.name, color: p.color, race: p.race, effect: raceOf(p.race).effect || null, owner: 'local' })) },
-    st: { ...st, seen: world?.fog?.exportSeen?.(), _pendingShift: undefined }, stats: runStats, net: { code: net.code, kind: net.kind, owners: cfg.players.map((p) => p.seat || 0) } });
+    st: { ...st, combat: st.combat === true, seen: world?.fog?.exportSeen?.(), _pendingShift: undefined }, stats: runStats, net: { code: net.code, kind: net.kind, owners: cfg.players.map((p) => p.seat || 0) } });
   saveRoomSnap();
 }
 // v10: đếm bậc đáp án của ván đang chơi (cho màn Thống kê); lưu kèm save để tiếp tục ván vẫn đếm đúng.
@@ -61,6 +71,120 @@ try { localStorage.removeItem('paperring.judge'); } catch {}
 let lang = store.get('lang', params.get('lang') || 'vi'), T = UI[lang];
 let world, st, deck, cfg, imported = [];
 let net = null, turnLive = false;
+let rpgUI = null, rpgRewardCollector = null, rpgPending = null;
+const gearSignatures = new Map();
+const RPG_MAIN_STAT = { hobbit: 'luk', elf: 'dex', dwarf: 'str', wizard: 'int', orc: 'str', foxkin: 'dex', ravenkin: 'wis', treefolk: 'vit' };
+const rpgAtHaven = (pid) => { const p = st?.players?.[pid]; return !!p && (p.pos === 0 || typeAt(p.pos) === 'haven'); };
+const rpgRegionOf = (pid) => { const p = st?.players?.[pid]; return p ? chapterAt(p.pos) : 0; };
+function ensureRpgUI() {
+  if (!st || !world) return;
+  if (!rpgUI) rpgUI = createRpgUI({
+    getState: () => {
+      if (!st) return st;
+      if (net?.role === 'guest') {
+        const view = structuredClone(st);
+        for (const p of view.players) RPG.ensureRpg(p);
+        return { ...view, seed: view.boardSeed };
+      }
+      for (const p of st.players) RPG.ensureRpg(p);
+      return { ...st, seed: st.boardSeed };
+    },
+    getLang: () => lang,
+    mySeats: () => !net ? (st?.players || []).map((p) => p.id) :
+      net.role === 'host' ? (st?.players || []).filter((p) => ownerOf(p.id) === 'local').map((p) => p.id) :
+        (st?.players || []).filter((p, i) => st?.rpgSeats?.[i] === net.seat).map((p) => p.id),
+    canAct: (pid) => !net || net.role === 'host' ? (!net || ownerOf(pid) === 'local') :
+      net.role === 'guest' && net.started && st?.rpgSeats?.[pid] === net.seat,
+    act: (pid, op, a) => rpgAct(pid, op, a),
+    atHaven: rpgAtHaven,
+    regionOf: rpgRegionOf,
+  });
+  const tools = $('.tools'), menuButton = $('#menuBtn');
+  if (tools && menuButton && rpgUI.el.parentNode !== tools) tools.insertBefore(rpgUI.el, menuButton);
+  else if (tools && menuButton && rpgUI.el.nextElementSibling !== menuButton) tools.insertBefore(rpgUI.el, menuButton);
+  rpgUI.refresh();
+}
+function rpgUiArgs(op, args) {
+  if (args && typeof args === 'object' && !Array.isArray(args)) return args;
+  if (typeof args !== 'string') return op === 'auto' ? {} : args;
+  if (['equip', 'use', 'drop', 'sell', 'enhance'].includes(op)) return { uid: args };
+  if (op === 'unequip') return { slot: args };
+  if (op === 'buy') return { key: args };
+  if (op === 'stat') return { stat: args };
+  return args;
+}
+function openRpgShop(pid) {
+  if (isHost() && ownerOf(pid) !== 'local') {
+    const seat = cfg.players[pid]?.seat;
+    if (Number.isSafeInteger(seat)) {
+      try { net.room.send(ownerOf(pid), { t: 'rpgShop', seat }); }
+      catch (error) { console.error('rpgShop', error); }
+    }
+    return;
+  }
+  rpgUI?.open(pid);
+  const label = lang === 'en' ? 'Shop' : 'Cửa hàng';
+  [...document.querySelectorAll('.rpg-dialog .rpg-tab')].find((tab) => tab.textContent === label)?.click();
+}
+function rpgToastNote(pid, text) {
+  let layer = $('#rpgNotes');
+  if (!layer) { layer = h('div', { id: 'rpgNotes', class: 'rpg-toasts', 'aria-live': 'polite' }); document.body.append(layer); }
+  const row = h('div', { class: 'rpg-toast', role: 'status' },
+    h('span', { class: 'rpg-toast-player' }, st?.players?.[pid]?.name || ''),
+    h('span', { class: 'rpg-toast-loot' }, text));
+  layer.append(row);
+  setTimeout(() => { row.classList.add('leaving'); setTimeout(() => row.remove(), 220); }, 3500);
+}
+function finishRpgPending(result) {
+  if (!rpgPending) return;
+  clearTimeout(rpgPending.timer);
+  const pending = rpgPending; rpgPending = null;
+  pending.resolve(result);
+}
+function rpgAct(pid, op, a) {
+  a = rpgUiArgs(op, a);
+  if (!net || net.role === 'host') {
+    const result = rpgApply(st, pid, op, a, { atHaven: rpgAtHaven(pid), region: rpgRegionOf(pid) });
+    drawHud(); rpgUI?.refresh();
+    return Promise.resolve(result);
+  }
+  if (net.role !== 'guest' || !net.started || st?.rpgSeats?.[pid] !== net.seat || rpgPending) {
+    return Promise.resolve({ ok: false, error: 'not_your_seat' });
+  }
+  return new Promise((resolve) => {
+    const pending = { resolve, ack: null, state: false, seat: net.seat, timer: null };
+    pending.timer = setTimeout(() => finishRpgPending({ ok: false, error: 'timeout' }), 2000);
+    rpgPending = pending;
+    try { net.room.send(HOST_ID, { t: 'rpgAct', seat: net.seat, op, a }); }
+    catch { finishRpgPending({ ok: false, error: 'send_failed' }); }
+  });
+}
+function rpgActAck(m) {
+  if (!rpgPending || m.seat !== rpgPending.seat) return;
+  if (!m.ok) return finishRpgPending({ ok: false, error: typeof m.error === 'string' ? m.error : 'action_failed' });
+  rpgPending.ack = { ok: true, result: m.result };
+  if (rpgPending.state) finishRpgPending(rpgPending.ack);
+}
+function addRpgRewards(type, entries, eventRegion) {
+  for (const { pid, tier, teamRows, duel } of entries) {
+    const ctx = rewardCtx(st, pid, type, tier, teamRows, eventRegion);
+    if (!ctx) continue;
+    const reward = RPG.grantReward(st, pid, { ...ctx, ...(duel || {}) });
+    if (params.has('auto')) {
+      if (reward.loot) RPG.autoEquip(st.players[pid]);
+      const stat = RPG_MAIN_STAT[st.players[pid].race] || 'str';
+      while (st.players[pid].rpg.points > 0 && st.players[pid].rpg.stats[stat] < 99) RPG.spendPoint(st.players[pid], stat);
+    }
+    rpgUI?.toast(pid, reward);
+  }
+  if (entries.length) { drawHud(); rpgUI?.refresh(); }
+}
+function queueRpgReward(pid, tier, teamRows = null, duel = null) {
+  if (!rpgRewardCollector) return;
+  if (Array.isArray(teamRows) && teamRows.length) {
+    for (const row of teamRows) rpgRewardCollector.push({ pid: row.pid, tier: row.tierEff || row.tier || tier, teamRows, duel });
+  } else rpgRewardCollector.push({ pid, tier, teamRows, duel });
+}
 // v12 autopilot (autopilot.js): the host plays the easy default for a player who is silent too long (online, two or more devices). ?afk=MS shortens it, for tests only.
 const AFK_TEST = Math.max(0, +params.get('afk') || 0);
 const AP = new Autopilot(AFK_TEST ? { afkMs: AFK_TEST, askCapMs: AFK_TEST * 2, gameCapMs: AFK_TEST * 3, warnMs: Math.min(WARN_MS, Math.floor(AFK_TEST * 0.6)) } : { afkMs: AFK_MS, askCapMs: ASK_CAP_MS, gameCapMs: GAME_CAP_MS, warnMs: WARN_MS });
@@ -71,7 +195,7 @@ const RARE_UP = ['rare', 'deep', 'krillion'];
 const DIFF_MIN = { 1: 7, 2: 5, 3: 4 };
 const autoMinutes = (regions, d) => Math.ceil((regions * DIFF_MIN[d]) / 5) * 5;
 /** st.clock: limit and left in seconds (limit 0 = no limit; used still counts for the end page). warn: bit 1 = 5 min sent, 2 = 1 min. */
-const makeClock = (regions, d, tl) => { const mins = tl == null ? autoMinutes(regions, d) : Math.max(0, +tl | 0); return { limit: mins * 60, left: mins * 60, used: 0, warn: 0 }; };
+const makeClock = (regions, d, tl, combat = false) => { const auto = autoMinutes(regions, d); const mins = tl == null ? (combat ? Math.ceil(auto * 1.2) : auto) : Math.max(0, +tl | 0); return { limit: mins * 60, left: mins * 60, used: 0, warn: 0 }; };
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const freeRaceIn = (list) => RACE_KEYS.find((k) => !list.includes(k)) || defaultRace(list.length);
 // v8: the heroes, monsters and bosses are paper figures (heroes.js / monsters.js / monsters2.js / bosses.js); no .glb to wait for.
@@ -436,6 +560,7 @@ async function loadBanks() {
     banks.vi = Q.parseBank(viText, { source: 'vi', lang: 'vi' }); banks.genz = Q.parseBank(genzText, { source: 'genz', lang: 'vi' });
     // Gemini's Vietnamese data: new prompts, plus extra answers for prompts that already exist (see DATA-VI.md).
     [banks.youtube, banks.youtubeAdded] = Q.applyExtensions([...banks.vi, ...banks.genz], Q.parseBank(youtubeText, { source: 'youtube', lang: 'vi' })); [banks.gemini, banks.geminiAdded] = Q.applyExtensions([...banks.vi, ...banks.genz, ...banks.youtube], Q.parseBank(geminiText, { source: 'gemini', lang: 'vi' }));
+    banks.web = Q.parseBank(webText, { source: 'web', lang: 'vi' }); // v14: topics found on the web, see DESIGN-V14.md
   }
   if (lang !== 'en') return;
   // English: StruggleYang's krillion-dataset (CC BY 4.0, see CREDITS.md). The krillion-solver sheets are not shipped (license pending).
@@ -448,7 +573,7 @@ const bankLine = () => (lang === 'vi' ? T.bankInfo(banks.genz.length, banks.vi.l
 async function start(saved = null) {
   world.sound.unlock(); world.music.start(); world.lang = lang;
   await loadBanks();
-  const parts = lang === 'vi' ? [{ items: banks.genz, weight: 3 }, { items: banks.gemini, weight: 3 }, { items: banks.youtube, weight: 1 }, { items: banks.vi, weight: 2 }] : [{ items: banks.en, weight: 3 }];
+  const parts = lang === 'vi' ? [{ items: banks.genz, weight: 3 }, { items: banks.gemini, weight: 3 }, { items: banks.youtube, weight: 1 }, { items: banks.web, weight: 2 }, { items: banks.vi, weight: 2 }] : [{ items: banks.en, weight: 3 }];
   deck = new Q.Deck([...parts, { items: imported, weight: imported.length ? 2 : 0 }], saved ? Date.now() : cfg.seed);
   if (net?.role === 'host') {
     net.started = true; wrapWorldForHost(); closeLobby(); lobbyRootEl().hidden = true; hostUi = null;
@@ -458,7 +583,17 @@ async function start(saved = null) {
   runStats = { tiers: { ...(saved?.stats?.tiers || {}) } };   // v10: stats of this game
   if (!saved) cfg.regions = pickRegions(cfg.seed, { min: cfg.rmin, max: cfg.rmax });
   st = saved ? saved.st : R.createGame({ players: cfg.players, challenge: cfg.challenge, seed: cfg.seed, regions: cfg.regions, boardSeed: cfg.seed, difficulty: cfg.difficulty });
-  if (!saved) { st.difficulty = cfg.difficulty; st.clock = makeClock(st.regions.length, cfg.difficulty, cfg.timeLimit); }
+  if (saved) st.combat = st.combat === true;
+  if (!saved) { st.difficulty = cfg.difficulty; st.combat = params.get('combat') !== '0'; st.clock = makeClock(st.regions.length, cfg.difficulty, cfg.timeLimit, st.combat); }
+  if (!saved) for (const p of st.players) {
+    RPG.ensureRpg(p);
+    const stat = RPG_MAIN_STAT[p.race] || 'str';
+    const starter = ITEMS.filter((item) => item.slot === 'weapon' && item.tier === 0 && item.scale?.[stat])
+      .sort((a, b) => (b.base?.atk || 0) - (a.base?.atk || 0))[0] || ITEMS.find((item) => item.slot === 'weapon' && item.tier === 0);
+    if (starter) { const inst = RPG.addItem(p, starter.key); if (inst) RPG.equip(p, inst.uid); }
+    RPG.addItem(p, 'oil_lamp');
+    p.rpg.gold = 40;
+  }
   // v12: who goes first is drawn (seeded, so ?seed= repeats it; not the dice stream). One player: nothing to draw.
   if (!saved && st.players.length > 1) { const d = R.drawFirst(rngFrom(st.boardSeed, 31000), st.players.length); st.first = d.first; st.lots = d.rolls; }   // st.turn moves there after the opening story (drawLots)
   st.clock ??= { limit: 0, left: 0, used: 0, warn: 0 };   // a save without a clock: no limit
@@ -466,7 +601,13 @@ async function start(saved = null) {
   if (net?.role === 'host') net.room.broadcast({ t: 'board', regions: st.regions, seed: st.boardSeed, difficulty: st.difficulty });
   // createGame already puts the ring on the Hobbit (or player 0).
   const hobbit = saved ? null : st.players.find((p) => p.race === 'hobbit');
-  world.fog?.importSeen?.(saved?.st?.seen); world.setPlayers(st.players); world.reveal(st.revealed, true); world.setActive(st.turn || 0); syncRing();
+  world.fog?.importSeen?.(saved?.st?.seen); world.setPlayers(st.players);
+  gearSignatures.clear();
+  for (const p of st.players) {
+    world.setGear(p.id, p.rpg?.equip);
+    gearSignatures.set(p.id, gearSignature(p));
+  }
+  world.reveal(st.revealed, true); world.setActive(st.turn || 0); syncRing();
   for (const q of st.players) if (q.fallen) world.markFallen(q.id);   // a saved game: the fallen are gravestones again
   for (const pid of [...world.riders.keys()]) world.clearRider(pid);
   if (saved) for (const r of st.riders || []) world.placeRider(r.target, r.tile);
@@ -498,10 +639,69 @@ function syncOwnersFromSession() {
     for (const w of waiting.values()) if (w.owner === prev) w.owner = next;
   }
 }
+function adviceMark(verdict) {
+  return ({ overwhelm: '✓', edge: '◇', even: '≈', weak: '!', dire: '⚠' })[verdict] || '•';
+}
+function openRegionAdvice() {
+  const pid = st?.turn, p = st?.players?.[pid];
+  if (!st?.combat || !p?.rpg) return;
+  document.querySelector('.region-advice-mask')?.remove();
+  const mask = h('div', { class: 'region-advice-mask' });
+  const close = () => {
+    window.removeEventListener('keydown', onKey);
+    mask.remove();
+    $('#chapter .region-advice-chip')?.focus();
+  };
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  const dialog = h('section', { class: 'sheet region-advice-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'regionAdviceTitle' });
+  const title = h('h2', { id: 'regionAdviceTitle' }, T.regionAdviceTitle);
+  const closeBtn = h('button', { type: 'button', class: 'ghost', 'aria-label': T.close, onclick: close }, '×');
+  const list = h('div', { class: 'region-advice-list' });
+  const visibleThrough = Math.max(0, Number(st.chapterSeen) || 0, Number(st.revealed) || 0);
+  for (let i = 0; i < (st.regions?.length || 0); i++) {
+    const visible = i <= visibleThrough;
+    const region = REGIONS[i];
+    if (!visible) {
+      list.append(h('div', { class: 'region-advice-row unknown' },
+        h('span', {}, T.regionAdviceUnknown), h('span', { class: 'region-advice-value' }, '·')));
+      continue;
+    }
+    const advice = Combat.regionAdvice(st, pid, i);
+    const power = Math.round(advice.mine);
+    list.append(h('div', { class: 'region-advice-row' },
+      h('span', {}, region?.[lang]?.name || st.regions[i]),
+      h('span', { class: `region-advice-value advice-${advice.verdict}` },
+        h('span', { 'aria-hidden': 'true' }, adviceMark(advice.verdict)),
+        T.regionAdviceValues(advice.rec, power))));
+  }
+  dialog.append(h('header', { class: 'region-advice-head' }, title, closeBtn),
+    h('div', { class: 'region-advice-legend' }, T.regionAdviceLegend),
+    list);
+  mask.append(dialog);
+  mask.addEventListener('click', (event) => { if (event.target === mask) close(); });
+  document.body.append(mask);
+  window.addEventListener('keydown', onKey);
+  closeBtn.focus();
+}
 function drawHud() {
   if (isHost()) net.room.broadcast({ t: 'st', st: wireSt() });   // seed is the dice RNG state: guests must not see it
+  for (const p of st.players) {
+    const signature = gearSignature(p);
+    if (gearSignatures.get(p.id) === signature) continue;
+    world.setGear(p.id, p.rpg?.equip);
+    gearSignatures.set(p.id, signature);
+  }
   const p = st.players[st.turn], ci = chapterAt(p.pos);
-  $('#chapter').textContent = `${T.chapter} ${ci + 1}/${REGIONS.length} · ${REGIONS[ci][lang].name}`;
+  const chapter = $('#chapter');
+  chapter.textContent = `${T.chapter} ${ci + 1}/${REGIONS.length} · ${REGIONS[ci][lang].name}`;
+  if (st.combat && p.rpg) {
+    const advice = Combat.regionAdvice(st, p.id, ci);
+    const power = Math.round(advice.mine);
+    chapter.append(h('button', { type: 'button', class: `region-advice-chip advice-${advice.verdict}`,
+      title: T.regionAdviceAria(advice.rec, power), 'aria-label': T.regionAdviceAria(advice.rec, power),
+      onclick: openRegionAdvice },
+    h('span', { 'aria-hidden': 'true' }, adviceMark(advice.verdict)), T.regionAdviceChip(advice.rec, power)));
+  }
   world.music.setChapter(ci); if (st.shadow > (drawHud.sh ?? 0)) world.music.shadowUp(); drawHud.sh = st.shadow; world.music.setShadow(Math.max(st.shadow, clockTense() ? 6 : 0));   // v9: the last 5 minutes sound tense
   const grid = $('#shadow'); grid.innerHTML = ''; grid.title = T.shadow; grid.setAttribute('aria-label', `${T.shadow} ${st.shadow}/${R.SHADOW_MAX}`); grid.setAttribute('role', 'img'); grid.append(h('span', { class: 'lbl' }, T.shadow));
   for (let i = 0; i < R.SHADOW_MAX; i++) grid.append(h('i', { class: i < st.shadow ? 'ink' : '' }));
@@ -510,11 +710,14 @@ function drawHud() {
     const race = raceOf(q.race);
     const flags = [q.trapped ? '🕸' : '', st.ring?.holder === q.id ? '◎' : '', R.riderFor(st, q.id) ? '♞' : '', q.relics ? '✦'.repeat(q.relics) : ''].join(' ');
     pl.append(h('div', { class: 'pcard' + (q.id === st.turn ? ' on' : '') + (q.fallen ? ' fallen' : ''), style: `--race:${race.color}` }, h('span', { class: 'dot', style: `background:${q.color}` }), h('b', {}, q.name, ' ', h('span', { class: 'race' }, race[lang].name)),
-      h('span', { class: 'small' }, `${T.chapterShort} ${chapterAt(q.pos) + 1}/${REGIONS.length} · ${q.depth} m ${flags}`), q.fallen ? h('span', { class: 'small fallenLine' }, '† ' + T.fallenTag) : null));
+      h('span', { class: 'small' }, `${T.chapterShort} ${chapterAt(q.pos) + 1}/${REGIONS.length} · ${q.depth} m ${flags}`),
+      st.combat ? hpBarEl(RPG.hpOf(q), RPG.derived(q).maxHp) : null,
+      q.fallen ? h('span', { class: 'small fallenLine' }, '† ' + T.fallenTag) : null));
   }
   $('#turn').textContent = T.turn(p.name);
   $('#rollBtn').textContent = T.roll;
   drawClock();
+  ensureRpgUI();
 }
 // ---- v9: đồng hồ cả ván. Host giữ st.clock; máy khách nhận 'clk' và st. Tạm dừng khi có phim, khi màn bắt đầu hiện, và khi ván đã kết thúc.
 const TIME_X = Math.max(1, +params.get('timerx') || 1);   // debug only: ?timerx=30 runs the clock 30 times faster
@@ -572,6 +775,12 @@ function enableRoll(on) {
 }
 /** Ring marker on the board: on its holder, or lying on its node. */
 const syncRing = () => world?.setRing?.(st.ring.holder ?? null, st.ring.node ?? null);
+function gearSignature(player) {
+  return SLOTS.map((slot) => {
+    const item = player.rpg?.equip?.[slot];
+    return item ? `${item.key}:${Math.max(0, Number(item.enh) || 0)}` : '';
+  }).join('|');
+}
 /** A living player who walks onto (or past) the fallen ring picks it up. */
 function pickRing(pid, path = []) {
   // R.applyMove records the pickup (holder = pid) before pickRing runs; still move the ring marker onto the pawn.
@@ -580,12 +789,22 @@ function pickRing(pid, path = []) {
   if (!path.includes(st.ring.node) && st.players[pid].pos !== st.ring.node) return;
   st.ring.holder = pid; st.ring.node = null; syncRing(); msg(T.ringPicked(st.players[pid].name));
 }
-const ownShadow = (pid, tier, k) => {
+function guardShadow(pid, amount, salt) {
+  const p = st.players[pid];
+  if (amount > 0 && p.rpg && RPG.guardRoll(st, pid, salt)) {
+    const reduced = Math.max(0, amount - 1);
+    if (reduced < amount) rpgToastNote(pid, T.rpgGuard);
+    return reduced;
+  }
+  return amount;
+}
+const ownShadowBase = (pid, tier, k) => {
   const p = st.players[pid]; let d = k;
   if (d > 0 && p.race === 'hobbit') d = Math.max(0, d - 1);          // Hobbit: own answers add 1 less Shadow
   if (p.race === 'wizard' && RARE_UP.includes(tier)) { d -= 1; queueFilm(17, { pid }); }   // Wizard: Rare or better lowers the Shadow 1 more
-  return d;
+  return Math.max(0, d);
 };
+const ownShadow = (pid, tier, k) => guardShadow(pid, ownShadowBase(pid, tier, k), `${st.round}:${st.players[pid].pos}:${tier}:own`);
 /** A roll can pass several forks: ask for each lane until the walk needs no more choice. picks = {forkId: laneKey}. */
 async function planMove(pid, steps) {
   const picks = {};
@@ -615,13 +834,15 @@ async function rollTurn() {
     else { p.trapped++; if (p.trapped > 3) { p.trapped = 0; msg(T.trapAuto); } else msg(`${p.name}: ${roll} · ${T.trapStay}`); return endTurn(); }
   }
   // Orc: one extra step per roll, unless that step would overshoot the last space.
-  let steps = roll, orc = false;
+  let steps = roll, orc = false, rpgStep = false;
   if (p.race === 'orc' && probe(pid, roll + 1).note !== 'exact') { steps = roll + 1; orc = true; }
+  if (p.rpg && RPG.moveRoll(st, pid, `${st.round}:${p.pos}`) && probe(pid, steps + 1).note !== 'exact') { steps++; rpgStep = true; }
   const plan = await planMove(pid, steps);
   if (plan.note === 'exact') { msg(`${p.name}: ${roll} · ${T.exact}`); return endTurn(); }
-  if (plan.freedRider) { R.removeRider(st, pid); world.clearRider(pid); msg(T.riderGone); }
-  else if (plan.note === 'rider') msg(T.riderStop);
-  else msg(`${p.name}: ${orc ? T.orcStep(roll, steps) : roll}`);
+  const rpgNote = rpgStep ? ` · ${T.rpgStep}` : '';
+  if (plan.freedRider) { R.removeRider(st, pid); world.clearRider(pid); msg(T.riderGone + rpgNote); }
+  else if (plan.note === 'rider') msg(T.riderStop + rpgNote);
+  else msg(`${p.name}: ${orc ? T.orcStep(roll, steps) : roll}${rpgNote}`);
   await world.movePawn(pid, plan.path, st.players.length);
   R.applyMove(st, pid, plan.to, plan.lanes); pickRing(pid, plan.path); world.reveal(st.revealed); drawHud();
   const ci = chapterAt(plan.to);
@@ -642,7 +863,9 @@ async function endTurn() {
   if (st.over?.all) msg(T.allFallen);
   drawHud();
   if (st.over) return gameOver();
-  R.nextTurn(st); world.setActive(st.turn); drawHud(); enableRoll(true); saveGame();
+  R.nextTurn(st);
+  if (st.combat && !st.players[st.turn].fallen) RPG.regenTurn(st.players[st.turn]);
+  world.setActive(st.turn); drawHud(); enableRoll(true); saveGame();
 }
 async function showDie(n) {
   if (isHost()) net.room.broadcast({ t: 'die', n });
@@ -732,7 +955,7 @@ const encInfo = (m) => {
 const phaseOf = (tier) => (tier && tier !== 'miss' ? 'right' : 'wrong');
 /** Apply the encounter's effect to one answer. Relocations and team shifts are queued; the returned overrides
  *  (shadow, move: null = normal) are for the caller. */
-function encounterFx(pid, tier) {
+function encounterFx(pid, tier, { duel = false } = {}) {
   if (!enc) return { shadow: null, move: null, extraQ: 0 };
   const hadRing = st.ring.holder === pid;
   const fx = resolveEffect(st, pid, enc.effect, phaseOf(tier));
@@ -743,7 +966,7 @@ function encounterFx(pid, tier) {
   else if (enc.effect === 'sandglass_rush' && fx.move === -1 && fx.shadow === 2) queueFilm(16, { pid });
   for (const m of fx.moves) if (m.path?.length) pendingMoves.push(m);
   for (const t of fx.teamShifts) { const s = R.planShift(st, t.pid, t.k); if (s.path.length) (st._pendingShift ??= []).push({ pid: t.pid, s }); }
-  pendingExtra += fx.extraQ || 0;
+  if (!(duel && enc.effect === 'ambush_chain')) pendingExtra += fx.extraQ || 0;
   syncRing(); drawHud();
   return fx;
 }
@@ -767,13 +990,15 @@ async function extraQuestion(pid) {
   const p = st.players[pid], prompt = drawQ('hard');
   const r = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   p.depth += Q.POINTS[r.tier]; p.answers++;
-  const bad = r.tier === 'miss'; if (bad) R.addShadow(st, 1);
-  await result(prompt, r, L('ambush') + (bad ? T.shadowUp(1) : '')); drawHud();
+  const bad = r.tier === 'miss', shadow = bad ? ownShadow(pid, r.tier, 1) : 0;
+  if (bad) R.addShadow(st, shadow);
+  await result(prompt, r, L('ambush') + (bad ? T.shadowUp(shadow) : '')); drawHud();
 }
 async function landOn(pid, type) {
   const p = st.players[pid];
   if (type === 'path' || type === 'start') return;
   if (type === 'loop') return loopBack(pid);
+  const eventRegion = chapterAt(p.pos);
   const card = type === 'trial' ? DANGER[Math.floor(R.rnd(st) * DANGER.length)] : null;
   enc = encounterOf(type, chapterAt(p.pos)); pendingExtra = 0;
   if (window.__game && enc) (window.__game.encounters ??= []).push({ t: type, m: enc.monster, fx: enc.effect, r: REGIONS[chapterAt(p.pos)].key });
@@ -785,6 +1010,8 @@ async function landOn(pid, type) {
   const introText = enc ? `${firstSentence(lang === 'en' ? enc.introEn : enc.introVi)}\n\n${encName()}: ${EFFECTS[enc.effect]?.[lang === 'en' ? 'descEn' : 'descVi'] || ''}` : '';
   if (bossIntro) await sharedStory(NAMES[enc.monster]?.[lang === 'en' ? 'en' : 'vi'] ?? enc.monster, introText);
   panelOpen();
+  const rpgRewards = [];
+  rpgRewardCollector = rpgRewards;
   try {
     // the monster, its name and what its effect does, before the event's own page
     // name, ONE sentence of the intro (the second one repeats the effect line), then the effect and what it does; the badge shows the danger level
@@ -793,13 +1020,22 @@ async function landOn(pid, type) {
     else if (type === 'peril') await peril(pid);
     else if (type === 'trap') await trap(pid);
     else if (type === 'nazgul') await nazgul(pid);
-    else if (type === 'haven') { R.addShadow(st, -1); drawHud(); await say(REGIONS[chapterAt(p.pos)][lang].name, T.haven); world.react(true); await wait(400); }
+    else if (type === 'haven') {
+      R.addShadow(st, -1);
+      if (st.combat) RPG.fullHeal(p);
+      drawHud(); await say(REGIONS[chapterAt(p.pos)][lang].name, T.haven); world.react(true); await wait(400);
+      if (await choice(T.rpgVisitTitle, [T.rpgVisit, T.skip], { actor: pid, fallback: 1 }) === 0) openRpgShop(pid);
+    }
     else if (type === 'boon') await boon(pid);
     else if (type === 'deadly') await deadly(pid);
     else if (type === 'gate') await gate(pid);
     else if (type === 'doom') await doom(pid);
     for (let i = 0; i < pendingExtra && !st.over; i++) await extraQuestion(pid);
-  } finally { panelClose(); await world.surface(); await flushShifts(); enc = null; pendingExtra = 0; }
+  } finally {
+    panelClose(); await world.surface(); await flushShifts(); enc = null; pendingExtra = 0;
+    if (rpgRewardCollector === rpgRewards) rpgRewardCollector = null;
+  }
+  if (rpgRewards.length) addRpgRewards(type, rpgRewards, eventRegion);
   // paper cutscenes queued by this space (ring fell, a sacrifice): shown on the board, after the panel closed
   for (const [qid, o] of pendingCine.splice(0)) {
     const fid = FILM_QUEUE[qid] ?? qid;
@@ -829,8 +1065,8 @@ function eventSalt(pid, kind) {
   return ((p.pos * 131 + (st.round || 1) * 17 + pid * 7 + (st.mgCount || 0) * 3 + (EVENT_KIND[kind] || 0)) | 0);
 }
 const eventRng = (pid, kind, base) => rngFrom((st.boardSeed ?? 1) >>> 0, base + eventSalt(pid, kind));
-/** Which of the three ways an event goes: only the question (30%), only a minigame (30%) or the player picks (40%). */
-function eventMode(pid, kind) { const r = eventRng(pid, kind, 4000)(); return r < 0.3 ? 'quiz' : r < 0.6 ? 'game' : 'choice'; }
+/** Which of the three ways an event goes: only the question (30%), only a minigame (50%) or the player picks (20%). */
+function eventMode(pid, kind) { const r = eventRng(pid, kind, 4000)(); return r < 0.3 ? 'quiz' : r < 0.8 ? 'game' : 'choice'; }
 const pickGame = (pid, kind) => pickMinigame(eventRng(pid, kind, 5000), kind, st.mgPlayed || []);
 /** Decide the mode once for this event. The minigame is only picked when the game branch can run (forced or offered). */
 function eventPlan(pid, kind) {
@@ -839,11 +1075,16 @@ function eventPlan(pid, kind) {
 }
 /** True when the minigame runs. A forced mode goes straight on; only the 'choice' mode shows the two buttons. */
 async function eventUseGame(pid, plan, title, hints) {
+  let useGame;
   if (plan.mode === 'choice') {
     const i = await choice(title, [T.chooseQuiz, T.chooseMinigame(plan.mg.title[lang])], { actor: pid, fallback: 0, hints });
-    return i === 1;
+    useGame = i === 1;
+  } else {
+    useGame = plan.mode === 'game';
   }
-  return plan.mode === 'game';   // a forced mode goes straight to the question or the trial (the trial page shows its own name)
+  const mix = window.__metrics?.mix;
+  if (mix) mix[useGame ? 'game' : 'quiz']++;
+  return useGame;   // a forced mode goes straight to the question or the trial (the trial page shows its own name)
 }
 
 async function runMinigameTrial(pid, role, difficulty = mgDifficulty(), prePicked = null) {
@@ -852,26 +1093,240 @@ async function runMinigameTrial(pid, role, difficulty = mgDifficulty(), prePicke
   st.mgPlayed = [...(st.mgPlayed || []), g.id].slice(-6);
   const seed = (eventRng(pid, role, 6000)() * 0xffffffff) >>> 0;
   st.mgCount = (st.mgCount || 0) + 1;
+  const progress = chapterAt(p.pos) / Math.max(1, st.regions.length - 1);
+  const { edge, ...perk } = perkFrom(RPG.derived(p), Combat.expectedPower(progress));
   world.vfxSigil?.(p.pos);
-  const raw = await ui('minigame', { gameId: g.id, seed, lang, difficulty }, pid);
+  const raw = await ui('minigame', { gameId: g.id, seed, lang, difficulty, perk }, pid);
   const res = validateMinigameResult(raw);
+  const powerEdge = ['schooler', 'rare'].includes(res.tier) && eventRng(pid, role, 7000)() < edge;
+  if (powerEdge) res.tier = liftTier(res.tier);
   countTier(res.tier);
   if (res.tier === 'krillion' || res.tier === 'deep') world.vfxCelebrate?.(p.pos);
   else if (res.tier === 'rare') world.vfxBurst?.(p.pos);
-  return { tier: res.tier, score: res.score, summary: res.summary, game: g };
+  return { tier: res.tier, score: res.score, summary: res.summary, game: g, powerEdge };
 }
 const mgInputText = (mgRes) => (mgRes.summary ? `${mgRes.game.title[lang]} · ${mgRes.summary}` : mgRes.game.title[lang]);
 
 const dangerTitle = (card) => card[lang];
+async function runDuel(pid, role, monster, { prompt = null, plan = null, title = '', hints = null, elite = false } = {}) {
+  const p = st.players[pid];
+  const monsterName = NAMES[monster?.monster] || { vi: monster?.monster || '', en: monster?.monster || '' };
+  const effectName = monster?.effect ? EFFECTS[monster.effect] : null;
+  const mon = Combat.monsterFor(st, pid, {
+    role,
+    region: REGIONS[chapterAt(p.pos)].key,
+    regions: st.regions.length,
+    monster,
+    effect: monster?.effect,
+    salt: `${st.round}:${p.pos}`,
+    elite,
+  });
+  const match = Combat.preview(st, pid, mon);
+  const introChoice = await ui('duelIntro', {
+    mon: { ...monsterName, key: monster?.monster, effectName: effectName ? { vi: effectName.vi, en: effectName.en } : null },
+    blurb: { vi: firstSentence(monster?.introVi || ''), en: firstSentence(monster?.introEn || '') },
+    P: match.P, MP: match.MP, verdict: match.verdict, canRetreat: match.canRetreat,
+    elite: !!mon.elite,
+  }, pid);
+  if (introChoice === 1 && match.canRetreat) {
+    RPG.ensureRpg(p);
+    p.rpg.gold = Math.floor(p.rpg.gold * 0.9);
+    pushShift(pid, -2);
+    if (window.__metrics) window.__metrics.retreats++;
+    drawHud();
+    return { retreated: true };
+  }
+  const duel = Combat.duelStart(st, pid, mon);
+  const useGame = plan ? await eventUseGame(pid, plan, title, hints) : false;
+  let first = true, lastPrompt = prompt, lastRes = null, roundResult = null, hadPowerEdge = false;
+  while (!duel.done) {
+    const weaponInst = p.rpg?.equip?.weapon;
+    const weapon = weaponInst ? ITEM_BY_KEY.get(weaponInst.key) : null;
+    const trait = Combat.traitOf(p);
+    const stanceIndex = await ui('duelStance', {
+      round: duel.round + 1,
+      maxRounds: duel.mon.maxRounds,
+      nerve: duel.mon.gan,
+      ganMax: duel.mon.ganMax,
+      hp: RPG.hpOf(p),
+      hpMax: duel.hpMax,
+      weapon: weapon ? {
+        name: weapon.name,
+        trait: trait ? { name: { vi: trait.vi, en: trait.en }, desc: trait.desc } : null,
+      } : null,
+      stances: Combat.STANCES,
+    }, pid);
+    const stance = ['strike', 'steady', 'guard'][stanceIndex] || 'steady';
+    let tier, answerPrompt = null, answer, powerEdge = false;
+    if (first && useGame) {
+      const mgRes = await runMinigameTrial(pid, role, mgDifficulty(), plan.mg);
+      tier = mgRes.tier;
+      powerEdge = mgRes.powerEdge;
+      hadPowerEdge ||= powerEdge;
+      answer = { tier, input: mgInputText(mgRes) };
+    } else {
+      answerPrompt = first && prompt ? prompt : drawQ();
+      answer = await ask(answerPrompt, pid, { title: T.youAnswer(p.name) });
+      tier = answer.tier;
+    }
+    first = false;
+    lastPrompt = answerPrompt;
+    if (powerEdge) answer.powerEdge = true;
+    lastRes = answer;
+    p.depth += Q.POINTS[tier] || 0;
+    p.answers++;
+    roundResult = Combat.duelRound(st, duel, { tier, stance });
+    world.react(tier !== 'miss');
+    await ui('duelRound', {
+      dealt: roundResult.dealt,
+      taken: roundResult.taken,
+      crit: roundResult.crit,
+      dodged: roundResult.dodged,
+      text: roundResult.text,
+      nerve: duel.mon.gan,
+      ganMax: duel.mon.ganMax,
+      hp: RPG.hpOf(p),
+      hpMax: duel.hpMax,
+    }, pid);
+    drawHud();
+  }
+  const finished = Combat.duelFinish(st, duel);
+  if (window.__metrics) {
+    window.__metrics.duels++;
+    window.__metrics[finished.result === 'win' ? 'duelWins' : 'duelLosses']++;
+    window.__metrics.hpLost += finished.hpLost;
+  }
+  drawHud();
+  return {
+    ...finished,
+    tier: finished.result === 'win' ? finished.bestTier : 'miss',
+    lastPrompt,
+    lastRes,
+    powerEdge: hadPowerEdge,
+    reward: {
+      ratio: finished.ratio,
+      overkill: finished.overkill,
+      flawless: finished.flawless,
+      lost: finished.result !== 'win',
+      elite: !!mon.elite,
+    },
+  };
+}
+
+async function deadlyDuel(pid) {
+  const p = st.players[pid];
+  await say(T.deadlyTitle, T.deadlyQ, { actor: pid });
+  const duel = await runDuel(pid, 'deadly', enc);
+  const tier = duel.tier, won = duel.result === 'win';
+  const res = { tier, input: duel.lastRes?.input || '' };
+  queueRpgReward(pid, tier, null, duel.reward);
+  const fx = encounterFx(pid, tier, { duel: true });
+  if (fx.shadow != null) R.addShadow(st, guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${tier}:effect`));
+  if (won) {
+    pushShift(pid, fx.move);
+    await result(duel.lastPrompt, res, T.deadlyPass);
+    return;
+  }
+  if (p.race === 'dwarf' && !p.stone) {
+    p.stone = true;
+    const shadow = ownShadow(pid, 'miss', 1);
+    R.addShadow(st, shadow);
+    await result(duel.lastPrompt, res, T.deadlyStone(p.name, shadow));
+    drawHud();
+    return;
+  }
+  if (p.relics && await choice(T.relic(p.relics), [T.deadlyUseRelic, T.skip], { actor: pid, fallback: 1, auto: 0 }) === 0) {
+    p.relics--;
+    msg(T.deadlySaved(p.name));
+    await result(duel.lastPrompt, res, T.deadlySaved(p.name));
+    return;
+  }
+  if (st.ring.holder === pid) queueFilm('ringfall', { who: p.name });
+  R.fallPlayer(st, pid); world.markFallen(pid); syncRing();
+  msg(T.fallenMsg(p.name));
+  await result(duel.lastPrompt, res, T.deadlyFall(p.name));
+  drawHud();
+}
+
+async function gateDuel(pid, plan) {
+  const p = st.players[pid];
+  const duel = await runDuel(pid, 'gate', enc, { plan, title: T.gateDare });
+  const tier = duel.tier, won = duel.result === 'win';
+  const res = { tier, input: duel.lastRes?.input || '', powerEdge: duel.powerEdge };
+  queueRpgReward(pid, tier, null, duel.reward);
+  const fx = encounterFx(pid, tier, { duel: true });
+  if (fx.shadow != null) R.addShadow(st, guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${tier}:effect`));
+  if (won) {
+    p.relics++;
+    const film = enc && bossWinFilm(enc.monster);
+    if (film) queueFilm(film, { pid });
+    const to = nextOf(p.pos)[0];
+    if (to != null) { await world.movePawn(pid, [to], st.players.length); R.applyMove(st, pid, to); }
+    await result(duel.lastPrompt, res, T.gatePass);
+    drawHud();
+    return;
+  }
+  const shadow = ownShadow(pid, 'miss', 2);
+  R.addShadow(st, shadow);
+  const chain = NODES[p.pos].chain;
+  const forkNode = chain.length ? chain[chain.length - 1][0] : null;
+  if (forkNode != null) {
+    const back = []; let cur = p.pos, ok = true;
+    while (cur !== forkNode) { const pv = prevOf(cur)[0]; if (pv == null) { ok = false; break; } cur = pv; back.push(cur); }
+    if (ok && back.length) { await world.movePawn(pid, back, st.players.length); R.applyMove(st, pid, forkNode); }
+  }
+  await result(duel.lastPrompt, res, T.gateFail(shadow));
+  drawHud();
+}
+
+async function doomDuel(pid) {
+  const p = st.players[pid];
+  await say(REGIONS[REGIONS.length - 1][lang].name, T.doomQuiz, { actor: pid });
+  const duel = await runDuel(pid, 'doom', enc);
+  const tier = duel.tier, won = duel.result === 'win';
+  const res = { tier, input: duel.lastRes?.input || '' };
+  queueRpgReward(pid, tier, null, duel.reward);
+  const fx = encounterFx(pid, tier, { duel: true });
+  if (fx.shadow != null) R.addShadow(st, guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${tier}:effect`));
+  if (won) {
+    await result(duel.lastPrompt, res, T.tierNote[tier]);
+    await choice(T.title, [T.shout], { big: true, actor: pid });
+    const film = enc && bossWinFilm(enc.monster);
+    if (film) { (st.film ??= {}).bossDoom = true; queueFilm(film, { pid, end: true }); }
+    st.over = { win: true, pid }; world.sound.flap({ size: 1, up: true }); return;
+  }
+  const shadow = ownShadow(pid, 'miss', 1);
+  await result(duel.lastPrompt, res, T.doomFail + ' ' + T.move(-3) + T.shadowUp(shadow));
+  st._pendingShift = [{ pid, s: R.planShift(st, pid, -3) }];
+  R.addShadow(st, shadow);
+  drawHud();
+}
+
 async function trial(pid, card) {
   const p = st.players[pid];
+  const elite = !!st.combat && eventRng(pid, 'trial', 8000)() < 0.18;
+  const eliteName = NAMES[enc?.monster]?.[lang === 'en' ? 'en' : 'vi'] ?? enc?.monster ?? '';
+  if (elite && await choice(T.eliteTitle(eliteName), [T.eliteChallenge, T.eliteAvoid], { actor: pid, fallback: 1 }) !== 0) return;
   const plan = eventPlan(pid, 'trial');
   await say(dangerTitle(card), '', { badge: `${'◆'.repeat(card.n)}`, actor: pid });
+  if (st.combat) {
+    const duel = await runDuel(pid, 'trial', enc, { plan, title: dangerTitle(card), hints: null, elite });
+    if (duel.retreated) return;
+    const res = { tier: duel.tier, input: duel.lastRes?.input || '', powerEdge: duel.powerEdge };
+    const cancel = duel.result === 'lose' && liveCount() > 1 && !duel.lastRes?.team
+      ? await rescue(duel.lastPrompt || drawQ(), pid, [duel.lastRes?.input || ''])   // the last round may have been a minigame (no prompt)
+      : false;
+    world.react(duel.result === 'win');
+    await applyOutcome(pid, res, card.n, { cancel, prompt: duel.lastPrompt, count: false, forceFx: true });
+    queueRpgReward(pid, duel.tier, null, duel.reward);
+    return;
+  }
   if (await eventUseGame(pid, plan, dangerTitle(card), null)) {
     const mgRes = await runMinigameTrial(pid, 'trial', mgDifficulty(), plan.mg);
-    const res = { tier: mgRes.tier, input: mgInputText(mgRes) };
+    const res = { tier: mgRes.tier, input: mgInputText(mgRes), powerEdge: mgRes.powerEdge };
     world.react(Q.TIERS.indexOf(res.tier) >= 3);
     await applyOutcome(pid, res, card.n, { cancel: false, prompt: null });
+    queueRpgReward(pid, res.tier, res.team?.rows);
     return;
   }
   const prompt = drawQ();
@@ -880,15 +1335,21 @@ async function trial(pid, card) {
   let cancel = false;
   if (res.tier === 'miss' && liveCount() > 1 && !res.team) cancel = await rescue(prompt, pid, [res.input]);   // a party phase already had everybody's answer
   await applyOutcome(pid, res, card.n, { cancel, prompt });
+  queueRpgReward(pid, res.tier, res.team?.rows);
 }
 const liveCount = () => st.players.filter((q) => !q.fallen).length;
-async function applyOutcome(pid, res, n, { cancel = false, prompt, quiet = false } = {}) {
+async function applyOutcome(pid, res, n, { cancel = false, prompt, quiet = false, count = true, forceFx = false } = {}) {
   const p = st.players[pid], o = R.OUTCOME[res.tier];
-  let move = o.move(n), shadow = ownShadow(pid, res.tier, o.shadow);
-  if (enc && !cancel) { const fx = encounterFx(pid, res.tier); if (fx.shadow != null) shadow = fx.shadow; if (fx.move != null) move = fx.move; move += fx.moveAdd || 0; }
+  let move = o.move(n), shadow;
+  if (enc && (!cancel || forceFx)) {
+    const fx = encounterFx(pid, res.tier, { duel: forceFx });
+    shadow = fx.shadow != null ? fx.shadow : ownShadowBase(pid, res.tier, o.shadow);
+    if (fx.move != null) move = fx.move; move += fx.moveAdd || 0;
+  } else shadow = ownShadowBase(pid, res.tier, o.shadow);
   if (res.tier === 'miss' && !cancel && p.relics) { if (await choice(T.relic(p.relics), [T.useRelic, T.skip], { actor: pid, fallback: 1 }) === 0) { p.relics--; cancel = true; msg(T.relicUsed); } }
   if (cancel) { move = 0; shadow = 0; }
-  const pts = Q.POINTS[res.tier]; p.depth += pts; p.answers++; if (o.relic) p.relics++;
+  else shadow = guardShadow(pid, shadow, `${st.round}:${p.pos}:${res.tier}:outcome`);
+  const pts = Q.POINTS[res.tier]; if (count) { p.depth += pts; p.answers++; } if (o.relic) p.relics++;
   const effect = T.move(move) + T.shadowUp(shadow);
   if (!quiet) await result(prompt, res, effect);
   if (move) { st._pendingShift = st._pendingShift || []; st._pendingShift.push({ pid, s: R.planShift(st, pid, move) }); }
@@ -919,32 +1380,35 @@ async function peril(pid) {
   const plan = eventPlan(pid, 'peril');
   if (await eventUseGame(pid, plan, evTitle, [T.peril])) {
     const mgRes = await runMinigameTrial(pid, 'peril', mgDifficulty(), plan.mg);
-    const r = { tier: mgRes.tier, input: mgInputText(mgRes) };
+    const r = { tier: mgRes.tier, input: mgInputText(mgRes), powerEdge: mgRes.powerEdge };
     const good = r.tier !== 'miss';
     world.react(good);
     p.depth += Q.POINTS[r.tier]; p.answers++;
     const fx = enc ? encounterFx(pid, r.tier) : null; pushShift(pid, fx?.move);
-    const sh = fx?.shadow ?? ownShadow(pid, r.tier, good ? 0 : 1);
+    const sh = fx?.shadow != null ? guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${r.tier}:effect`) : ownShadow(pid, r.tier, good ? 0 : 1);
     if (good) pushShift(pid, 2);
     R.addShadow(st, sh);
-    await result(null, r, good ? T.perilAll + ' · ' + T.move(2) : T.perilSome(1) + T.shadowUp(sh), { actor: pid });
+    await result(null, r, good ? T.perilAll + ' · ' + T.move(2) : T.perilSome(1, sh) + T.shadowUp(sh), { actor: pid });
+    queueRpgReward(pid, r.tier);
     drawHud();
     return;
   }
   const prompt = drawQ(); await say(evTitle, T.peril);
   const used = [], fails = [];
   let shadowTotal = 0;
-  const settle = (q, tier) => {   // one player's answer: depth, the monster's effect, the Shadow of a miss
+  const settle = (q, tier, reward = true) => {   // one player's answer: depth, the monster's effect, the Shadow of a miss
     q.depth += Q.POINTS[tier]; q.answers++;
     const fx = enc ? encounterFx(q.id, tier) : null; pushShift(q.id, fx?.move);
-    const sh = fx?.shadow ?? ownShadow(q.id, tier, tier === 'miss' ? 1 : 0); shadowTotal += sh;
+    const sh = fx?.shadow != null ? guardShadow(q.id, fx.shadow, `${st.round}:${q.pos}:${tier}:effect`) : ownShadow(q.id, tier, tier === 'miss' ? 1 : 0); shadowTotal += sh;
     if (tier === 'miss') fails.push(q);
+    if (reward) queueRpgReward(q.id, tier);
     return sh;
   };
   if (teamOnline()) {
     // everybody answers at the same time; the same answer twice counts once, the later player's copy is a miss (they had to find another one)
     const tr = await askTeam(prompt, pid, { perPid: true });
-    for (const row of tr.team?.rows || []) settle(st.players[row.pid], row.tierEff);
+    for (const row of tr.team?.rows || []) settle(st.players[row.pid], row.tierEff, false);
+    if (tr.team?.rows?.length) queueRpgReward(pid, tr.tier, tr.team.rows);
   } else {
     // Only the living answer; the one who landed starts.
     const live = st.players.filter((q) => !q.fallen), at = Math.max(0, live.findIndex((q) => q.id === pid));
@@ -958,16 +1422,21 @@ async function peril(pid) {
   world.react(!fails.length);
   if (!fails.length) { const s = R.planShift(st, pid, 2); st._pendingShift = st._pendingShift || []; st._pendingShift.push({ pid, s }); }
   R.addShadow(st, shadowTotal);
-  await say(fails.length ? T.perilSome(fails.length) : T.perilAll, fails.length ? '' : T.move(2)); drawHud();
+  await say(fails.length ? T.perilSome(fails.length, shadowTotal) : T.perilAll, fails.length ? '' : T.move(2)); drawHud();
 }
 async function trap(pid) {
   const p = st.players[pid];
+  if (st.combat && eventRng(pid, 'trap', 9000)() < Math.min(0.25, Number(RPG.derived(p).dodge) || 0)) {
+    world.react(true);
+    msg(T.trapEscape);
+    return;
+  }
   const evTitle = T.trapTitle;
   const plan = eventPlan(pid, 'trap');
   let prompt = null, r, good;
   if (await eventUseGame(pid, plan, evTitle, [T.trapQuiz])) {
     const mgRes = await runMinigameTrial(pid, 'trap', mgDifficulty(), plan.mg);
-    r = { tier: mgRes.tier, input: mgInputText(mgRes) };
+    r = { tier: mgRes.tier, input: mgInputText(mgRes), powerEdge: mgRes.powerEdge };
     good = r.tier !== 'miss';
   } else {
     await say(evTitle, T.trapQuiz, { actor: pid });
@@ -980,7 +1449,8 @@ async function trap(pid) {
   if (!good && !fox) p.trapped = 1;
   if (fox) queueFilm(18, { pid });
   const fx = enc ? encounterFx(pid, r.tier) : null; pushShift(pid, fx?.move);
-  const sh = fx?.shadow ?? ownShadow(pid, r.tier, r.tier === 'miss' ? 1 : 0); R.addShadow(st, sh);
+  const sh = fx?.shadow != null ? guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${r.tier}:effect`) : ownShadow(pid, r.tier, r.tier === 'miss' ? 1 : 0); R.addShadow(st, sh);
+  queueRpgReward(pid, r.tier);
   await result(prompt, r, good ? T.trapEscape : fox ? T.trapImmune : T.trapCaught + (r.tier === 'miss' ? T.shadowUp(sh) : '')); drawHud();
 }
 async function nazgul(pid) {
@@ -1004,7 +1474,7 @@ async function boon(pid) {
   const mode = await choice(T.boonTitle, [T.chooseBoon, T.chooseMinigame(mg.title[lang])], { actor: pid, fallback: 0 });
   if (mode === 1) {
     const mgRes = await runMinigameTrial(pid, 'boon', mgDifficulty(), mg);
-    const r = { tier: mgRes.tier, input: mgInputText(mgRes) };
+    const r = { tier: mgRes.tier, input: mgInputText(mgRes), powerEdge: mgRes.powerEdge };
     const good = r.tier !== 'miss';
     world.react(good);
     p.depth += Q.POINTS[r.tier]; p.answers++;
@@ -1024,13 +1494,15 @@ async function boon(pid) {
 /** Deadly space: one hard question (Rare or better). A miss is a fall, unless a relic or stone skin saves the player. */
 async function deadly(pid) {
   const p = st.players[pid];
+  if (st.combat) return deadlyDuel(pid);
   await say(T.deadlyTitle, T.deadlyQ, { actor: pid });
   const prompt = drawQ(); const r = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   const pass = Q.TIERS.indexOf(r.tier) >= 4; world.react(pass);
   p.depth += Q.POINTS[r.tier]; p.answers++;
-  const fx = encounterFx(pid, r.tier); if (fx.shadow != null) R.addShadow(st, fx.shadow); if (pass) pushShift(pid, fx.move);
+  queueRpgReward(pid, r.tier);
+  const fx = encounterFx(pid, r.tier); if (fx.shadow != null) R.addShadow(st, guardShadow(pid, fx.shadow, `${st.round}:${p.pos}:${r.tier}:effect`)); if (pass) pushShift(pid, fx.move);
   if (pass) { await result(prompt, r, T.deadlyPass); return; }
-  if (p.race === 'dwarf' && !p.stone) { p.stone = true; R.addShadow(st, 1); await result(prompt, r, T.deadlyStone(p.name)); drawHud(); return; }
+  if (p.race === 'dwarf' && !p.stone) { p.stone = true; const shadow = ownShadow(pid, r.tier, 1); R.addShadow(st, shadow); await result(prompt, r, T.deadlyStone(p.name, shadow)); drawHud(); return; }
   if (p.relics && await choice(T.relic(p.relics), [T.deadlyUseRelic, T.skip], { actor: pid, fallback: 1, auto: 0 }) === 0) { p.relics--; msg(T.deadlySaved(p.name)); await result(prompt, r, T.deadlySaved(p.name)); return; }
   if (st.ring.holder === pid) queueFilm('ringfall', { who: p.name });
   R.fallPlayer(st, pid); world.markFallen(pid); syncRing();
@@ -1042,6 +1514,7 @@ async function gate(pid) {
   const p = st.players[pid];
   const i = await choice(T.gateTitle, [T.gateStay, T.gateDare], { actor: pid, fallback: 1, hints: [T.gateStayHint, T.gateDareHint] });   // the rule sits under the two buttons, no page of its own
   if (i === 0) {
+    queueRpgReward(pid, 'miss');
     const g = R.gateSacrifice(st, pid);
     queueFilm('sacrifice', { who: p.name });
     if (!p.fallen) R.fallPlayer(st, pid);
@@ -1055,16 +1528,18 @@ async function gate(pid) {
     return;
   }
   const plan = eventPlan(pid, 'gate');
+  if (st.combat) return gateDuel(pid, plan);
   let prompt = null, r;
   if (await eventUseGame(pid, plan, T.gateDare, null)) {
     const mgRes = await runMinigameTrial(pid, 'gate', st.difficulty === 1 ? 'normal' : 'hard', plan.mg);
-    r = { tier: mgRes.tier, input: mgInputText(mgRes) };
+    r = { tier: mgRes.tier, input: mgInputText(mgRes), powerEdge: mgRes.powerEdge };
   } else {
     prompt = drawQ(); r = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   }
   const pass = Q.TIERS.indexOf(r.tier) >= 4; world.react(pass);
   p.depth += Q.POINTS[r.tier]; p.answers++;
-  const fxg = encounterFx(pid, r.tier); if (fxg.shadow != null) R.addShadow(st, fxg.shadow);
+  queueRpgReward(pid, r.tier);
+  const fxg = encounterFx(pid, r.tier); if (fxg.shadow != null) R.addShadow(st, guardShadow(pid, fxg.shadow, `${st.round}:${p.pos}:${r.tier}:effect`));
   if (pass) {
     p.relics++;
     const won = enc && bossWinFilm(enc.monster); if (won) queueFilm(won, { pid });   // the boss is beaten: its fight plays once the page is closed
@@ -1072,7 +1547,7 @@ async function gate(pid) {
     if (to != null) { await world.movePawn(pid, [to], st.players.length); R.applyMove(st, pid, to); }
     await result(prompt, r, T.gatePass); drawHud(); return;
   }
-  R.addShadow(st, 2);
+  const shadow = ownShadow(pid, r.tier, 2); R.addShadow(st, shadow);
   // Step back to the fork that owns this gate, walking prevOf along the node's chain (the last fork on it).
   const chain = NODES[p.pos].chain;
   const forkNode = chain.length ? chain[chain.length - 1][0] : null;
@@ -1081,23 +1556,26 @@ async function gate(pid) {
     while (cur !== forkNode) { const pv = prevOf(cur)[0]; if (pv == null) { ok = false; break; } cur = pv; back.push(cur); }
     if (ok && back.length) { await world.movePawn(pid, back, st.players.length); R.applyMove(st, pid, forkNode); }
   }
-  await result(prompt, r, T.gateFail); drawHud();
+  await result(prompt, r, T.gateFail(shadow)); drawHud();
 }
 async function doom(pid) {
   const p = st.players[pid];
   if (st.ring.holder !== pid) { await say(T.doomWaitTitle, T.doomWait(p.name), { actor: pid }); return; }
+  if (st.combat) return doomDuel(pid);
   await say(REGIONS[REGIONS.length - 1][lang].name, T.doomQuiz, { actor: pid });
   const prompt = drawQ(); const r = await ask(prompt, pid, { title: T.youAnswer(p.name) });
   const good = Q.TIERS.indexOf(r.tier) >= 3; world.react(good); p.depth += Q.POINTS[r.tier];
-  const fxd = encounterFx(pid, r.tier); if (fxd.shadow != null) R.addShadow(st, fxd.shadow);
+  queueRpgReward(pid, r.tier);
+  const fxd = encounterFx(pid, r.tier); if (fxd.shadow != null) R.addShadow(st, guardShadow(pid, fxd.shadow, `${st.round}:${p.pos}:${r.tier}:effect`));
   if (good) {
     await result(prompt, r, T.tierNote[r.tier]);
     await choice(T.title, [T.shout], { big: true, actor: pid });
     const won = enc && bossWinFilm(enc.monster); if (won) { (st.film ??= {}).bossDoom = true; queueFilm(won, { pid, end: true }); }   // after the page, before the victory film (gameOver)
     st.over = { win: true, pid }; world.sound.flap({ size: 1, up: true }); return;
   }
-  await result(prompt, r, T.doomFail + ' ' + T.move(-3) + T.shadowUp(1));
-  st._pendingShift = [{ pid, s: R.planShift(st, pid, -3) }]; R.addShadow(st, 1); drawHud();
+  const shadow = ownShadow(pid, r.tier, 1);
+  await result(prompt, r, T.doomFail + ' ' + T.move(-3) + T.shadowUp(shadow));
+  st._pendingShift = [{ pid, s: R.planShift(st, pid, -3) }]; R.addShadow(st, shadow); drawHud();
 }
 async function gameOver() {
   if (overShown) return; overShown = true;
@@ -1153,6 +1631,7 @@ function showPage(kind, args, o) { panel()?.classList.toggle('watching', !o.live
 /** One hint piece (teamask.js makeShards) as a card: its rank, who it pairs with, and what it says. */
 const shardCard = (s) => h('div', { class: 'shard t-' + s.tier + (s.elf ? ' elf' : '') }, h('b', {}, T.shardHead(s)), h('span', {}, T.shardLine({ ...s, mask: TA.maskText(s) })));
 const UIS = {
+  ...DUEL_UIS,
   say({ title, text, badge }, o) {
     const go = once(o), btn = o.live ? h('button', { class: 'big', onclick: () => go() }, T.next) : '';
     fill(badge ? h('div', { class: 'badge' }, badge) : '', h('h2', {}, title), ...(text ? String(text).split('\n\n').map((t) => h('p', { class: 'story' }, t)) : []), btn, waitLine(o)); if (o.live) btn.focus();
@@ -1231,6 +1710,7 @@ const UIS = {
     fill(h('div', { class: 'tier t-' + tier }, T.tierName[tier]), r.input ? h('p', { class: 'answerEcho' }, mg ? r.input : `“${r.input}”`) : '',
       !mg && r.matched && r.matched.toLowerCase() !== String(r.input || '').toLowerCase() ? h('p', { class: 'small' }, T.matched(r.matched)) : '',
       pts ? h('p', { class: 'depth' }, T.depth(pts)) : '', note ? h('p', { class: effect ? 'effect' : '' }, note) : '',
+      r.powerEdge ? h('p', { class: 'small' }, T.powerEdge) : '',
       btn, waitLine(o));
     if (o.live) btn.focus();
   },
@@ -1316,17 +1796,18 @@ const UIS = {
     if (!o.live) {   // a watcher: the player's screen as it comes in ({t:'sel'} frames), the game's own "watching" card until the first one
       const ph = h('div');
       stage.append(ph);
-      let phOff = null; try { phOff = game.mount(ph, { seed: args.seed, lang: l, difficulty: args.difficulty || 'normal', live: false }); } catch (e) { console.error(e); }
+      let phOff = null; try { phOff = mountWithGuide(game, ph, { seed: args.seed, lang: l, difficulty: args.difficulty || 'normal', live: false }); } catch (e) { console.error(e); }
       const view = createViewer(stage, { lang: l, placeholder: ph, onCheer: net ? sendCheer : null });
       cleanup = () => { try { view.destroy(); } catch {} try { phOff?.(); } catch {} cheers.destroy(); if (activeCheer === cheers) activeCheer = null; document.body.classList.remove('mg-open'); };
       return { mirror: view.mirror };
     }
     let watch = null;
-    cleanup = game.mount(stage, {
+    cleanup = mountWithGuide(game, stage, {
       seed: args.seed,
       lang: l,
       difficulty: args.difficulty || 'normal',
       live: o.live,
+      perk: args.perk,
       music: world?.music,
       sound: world?.sound,
       watch: (fn) => { watch = typeof fn === 'function' ? fn : null; },   // state games hand over a function that returns what a watcher may see
@@ -1343,9 +1824,10 @@ const UIS = {
   },
 };
 // Answer that a page gets when the device that owns it leaves the room.
-const FALLBACK = { say: undefined, result: undefined, choice: (a) => a.fallback ?? a.options.length - 1, ask: (a) => ({ raw: '', gaveUp: a.allowSkip ? 'skip' : true }), pick: false, team: () => ({ ans: [], gaveUp: true }), teamrev: undefined, minigame: () => ({ tier: 'miss', score: 0, summary: '' }) };
+const FALLBACK = { ...DUEL_FALLBACK, say: undefined, result: undefined, choice: (a) => a.fallback ?? a.options.length - 1, ask: (a) => ({ raw: '', gaveUp: a.allowSkip ? 'skip' : true }), pick: false, team: () => ({ ans: [], gaveUp: true }), teamrev: undefined, minigame: () => ({ tier: 'miss', score: 0, summary: '' }) };
 // What the host accepts back from a guest for each page.
 const VALID = {
+  ...DUEL_VALID,
   say: () => undefined, result: () => undefined,
   choice: (v, a) => (Number.isInteger(v) && v >= 0 && v < a.options.length ? v : FALLBACK.choice(a)),
   pick: (v, a) => (Number.isInteger(v) && v >= 0 && v < (a.offer?.length || 0) ? v : false),
@@ -1377,6 +1859,7 @@ function wireArgs(args, forOwner = false) {
 let pgSeq = 0;          // host: a number for every page it shows
 let curPage = null;     // this screen's page: {pg, live, mirror}
 const selGate = rateLimiter(10, 6);   // per guest: mirrored selections (a burst, then 6 a second; typing sends at most 2.5 a second)
+const rpgActGate = rateLimiter(5, 5);   // per guest: character equipment and shop actions
 /** Host: remember the last selection of the page (for a guest that comes back), pass it to the viewers, and show it on this screen when this screen is a viewer. */
 function relaySel(pg, v, except) {
   if (!isHost()) return;
@@ -1790,7 +2273,7 @@ function leaveRoomPage() {
   try { if (net?.role === 'host') clearRoomSnap(); net?.room.leave(); } catch {}
   const u = new URL(location.href); u.searchParams.delete('join'); location.href = u.toString();
 }
-const wireSt = () => ({ ...st, seed: 0, _pendingShift: undefined });   // seed is the dice RNG state: guests must not see it
+const wireSt = () => ({ ...st, seed: 0, rpgSeats: cfg?.players?.map((p) => p.seat || 0) || [], _pendingShift: undefined });   // seed is the dice RNG state: guests must not see it
 function syncGuests() {
   net.guests.clear();
   for (const g of net.session.guests()) if (g.peerId && g.connected && !g.expired) net.guests.set(g.peerId, g.name);
@@ -1934,6 +2417,22 @@ function hostMessage(from, m) {
   if (isSessionMsg(m)) return hostSession(from, m);
   if (!net.started) return;
   const seat = net.session.seatOf(from); if (!seat || !seat.connected) return;   // only a seated, connected guest is heard
+  if (m.t === 'rpgAct') {
+    const allowed = cfg.players.filter((p) => p.owner === from).map((p) => p.seat).filter(Number.isSafeInteger);
+    const checked = validateRpgAct(m, { from, seats: allowed, limiter: rpgActGate });
+    if (!checked.ok && checked.error === 'rate_limited') return;
+    if (!checked.ok) {
+      net.room.send(from, { t: 'rpgAck', seat: Number.isSafeInteger(m.seat) ? m.seat : -1, ok: false, error: checked.error });
+      return;
+    }
+    const pid = cfg.players.findIndex((p) => p.owner === from && p.seat === checked.value.seat);
+    const result = pid >= 0
+      ? rpgApply(st, pid, checked.value.op, checked.value.a, { atHaven: rpgAtHaven(pid), region: rpgRegionOf(pid) })
+      : { ok: false, error: 'invalid_seat' };
+    net.room.send(from, { t: 'rpgAck', seat: Number.isSafeInteger(m.seat) ? m.seat : -1, ok: result.ok, ...(result.error ? { error: result.error } : {}) });
+    if (result.ok) drawHud();
+    return;
+  }
   if (m.t === 'uiRes') return hostUiRes(from, m);
   if (m.t === 'sel') return hostSel(from, m);
   if (m.t === 'cheer') return hostCheer(from, m);
@@ -1968,7 +2467,19 @@ async function guestHandle(m) {
     case 'w': if (WORLD_METHODS.includes(m.m)) return world[m.m](...(Array.isArray(m.a) ? m.a : [])); return;
     case 'board': applyBoard(m.regions, m.seed, m.difficulty); return;
     // the host sends 'st' at every drawHud: the board is only rebuilt when it really is another one ({t:'board'} starts a game; a rebuild wiped the fog, the spaces and the dressing on every turn)
-    case 'st': if (m.st?.regions && boardKeyOf(m.st.regions, m.st.boardSeed, m.st.difficulty) !== appliedBoardKey) applyBoard(m.st.regions, m.st.boardSeed, m.st.difficulty); st = m.st; drawHud(); return;
+    case 'st':
+      if (m.st?.regions && boardKeyOf(m.st.regions, m.st.boardSeed, m.st.difficulty) !== appliedBoardKey) applyBoard(m.st.regions, m.st.boardSeed, m.st.difficulty);
+      st = m.st; drawHud();
+      if (rpgPending) { rpgPending.state = true; if (rpgPending.ack) finishRpgPending(rpgPending.ack); }
+      return;
+    case 'rpgAck': if (Number.isSafeInteger(m.seat) && typeof m.ok === 'boolean') rpgActAck(m); return;
+    case 'rpgShop': {
+      if (Number.isSafeInteger(m.seat) && m.seat === net.seat && Array.isArray(st?.rpgSeats)) {
+        const pid = st.rpgSeats.findIndex((seat) => seat === m.seat);
+        if (pid >= 0) openRpgShop(pid);
+      }
+      return;
+    }
     case 'seen': if (Array.isArray(m.a) && m.a.length < 2000 && m.a.every((v) => Number.isSafeInteger(v) && v >= 0)) { try { world.fog.importSeen(m.a); world.fog.update(true); } catch (e) { console.error('seen', e); } } return;
     case 'clk': if (st?.clock && Number.isFinite(+m.left) && Number.isFinite(+m.used)) { st.clock.left = +m.left; st.clock.used = +m.used; drawClock(); } return;
     case 'msg': msg(String(m.s)); return;
@@ -2114,11 +2625,18 @@ async function boot() {
   $('#fxBtn').classList.toggle('off', !!world.lowfx); $('#fxBtn').setAttribute('aria-pressed', world.lowfx ? 'true' : 'false');
   labelButtons();
   $('#menuBtn').addEventListener('click', () => menu.openSettings());
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'c' || e.ctrlKey || e.altKey || e.metaKey ||
+        e.target?.matches?.('input, textarea, select, [contenteditable="true"]') ||
+        menu?.modalOpen() || $('#arcadeOverlay') || panelWant || !st) return;
+    e.preventDefault();
+    if (rpgUI?.isOpen()) rpgUI.close(); else rpgUI?.open(st.turn);
+  });
   setGrip(false);
   $('#sheetGrip').addEventListener('click', () => setGrip(!panel().classList.contains('collapsed')));
   // v10: menu chính, cài đặt, hướng dẫn, thống kê (src/menu.js)
   menu = initMenu({ h, store, params, getWorld: () => world, setSpeed, T: () => T, getLang: () => lang,
-    setLang: (l) => { lang = l === 'en' ? 'en' : 'vi'; store.set('lang', lang); T = UI[lang]; document.documentElement.lang = lang; document.title = T.title; netChat?.setLang(); if (world) world.lang = lang; boot.relabel?.(); },
+    setLang: (l) => { lang = l === 'en' ? 'en' : 'vi'; store.set('lang', lang); T = UI[lang]; document.documentElement.lang = lang; document.title = T.title; netChat?.setLang(); if (world) world.lang = lang; rpgUI?.refresh(); boot.relabel?.(); },
     getSave: () => (net ? null : saveInfo()), hideSetup: () => { $('#setup').hidden = true; },
     inGame: () => !!st && !$('#hud').hidden, isNet: () => !!net,
     gameInfo: () => (st?.difficulty ? `${T.diff}: ${T.diffNames[st.difficulty - 1]}` : ''),   // the host's difficulty, read-only (a guest's st comes from the host)
@@ -2141,7 +2659,7 @@ async function boot() {
   // debug hooks (tests drive a scenario with these; the game itself never calls them from outside)
   window.__game = { get st() { return st; }, get cfg() { return cfg; }, get owners() { return cfg?.players?.map((p) => p.owner) ?? null; }, get turnLive() { return turnLive; }, get seed() { return st?.boardSeed ?? null; }, get deck() { return deck; }, rollTurn, flushShifts, Q, R, J, banks, landOn, pickRing, cine, showFilm, endTurn, saveGame, choice, msg, MINIGAMES, openArcade, runMinigameTrial, abortPages, UIS, ask, askTeam, teamOnline, panelOpen, panelClose, drawQ, result, say, AP };
   // v10: the main menu is the first screen, unless the link already says what to do (bot, seed, invite...): then the old flow starts at once.
-  const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax'];
+  const SKIP = ['auto', 'seed', 'noautostart', 'net', 'join', 'lang', 'lowfx', 'speed', 'diff', 'timer', 'fog', 'players', 'cine', 'rmin', 'rmax', 'combat'];
   if ((SKIP.some((k) => params.has(k)) || parseJoinSearch(location.search)) && !params.has('menu')) setupScreen(); else menu.showMain();
   if (params.has('auto')) import('./autoplay.js').then((m) => m.start(window.__game, params));
   offerRestore();

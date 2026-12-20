@@ -235,6 +235,7 @@ export default {
         if (finished || laneId !== null) return;
         if (!started) {
           started = true;
+          goToLaneAt(p.x);
           return;
         }
         laneId = p.id;

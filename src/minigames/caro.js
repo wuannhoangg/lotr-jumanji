@@ -227,9 +227,15 @@ const CSS = `
   .mgc-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; width: 100%; }
   .mgc-head { border: 0; padding: 0; margin: 0 0 4px; justify-content: center; }
   .mgc-legend { margin-bottom: 6px; justify-content: center; }
-  .mgc-scroll { overflow: visible; }
-  .mgc-grid { padding: 2px; max-width: 460px; margin: 0 auto; }
-  html[data-input] .mgc-grid .mgc-cell { min-width: 0; min-height: 0; }
+  .mgc-scroll { overflow-x: auto; overflow-y: hidden; }
+  .mgc-grid {
+    padding: 2px;
+    max-width: 460px;
+    margin: 0 auto;
+    grid-template-columns: repeat(9, minmax(44px, 1fr));
+    grid-template-rows: repeat(9, minmax(44px, 1fr));
+  }
+  html[data-input] .mgc-grid .mgc-cell { min-width: 44px; min-height: 44px; }
   .mgc-status { margin-top: 6px; font-size: 0.8rem; }
 }
 @media (max-width: 340px) {

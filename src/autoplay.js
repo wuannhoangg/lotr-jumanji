@@ -5,7 +5,8 @@
 export function start(game, params) {
   const $ = (s) => document.querySelector(s);
   const m = (window.__metrics = { started: Date.now(), turns: 0, answers: 0, tiers: {}, lanes: { safe: 0, boon: 0, peril: 0, deadly: 0 },
-    gates: { stay: 0, dare: 0 }, loops: 0, difficulty: null, ringPasses: 0, choices: 0, fallen: 0, races: null, errors: [], done: false, skill: +(params.get('skill') || 0.6) });
+    gates: { stay: 0, dare: 0 }, loops: 0, difficulty: null, ringPasses: 0, choices: 0, fallen: 0, races: null, errors: [], done: false, skill: +(params.get('skill') || 0.6),
+    duels: 0, duelWins: 0, duelLosses: 0, hpLost: 0, retreats: 0, mix: { quiz: 0, game: 0 } });
   addEventListener('error', (e) => m.errors.push(String(e.message)));
   addEventListener('unhandledrejection', (e) => m.errors.push(String(e.reason?.message || e.reason)));
   const n = Math.max(1, Math.min(4, +(params.get('players') || 1)));
@@ -45,6 +46,12 @@ export function start(game, params) {
       m.fallen = Math.max(m.fallen, game.st.players.filter((p) => p.fallen).length);
       if (!m.races) m.races = game.st.players.map((p) => p.race);
       m.loops = game.st.loopHits || 0; m.difficulty = game.st.difficulty ?? null;   // loop spaces stepped on (board.js: the road folded back)
+      const rpg = game.st.players.map((p) => p.rpg).filter(Boolean);
+      m.exp = rpg.reduce((sum, p) => sum + (p.exp || 0), 0);
+      m.gold = rpg.reduce((sum, p) => sum + (p.gold || 0), 0);
+      m.level = rpg.reduce((sum, p) => sum + (p.level || 1), 0);
+      m.items = rpg.reduce((sum, p) => sum + (p.bag?.length || 0) + Object.values(p.equip || {}).filter(Boolean).length, 0);
+      m.rpg = game.st.players.map((p) => p.rpg && { exp: p.rpg.exp, gold: p.rpg.gold, level: p.rpg.level, items: (p.rpg.bag?.length || 0) + Object.values(p.rpg.equip || {}).filter(Boolean).length });
     }
     if (game.over) { m.done = true; m.ms = Date.now() - m.started; m.over = game.over; m.win = !!game.over.win; console.log('AUTOPLAY ' + JSON.stringify(m)); return; }
     const story = $('#story'); if (!story.hidden) return story.querySelector('button')?.click();
@@ -61,6 +68,14 @@ export function start(game, params) {
       lastPanel = '';
       const tier = panel.querySelector('.tier'); if (tier) { const t = [...tier.classList].find((c) => c.startsWith('t-')); if (t && !tier.dataset.seen) { tier.dataset.seen = 1; m.tiers[t.slice(2)] = (m.tiers[t.slice(2)] || 0) + 1; } }
       if (pickChoice(panel)) return;
+      if (panel.querySelector('.duel-stance')) {
+        const read = (selector) => (panel.querySelector(selector)?.textContent || '').match(/(\d+)\s*\/\s*(\d+)/)?.slice(1).map(Number) || [0, 0];
+        const [hp, hpMax] = read('.duel-bar-paper b');
+        const [gan, ganMax] = read('.duel-bar-monster b');
+        const stance = hpMax > 0 && hp / hpMax < 0.4 ? 'guard' : ganMax > 0 && gan / ganMax < 0.3 ? 'strike' : 'steady';
+        const button = panel.querySelector(`.duel-stance-${stance}`);
+        if (button && !button.disabled) return button.click();
+      }
       if (panel.querySelector('.mg-stage')) {
         // The bot cannot play a minigame (v9 event modes can force one, and puzzle games have no clock): after a while
         // the page is answered as a miss through the debug hook, so the run never hangs.
