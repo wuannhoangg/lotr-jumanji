@@ -254,7 +254,7 @@ export default {
     const drawCloud = (cloud, screenY) => {
       const x = cloud.x;
       const width = cloud.width;
-      const color = cloud.kind === 'spring' ? PALETTE.gold : cloud.kind === 'crumble' ? '#b9a17c' : PALETTE.paperLight;
+      const color = cloud.kind === 'spring' ? PALETTE.gold : cloud.kind === 'crumble' ? '#a88c64' : PALETTE.paperLight;
       drawPaperPoly(ctx, [
         [x - width / 2, screenY + 9], [x - width / 2 + 5, screenY + 1],
         [x - width / 3, screenY - 5], [x - width / 5, screenY - 12],
@@ -266,15 +266,32 @@ export default {
         drawPaperPoly(ctx, [[x - 9, screenY - 13], [x - 4, screenY - 20], [x, screenY - 13],
           [x + 5, screenY - 20], [x + 10, screenY - 13]], PALETTE.accent, { lineWidth: 1.3, shadow: false });
       } else if (cloud.kind === 'crumble') {
-        ctx.strokeStyle = '#75634d';
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = '#5b4a36';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(x, screenY - 6);
-        ctx.lineTo(x - 5, screenY + 1);
-        ctx.lineTo(x + 1, screenY + 4);
-        ctx.lineTo(x - 2, screenY + 9);
+        ctx.moveTo(x - 4, screenY - 12);
+        ctx.lineTo(x - 9, screenY - 4);
+        ctx.lineTo(x - 2, screenY + 1);
+        ctx.lineTo(x - 8, screenY + 9);
+        ctx.moveTo(x + 14, screenY - 9);
+        ctx.lineTo(x + 8, screenY - 2);
+        ctx.lineTo(x + 15, screenY + 4);
         ctx.stroke();
       }
+    };
+
+    // Falling scraps of a cloud that just broke.
+    const drawCrumbs = (cloud, screenY) => {
+      const k = 1 - cloud.fade / 0.45;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      for (let i = 0; i < 5; i++) {
+        const px = cloud.x + (i - 2) * 15 + (i % 2 ? 4 : -4) * k;
+        const py = screenY + k * (46 + i * 9);
+        drawPaperPoly(ctx, [[px - 7, py], [px + 2, py - 6], [px + 8, py + 1], [px - 1, py + 6]],
+          '#b9a17c', { lineWidth: 1.2, shadow: false });
+      }
+      ctx.restore();
     };
 
     const drawBat = (bat, screenY, x) => {
@@ -329,19 +346,17 @@ export default {
         if (playerX > W - PLAYER_R) playerX = W - PLAYER_R;
 
         for (const cloud of clouds) {
-          if (cloud.kind === 'crumble' && cloud.crumble > 0) {
-            cloud.crumble = Math.max(0, cloud.crumble - dt * perk.slow);
-            if (cloud.crumble === 0) cloud.broken = true;
-          }
+          if (cloud.fade > 0) cloud.fade = Math.max(0, cloud.fade - dt);
           const wasAbove = previousY + PLAYER_R <= cloud.y;
           const crossed = playerY + PLAYER_R >= cloud.y;
           if (!cloud.broken && velocityY > 0 && wasAbove && crossed
             && Math.abs(playerX - cloud.x) < cloud.width / 2 + PLAYER_R - 2) {
             playerY = cloud.y - PLAYER_R;
             velocityY = cloud.kind === 'spring' ? -735 : -565;
-            cloud.crumble = cloud.kind === 'crumble' ? Math.max(0.65, 1.35 * perk.slow) : 0;
+            // A cracked cloud gives way at once: one bounce and it is gone.
+            if (cloud.kind === 'crumble') { cloud.broken = true; cloud.fade = 0.45; }
             landings++;
-            playSfx(opts, cloud.kind === 'spring' ? 'great' : 'jump');
+            playSfx(opts, cloud.kind === 'crumble' ? 'bad' : cloud.kind === 'spring' ? 'great' : 'jump');
             break;
           }
         }
@@ -379,6 +394,7 @@ export default {
       for (const cloud of clouds) {
         const screenY = cloud.y - cameraY;
         if (!cloud.broken && screenY > -30 && screenY < H + 35) drawCloud(cloud, screenY);
+        else if (cloud.fade > 0) drawCrumbs(cloud, screenY);
       }
       for (const bat of bats) {
         const screenY = bat.y - cameraY;

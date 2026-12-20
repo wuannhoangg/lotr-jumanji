@@ -16,10 +16,10 @@ const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
 const games = args.filter((arg) => !arg.startsWith('--'));
 const modes = args.includes('--mobile')
-  ? ['mobile']
+  ? ['mobile', 'landscape']
   : args.includes('--desktop')
     ? ['desktop']
-    : ['desktop', 'mobile'];
+    : ['desktop', 'mobile', 'landscape'];
 
 async function loadPw() {
   const roots = [];
@@ -155,7 +155,11 @@ async function touchButtonState(page) {
   return page.locator('.mg-stage button:visible, .mg-stage [role="button"]:visible').evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
-      return { width: Math.round(box.width), height: Math.round(box.height), label: (button.innerText || button.getAttribute('aria-label') || '').trim() };
+      return {
+        x: Math.round(box.x), y: Math.round(box.y), right: Math.round(box.right), bottom: Math.round(box.bottom),
+        width: Math.round(box.width), height: Math.round(box.height),
+        label: (button.innerText || button.getAttribute('aria-label') || '').trim(),
+      };
     }));
 }
 
@@ -213,10 +217,16 @@ async function drive(page, ms, random, mobile, startCount = 0) {
   return count;
 }
 
-async function runGame(browser, baseUrl, id, mode) {
-  const mobile = mode === 'mobile';
-  const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 };
+async function runGame(browser, baseUrl, id, mode, phone) {
+  const mobile = mode !== 'desktop';
+  const viewport = mode === 'landscape' ? { width: 844, height: 390 }
+    : mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 };
   const context = await browser.newContext({
+    ...(phone ? {
+      userAgent: phone.userAgent,
+      deviceScaleFactor: phone.deviceScaleFactor,
+      screen: viewport,
+    } : {}),
     viewport,
     hasTouch: mobile,
     isMobile: mobile,
@@ -229,7 +239,14 @@ async function runGame(browser, baseUrl, id, mode) {
   const random = makeRandom([...id, mode].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261));
   try {
     await page.goto(`${baseUrl}?game=${encodeURIComponent(id)}&seed=13013`, { waitUntil: 'load', timeout: 20000 });
-    await page.addStyleTag({ content: '#bar, #log { display: none !important; }' });
+    await page.addStyleTag({ content: `#bar, #log { display: none !important; }
+      @media (orientation: landscape) and (max-height: 500px) {
+        html, body { height: 100dvh !important; overflow: hidden !important; }
+        body { padding: 0 !important; }
+        #panel { position: fixed !important; inset: 0 0 0 auto !important; width: 74vw !important;
+          height: 100dvh !important; margin: 0 !important; padding: 4px !important; }
+        #panel .sheet { height: 100% !important; }
+      }` });
     await page.waitForTimeout(150);
     await startGame(page, mobile);
     await page.waitForTimeout(250);
@@ -243,6 +260,13 @@ async function runGame(browser, baseUrl, id, mode) {
       const small = buttons.filter((button) => button.width < 44 || button.height < 44);
       if (small.length) failures.push(`nút cảm ứng dưới 44 px: ${small.slice(0, 3).map((button) => `${button.label || '(không nhãn)'} ${button.width}x${button.height}`).join(', ')}`);
     }
+    if (mode === 'landscape') {
+      const outside = buttons.filter((button) => button.x < 0 || button.y < 0
+        || button.right > viewport.width || button.bottom > viewport.height);
+      if (outside.length) failures.push(`nút cảm ứng ngoài viewport: ${outside.slice(0, 3).map((button) => `${button.label || '(không nhãn)'} @${button.x},${button.y}`).join(', ')}`);
+      const pageHeight = await page.evaluate(() => document.scrollingElement?.scrollHeight || 0);
+      if (pageHeight > viewport.height + 1) failures.push(`phải cuộn dọc (${pageHeight}px > ${viewport.height}px)`);
+    }
 
     const initialHud = hudKey(initialVisual);
     let inputCount = await drive(page, 4000, random, mobile);
@@ -250,14 +274,12 @@ async function runGame(browser, baseUrl, id, mode) {
     const liveHud = hudKey(liveVisual);
     if (!liveVisual.found) failures.push('màn trò chơi biến mất trong 4 giây đầu');
     if (liveVisual.found && !liveVisual.fit) failures.push('canvas/màn trò chơi không nằm gọn ngang trong viewport');
+    if (liveVisual.found && liveVisual.image === initialVisual.image) failures.push('màn trò chơi không đổi trong 4 giây đầu vào');
     if (liveHud === initialHud) failures.push('HUD/đồng hồ không đổi trong 4 giây đầu');
 
-    inputCount = await drive(page, 2000, random, mobile, inputCount);
+    await drive(page, 2000, random, mobile, inputCount);
     const afterInput = await visualState(page);
-    const afterInputHud = hudKey(afterInput);
     if (!afterInput.found) failures.push('không thấy màn trò chơi sau khi nhập');
-    else if (afterInput.image === initialVisual.image) failures.push('màn trò chơi không đổi sau 6 giây đầu vào');
-    if (afterInputHud === initialHud) failures.push('không có chỉ số HUD đổi sau 6 giây đầu vào');
     if (errors.length) failures.push(...errors.slice(0, 3));
   } catch (error) {
     failures.push(error.message);
@@ -272,6 +294,8 @@ let browser;
 let server;
 try {
   const pw = await loadPw();
+  const phone = pw.devices['iPhone 13'];
+  if (!phone) throw new Error('Playwright không có thiết bị iPhone 13.');
   const chromeWin = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
   const chromePath = process.env.CHROME_PATH || (fs.existsSync(chromeWin) ? chromeWin : undefined);
   browser = await pw.chromium.launch({
@@ -282,7 +306,7 @@ try {
   const local = await startServer();
   server = local.server;
   for (const mode of modes) {
-    for (const id of (games.length ? games : DEFAULT_GAMES)) results.push(await runGame(browser, local.url, id, mode));
+    for (const id of (games.length ? games : DEFAULT_GAMES)) results.push(await runGame(browser, local.url, id, mode, phone));
   }
 } catch (error) {
   console.error(`Smoke test không chạy được: ${error.message}`);

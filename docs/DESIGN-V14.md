@@ -41,3 +41,11 @@ Nguồn đã mở LICENSE thật (MIT) và clone nông ở `../_tools/games/` (n
 | `skyriver` P3 | `../_tools/games/littlejsarcade/games/riverStrike.html` (Frank Force, 2026) | Bay dọc sông giấy, bắn địch, nhặt nhiên liệu |
 | `speedway` P4 | `../_tools/games/littlejsarcade/games/speedway.html` (Frank Force, 2026) | Đua xe giấy vượt xe khác, chạy tới mốc |
 | `pong` P5 | `../_tools/games/littlejsarcade/games/pong.html` (Frank Force, 2026) | Đấu bóng bàn với quái giấy, ai ghi đủ điểm trước trong thời hạn |
+
+## 7. Sửa lỗi điện thoại sau lần QA (agent X1: `styles.css`, `src/minigames/paper_canvas.js`, `src/rpg/ui.js`, `tools/smoke_minigames.mjs`)
+Phát hiện khi chơi trên điện thoại (390x844 dọc, 844x390 ngang, cảm ứng thật: dùng thiết bị `iPhone 13` và `iPhone 13 landscape` của Playwright, có `hasTouch`):
+1. **Ngang 844x390**: trong trang thử thách (kể cả Kho thử thách), khung trò bị cắt, nút cảm ứng (Kéo ←, Gồng, NHẢY, CÚI, GA, PHANH...) nằm ngoài màn hình, phải cuộn mới bấm được. Làm cho vừa: khi chiều cao màn nhỏ (điện thoại ngang), canvas co theo chiều cao còn lại, hàng nút cảm ứng nằm dưới hoặc đè mép dưới khung ở hai bên, tiêu đề/mô tả trò gọn lại, không cần cuộn để chơi. Dọc 390x844 không được hỏng.
+2. Màn Ván mới: ô nhập Tên cao 36 px, ô hạt giống và số cao 40 px. Khi `data-input="touch"` mọi ô nhập và nút phải cao ≥ 44 px.
+3. Cửa hàng/túi đồ trên điện thoại: tên món dài ("Áo choàng ngắn Lá non") bị cắt thành "..."; cho tên xuống tối đa 2 dòng.
+4. Trang kết quả thất bại: dòng "Bóng Tối +1" bị tách chữ "+1" xuống dòng riêng; giữ liền (không ngắt giữa tên và số).
+Sau khi sửa, chụp và xem ảnh ở cả hai hướng, chạy `node tools/smoke_minigames.mjs` cho 6 trò (runner, tug, speedway, quickquiz, pong, jumper) ở chế độ điện thoại và thêm kiểm "nút cảm ứng nằm trong viewport ở 844x390 mà không cần cuộn" vào script này.

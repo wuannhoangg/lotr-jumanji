@@ -94,7 +94,7 @@ html[data-device="phone"] .region-advice-dialog { width: 100%; max-height: 84vh;
 .t-miss { --c:#7a6f66; } .t-plankton { --c:#5f8f8a; } .t-tooclever { --c:#8f7a3a; } .t-schooler { --c:#3d6fb4; } .t-rare { --c:#7a4fa0; } .t-deep { --c:#1f3d6b; } .t-krillion { --c:#b4532f; }
 .tier { background: var(--c); }
 .answerEcho { font-size: 20px; font-style: italic; margin: 10px 0 4px; }
-.depth { font-weight:700; } .effect { font-weight:700; color: var(--accent); }
+.depth { font-weight:700; } .effect { font-weight:700; color: var(--accent); white-space:nowrap; }
 details summary { cursor: pointer; margin: 8px 0 4px; font-weight: 700; }
 .srow { display:grid; grid-template-columns: 120px 1fr; gap: 0 8px; padding: 4px 0 4px 8px; border-left: 4px solid var(--c); margin: 4px 0; font-size: 14px; }
 .srow .small { grid-column: 1; } .srow span:last-child { grid-column: 2; grid-row: 1 / 3; }
@@ -258,7 +258,7 @@ input, textarea { user-select: text; -webkit-user-select: text; touch-action: ma
 /* --- touch: every interactive control is at least 44x44 CSS px --- */
 html[data-input="touch"] button, html[data-input="touch"] select, html[data-input="touch"] summary { min-height: 44px; }
 html[data-input="touch"] button { min-width: 44px; }
-html[data-input="touch"] .setup input:not([type=checkbox]):not([type=file]), html[data-input="touch"] #panel input:not([type=checkbox]) { min-height: 44px; }
+html[data-input="touch"] .setup input:not([type=checkbox]):not([type=file]), html[data-input="touch"] #panel input:not([type=checkbox]) { height: 44px; min-height: 44px; }
 html[data-input="touch"] .setup input[type=file] { min-height: 44px; padding: 8px 10px; max-width: 100%; }
 html[data-input="touch"] .setup input[type=checkbox] { width: 24px; height: 24px; flex: none; }
 html[data-input="touch"] .setup details > summary { min-height: 44px; display: flex; align-items: center; }
@@ -888,7 +888,7 @@ html[data-device="phone"] .seqwait { bottom: auto; top: calc(96px + env(safe-are
 .rpg-portrait svg { width: 90px; height: 90px; }
 .rpg-equip { z-index: 1; min-width: 0; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; overflow: hidden; border: 1px solid var(--rpg-rarity,rgba(58,41,28,.3)); background: rgba(246,239,226,.9); }
 .rpg-equip img, .rpg-equip svg { max-width: 40px; max-height: 40px; }
-.rpg-equip span:last-child { width: 100%; overflow: hidden; font-size: 9px; line-height: 1.1; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.rpg-equip-name { width: 100%; overflow: hidden; font-size: 9px; line-height: 1.1; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .rpg-equip.empty { opacity: .65; }
 .rpg-equip.empty .rpg-equip-empty { display: none; }
 .rpg-equip-empty { font-size: 20px; }
@@ -943,6 +943,52 @@ html[data-device="phone"] .seqwait { bottom: auto; top: calc(96px + env(safe-are
 .rpg-toast-player { font-weight: 700; }.rpg-toast-loot { color: var(--rpg-rarity); font-weight: 700; }.rpg-toast-level { color: #89602b; }
 .rpg-toast svg { width: 34px; height: 34px; }.rpg-toast.leaving { opacity: 0; transform: translateY(5px); transition: opacity .2s,transform .2s; }
 @keyframes rpg-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* v14: keep short landscape minigames and their touch controls on screen together. */
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide { max-height: 100dvh; }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .sheet {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide #panelBody {
+    display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head {
+    flex: 0 0 auto; margin-bottom: 3px; padding-bottom: 3px;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-sub,
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-ctrl { display: none; }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-stage {
+    flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root {
+    display: flex; flex: 1 1 auto; flex-direction: column; justify-content: flex-start;
+    min-height: 0; max-height: 100%; padding: 4px; overflow: hidden;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hud {
+    flex: 0 0 auto; gap: 2px !important; margin: 0 0 2px !important;
+    padding: 2px 6px !important; font-size: 11px !important;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root > canvas {
+    width: auto !important; height: auto !important; max-width: 100%;
+    max-height: calc(100dvh - 178px); min-height: 0; flex: 1 1 auto; align-self: center;
+    object-fit: contain;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-touch {
+    flex: 0 0 auto; gap: 4px !important; margin-top: 3px !important; padding: 0 !important;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-btn {
+    flex: 1 1 0 !important; min-width: 44px !important; min-height: 44px !important;
+    padding: 0 6px !important; font-size: 13px !important;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hint { display: none; }
+}
+
+.rpg-shop-name, .rpg-equip-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  white-space: normal; text-overflow: ellipsis; overflow: hidden;
+}
+.rpg-shop-name { line-height: 1.15; }
 @keyframes shimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 .rpg-item-cell.shimmer, .rpg-shop-item.shimmer { position: relative; overflow: hidden; }
 .rpg-item-cell.shimmer::after, .rpg-shop-item.shimmer::after { content: ''; position: absolute; inset: -20% auto -20% -35%; width: 35%; transform: skewX(-20deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation: shimmer 2.8s ease-in-out infinite; pointer-events: none; }

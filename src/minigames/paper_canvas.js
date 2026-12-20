@@ -480,7 +480,7 @@ export function createTouchButtons(container, defs, opts = {}) {
     justifyContent: 'center',
     alignItems: 'stretch',
     flexWrap: 'wrap',
-    gap: '10px',
+    gap: '6px',
     marginTop: '8px',
     padding: '0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)',
     touchAction: 'none',
@@ -499,7 +499,7 @@ export function createTouchButtons(container, defs, opts = {}) {
     Object.assign(btn.style, {
       flex: spec.grow ? '1 1 0' : spec.wide ? '2 1 96px' : '0 0 auto',
       minWidth: spec.wide ? '72px' : '56px',
-      minHeight: '52px',
+      minHeight: '48px',
       padding: '0 10px',
       boxSizing: 'border-box',
       fontFamily: 'inherit',

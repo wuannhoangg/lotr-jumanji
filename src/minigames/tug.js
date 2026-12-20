@@ -327,6 +327,23 @@ export default {
       ctx.fillText(isVi ? 'Sức kéo' : 'Pull', 50, 272);
       ctx.fillText(isVi ? 'Kiệt sức' : 'Strain', 50, 336);
 
+      // On-canvas coach: which side to pull next, and what to do when the beast warns.
+      ctx.textAlign = 'center';
+      ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
+      ctx.fillStyle = PALETTE.ink;
+      if (!finished && gate.live) {
+        const nextLeft = lastSide !== 0;
+        const keyHint = document.documentElement.dataset.input !== 'touch';
+        const nextName = nextLeft ? (isVi ? '← TRÁI' : '← LEFT') + (keyHint ? ' (A)' : '') : (isVi ? 'PHẢI →' : 'RIGHT →') + (keyHint ? ' (D)' : '');
+        if (warning) {
+          ctx.fillStyle = PALETTE.danger;
+          ctx.fillText(isVi ? 'Quái sắp giật! GIỮ nút Gồng' : 'The beast will yank! HOLD Brace', WIDTH / 2, 352);
+          ctx.fillText(isVi ? '(Space hoặc giữa màn hình) tới khi nó giật' : '(Space or screen centre) until it yanks', WIDTH / 2, 368);
+        } else {
+          ctx.fillText((isVi ? 'Kéo xen kẽ hai bên. Lần tới: ' : 'Pull the two sides in turn. Next: ') + nextName, WIDTH / 2, 354);
+        }
+      }
+
       if (warning) {
         const remaining = Math.max(0, jerkIn / warningDuration);
         drawPaperRect(ctx, 132, 82, WIDTH - 264, 44, PALETTE.gold, { radius: 8, lineWidth: 2 });
