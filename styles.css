@@ -71,8 +71,10 @@ html[data-device="phone"] .region-advice-dialog { width: 100%; max-height: 84vh;
 .pcard .small { grid-column: 1 / 3; } .pcard.on { opacity:1; outline: 2px solid var(--accent); }
 .rollbox { pointer-events:auto; margin: 0 auto; text-align:center; min-width: 280px; }
 .rollrow { display:flex; gap:12px; align-items:center; justify-content:center; margin: 8px 0; }
-.die { width:50px; height:50px; display:grid; place-items:center; font-size:26px; font-weight:700; background:#fffaf0; border-radius:8px; box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 rgba(58,41,28,.25);
-  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+.die { width:50px; height:50px; position:relative; isolation:isolate; display:grid; place-items:center; font-size:26px; font-weight:700; background:transparent; filter: drop-shadow(0 3px 0 rgba(58,41,28,.25)); }
+.die::before, .die::after { content:''; position:absolute; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); pointer-events:none; }
+.die::before { inset:0; z-index:-2; background: var(--ink); }
+.die::after { inset:2px; z-index:-1; background:#fffaf0; }
 .die.spin { animation: spin .1s linear infinite; } @keyframes spin { to { transform: rotate(40deg); } }
 .msg { min-height: 1.3em; font-size: 14px; } .msg.pop { animation: pop .4s; } @keyframes pop { from { transform: scale(1.12); } }
 .log { pointer-events:auto; width: 250px; max-height: 150px; overflow:auto; font-size: 12px; padding: 8px 12px; } .log div { padding: 2px 0; border-bottom: 1px dotted rgba(58,41,28,.2); }
@@ -88,6 +90,7 @@ html[data-device="phone"] .region-advice-dialog { width: 100%; max-height: 84vh;
 .hint { font-style: italic; opacity: .75; margin-top: -4px; }
 .answer { width: 100%; font-size: 20px; padding: 10px 12px; margin: 8px 0 4px; }
 .row { display:flex; gap:6px; } .warn { color:#a33; min-height:1.2em; margin: 4px 0; font-size:14px; }
+.warn:not(.teamlocked):empty { display:none; }
 .timer { height: 6px; background: rgba(58,41,28,.15); border-radius: 3px; overflow: hidden; } .timer i { display:block; height:100%; width:100%; background: var(--accent); transition: width .1s linear; }
 .badge { font-size: 14px; letter-spacing: .2em; color: var(--accent); }
 .tier { display:inline-block; font-size: 22px; font-weight: 700; padding: 6px 12px; border-radius: 5px; color:#fff8ec; transform: rotate(-2deg); box-shadow: var(--shadow); }
@@ -648,10 +651,10 @@ body.cine-on .lobbyRoot { visibility: hidden; }
 html[data-device="phone"] #panel .sheet { --sheet-px: 14px; --sheet-pb: 16px; }
 html[data-device="phone"][data-orient="landscape"] #panel .sheet { --sheet-pb: 12px; }
 html[data-device="phone"] .actbar { display: block; position: sticky; bottom: calc(-1 * var(--sheet-pb)); z-index: 3; background: var(--paper);
-  margin: 8px calc(-1 * var(--sheet-px)) calc(-1 * var(--sheet-pb)); padding: 8px var(--sheet-px) calc(var(--sheet-pb) + 2px); box-shadow: 0 -10px 10px -2px var(--paper); }
+  margin: 4px calc(-1 * var(--sheet-px)) calc(-1 * var(--sheet-pb)); padding: 6px var(--sheet-px) calc(var(--sheet-pb) + 2px); box-shadow: 0 -10px 10px -2px var(--paper); }
 html[data-device="phone"] .actbar .row { gap: 8px; }
-html[data-device="phone"] .actbar .big, html[data-device="phone"] .actbar .ghost { margin: 0 8px 0 0; }
-html[data-device="phone"] .actbar .row .big, html[data-device="phone"] .actbar .row .ghost { margin: 0; flex: 1 1 0; min-width: 0; }
+html[data-device="phone"] #panelBody .actbar .big, html[data-device="phone"] #panelBody .actbar .ghost { margin: 0 8px 0 0; }
+html[data-device="phone"] #panelBody .actbar .row .big, html[data-device="phone"] #panelBody .actbar .row .ghost { margin: 0; flex: 1 1 0; min-width: 0; }
 /* the dashed inner frame is absolutely placed in the scrolling box, so it slid over the text when scrolling: gone on phones */
 html[data-device="phone"] #panel .sheet::after, html[data-device="phone"] .menu-modal::after, html[data-device="phone"] .arcade-sheet::after { display: none; }
 /* short phones (320x640, 360x640): the question page leaves more room for the stage */
@@ -947,41 +950,59 @@ html[data-device="phone"] .seqwait { bottom: auto; top: calc(96px + env(safe-are
 /* v14: keep short landscape minigames and their touch controls on screen together. */
 @media (orientation: landscape) and (max-height: 500px) {
   html[data-device="phone"][data-orient="landscape"] #panel.mg-wide { max-height: 100dvh; }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .sheet {
-    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .sheet,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) {
+    display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 16px); overflow: hidden;
+    padding: 6px 10px 8px;
   }
   html[data-device="phone"][data-orient="landscape"] #panel.mg-wide #panelBody {
     display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head {
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .arcade-top {
+    flex: 0 0 auto; margin-bottom: 3px; padding-bottom: 3px;
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .mg-head {
     flex: 0 0 auto; margin-bottom: 3px; padding-bottom: 3px;
   }
   html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-sub,
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-ctrl { display: none; }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-stage {
-    flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden;
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-head .mg-ctrl,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .mg-head .mg-sub,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .mg-head .mg-ctrl { display: none; }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .mg-stage,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .mg-stage {
+    flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; border: 0; background: transparent;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root {
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-root {
     display: flex; flex: 1 1 auto; flex-direction: column; justify-content: flex-start;
     min-height: 0; max-height: 100%; padding: 4px; overflow: hidden;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hud {
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hud,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-hud {
     flex: 0 0 auto; gap: 2px !important; margin: 0 0 2px !important;
     padding: 2px 6px !important; font-size: 11px !important;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root > canvas {
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-root > canvas,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-root > canvas {
     width: auto !important; height: auto !important; max-width: 100%;
     max-height: calc(100dvh - 178px); min-height: 0; flex: 1 1 auto; align-self: center;
     object-fit: contain;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-touch {
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-root > canvas {
+    max-height: calc(100dvh - 208px);
+  }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-touch,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-touch {
     flex: 0 0 auto; gap: 4px !important; margin-top: 3px !important; padding: 0 !important;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-btn {
-    flex: 1 1 0 !important; min-width: 44px !important; min-height: 44px !important;
-    padding: 0 6px !important; font-size: 13px !important;
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-btn,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-btn {
+    flex: 1 1 auto !important; min-width: 44px !important; min-height: 44px !important;
+    padding: 0 8px !important; font-size: 13px !important;
   }
-  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hint { display: none; }
+  html[data-device="phone"][data-orient="landscape"] #panel.mg-wide .paper-mg-hint,
+  html[data-device="phone"][data-orient="landscape"] .arcade-sheet:has(.paper-mg-root) .paper-mg-hint { display: none; }
 }
 
 .rpg-shop-name, .rpg-equip-name {

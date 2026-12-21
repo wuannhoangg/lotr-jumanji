@@ -497,8 +497,12 @@ export function createTouchButtons(container, defs, opts = {}) {
     btn.textContent = spec.label;
     btn.setAttribute('aria-label', spec.ariaLabel || String(spec.label));
     Object.assign(btn.style, {
-      flex: spec.grow ? '1 1 0' : spec.wide ? '2 1 96px' : '0 0 auto',
-      minWidth: spec.wide ? '72px' : '56px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      whiteSpace: 'nowrap',
+      flex: spec.grow ? '1 1 auto' : spec.wide ? '2 1 96px' : '0 0 auto',
+      minWidth: spec.wide ? '72px' : '48px',
       minHeight: '48px',
       padding: '0 10px',
       boxSizing: 'border-box',
