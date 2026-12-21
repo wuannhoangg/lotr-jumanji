@@ -270,7 +270,7 @@ export function createRpgUI({ getState, getLang, mySeats, canAct, act, atHaven, 
       }, { 'aria-label': item ? `${SLOT_NAMES[lang()][slot]}: ${itemName(item)}. ${tr('Xem chi tiết', 'View details')}` : `${SLOT_NAMES[lang()][slot]}: ${tr('Trống', 'Empty')}`, disabled: item ? null : '' });
       cell.style.setProperty('--rpg-rarity', itemColor(item));
       if (item) {
-        const contents = [iconEl(item, 38), node('span', {}, itemName(item))];
+        const contents = [iconEl(item, 38), node('span', { class: 'rpg-equip-name' }, itemName(item))];
         if (item.tier === set?.tier) {
           cell.style.position = 'relative';
           contents.push(setChip());

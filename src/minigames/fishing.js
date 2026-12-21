@@ -303,7 +303,7 @@ export default {
       ctx.fillStyle = PALETTE.ink;
       ctx.font = "600 12px 'Noto Serif Paper', Georgia, serif";
       ctx.fillText(isVi ? 'Vùng xanh: giữ chấm ở đây' : 'Green zone: keep the marker inside', WIDTH / 2, 151);
-      if (hintTime > 0) {
+      if (hintTime > 0 && !(noticeTime > 0 && notice)) {
         ctx.fillStyle = PALETTE.accent;
         ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
         ctx.fillText(isVi ? 'Giữ để cuộn, thả để chùng' : 'Hold to reel, release to ease', WIDTH / 2, 201);
@@ -346,7 +346,7 @@ export default {
       ctx.textAlign = 'left';
       ctx.fillText(reeling ? (isVi ? 'Đang cuộn ↑' : 'Reeling ↑') : (isVi ? 'Đang chùng ↓' : 'Line easing ↓'), 24, 371);
       if (noticeTime > 0 && notice) {
-        drawPaperRect(ctx, 28, 185, WIDTH - 56, 30, PALETTE.paperLight, {
+        drawPaperRect(ctx, 28, 192, WIDTH - 56, 26, PALETTE.paperLight, {
           radius: 7,
           lineWidth: 1.5,
           shadowOffsetY: 2,
@@ -355,7 +355,7 @@ export default {
         ctx.textAlign = 'center';
         ctx.fillStyle = /thoát|đứt|escaped|snapped/i.test(notice) ? PALETTE.danger : PALETTE.accent;
         ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
-        ctx.fillText(notice, WIDTH / 2, 204, WIDTH - 72);
+        ctx.fillText(notice, WIDTH / 2, 209, WIDTH - 72);
       }
       if (finished) {
         drawPaperBanner(ctx, WIDTH, HEIGHT,

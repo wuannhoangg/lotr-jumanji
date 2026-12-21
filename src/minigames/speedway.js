@@ -93,6 +93,7 @@ export default {
     let distance = 0;
     let speed = 0.28;
     let playerX = 0;
+    let laneTarget = 0;   // keyboard steering: the lane (x0.72) the car is moving to
     let mouseTarget = null;
     let mouseHeld = false;
     let pulseGas = 0;
@@ -111,8 +112,8 @@ export default {
     let hudTimer = 0;
 
     const changeLane = (direction) => {
-      const lane = Math.round(playerX / 0.72);
-      playerX = Math.max(-1, Math.min(1, lane + direction)) * 0.72;
+      const lane = Math.round(laneTarget / 0.72);
+      laneTarget = Math.max(-1, Math.min(1, lane + direction)) * 0.72;
     };
 
     const targetX = (x) => Math.max(-0.88, Math.min(0.88, ((x / W) - 0.5) * 1.76));
@@ -236,7 +237,9 @@ export default {
       ctx.fillRect(0, 0, W, H);
       const bend = Math.sin(distance * 0.00072) * 0.58;
       const horizon = 88;
-      const topCenter = W / 2 + bend * 18;
+      const tp = (PLAYER_Y - horizon) / (H - horizon);            // road row under the player's car
+      const centerAt = (t) => W / 2 + bend * (t - tp) * 90;      // the camera follows the road: centre is W/2 at the car
+      const topCenter = centerAt(0);
       drawPaperPoly(ctx, [[0, 52], [176, 67], [240, 56], [340, 70], [520, 48], [520, horizon], [0, horizon]], '#b6c8a4', { shadow: false, lineWidth: 0 });
       drawPaperPoly(ctx, [[0, 74], [92, 58], [178, 78], [269, 54], [367, 77], [452, 60], [520, 74], [520, horizon], [0, horizon]], '#8ca27d', { shadow: false, lineWidth: 0 });
       ctx.fillStyle = '#e3ca82';
@@ -251,8 +254,8 @@ export default {
         const t1 = (i + 1) / 26;
         const y0 = horizon + t0 * (H - horizon);
         const y1 = horizon + t1 * (H - horizon);
-        const c0 = topCenter + bend * t0 * 58;
-        const c1 = topCenter + bend * t1 * 58;
+        const c0 = centerAt(t0);
+        const c1 = centerAt(t1);
         const hw0 = 58 + t0 * 170;
         const hw1 = 58 + t1 * 170;
         const stripe = (i + Math.floor(distance / 48)) % 2 === 0;
@@ -277,20 +280,21 @@ export default {
           drawPaperRect(ctx, tx - 2 * treeScale, y1 - 8 * treeScale, 4 * treeScale, 9 * treeScale, PALETTE.kraft, { lineWidth: 0, shadow: false });
         }
       }
-      return { bend, horizon, topCenter };
+      return { bend, horizon, topCenter, tp, centerAt };
     };
 
     const draw = (dt) => {
       const road = drawRoad();
-      const halfAtPlayer = 58 + ((PLAYER_Y - road.horizon) / (H - road.horizon)) * 170;
+      const halfAtPlayer = 58 + road.tp * 170;
       const playerY = PLAYER_Y + Math.sin(elapsed * 17) * Math.min(2, speed * 2);
-      const playerScreenX = W / 2 + road.bend * 58 + playerX * halfAtPlayer * 0.72;
+      const playerScreenX = road.centerAt(road.tp) + playerX * halfAtPlayer * 0.72;
       rivals.sort((a, b) => b.z - a.z);
       for (const rival of rivals) {
         const p = Math.max(0, Math.min(1, 1 - rival.z / 690));
         const y = road.horizon + p * p * (PLAYER_Y - road.horizon + 20);
-        const halfRoad = 58 + p * 170;
-        const x = W / 2 + road.bend * p * 58 + rival.lane * halfRoad * 0.72;
+        const rowT = (y - road.horizon) / (H - road.horizon);     // same row maths as the road polygons
+        const halfRoad = 58 + rowT * 170;
+        const x = road.centerAt(rowT) + rival.lane * halfRoad * 0.72;
         const size = 9 + p * 29;
         drawCar(x, y, size, size * 1.36, rival.color, false, rival.bonus);
       }
@@ -357,8 +361,8 @@ export default {
         pulseGas = Math.max(0, pulseGas - dt);
         const gas = touch.gas || mouseHeld || pulseGas > 0 || keys.has('ArrowUp') || keys.has('KeyW') || keys.has('Space');
         const brake = touch.brake || keys.has('ArrowDown') || keys.has('KeyS');
-        if (mouseTarget !== null) playerX += (mouseTarget - playerX) * Math.min(1, dt * 5.2);
-        else playerX *= Math.max(0, 1 - dt * 0.3);
+        if (mouseTarget !== null) { playerX += (mouseTarget - playerX) * Math.min(1, dt * 5.2); laneTarget = Math.round(Math.max(-0.72, Math.min(0.72, playerX)) / 0.72) * 0.72; }
+        else playerX += (laneTarget - playerX) * Math.min(1, dt * 11);
         playerX = Math.max(-1.04, Math.min(1.04, playerX));
         speed += (gas ? 0.78 : -0.055) * dt;
         if (brake) speed -= 1.25 * dt;

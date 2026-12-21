@@ -35,7 +35,7 @@ export function mountWithGuide(game, container, opts = {}) {
   controls.className = 'mg-guide-controls';
   controls.appendChild(text('h4', 'mg-guide-label', labels.controls));
   const input = document.documentElement.dataset.input;
-  const mode = input === 'touch' ? 'touch' : input === 'mouse' ? 'pc' : isTouchDevice() ? 'touch' : 'both';
+  const mode = input === 'touch' || document.documentElement.dataset.device === 'phone' ? 'touch' : input === 'mouse' ? 'pc' : isTouchDevice() ? 'touch' : 'both';
   if (mode === 'touch' || mode === 'both') controls.appendChild(text('p', 'mg-guide-control', `${labels.touch}: ${howto.touch[lang]}`));
   if (mode === 'pc' || mode === 'both') controls.appendChild(text('p', 'mg-guide-control', `${labels.pc}: ${howto.pc[lang]}`));
   card.appendChild(controls);

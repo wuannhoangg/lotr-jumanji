@@ -2195,7 +2195,7 @@ function openArcade() {
         h('button', { class: 'ghost', type: 'button', onclick: () => closeArcade() }, T.arcadeBack)));
     sheet.innerHTML = '';
     sheet.append(topBar, head, stage);
-    arcadeCleanup = g.mount(stage, {
+    arcadeCleanup = mountWithGuide(g, stage, {
       seed: (Math.random() * 0xffffffff) >>> 0,
       lang,
       difficulty: arcadeDiff,
