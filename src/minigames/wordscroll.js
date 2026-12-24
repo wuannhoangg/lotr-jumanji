@@ -2,6 +2,7 @@
 // Adapted from vanmars/wordle-clone (MIT) — 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { createKeypad, fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -109,7 +110,7 @@ const CSS = `
   border-radius: 8px;
   padding: 7px 10px;
   margin-bottom: 9px;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   color: #4d3724;
   line-height: 1.35;
 }
@@ -173,81 +174,9 @@ const CSS = `
   color: #f6efe2;
   box-shadow: 0 2px 0 #7d6d5a;
 }
-.mgw-kb {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.mgw-kb-row {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-.mgw-key {
-  font-family: inherit;
-  min-width: 28px;
-  flex: 1;
-  max-width: 44px;
-  height: 46px;
-  border-radius: 6px;
-  border: 1.5px solid #a9875c;
-  background: #fbf6ec;
-  color: #3a291c;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0 3px;
-  box-shadow: 0 2px 0 #c9a97a;
-  touch-action: manipulation;
-}
-.mgw-key:active {
-  transform: translateY(1px);
-}
-.mgw-key.is-wide {
-  flex: 1.55;
-  max-width: 64px;
-  font-size: 0.8rem;
-}
-/* Phones: A-Z in 7 columns, Send and Delete fill the last row, all keys 40px+ wide. */
-@media (max-width: 520px) {
-  .mgw-wrap { padding: 8px; }
-  .mgw-kb {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .mgw-kb-row { display: contents; }
-  .mgw-key,
-  .mgw-key.is-wide {
-    min-width: 0;
-    max-width: none;
-    height: 44px;
-    padding: 0;
-    order: var(--ab, 0);
-  }
-  .mgw-key.is-wide { font-size: 0.78rem; }
-  .mgw-cell { height: 40px; }
-}
-@media (max-width: 360px) {
-  .mgw-wrap { padding: 6px; }
-  .mgw-kb { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
-}
-.mgw-key.st-correct {
-  background: #3f6a4b;
-  border-color: #274730;
-  color: #f6efe2;
-}
-.mgw-key.st-present {
-  background: #c4922c;
-  border-color: #856017;
-  color: #fffaf0;
-}
-.mgw-key.st-absent {
-  background: #b5a38d;
-  border-color: #887764;
-  color: #f6efe2;
-  opacity: 0.78;
-}
+.mgw-cell.is-reveal { animation: mgwFlip 0.36s ease backwards; animation-delay: var(--d, 0s); }
+@keyframes mgwFlip { 0% { transform: scaleY(1); filter: brightness(1.5); } 50% { transform: scaleY(0.15); } 100% { transform: scaleY(1); } }
+.mgw-bottom .mgw-status { margin-top: 6px; }
 .mgw-status {
   margin-top: 8px;
   text-align: center;
@@ -263,43 +192,15 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
-#panel .sheet:has(.mgw-wrap)::after { display: none; }
-/* v9 phone fit: no card-in-card borders, lower rows, 10-column key block (3 rows, Send/Delete span 2) stuck to the bottom of the sheet.
-   Short landscape: board on the left, clue + keys on the right. */
-@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
-  html .mg-stage:has(.mgw-wrap), html[data-device] .mg-stage:has(.mgw-wrap) { border: 0; background: none; padding: 0; min-height: 0; }
-  .mgw-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; }
-  .mgw-head { border: 0; padding: 0; margin: 0 0 4px; justify-content: flex-end; }
-  .mgw-clue { padding: 4px 8px; margin-bottom: 6px; font-size: 0.78rem; line-height: 1.3; }
-  .mgw-board { gap: 4px; margin: 0 auto 6px; max-width: 260px; }
-  .mgw-row { gap: 4px; }
-  .mgw-cell { height: 34px; font-size: 1.1rem; border-width: 1.5px; }
-  .mgw-kb { grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; }
-  html[data-input] .mgw-kb .mgw-key { min-width: 44px; min-height: 44px; height: 44px; font-size: 0.9rem; padding: 0; }
-  html[data-input] .mgw-kb .mgw-key.is-wide { grid-column: span 2; font-size: 0.75rem; }
-  .mgw-status { margin-top: 4px; font-size: 0.76rem; min-height: 1.1em; }
-  @media (max-width: 360px) {
-    .mgw-kb { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
-  }
-}
-@media (max-width: 700px) {
-  .mgw-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    background: var(--paper, #f6efe2);
-    padding: 5px 0 2px;
-    border-top: 1px solid rgba(58,41,28,.18);
-  }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  .mgw-wrap { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 0 16px; align-items: start; }
-  .mgw-board { grid-column: 1; grid-row: 1 / span 3; margin: 0; max-width: none; width: 100%; }
-  .mgw-cell { height: 30px; }
-  .mgw-head { grid-column: 2; grid-row: 1; }
-  .mgw-clue { grid-column: 2; grid-row: 2; }
-  .mgw-dock { grid-column: 2; grid-row: 3; position: static; border: 0; padding: 0; }
-}
+/* phone / short window: see fitPlay; the board takes whatever height the clue and the keys leave */
+html .mgw-wrap.mg-fit .mg-top { flex-direction: row; align-items: stretch; }
+html .mgw-wrap.mg-fit .mgw-head { order: 2; margin: 0; padding: 0; border: 0; align-items: stretch; }
+html .mgw-wrap.mg-fit .mgw-pill { display: flex; align-items: center; }
+html .mgw-wrap.mg-fit .mgw-clue { flex: 1; min-width: 0; margin: 0; padding: 5px 8px; font-size: 14px; line-height: 1.3; }
+html .mgw-wrap.mg-fit .mgw-board { width: min(100cqw, calc(100cqh * 5 / 6), 330px); height: min(100cqh, 120cqw, 396px); max-width: none; margin: 0; gap: 4px; }
+html .mgw-wrap.mg-fit .mgw-row { gap: 4px; min-height: 0; }
+html .mgw-wrap.mg-fit .mgw-cell { height: auto; min-height: 0; font-size: clamp(16px, 8cqh, 26px); }
+html .mgw-wrap.mg-fit .mgw-status { margin: 0; font-size: 13px; }
 `;
 
 // Vietnamese everyday 5-letter words (strictly /^[A-Z]{5}$/, no duplicates); union of two curated sets
@@ -894,7 +795,7 @@ const WORDS_EN = [
   { w: 'SUSHI', disp: 'Sushi', clue: 'Vinegared rice rolled with raw fish and seaweed.' },
   { w: 'BEANS', disp: 'Beans', clue: 'Small protein-rich seeds simmered in soups and stews.' },
   { w: 'PEARS', disp: 'Pears', clue: 'Sweet bell-shaped fruits with soft green skin.' },
-  { w: 'BERRY', disp: 'Berry', clue: 'Tiny juicy fruit like a strawberry or blueberry.' },
+  { w: 'BERRY', disp: 'Berry', clue: 'Tiny juicy fruit picked from bushes; blue, red and black kinds.' },
   { w: 'MELON', disp: 'Melon', clue: 'Large juicy summer fruit cut into green or orange wedges.' },
   { w: 'GUAVA', disp: 'Guava', clue: 'Tropical fruit with pink flesh and a strong sweet scent.' },
   { w: 'LIMES', disp: 'Limes', clue: 'Small green citrus squeezed over tacos and noodle soup.' },
@@ -1065,6 +966,7 @@ const TEXT = {
     del: '⌫',
     need5: 'Nhập đủ 5 chữ cái (A–Z)',
     prompt: 'Gõ từ 5 chữ cái không dấu',
+    promptTouch: 'Chạm phím ghép từ 5 chữ, không dấu',
     win: (disp, n) => `Đúng: "${disp}" sau ${n} lượt`,
     loss: (disp, w) => `Hết 6 lượt. Đáp án: "${disp}" (${w})`,
     spectator: 'Đang xem Ô Chữ 5 Ký Tự',
@@ -1077,6 +979,7 @@ const TEXT = {
     del: '⌫',
     need5: 'Enter 5 letters (A–Z)',
     prompt: 'Type a 5-letter word',
+    promptTouch: 'Tap the keys to spell 5 letters',
     win: (disp, n) => `Solved "${disp}" in ${n} guesses`,
     loss: (disp, w) => `Out of 6 tries. Word: "${disp}" (${w})`,
     spectator: 'Watching Parchment Word Scroll',
@@ -1123,6 +1026,10 @@ export default {
     vi: 'Gõ A–Z không dấu, Enter để gửi',
     en: 'Type A–Z, Enter to send',
   },
+  controlsTouch: {
+    vi: 'Chạm chữ cái rồi chạm Gửi',
+    en: 'Tap letters, then tap Send',
+  },
   credit: 'Adapted from vanmars/wordle-clone (MIT)',
 
   mount(container, opts = {}) {
@@ -1165,32 +1072,23 @@ export default {
 
     const wrap = document.createElement('div');
     wrap.className = 'mgw-wrap';
+    const prompt = window.matchMedia?.('(pointer: coarse)').matches ? T.promptTouch : T.prompt;
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgw-head">
         <div class="mgw-pill">${T.tries}: <strong data-el="try">1</strong>/${MAX_ROWS}</div>
       </div>
       <div class="mgw-clue"><b>${T.clueLbl}:</b> <span data-el="clue">${T.clueLocked(clueAfter)}</span></div>
-      <div class="mgw-board" data-el="board"></div>
-      <div class="mgw-dock">
-        <div class="mgw-kb" data-el="kb"></div>
-        <div class="mgw-status" data-el="status">${T.prompt}</div>
+      </div>
+      <div class="mg-box"><div class="mgw-board" data-el="board"></div></div>
+      <div class="mg-bottom mgw-bottom">
+        <div class="mgw-status" data-el="status" role="status">${prompt}</div>
       </div>
     `;
     container.appendChild(wrap);
 
-    // Narrow portrait and the content is taller than the sheet: slide the sheet so the game's own header sits at the top.
-    const slideIn = () => {
-      if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 700px)').matches) return;
-      const sc = wrap.closest('.sheet');
-      if (!sc || sc.scrollHeight <= sc.clientHeight + 2) return;
-      sc.scrollTop += wrap.getBoundingClientRect().top - sc.getBoundingClientRect().top - (parseFloat(getComputedStyle(sc).paddingTop) || 0);
-    };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(slideIn));
-    window.addEventListener('paperring:device', slideIn);
-
     const tryEl = wrap.querySelector('[data-el="try"]');
     const boardEl = wrap.querySelector('[data-el="board"]');
-    const kbEl = wrap.querySelector('[data-el="kb"]');
     const statusEl = wrap.querySelector('[data-el="status"]');
     const clueEl = wrap.querySelector('[data-el="clue"]');
 
@@ -1212,26 +1110,15 @@ export default {
       cellGrid.push(cells);
     }
 
-    // Keep focus off the keys so a physical Enter/Space cannot re-press the last one.
-    kbEl.addEventListener('mousedown', (e) => e.preventDefault());
-
-    // Build keyboard
-    const keyBtns = {};
-    for (const rowKeys of KB_ROWS) {
-      const rEl = document.createElement('div');
-      rEl.className = 'mgw-kb-row';
-      for (const k of rowKeys) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'mgw-key' + (k.length > 1 ? ' is-wide' : '');
-        btn.textContent = k === 'ENTER' ? T.enter : k === 'DEL' ? T.del : k;
-        btn.style.setProperty('--ab', String(k === 'DEL' ? 26 : k === 'ENTER' ? 27 : k.charCodeAt(0) - 65));
-        btn.addEventListener('click', () => handleInput(k));
-        rEl.appendChild(btn);
-        keyBtns[k] = btn;
-      }
-      kbEl.appendChild(rEl);
-    }
+    const pad = createKeypad({
+      lang,
+      onKey: (k) => handleInput(k),
+      left: { key: 'ENTER', label: T.enter },
+      right: { key: 'DEL', label: T.del, aria: lang === 'en' ? 'Delete' : 'Xóa lùi' },
+    });
+    wrap.querySelector('.mgw-bottom').prepend(pad.el);
+    const disposeFit = fitPlay(wrap);
+    let revealRow = -1;
 
     function render() {
       for (let r = 0; r < MAX_ROWS; r++) {
@@ -1241,6 +1128,10 @@ export default {
           if (r < guesses.length) {
             cell.textContent = guesses[r].word[c];
             cell.classList.add(`st-${guesses[r].states[c]}`);
+            if (r === revealRow) {
+              cell.classList.add('is-reveal');
+              cell.style.setProperty('--d', `${c * 0.09}s`);
+            }
           } else if (r === guesses.length && !finished) {
             const ch = current[c] || '';
             cell.textContent = ch;
@@ -1250,12 +1141,7 @@ export default {
           }
         }
       }
-      for (const [k, st] of Object.entries(keyStates)) {
-        if (keyBtns[k]) {
-          keyBtns[k].classList.remove('st-absent', 'st-present', 'st-correct');
-          keyBtns[k].classList.add(`st-${st}`);
-        }
-      }
+      for (const [k, st] of Object.entries(keyStates)) pad.setState(k, st);
       tryEl.textContent = String(Math.min(MAX_ROWS, guesses.length + 1));
       clueEl.textContent = finished || guesses.length >= clueAfter ? entry.clue : T.clueLocked(clueAfter);
     }
@@ -1311,6 +1197,7 @@ export default {
         if (current.length < WORD_LEN) {
           statusEl.textContent = T.need5;
           shakeActiveRow();
+          buzz(30);
           return;
         }
         const states = scoreWord(target, current);
@@ -1323,6 +1210,8 @@ export default {
           }
         }
         const won = current === target;
+        revealRow = guesses.length - 1;
+        buzz(won ? [15, 40, 25] : 12);
         current = '';
         if (won) {
           finish(true);
@@ -1331,13 +1220,14 @@ export default {
         } else {
           if (states.includes('correct')) opts.music?.good?.(2);
           else opts.music?.dice?.();
-          statusEl.textContent = T.prompt;
+          statusEl.textContent = prompt;
           render();
         }
         return;
       }
       if (/^[A-Z]$/.test(key) && current.length < WORD_LEN) {
         current += key;
+        revealRow = -1;
         opts.music?.dice?.();
         render();
       }
@@ -1346,8 +1236,7 @@ export default {
     function onKeyDown(e) {
       if (finished || disposed || e.ctrlKey || e.metaKey || e.altKey) return;
       if (wrap.isConnected === false) return;
-      const tg = e.target;
-      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName || ''))) return;
+      if (typingInField(e)) return;
       if (e.key === 'Enter') {
         e.preventDefault();
         handleInput('ENTER');
@@ -1380,7 +1269,7 @@ export default {
     return function cleanup() {
       disposed = true;
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('paperring:device', slideIn);
+      disposeFit();
     };
   },
 };

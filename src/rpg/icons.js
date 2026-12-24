@@ -14,7 +14,7 @@ export const SHAPES = [
   'amulet_round', 'amulet_drop', 'amulet_charm',
   'chalice', 'relic_lamp', 'hourglass', 'feather', 'relic_bell', 'orb', 'key',
   'scroll', 'crown_shard', 'snowflake', 'seed', 'mirror', 'relic_horn', 'relic_star',
-  'potion_oil', 'cake', 'charm_clover', 'flask',
+  'lamp_oil', 'cake', 'charm_clover', 'flask', 'glue_bottle', 'dew_leaf',
 ];
 
 export const RARITY_COLORS = {
@@ -676,14 +676,42 @@ function relic(name, c) {
 }
 
 function consumable(name, c) {
-  if (name === 'potion_oil' || name === 'flask') {
-    return foldPoly(name === 'flask'
-      ? [[25, 6], [39, 6], [39, 19], [46, 27], [57, 47], [53, 55], [32, 59], [11, 55], [7, 47], [18, 27], [25, 19]]
-      : [[26, 8], [38, 8], [38, 20], [45, 27], [58, 47], [53, 55], [32, 59], [11, 55], [6, 47], [19, 27], [26, 20]], 'vertical', c.base, c.fold) +
-      solid([[8, 38], [32, 34], [56, 38], [58, 49], [32, 55], [6, 49]], c.accent) +
-      solid([[24, 15], [40, 15], [40, 21], [24, 21]], c.accentDark) +
-      strokePath(name === 'flask' ? 'M25 10 L39 10 M21 28 L43 28' : 'M26 11 L38 11', c.materialLight, 1.5) +
-      circle(25, 42, 2, c.materialLight);
+  if (name === 'lamp_oil') {
+    // a small oil lamp: foot, round oil belly, glass chimney with a flame, a handle
+    return strokePath('M45 40 Q59 37 56 47 Q53 55 43 52', c.base, 4.5) +
+      foldPoly([[21, 37], [43, 37], [50, 45], [46, 53], [18, 53], [14, 45]], 'vertical', c.base, c.fold) +
+      foldPoly([[20, 53], [44, 53], [50, 61], [14, 61]], 'vertical', c.accent, c.accentDark) +
+      solid([[26, 14], [38, 14], [36, 20], [42, 28], [38, 37], [26, 37], [22, 28], [28, 20]], '#fff4cf') +
+      path('M32 17 Q40 28 32 34 Q24 28 32 17 Z', '#f0a02c') + path('M32 24 Q36 30 32 33 Q28 30 32 24 Z', '#ffe27a') +
+      solid([[24, 34], [40, 34], [40, 40], [24, 40]], c.accentDark) +
+      strokePath('M32 4 L32 10 M19 10 L23 15 M45 10 L41 15', '#e59a2a', 2.4);
+  }
+  if (name === 'flask') {
+    // a flat water flask with a cap, a cord and a blue water drop
+    return strokePath('M22 16 Q6 18 11 34', c.accentDark, 2.6) +
+      foldPoly([[26, 14], [38, 14], [38, 19], [50, 27], [54, 41], [49, 54], [38, 61], [26, 61], [15, 54], [10, 41], [14, 27], [26, 19]], 'vertical', c.base, c.fold) +
+      solid([[24, 4], [40, 4], [40, 14], [24, 14]], c.accentDark) +
+      solid([[21, 27], [43, 27], [46, 41], [42, 52], [22, 52], [18, 41]], PAPER) +
+      path('M32 30 Q42 42 39 46 Q36 51 32 51 Q28 51 25 46 Q22 42 32 30 Z', '#4b93c9') +
+      circle(29, 43, 2, '#e6f5ff') + strokePath('M27 9 L37 9', c.materialLight, 1.6);
+  }
+  if (name === 'glue_bottle') {
+    // a squeeze glue bottle: pointed nozzle, shoulders, label with two torn halves joined
+    return solid([[29, 3], [35, 3], [38, 15], [26, 15]], c.accent) +
+      solid([[22, 15], [42, 15], [42, 23], [22, 23]], c.accentDark) +
+      foldPoly([[22, 23], [42, 23], [50, 31], [50, 56], [45, 61], [19, 61], [14, 56], [14, 31]], 'vertical', '#f3e7c8', '#e0cda2') +
+      solid([[16, 34], [48, 34], [48, 52], [16, 52]], c.accent) +
+      polygon([[20, 37], [31, 37], [28, 41], [32, 44], [29, 49], [20, 49]], PAPER) +
+      polygon([[34, 37], [44, 37], [44, 49], [33, 49], [36, 44], [32, 41]], PAPER) +
+      strokePath('M54 14 Q59 22 54 25 Q49 22 54 14', c.base, 2.4) + strokePath('M25 18 L25 21 M32 18 L32 21 M39 18 L39 21', c.materialLight, 1.4);
+  }
+  if (name === 'dew_leaf') {
+    // one big drop resting on a leaf
+    return foldPoly([[5, 46], [15, 34], [31, 34], [47, 30], [60, 22], [58, 39], [49, 52], [34, 60], [17, 58]], 'diagonal', '#86a85a', '#66893f') +
+      strokePath('M6 52 Q26 50 57 25', '#e8f0cf', 1.8) + strokePath('M22 49 L25 57 M36 43 L43 52 M30 46 L22 38', '#e8f0cf', 1.2) +
+      path('M29 5 Q45 27 42 36 Q39 46 29 46 Q19 46 16 36 Q13 27 29 5 Z', '#6fb4e0', edge) +
+      path('M29 14 Q38 29 36 35 Q33 41 29 41 Z', '#a9d8f2') + circle(23, 32, 3, '#ffffff') +
+      strokePath('M52 7 L52 17 M47 12 L57 12 M5 46 L2 56', c.base, 2.6);
   }
   if (name === 'cake') {
     return foldPoly([[5, 31], [17, 27], [21, 17], [30, 20], [34, 15], [43, 21], [48, 27], [59, 31], [58, 54], [6, 54]], 'vertical', c.base, c.fold) +
@@ -711,7 +739,7 @@ function drawShape(name, c) {
   if (['tome', 'scroll', 'chalice', 'relic_lamp', 'hourglass', 'feather', 'orb', 'mirror', 'key', 'crown_shard', 'snowflake', 'seed', 'relic_horn', 'relic_star'].includes(name)) {
     return relic(name, c);
   }
-  if (['potion_oil', 'flask', 'cake', 'charm_clover'].includes(name)) return consumable(name, c);
+  if (['lamp_oil', 'flask', 'glue_bottle', 'dew_leaf', 'cake', 'charm_clover'].includes(name)) return consumable(name, c);
   if (name === 'fan') {
     return foldPoly([[32, 38], [5, 15], [6, 8], [13, 5], [28, 29], [21, 4], [29, 3],
       [33, 29], [38, 4], [46, 6], [38, 30], [54, 9], [61, 14], [37, 40],

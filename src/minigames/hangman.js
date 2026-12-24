@@ -2,6 +2,7 @@
 // 100% self-contained papercraft ES module — everyday Vietnamese riddles & universal English riddles.
 
 import { gridView } from '../spectate.js';
+import { createKeypad, fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -109,11 +110,26 @@ const CSS = `
   border: 1px solid #c9a97a;
   border-radius: 5px;
   padding: 1px 6px;
-  font-size: 0.68rem;
+  font-size: 12px;
   font-weight: 700;
   color: #b4532f;
   margin-bottom: 4px;
 }
+.mgh-wrap .mgh-slot.is-new { animation: mghPop 0.25s ease; }
+@keyframes mghPop { 50% { transform: scale(1.14); } }
+.mgh-stage.is-shake { animation: mghShake 0.3s ease; }
+@keyframes mghShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.mgh-bottom .mgh-status { margin-top: 6px; }
+/* phone / short window: see fitPlay; the slot size follows the free box (--n = longest word, --lines = words) */
+html .mgh-wrap.mg-fit .mgh-head { border: 0; margin: 0; padding: 0; justify-content: flex-end; }
+html .mgh-wrap.mg-fit .mgh-stage { margin: 0; padding: 6px 8px; gap: 8px; }
+html .mgh-wrap.mg-fit .mgh-lantern { flex-basis: 50px; }
+html .mgh-wrap.mg-fit .mgh-lantern svg { width: 48px; height: 58px; }
+html .mgh-wrap.mg-fit .mgh-riddle { font-size: 14px; }
+html .mgh-wrap.mg-fit .mgh-word { margin: 0; padding: 0; gap: 8px 14px; width: 100%; }
+html .mgh-wrap.mg-fit .mgh-slot { width: min(34px, calc((100cqw - (var(--n, 8) - 1) * 4px) / var(--n, 8))); height: min(42px, calc(100cqh / var(--lines, 2) - 10px)); font-size: clamp(14px, 6cqw, 20px); }
+html .mgh-wrap.mg-fit.mg-side { grid-template-areas: "top bottom" "box bottom"; }
+html .mgh-wrap.mg-fit .mgh-status { margin: 0; font-size: 13px; }
 .mgh-word {
   display: flex;
   flex-wrap: wrap;
@@ -149,71 +165,6 @@ const CSS = `
   background: #f5ddd4;
   border-color: #b4532f;
   color: #9e3819;
-}
-.mgh-kb {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.mgh-kb-row {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-.mgh-key {
-  font-family: inherit;
-  min-width: 27px;
-  flex: 1;
-  max-width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  border: 1.5px solid #a9875c;
-  background: #fbf6ec;
-  color: #3a291c;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  box-shadow: 0 2px 0 #c9a97a;
-  touch-action: manipulation;
-}
-/* Phones: 26 letters in 7 columns (A-Z order) so every key is at least 40px wide. */
-@media (max-width: 520px) {
-  .mgh-wrap { padding: 8px; }
-  .mgh-kb {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .mgh-kb-row { display: contents; }
-  .mgh-key {
-    min-width: 0;
-    max-width: none;
-    order: var(--ab, 0);
-  }
-}
-@media (max-width: 360px) {
-  .mgh-wrap { padding: 6px; }
-  .mgh-kb { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
-}
-.mgh-key:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.mgh-key:disabled {
-  cursor: default;
-}
-.mgh-key.is-good {
-  background: #3f6a4b;
-  border-color: #274730;
-  color: #f6efe2;
-  box-shadow: none;
-}
-.mgh-key.is-bad {
-  background: #b5a38d;
-  border-color: #887764;
-  color: #f6efe2;
-  opacity: 0.65;
-  box-shadow: none;
 }
 .mgh-status {
   margin-top: 8px;
@@ -379,6 +330,10 @@ export default {
     vi: 'Bấm hoặc gõ chữ cái không dấu',
     en: 'Tap or type a letter',
   },
+  controlsTouch: {
+    vi: 'Chạm chữ cái trên bàn phím',
+    en: 'Tap a letter on the keyboard',
+  },
   credit: 'Papercraft Folk Riddle & Hangman — original implementation',
 
   mount(container, opts = {}) {
@@ -413,11 +368,13 @@ export default {
     const guessed = new Set();
     let wrong = 0;
     let finished = false;
+    let lastGuess = '';
     let disposed = false;
 
     const wrap = document.createElement('div');
     wrap.className = 'mgh-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgh-head">
         <div class="mgh-pill">${T.wrong}: <strong data-el="wrong">0</strong>/${MAX_WRONG}</div>
       </div>
@@ -428,38 +385,26 @@ export default {
           <div>${entry.clue}</div>
         </div>
       </div>
-      <div class="mgh-word" data-el="word"></div>
-      <div class="mgh-kb" data-el="kb"></div>
-      <div class="mgh-status" data-el="status">${T.prompt}</div>
+      </div>
+      <div class="mg-box"><div class="mgh-word" data-el="word"></div></div>
+      <div class="mg-bottom mgh-bottom">
+        <div class="mgh-status" data-el="status" role="status">${T.prompt}</div>
+      </div>
     `;
     container.appendChild(wrap);
 
     const wrongEl = wrap.querySelector('[data-el="wrong"]');
     const lanternEl = wrap.querySelector('[data-el="lantern"]');
     const wordEl = wrap.querySelector('[data-el="word"]');
-    const kbEl = wrap.querySelector('[data-el="kb"]');
     const statusEl = wrap.querySelector('[data-el="status"]');
 
-    // Keep focus off the keys so a physical Enter/Space cannot re-press the last one.
-    kbEl.addEventListener('mousedown', (e) => e.preventDefault());
-
-    // Build keyboard
-    const keyBtns = {};
-    for (const row of KB_ROWS) {
-      const rEl = document.createElement('div');
-      rEl.className = 'mgh-kb-row';
-      for (const ch of row) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'mgh-key';
-        btn.textContent = ch;
-        btn.style.setProperty('--ab', String(ch.charCodeAt(0) - 65));
-        btn.addEventListener('click', () => guessLetter(ch));
-        rEl.appendChild(btn);
-        keyBtns[ch] = btn;
-      }
-      kbEl.appendChild(rEl);
-    }
+    const pad = createKeypad({ lang, onKey: (k) => guessLetter(k) });
+    const keyBtns = pad.keys;
+    wrap.querySelector('.mgh-bottom').prepend(pad.el);
+    wordEl.style.setProperty('--n', String(Math.max(...target.split(' ').map((w) => w.length))));
+    wordEl.style.setProperty('--lines', String(target.split(' ').length));
+    const stageEl = wrap.querySelector('.mgh-stage');
+    const disposeFit = fitPlay(wrap);
 
     function render() {
       wrongEl.textContent = String(wrong);
@@ -476,6 +421,7 @@ export default {
           if (guessed.has(ch)) {
             slot.textContent = ch;
             slot.classList.add('is-hit');
+            if (ch === lastGuess) slot.classList.add('is-new');
           } else if (finished) {
             slot.textContent = ch;
             slot.classList.add('is-miss');
@@ -488,7 +434,7 @@ export default {
       for (const [ch, btn] of Object.entries(keyBtns)) {
         if (guessed.has(ch)) {
           btn.disabled = true;
-          btn.classList.add(targetLetters.has(ch) ? 'is-good' : 'is-bad');
+          pad.setState(ch, targetLetters.has(ch) ? 'correct' : 'absent');
         } else if (finished) {
           btn.disabled = true;
         }
@@ -533,6 +479,7 @@ export default {
     function guessLetter(ch) {
       if (finished || disposed || guessed.has(ch) || !/^[A-Z]$/.test(ch)) return;
       guessed.add(ch);
+      lastGuess = ch;
       if (targetLetters.has(ch)) {
         opts.music?.good?.(1);
         const allFound = [...targetLetters].every((l) => guessed.has(l));
@@ -543,6 +490,10 @@ export default {
       } else {
         wrong++;
         opts.music?.bad?.();
+        buzz(30);
+        stageEl.classList.remove('is-shake');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('is-shake');
         if (wrong >= MAX_WRONG) {
           finish(false);
           return;
@@ -554,8 +505,7 @@ export default {
     function onKeyDown(e) {
       if (finished || disposed || e.ctrlKey || e.metaKey || e.altKey) return;
       if (wrap.isConnected === false) return;
-      const tg = e.target;
-      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName || ''))) return;
+      if (typingInField(e)) return;
       if (/^[a-zA-Z]$/.test(e.key)) {
         e.preventDefault();
         guessLetter(e.key.toUpperCase());
@@ -584,6 +534,7 @@ export default {
     return function cleanup() {
       disposed = true;
       window.removeEventListener('keydown', onKeyDown);
+      disposeFit();
     };
   },
 };

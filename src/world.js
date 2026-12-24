@@ -131,7 +131,7 @@ export class World {
     this._ac = new AbortController();   // every listener of this world hangs on it; dispose() aborts them all
     this.camPan = new THREE.Vector3(); this._panRelease = false; this._lastWant = this.cam.want.clone();
     this.followId = null; this.distGoal = null; this._holdUntil = 0; this._followBack = null; this._pendingRelease = false;   // v11: whose pawn the camera follows (null = the active one), eased zoom, hand-hold window
-    this.view = { y: 0, ty0: 0, region: 1, zoom: 1, tz: 1, applied: 0 };   // phone-portrait framing (see _initFraming)
+    this.view = { x: 0, y: 0, s: 1, tx0: 0, ty0: 0, zoom: 1, applied: 0, fit: null };   // phone framing (see _initFraming)
     this._resize(); window.addEventListener('resize', () => this._resize(), { signal: this._ac.signal });
     canvas.addEventListener('wheel', (e) => { if (this.mode === 'board') { const [lo, hi] = this._distRange(); this.distGoal = null; this._hold(); this.cam.dist = THREE.MathUtils.clamp(this.cam.dist + e.deltaY * 0.03, lo, hi); e.preventDefault(); } }, { passive: false, signal: this._ac.signal });
     this._initTouchCam(); this._initFraming();
@@ -207,11 +207,9 @@ export class World {
     };
     cv.addEventListener('pointerup', up, sig); cv.addEventListener('pointercancel', up, sig);
   }
-  /** Phone portrait: the bottom-sheet panel (up to 58% of the height) covers the lower part of the canvas, so while it is open the
-   *  frame is shifted (camera.setViewOffset, no change to the camera pose) so the middle of what stays visible, between the HUD top
-   *  strip and the sheet's top edge, becomes the new screen centre. In 'stage' mode the camera also backs off a little so the
-   *  monster and hero fit in that strip. Measured from the real panel (offsetTop ignores the slide-in transform; follows the soft
-   *  keyboard because the panel is lifted by --kb-inset). Desktop, tablet and phone landscape: always 0 / 1. */
+  /** Phones: the panel (bottom sheet in portrait, side panel in landscape) and the HUD card cover part of the canvas. The stage
+   *  (monster and hero) and the fork view are fitted into what stays free, with camera.setViewOffset only (a 2D scale and shift,
+   *  the camera pose is untouched). The other board views are only shifted toward the free part. Desktop and tablet: nothing. */
   _initFraming() {
     const sig = { signal: this._ac.signal }, measure = () => this._measureFraming();
     const panel = document.getElementById('panel');
@@ -227,21 +225,51 @@ export class World {
   _measureFraming() {
     const v = this.view; if (!v) return;
     const d = window.__device || {}, panel = document.getElementById('panel');
-    const H = this.canvas.clientHeight || window.innerHeight || 1;
-    v.ty0 = 0; v.region = 1; v.tx0 = 0;
-    if (d.device === 'phone' && d.orient === 'landscape' && panel && panel.classList.contains('open')) {
-      // phone landscape: the side panel (52vw / mg-wide 74vw) covers the right part; shift the frame left so the pawn and both branches sit in what stays visible
-      const W = this.canvas.clientWidth || window.innerWidth || 1, left = Math.max(W * 0.3, Math.min(W, panel.offsetLeft));
-      v.tx0 = Math.max(0, Math.min(W * 0.4, W / 2 - left / 2));
+    const H = this.canvas.clientHeight || window.innerHeight || 1, W = this.canvas.clientWidth || window.innerWidth || 1;
+    v.ty0 = 0; v.tx0 = 0;
+    const prev = v.fit; v.fit = null;
+    if (d.device !== 'phone') return;
+    const open = !!panel && panel.classList.contains('open'), land = d.orient === 'landscape', stage = this.mode === 'stage';
+    const chip = document.querySelector('#hud .top .chip'), hb = Math.max(0, chip ? chip.getBoundingClientRect().bottom : 0);
+    if (stage || (open && this.focus)) {
+      const r = { x0: 8, x1: W - 8, y0: hb + 6, y1: H - 8 };   // free rectangle: under the HUD card, beside / above the real panel
+      if (open) { if (land) r.x1 = panel.offsetLeft - 2; else r.y1 = panel.offsetTop - 6; }   // offset*: the layout box, so the slide-in transform does not count
+      r.x1 = Math.max(r.x1, r.x0 + W * 0.3); r.y1 = Math.max(r.y1, r.y0 + 80);
+      const fit = this._fitView(stage ? this._stagePose() : this._forkPose(), stage ? this._stagePoints() : this._forkPoints(), r, W, H);
+      // a page a few pixels taller or shorter must not move the picture
+      v.fit = prev && fit && Math.abs(prev.s - fit.s) < 0.04 && Math.hypot(prev.x - fit.x, prev.y - fit.y) < 14 ? prev : fit;
+      return;
     }
-    if (d.device === 'phone' && d.orient === 'portrait' && panel && panel.classList.contains('open')) {
-      // The monster name card (#monTag, under the HUD, semi-opaque) is NOT counted: treating it as occupied squeezed the monster to nothing
-      // (measured); it overlaps the monster's head a little, which is the CSS owner's call (a one-line card on phone portrait would fix it).
-      const hudTop = document.querySelector('#hud .top'), hb = hudTop ? Math.max(0, hudTop.getBoundingClientRect().bottom) : 64;
-      const top = Math.max(hb + H * 0.16, Math.min(H, panel.offsetTop));   // top edge of the sheet (layout position)
-      v.ty0 = Math.max(0, Math.min(H * 0.32, H / 2 - (hb + top) / 2));
-      v.region = Math.max(0.16, (top - hb) / H);
-    }
+    if (!open) return;
+    // any other board view under a panel: shift the frame so the pawn sits in the middle of what stays visible
+    if (land) v.tx0 = Math.max(0, Math.min(W * 0.4, W / 2 - Math.max(W * 0.3, Math.min(W, panel.offsetLeft)) / 2));
+    else v.ty0 = Math.max(0, Math.min(H * 0.32, H / 2 - (hb + Math.max(hb + H * 0.16, Math.min(H, panel.offsetTop))) / 2));
+  }
+  /** Where the camera will rest on the stage (same numbers as dive()). */
+  _stagePose() { return { target: STAGE.clone().add(new THREE.Vector3((this._diveShiftX ?? this._stageShiftX()) + 0.2, 2.6, 0)), dist: 33, pitch: 0.4, yaw: 0 }; }   // the shift of this dive: the phone may be rotated afterwards
+  _forkPose() { return { target: this.cam.want.clone(), dist: this.distGoal ?? this.cam.dist, pitch: this.cam.pitch, yaw: this.cam.yaw }; }
+  /** The standing boxes of the monster (or hall) and the hero, noted by dive() before they unfold. */
+  _stagePoints() {
+    const pts = [];
+    for (const b of this._stageBoxes || []) for (const dx of [-b.w / 2, b.w / 2]) for (const y of [0, b.h]) pts.push(new THREE.Vector3(STAGE.x + b.x + dx, STAGE.y + y, STAGE.z + b.z));
+    return pts;
+  }
+  _forkPoints() {
+    const pts = [];
+    for (const id of this.focus?.ids || []) { const p = tilePos(id); for (const dx of [-1.4, 1.4]) for (const dz of [-1.4, 1.4]) pts.push(new THREE.Vector3(p.x + dx, p.y, p.z + dz)); }
+    return pts;
+  }
+  /** View offset {s, x, y} (screen = s * point - (x, y)) that puts the projection of `pts` in the middle of rectangle `r`, as large as it fits. */
+  _fitView(pose, pts, r, W, H) {
+    if (!pts.length) return null;
+    const cam = this.camera.clone(); cam.clearViewOffset();
+    cam.position.set(Math.sin(pose.yaw) * Math.cos(pose.pitch), Math.sin(pose.pitch), Math.cos(pose.yaw) * Math.cos(pose.pitch)).multiplyScalar(pose.dist).add(pose.target);
+    cam.lookAt(pose.target); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of pts) { const n = p.clone().project(cam), x = (n.x + 1) / 2 * W, y = (1 - n.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (!(x1 > x0 && y1 > y0)) return null;
+    const s = THREE.MathUtils.clamp(0.96 * Math.min((r.x1 - r.x0) / (x1 - x0), (r.y1 - r.y0) / (y1 - y0)), this.mode === 'stage' ? 0.45 : 0.75, 1.7);
+    return { s, x: s * (x0 + x1) / 2 - (r.x0 + r.x1) / 2, y: s * (y0 + y1) / 2 - (r.y0 + r.y1) / 2 };
   }
   card(pts, paint, opts = {}) { return makeCard(pts, { paint, paper: this.paper, pxPerUnit: this.lowfx ? 36 : 52, ...opts }); }
   cross(pts, paint, opts = {}) { return crossCard(pts, { paint, paper: this.paper, pxPerUnit: this.lowfx ? 36 : 52, ...opts }); }
@@ -489,7 +517,7 @@ export class World {
   _camStart(k) {
     if (this.mode !== 'board') return;
     clearTimeout(this._followBack); this._followBack = null;
-    if (this.focus) { this.focus = null; this._easeDist(this.defaultDist); }
+    if (this.focus) { this.focus = null; this._easeDist(this.defaultDist); this.view.fit = null; }
     this.followId = k === this.active ? null : k;
   }
   /** The walk is over: a pawn that was not the active one is left alone for a moment, then the camera returns to the player whose turn it is. */
@@ -532,7 +560,7 @@ export class World {
     const span = Math.max(maxX - minX, (maxZ - minZ) * 0.95);
     this.followId = null; this._holdUntil = 0; this._panRelease = true;
     this._easeDist(THREE.MathUtils.clamp((40 + span * 1.25) * (this.fitK || 1), 54, 260));
-    this.focus = { id: f.id, ids };
+    this.focus = { id: f.id, ids }; this._measureFraming();
   }
   placeRider(target, tile) {
     this.clearRider(target);
@@ -550,7 +578,7 @@ export class World {
     this.active = k; this.fog.syncPawns();
     this.followId = null; this._holdUntil = 0; this._followBack = null;   // a new turn always takes the camera back from the viewer's hand
     if (this.mode === 'board') {
-      this._easeDist(this.defaultDist); this.focus = null; this._panRelease = true;
+      this._easeDist(this.defaultDist); this.focus = null; this._panRelease = true; this.view.fit = null;
       if (this.pawns[k]) this.cam.want.copy(this._followTarget(k));
     }
   }
@@ -667,8 +695,16 @@ export class World {
     riseUp(this, a, { delay: 0.55 });
     a.onStart = () => this.sound.flap({ size: 1, up: true });
     this.stageItems.add(a.group); this.stageHinges.push(a);
-    applyMenace(this, a, { key, boss: src === 'bosses', kind });   // menace.js: bigger, glowing eyes, shadow, attack/cower
+    const m = applyMenace(this, a, { key, boss: src === 'bosses', kind });   // menace.js: bigger, glowing eyes, shadow, attack/cower
+    const k = m ? m.base.s * m.mult : 0;
+    this._stageBoxes.push({ x: at.x, z: at.z, w: m ? m.W * k : 5, h: m ? m.Hh * k : 5 });
     return a;
+  }
+  /** Size of a standing stage figure (before it is wrapped in its unfolding hinge), for the phone framing. */
+  _noteStageBox(obj, x, z) {
+    obj.updateMatrixWorld(true);
+    const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+    this._stageBoxes.push({ x, z, w: s.x || 2, h: s.y || 3 });
   }
   /** Name, effect and blurb of the monster on the stage (HTML tag #monTag, hidden when there is none).
    *  info = { key, vi, en, blurb_vi, blurb_en }. */
@@ -697,7 +733,7 @@ export class World {
     // 2) build the stage. The last stage is freed first: its monster, hero and dressing are fresh canvas textures and
     //    geometries every dive, and clear() alone left them in GPU memory for the rest of the game (bản 11).
     for (const c of [...this.stageItems.children]) this._disposeTree(c);
-    this.stageItems.clear(); this.stageHinges = [];
+    this.stageItems.clear(); this.stageHinges = []; this._stageBoxes = [];
     this._paintStage(ri);
     const R = rng(tile * 7 + 1); let n = 0;
     if (biome && BIO.pickDress && BIO.buildDressPiece) {
@@ -724,15 +760,17 @@ export class World {
       const fac = bkey === 'goldriver' ? PC.goldTree : (bkey === 'sky' || bkey === 'hills') ? PC.hall : PC.tower;
       const [pts, paint] = fac(rng(9));
       const m = this.card(pts, paint, { back: 'kraft', seed: 4242 }); m.scale.setScalar(1.3);
+      this._noteStageBox(m, -2.6, -2);
       const h = hinge(m, { at: new THREE.Vector3(-2.6, 0, -2), open: 0, size: 1 }); h.update(0); h.set(1, 0.4); this.stageItems.add(h.group); this.stageHinges.push(h);
     }
     // the hero of this player: the race's model, standing on the stage (leans like the board pawn)
     const hero = this.heroFigure(race, color || '#3d6fb4', STAGE_HERO_H); poseFigure(hero);
+    this._noteStageBox(hero, 2.4, 3.0);
     const hh = popper(hero, { at: new THREE.Vector3(2.4, 0, 3.0), yaw: -0.15 }); hh.set(1, 0.3);
     this.stageItems.add(hh.group); this.stageHinges.push(hh); this.hero = hh;
     this._monsterTag(mon ? { key: mon, ...(info || fallbackInfo(mon)) } : null);
     // 3) cut to the stage
-    this.mode = 'stage'; document.body.classList.add('diving'); this._measureFraming();
+    this._diveShiftX = this._stageShiftX(); this.mode = 'stage'; document.body.classList.add('diving'); this.view.fit = null; this._measureFraming(); this.view.snap = true;
     fitShadow(this.lights, STAGE);
     this.cam.target.copy(STAGE).add(new THREE.Vector3(this._stageShiftX(), 2.5, 0)); this.cam.want.copy(this.cam.target);
     this.cam.dist = 34; this.cam.pitch = 0.42; this.cam.yaw = 0;
@@ -764,7 +802,7 @@ export class World {
     this._flash(true); await wait(260);
     for (const h of this.stageHinges || []) h.set(0, 0);
     const tag = document.getElementById('monTag'); if (tag) tag.hidden = true;
-    this.mode = 'board'; document.body.classList.remove('diving'); this.camPan.set(0, 0, 0); this._measureFraming(); this.cam.dist = this.defaultDist; this.cam.pitch = 52 * Math.PI / 180;
+    this.mode = 'board'; document.body.classList.remove('diving'); this.camPan.set(0, 0, 0); this.view.fit = null; this._measureFraming(); this.view.snap = true; this.cam.dist = this.defaultDist; this.cam.pitch = 52 * Math.PI / 180;
     this.cam.want.copy(this._followTarget(this.active));
     this.cam.target.copy(this.cam.want).add(new THREE.Vector3(0, 0, 4)); this._snapCam();
     this._flash(false); await wait(350);
@@ -825,17 +863,20 @@ export class World {
   _stepFraming(dt) {
     const v = this.view, k = Math.min(1, dt * 7), cine = this.mode === 'cine';
     const ty = cine ? 0 : v.ty0;
-    // stage back-off: narrow (portrait) screens see little sideways, so the monster at one side and the hero at the other would be cut; plus, with the sheet open, fit the strip above it
-    const asp = this.camera.aspect, wide = asp < 1 ? Math.min(1.9, 0.85 / asp) : 1, strip = v.ty0 > 0 ? 1 / Math.min(1, Math.max(0.52, v.region / 0.62)) : 1;
-    const tz = this.mode === 'stage' ? Math.max(wide, strip) : 1;
-    const tx = cine || this.mode === 'stage' ? 0 : (v.tx0 || 0);   // landscape side-panel shift applies to the board view only (the stage already leans left via _stageShiftX)
-    v.y += (ty - v.y) * k; if (Math.abs(v.y - ty) < 0.3) v.y = ty;
-    v.x = (v.x || 0) + (tx - (v.x || 0)) * k; if (Math.abs(v.x - tx) < 0.3) v.x = tx;
-    v.zoom += (tz - v.zoom) * k; if (Math.abs(v.zoom - tz) < 0.003) v.zoom = tz;
-    if (v.y !== v.applied || v.x !== v.appliedX) {
-      v.applied = v.y; v.appliedX = v.x;
+    // stage back-off for narrow screens (a tablet or a narrow window): the monster at one side and the hero at the other would be cut. Phones fit them exactly instead.
+    const asp = this.camera.aspect, wide = asp < 1 ? Math.min(1.9, 0.85 / asp) : 1;
+    const fit = cine ? null : v.fit;
+    const tz = this.mode === 'stage' && !fit ? wide : 1;
+    const tx = fit ? fit.x : cine || this.mode === 'stage' ? 0 : (v.tx0 || 0), tyy = fit ? fit.y : ty, ts = fit ? fit.s : 1;
+    const snap = v.snap; v.snap = false;   // behind the page flash (dive, surface) there is nothing to animate
+    v.y += (tyy - v.y) * k; if (snap || Math.abs(v.y - tyy) < 0.3) v.y = tyy;
+    v.x += (tx - v.x) * k; if (snap || Math.abs(v.x - tx) < 0.3) v.x = tx;
+    v.s += (ts - v.s) * k; if (snap || Math.abs(v.s - ts) < 0.002) v.s = ts;
+    v.zoom += (tz - v.zoom) * k; if (snap || Math.abs(v.zoom - tz) < 0.003) v.zoom = tz;
+    if (v.y !== v.applied || v.x !== v.appliedX || v.s !== v.appliedS) {
+      v.applied = v.y; v.appliedX = v.x; v.appliedS = v.s;
       const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-      if (v.y === 0 && v.x === 0) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, v.x, v.y, w, h);
+      if (v.y === 0 && v.x === 0 && v.s === 1) this.camera.clearViewOffset(); else this.camera.setViewOffset(w * v.s, h * v.s, v.x, v.y, w, h);
     }
     // the pawn moved (the follow target jumped): release the manual pan smoothly
     const held = performance.now() < this._holdUntil;   // the viewer touched the camera a moment ago: leave the pan alone

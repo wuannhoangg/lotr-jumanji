@@ -2,6 +2,7 @@
 // Inspired by gabrielecirulli/2048 (MIT) — 100% self-contained papercraft ES module.
 
 import { gridView, tileColour } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -71,7 +72,7 @@ const CSS = `
   border: 1.5px solid #c9a97a;
   border-radius: 8px;
   padding: 4px 6px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   box-shadow: 0 2px 0 #d8be96;
   white-space: nowrap;
@@ -176,6 +177,16 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
+/* phone / short window: see fitPlay; square board as large as the free box, arrows under the thumb */
+html .mg2-wrap.mg-fit .mg2-hud { margin: 0; gap: 4px; }
+html .mg2-wrap.mg-fit .mg2-pill { padding: 4px; min-width: 0; font-size: 13px; }
+html .mg2-wrap.mg-fit .mg2-board { width: min(100cqw, 100cqh - 4px, 440px); height: min(100cqw, 100cqh - 4px, 440px); grid-template-rows: repeat(4, minmax(0, 1fr)); max-width: none; margin: 0; box-sizing: border-box; container-type: size; }
+html .mg2-wrap.mg-fit .mg2-tile { aspect-ratio: auto; min-height: 0; font-size: 10cqmin; }
+html .mg2-wrap.mg-fit .mg2-tile.v-128, html .mg2-wrap.mg-fit .mg2-tile.v-256, html .mg2-wrap.mg-fit .mg2-tile.v-512 { font-size: 8.5cqmin; }
+html .mg2-wrap.mg-fit .mg2-tile.v-1024, html .mg2-wrap.mg-fit .mg2-tile.v-2048 { font-size: 7cqmin; }
+html .mg2-wrap.mg-fit .mg2-dpad { margin: 0 auto; width: min(100%, 300px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 46px); gap: 5px; }
+html .mg2-wrap.mg-fit .mg2-btn { min-height: 44px; font-size: 1.3rem; }
+html .mg2-wrap.mg-fit .mg2-status { font-size: 13px; }
 `;
 
 const DURATION_MS = 55000;
@@ -220,6 +231,10 @@ export default {
   controls: {
     vi: 'Mũi tên, WASD hoặc vuốt',
     en: 'Arrows, WASD or swipe',
+  },
+  controlsTouch: {
+    vi: 'Vuốt trên bàn hoặc bấm mũi tên',
+    en: 'Swipe the board or tap the arrows',
   },
   credit: 'Inspired by gabrielecirulli/2048 (MIT)',
 
@@ -296,12 +311,15 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mg2-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mg2-hud">
         <div class="mg2-pill">${T.score}: <strong data-el="score">0</strong></div>
         <div class="mg2-pill">${T.best}: <strong data-el="best">2</strong></div>
         <div class="mg2-pill">${T.time}: <strong data-el="time">55 s</strong></div>
       </div>
-      <div class="mg2-board" data-el="board"></div>
+      </div>
+      <div class="mg-box"><div class="mg2-board" data-el="board"></div></div>
+      <div class="mg-bottom">
       <div class="mg2-dpad">
         <div></div>
         <button type="button" class="mg2-btn" data-dir="up" aria-label="${T.dirs[0]}">↑</button>
@@ -310,7 +328,8 @@ export default {
         <button type="button" class="mg2-btn" data-dir="down" aria-label="${T.dirs[2]}">↓</button>
         <button type="button" class="mg2-btn" data-dir="right" aria-label="${T.dirs[3]}">→</button>
       </div>
-      <div class="mg2-status" data-el="status">${T.hint}</div>
+      <div class="mg2-status" data-el="status" role="status">${T.hint}</div>
+      </div>
     `;
     container.appendChild(wrap);
 
@@ -331,6 +350,8 @@ export default {
       }
       tileEls.push(row);
     }
+
+    const disposeFit = fitPlay(wrap);
 
     function render() {
       for (let r = 0; r < 4; r++) {
@@ -439,6 +460,7 @@ export default {
 
       if (!moved) return;
       score += totalGain;
+      if (totalGain >= 64) buzz(15);
       if (totalGain > 0) opts.music?.good?.(totalGain >= 128 ? 3 : 1);
       else opts.music?.dice?.();
 
@@ -453,7 +475,7 @@ export default {
     }
 
     function onKeyDown(e) {
-      if (finished || disposed || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (finished || disposed || e.ctrlKey || e.metaKey || e.altKey || typingInField(e)) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w') {
         e.preventDefault();
@@ -544,6 +566,7 @@ export default {
       boardEl.removeEventListener('pointercancel', onPointerCancel);
       boardEl.removeEventListener('touchmove', onBoardTouchMove);
       for (const [btn, fn] of dirBtns) btn.removeEventListener('click', fn);
+      disposeFit();
     };
   },
 };

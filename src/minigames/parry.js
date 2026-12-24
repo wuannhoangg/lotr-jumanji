@@ -11,7 +11,10 @@ import {
   attachPointerControls,
   createTouchButtons,
   perkOf,
+  haptic,
+  isTouchDevice,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 420;
@@ -35,8 +38,8 @@ export default {
     en: '↑ / → / ↓ to parry · Space or Enter to counter',
   },
   controlsTouch: {
-    vi: 'Chạm thế đỡ đúng, rồi chạm Phản công',
-    en: 'Tap the matching parry, then Counter',
+    vi: 'Chạm hoặc vuốt đúng thế đỡ, rồi chạm ĐÁNH',
+    en: 'Tap or swipe the matching parry, then STRIKE',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
 
@@ -53,14 +56,17 @@ export default {
     const lives = perk.life;
     const cues = Array.from({ length: ROUNDS }, () => STANCES[Math.floor(rng() * STANCES.length)]);
     const touchButtons = [
-      { label: isVi ? '↑ ĐỠ CAO · 1' : '↑ HIGH · 1', ariaLabel: isVi ? 'Đỡ cao, phím 1' : 'Parry high, key 1', onDown: () => parry('high') },
-      { label: isVi ? '→ ĐỠ GIỮA · 2' : '→ MIDDLE · 2', ariaLabel: isVi ? 'Đỡ giữa, phím 2' : 'Parry middle, key 2', onDown: () => parry('middle') },
-      { label: isVi ? '↓ ĐỠ THẤP · 3' : '↓ LOW · 3', ariaLabel: isVi ? 'Đỡ thấp, phím 3' : 'Parry low, key 3', onDown: () => parry('low') },
-      { label: isVi ? 'ĐÁNH' : 'STRIKE', ariaLabel: isVi ? 'Đánh phản công' : 'Strike back', onDown: counter, wide: true, primary: true },
+      { side: 'left', label: isVi ? '↑ CAO' : '↑ HIGH', ariaLabel: isVi ? 'Đỡ cao' : 'Parry high', onDown: () => parry('high') },
+      { side: 'left', label: isVi ? '→ GIỮA' : '→ MIDDLE', ariaLabel: isVi ? 'Đỡ giữa' : 'Parry middle', onDown: () => parry('middle') },
+      { side: 'left', label: isVi ? '↓ THẤP' : '↓ LOW', ariaLabel: isVi ? 'Đỡ thấp' : 'Parry low', onDown: () => parry('low') },
+      { side: 'right', label: isVi ? 'ĐÁNH' : 'STRIKE', ariaLabel: isVi ? 'Đánh phản công' : 'Strike back', onDown: counter, grow: true, primary: true },
     ];
-    const ui = setupCanvas(container, W, H, {
+    // Phones get the DOM buttons only, so the canvas drops its own row of buttons.
+    const touchUi = isTouchDevice();
+    const viewH = touchUi ? 318 : H;
+    const ui = setupCanvas(container, W, viewH, {
       touchButtons,
-      touchHint: isVi ? 'Đỡ theo vệt báo trước, rồi phản công' : 'Match the warning, then counter',
+      touchHint: isVi ? 'Vuốt ↑ → ↓ để đỡ, chạm sân để phản công' : 'Swipe ↑ → ↓ to parry, tap to strike',
     });
     const { ctx, canvas, setHud, signal } = ui;
     const gate = createReadyGate(ui, { isVi });
@@ -87,6 +93,7 @@ export default {
     }
 
     function takeFault() {
+      haptic(20);
       faults += 1;
       if (livesLeft > 0) livesLeft -= 1;
       playSfx(opts, 'bad');
@@ -151,11 +158,15 @@ export default {
     attachPointerControls(canvas, {
       signal,
       width: W,
-      height: H,
+      height: viewH,
+      onSwipe: (dir) => {
+        const stance = dir === 'up' ? 'high' : dir === 'right' ? 'middle' : dir === 'down' ? 'low' : null;
+        if (stance) parry(stance);
+      },
       onTap: (p) => {
         if (phase === 'counter') {
           counter();
-        } else if (p.y > 320) {
+        } else if (!touchUi && p.y > 320) {
           if (p.x < W / 3) parry('high');
           else if (p.x < (W * 2) / 3) parry('middle');
           else parry('low');
@@ -164,17 +175,13 @@ export default {
     });
 
     function updateHud() {
-      const perkLabel = [
-        lives > 0 ? `♥${livesLeft}/${lives}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.grace > 0 ? '◎' : '',
-      ].filter(Boolean).join(' ') || '—';
+      const perkLabel = perkWords(isVi, { life: livesLeft, slow: perk.slow < 0.999, grace: perk.grace > 0 });
       setHud([
         { label: isVi ? 'Đợt' : 'Round', value: `${Math.min(round + 1, ROUNDS)}/${ROUNDS}` },
         { label: isVi ? 'Điểm' : 'Score', value: score, accent: true },
         { label: isVi ? 'Lỗi' : 'Faults', value: faults },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perkLabel },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.max(0, Math.ceil(ROUNDS * ROUND_SECONDS - elapsed))} s` },
+        ...(perkLabel ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkLabel, highlight: true }] : []),
       ]);
     }
 
@@ -218,7 +225,7 @@ export default {
 
     function draw(tsDt) {
       ctx.fillStyle = PALETTE.paper;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(0, 0, W, viewH);
       drawPaperPoly(ctx, [[0, 0], [W, 0], [W, 34], [430, 28], [345, 39], [270, 27], [180, 39], [90, 27], [0, 36]], PALETTE.kraft, { lineWidth: 1.5, shadow: false });
       drawPaperRect(ctx, 32, 46, W - 64, 250, PALETTE.paperLight, { radius: 12, lineWidth: 2, shadowOffsetY: 4, shadowBlur: 5 });
       drawFencer(166, 192, 1, PALETTE.teal, 'middle');
@@ -229,7 +236,7 @@ export default {
       if (phase === 'tell') {
         drawWarning(target, pos.x, pos.y, 0.62 + 0.38 * Math.min(1, phaseLeft / 0.5));
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 20px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(20)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         const label = target === 'high' ? (isVi ? 'ĐỊCH ĐÁNH CAO!' : 'HIGH STRIKE!') : target === 'middle' ? (isVi ? 'ĐỊCH ĐÁNH GIỮA!' : 'MIDDLE STRIKE!') : (isVi ? 'ĐỊCH ĐÁNH THẤP!' : 'LOW STRIKE!');
         ctx.fillText(label, W / 2, 78);
@@ -241,27 +248,29 @@ export default {
       } else if (phase === 'guard') {
         drawWarning(target, pos.x, pos.y, 1);
         ctx.fillStyle = PALETTE.danger;
-        ctx.font = "700 20px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(20)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'ĐỠ NGAY!' : 'PARRY NOW', W / 2, 293);
       } else if (phase === 'counter') {
         ctx.fillStyle = PALETTE.moss;
-        ctx.font = "700 20px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(20)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'ĐỠ ĐƯỢC! PHẢN CÔNG!' : 'PARRY! STRIKE BACK!', W / 2, 293);
       } else if (phase === 'hit') {
         ctx.fillStyle = PALETTE.danger;
-        ctx.font = "700 22px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(22)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'BỊ TRÚNG!' : 'HIT!', W / 2, 293);
       } else if (phase === 'rest' && round < ROUNDS - 1) {
         ctx.fillStyle = PALETTE.moss;
-        ctx.font = "700 18px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(18)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'Giữ thế…' : 'Hold your stance…', W / 2, 78);
       }
 
-      if (phase === 'counter') {
+      if (touchUi) {
+        // The thumb buttons under the canvas are the controls.
+      } else if (phase === 'counter') {
         drawPaperRect(ctx, 90, 326, 340, 58, Math.sin(elapsed * 18) > 0 ? PALETTE.gold : PALETTE.kraft, { radius: 8, lineWidth: 1.5, shadowOffsetY: 3, shadowBlur: 3 });
         ctx.fillStyle = PALETTE.ink;
         ctx.font = "700 16px 'Noto Serif Paper', Georgia, serif";
@@ -277,8 +286,8 @@ export default {
           ctx.fillText(isVi ? ['↑ ĐỠ CAO · 1', '→ ĐỠ GIỮA · 2', '↓ ĐỠ THẤP · 3'][i] : ['↑ PARRY HIGH · 1', '→ PARRY MID · 2', '↓ PARRY LOW · 3'][i], x + 72, 361);
         }
       }
-      if (!gate.live && !finished) gate.draw(ctx, W, H);
-      if (finished) drawPaperBanner(ctx, W, H, isVi ? 'Trận đấu kết thúc' : 'Match complete', `${successes}/${ROUNDS}`);
+      if (!gate.live && !finished) gate.draw(ctx, W, viewH);
+      if (finished) drawPaperBanner(ctx, W, viewH, isVi ? 'Trận đấu kết thúc' : 'Match complete', `${successes}/${ROUNDS}`);
       updateHud();
     }
 

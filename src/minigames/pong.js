@@ -12,7 +12,9 @@ import {
   playSfx,
   attachPointerControls,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 400;
@@ -80,12 +82,16 @@ export default {
     const aiError = difficulty === 'easy' ? 100 : difficulty === 'hard' ? 52 : 74;
     const touchButtons = [
       {
+        side: 'left',
+        dir: 'up',
         label: isVi ? '▲ LÊN' : '▲ UP',
         ariaLabel: isVi ? 'Di chuyển vợt lên' : 'Move paddle up',
         onDown: () => { input.pointerY = null; input.up = true; },
         onUp: () => { input.up = false; },
       },
       {
+        side: 'left',
+        dir: 'down',
         label: isVi ? '▼ XUỐNG' : '▼ DOWN',
         ariaLabel: isVi ? 'Di chuyển vợt xuống' : 'Move paddle down',
         onDown: () => { input.pointerY = null; input.down = true; },
@@ -191,6 +197,7 @@ export default {
       } else {
         rivalScore += 1;
         playSfx(opts, 'bad');
+        haptic(20);
         serve(-1);
       }
       if (playerScore >= WIN_SCORE || rivalScore >= WIN_SCORE) finishGame();
@@ -262,15 +269,20 @@ export default {
     window.addEventListener('keyup', onKeyUp, { signal });
     window.addEventListener('blur', clearInput, { signal });
     canvas.addEventListener('pointermove', onPointerMove, { signal });
+    let dragBase = 0;
     attachPointerControls(canvas, {
       signal,
       width: W,
       height: H,
+      // Mouse: paddle goes to the cursor. Touch: relative drag, so the finger never covers the paddle.
       onDown: (point) => {
-        input.pointerY = point.y - H / 2;
+        if (point.type === 'mouse') input.pointerY = point.y - H / 2;
+        else dragBase = player.y;
       },
       onMove: (point) => {
-        if (point.type !== 'mouse') input.pointerY = point.y - H / 2;
+        if (point.type === 'mouse') return;
+        const limit = paddleLimit(playerPaddleH());
+        input.pointerY = clamp(dragBase + point.dy * 1.25, -limit, limit);
       },
     });
 
@@ -298,16 +310,12 @@ export default {
     }
 
     function updateHud() {
-      const perks = [
-        perk.life > 0 ? `♥${livesLeft}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.grace > 0 ? '◎' : '',
-      ].filter(Boolean).join(' ') || (isVi ? 'Không' : 'None');
+      const perks = perkWords(isVi, { life: livesLeft, slow: perk.slow < 0.999, grace: perk.grace > 0 });
       setHud([
         { label: isVi ? 'Bạn' : 'You', value: playerScore, accent: true },
         { label: isVi ? 'Quái' : 'Monster', value: rivalScore },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 6 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perks },
+        ...(perks ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perks, highlight: true }] : []),
       ]);
     }
 
@@ -335,7 +343,7 @@ export default {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = "700 30px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = "700 40px 'Noto Serif Paper', Georgia, serif";
       ctx.fillStyle = PALETTE.teal;
       ctx.fillText(String(playerScore), W / 2 - 38, 72);
       ctx.fillStyle = PALETTE.accent;
@@ -357,13 +365,14 @@ export default {
         ctx.save();
         ctx.translate(ball.x, H / 2 + ball.y);
         ctx.rotate(Math.atan2(ball.vy, ball.vx) * 0.16);
-        drawPaperPoly(ctx, [[0, -BALL_R], [BALL_R, 0], [0, BALL_R], [-BALL_R, 0]], PALETTE.gold, { lineWidth: 1.8, shadowOffsetY: 2, shadowBlur: 3 });
+        const r = BALL_R * 1.3;
+        drawPaperPoly(ctx, [[0, -r], [r, 0], [0, r], [-r, 0]], PALETTE.gold, { lineWidth: 1.8, shadowOffsetY: 2, shadowBlur: 3 });
         ctx.restore();
       }
 
       ctx.save();
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "600 12px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `600 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.fillText(isVi ? `Chạm vợt: ${rallyHits}` : `Rally hits: ${rallyHits}`, W / 2, H - 16);
       ctx.restore();

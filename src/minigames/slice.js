@@ -10,7 +10,9 @@ import {
   attachPointerControls,
   createReadyGate,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const WIDTH = 480;
 const HEIGHT = 400;
@@ -75,6 +77,7 @@ export default {
     let cursor = { x: WIDTH / 2, y: HEIGHT * 0.68 };
     let pointerLast = null;
     let flash = 0;
+    const floaters = [];
 
     const makeShape = (ink = false) => {
       const radius = ink ? 18 : 20 + rng() * 8;
@@ -108,6 +111,8 @@ export default {
         cutSomething = true;
         if (shape.ink) {
           inkHits += 1;
+          haptic(20);
+          floaters.push({ x: shape.x, y: shape.y, text: isVi ? 'MỰC!' : 'INK!', color: PALETTE.danger, life: 0.7 });
           if (lives > 0) {
             lives -= 1;
             flash = 0.3;
@@ -124,6 +129,7 @@ export default {
           bestCombo = Math.max(bestCombo, combo);
           const points = Math.round((12 + Math.min(12, (combo - 1) * 0.8)) * perk.gain);
           score += points;
+          floaters.push({ x: shape.x, y: shape.y, text: `+${points}`, color: PALETTE.accent, life: 0.6 });
           playSfx(opts, combo >= 6 ? 'great' : 'good');
         }
       }
@@ -194,9 +200,8 @@ export default {
         { label: isVi ? 'Mực' : 'Ink', value: inkHits, danger: inkHits > 0 },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 6 },
       ];
-      if (perk.grace > 0) items.push({ value: `✦ +${Math.round(perk.grace * 100)}%` });
-      if (perk.gain > 1) items.push({ value: `◎ +${Math.round((perk.gain - 1) * 100)}%` });
-      if (perk.life > 0) items.push({ value: `♥ ${lives}/${perk.life}` });
+      const words = perkWords(isVi, { life: lives, grace: perk.grace > 0, gain: perk.gain > 1 });
+      if (words) items.push({ label: isVi ? 'Trợ lực' : 'Perk', value: words, highlight: true });
       setHud(items);
     };
 
@@ -205,6 +210,7 @@ export default {
       ctx.save();
       ctx.translate(shape.x, shape.y);
       ctx.rotate(shape.rot);
+      ctx.scale(1.18, 1.18); // art only; the slash radius is already generous
       if (shape.ink) {
         drawPaperPoly(ctx, [[0, -r], [r * 0.62, -r * 0.4], [r, r * 0.6], [r * 0.2, r], [-r, r * 0.35], [-r * 0.55, -r * 0.4]], PALETTE.ink, {
           lineWidth: 2, shadowOffsetX: 2, shadowOffsetY: 3, shadowBlur: 4,
@@ -236,7 +242,7 @@ export default {
       });
       ctx.save();
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "600 12px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `700 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'left';
       ctx.fillText(isVi ? 'GIẤY' : 'PAPER', 22, 32);
       ctx.textAlign = 'right';
@@ -274,6 +280,20 @@ export default {
         ctx.restore();
       }
 
+      for (const n of floaters) {
+        ctx.globalAlpha = Math.min(1, n.life * 3);
+        ctx.fillStyle = n.color;
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${ui.fs(16)}px 'Noto Serif Paper', Georgia, serif`;
+        ctx.fillText(n.text, Math.max(30, Math.min(WIDTH - 30, n.x)), n.y - 24 - (0.7 - n.life) * 40);
+      }
+      ctx.globalAlpha = 1;
+      if (flash > 0) {
+        ctx.strokeStyle = `rgba(163,51,51,${Math.min(0.8, flash * 1.4)})`;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, WIDTH - 10, HEIGHT - 10);
+      }
+
       if (gate.phase !== 'go') gate.draw(ctx, WIDTH, HEIGHT);
       else if (!finished) {
         ctx.save();
@@ -295,6 +315,10 @@ export default {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       gate.update(dt);
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        floaters[i].life -= dt;
+        if (floaters[i].life <= 0) floaters.splice(i, 1);
+      }
 
       if (gate.live && !finished) {
         elapsed += dt;

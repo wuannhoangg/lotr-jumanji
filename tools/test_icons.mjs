@@ -53,7 +53,7 @@ function assertViewBoxCoverage(svg, shape, minimum = 44.8) {
   assert.ok(height >= minimum, `${shape} chỉ cao ${height.toFixed(1)} đơn vị`);
 }
 
-assert.equal(SHAPES.length, 56, 'Danh sách cần đủ 56 hình');
+assert.equal(SHAPES.length, 58, 'Danh sách cần đủ 58 hình');
 assert.equal(new Set(SHAPES).size, SHAPES.length, 'Tên hình không được trùng');
 for (const [tier, rarity] of RARITIES.entries()) {
   for (const shape of SHAPES) {

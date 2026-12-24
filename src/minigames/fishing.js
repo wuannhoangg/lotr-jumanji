@@ -12,6 +12,7 @@ import {
   attachPointerControls,
   createReadyGate,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
 
 const WIDTH = 480;
@@ -95,6 +96,7 @@ export default {
     const ui = setupCanvas(container, WIDTH, HEIGHT, {
       touchHint: '',
       touchButtons: [{
+        side: 'right',
         label: isVi ? 'Cuộn' : 'Reel',
         ariaLabel: isVi ? 'Giữ để cuộn dây câu' : 'Hold to reel in',
         primary: true,
@@ -154,6 +156,7 @@ export default {
 
     const loseFish = () => {
       if (!fish) return;
+      haptic(20);
       if (spareLives > 0) {
         spareLives--;
         lineSaves++;
@@ -219,13 +222,17 @@ export default {
     window.addEventListener('blur', () => { reeling = false; }, { signal });
 
     const updateHud = () => {
-      const perkChip = `♥ ${spareLives} · ◎ ${Math.round(zoneHalf * 2)}% · ✦ +${Math.round(perk.luck * 100)}%`;
+      const perkChip = [
+        spareLives > 0 ? (isVi ? 'dây dự phòng' : 'spare line') : '',
+        perk.grace > 0 ? (isVi ? 'vùng xanh rộng' : 'wider zone') : '',
+        perk.luck > 0 ? (isVi ? 'dễ gặp cá hiếm' : 'more rare fish') : '',
+      ].filter(Boolean).join(', ');
       setHud([
         { label: isVi ? 'Cá' : 'Fish', value: `${caught}/${CATCH_TARGET}`, accent: true },
         { label: isVi ? 'Điểm' : 'Score', value: score },
         { label: isVi ? 'Dây' : 'Line', value: `${Math.round(tension)}%`, danger: tension > 86 || tension < 14 },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 8 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perkChip, highlight: perk.life + perk.grace + perk.luck > 0 },
+        ...(perkChip ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkChip, highlight: true }] : []),
       ]);
     };
 
@@ -261,7 +268,7 @@ export default {
       drawPaperPoly(ctx, [[0, 0], [WIDTH, 0], [WIDTH, 82], [350, 72], [260, 88], [130, 70], [0, 84]],
         PALETTE.kraft, { lineWidth: 1.5, shadow: false });
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `700 ${ui.fs(13)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.fillText(isVi ? 'VÙNG CÂU' : 'FISHING GROUNDS', WIDTH / 2, 39);
 
@@ -301,12 +308,12 @@ export default {
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "600 12px 'Noto Serif Paper', Georgia, serif";
-      ctx.fillText(isVi ? 'Vùng xanh: giữ chấm ở đây' : 'Green zone: keep the marker inside', WIDTH / 2, 151);
+      ctx.font = `600 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
+      ctx.fillText(isVi ? 'Giữ chấm trong vùng xanh' : 'Keep the marker in the green', WIDTH / 2, 154, WIDTH - 20);
       if (hintTime > 0 && !(noticeTime > 0 && notice)) {
         ctx.fillStyle = PALETTE.accent;
-        ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
-        ctx.fillText(isVi ? 'Giữ để cuộn, thả để chùng' : 'Hold to reel, release to ease', WIDTH / 2, 201);
+        ctx.font = `700 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
+        ctx.fillText(isVi ? 'Giữ để cuộn, thả để chùng' : 'Hold to reel, release to ease', WIDTH / 2, 206, WIDTH - 20);
       }
 
       drawPaperRect(ctx, 92, 175, 296, 12, PALETTE.paperLight, { radius: 5, lineWidth: 1.4, shadow: false });
@@ -318,12 +325,12 @@ export default {
         drawFish(fx, fy, fish.rare, fish.rare ? 1.08 : 0.9);
         if (fish.rare) {
           ctx.fillStyle = PALETTE.gold;
-          ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
+          ctx.font = `700 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
           ctx.fillText(isVi ? 'CÁ HIẾM' : 'RARE', fx, fy - 35);
         }
       } else {
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "600 14px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `600 ${ui.fs(14)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.fillText(isVi ? 'Mồi đang chờ cá...' : 'Waiting for a bite...', WIDTH / 2, waveTop + 88);
       }
 
@@ -342,11 +349,11 @@ export default {
       ctx.stroke();
 
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "600 12px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `600 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'left';
       ctx.fillText(reeling ? (isVi ? 'Đang cuộn ↑' : 'Reeling ↑') : (isVi ? 'Đang chùng ↓' : 'Line easing ↓'), 24, 371);
       if (noticeTime > 0 && notice) {
-        drawPaperRect(ctx, 28, 192, WIDTH - 56, 26, PALETTE.paperLight, {
+        drawPaperRect(ctx, 14, 190, WIDTH - 28, ui.fs(13) + 14, PALETTE.paperLight, {
           radius: 7,
           lineWidth: 1.5,
           shadowOffsetY: 2,
@@ -354,8 +361,8 @@ export default {
         });
         ctx.textAlign = 'center';
         ctx.fillStyle = /thoát|đứt|escaped|snapped/i.test(notice) ? PALETTE.danger : PALETTE.accent;
-        ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
-        ctx.fillText(notice, WIDTH / 2, 209, WIDTH - 72);
+        ctx.font = `700 ${ui.fs(13)}px 'Noto Serif Paper', Georgia, serif`;
+        ctx.fillText(notice, WIDTH / 2, 195 + ui.fs(13), WIDTH - 40);
       }
       if (finished) {
         drawPaperBanner(ctx, WIDTH, HEIGHT,

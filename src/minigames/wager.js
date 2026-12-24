@@ -2,6 +2,7 @@
 // Original paper-world tactical duel — 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -41,13 +42,6 @@ const CSS = `
   -webkit-touch-callout: none;
   box-sizing: border-box;
 }
-@media (max-width: 400px) {
-  .mgv-wrap { padding: 9px; }
-  .mgv-scorebar { padding: 6px 8px; }
-  .mgv-tell { padding: 8px 9px; }
-  .mgv-tell-body { font-size: 0.82rem; }
-  .mgv-choices { gap: 6px; }
-}
 .mgv-head {
   display: flex;
   justify-content: space-between;
@@ -86,7 +80,7 @@ const CSS = `
   gap: 4px;
 }
 .mgv-side-lbl {
-  font-size: 0.74rem;
+  font-size: 13px;
   font-weight: 700;
   color: #6b523b;
 }
@@ -128,10 +122,10 @@ const CSS = `
   box-shadow: 0 2px 0 #d8be96;
 }
 .mgv-tell-head {
-  font-size: 0.72rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8a6940;
+  color: #6b4f2d;
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -231,8 +225,8 @@ const CSS = `
   font-weight: 700;
 }
 .mgv-choice-rule {
-  font-size: 0.67rem;
-  color: #7c5f43;
+  font-size: 12px;
+  color: #664c33;
 }
 .mgv-status {
   text-align: center;
@@ -241,6 +235,30 @@ const CSS = `
   color: #5b4430;
   min-height: 1.3em;
 }
+.mgv-history { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 8px; min-height: 26px; font-size: 13px; }
+.mgv-hist { padding: 2px 8px; border-radius: 999px; border: 1.5px solid #c4922c; background: #f9f0d8; white-space: nowrap; }
+.mgv-hist.is-win { border-color: #3f6a4b; background: #eaf2eb; }
+.mgv-hist.is-lose { border-color: #a32e26; background: #f8e6e4; }
+.mgv-card-show.is-win, .mgv-card-show.is-lose, .mgv-card-show.is-tie { animation: mgvFlip 0.24s ease; }
+.mgv-card-show.is-lose.is-you-card { animation: mgvShake 0.3s ease; }
+@keyframes mgvFlip { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
+@keyframes mgvShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* phone / short window: see fitPlay; tell on top, cards in the middle, big choices under the thumb */
+html .mgv-wrap.mg-fit .mg-top { gap: 6px; }
+html .mgv-wrap.mg-fit .mgv-scorebar { margin: 0; padding: 4px 8px; flex-wrap: nowrap; }
+html .mgv-wrap.mg-fit .mgv-pip { width: 9px; height: 9px; }
+html .mgv-wrap.mg-fit .mgv-tell { margin: 0; padding: 6px 10px; }
+html .mgv-wrap.mg-fit .mgv-tell-body { font-size: 14px; line-height: 1.35; }
+html .mgv-wrap.mg-fit .mg-box { gap: 6px; }
+html .mgv-wrap.mg-fit .mgv-clash { width: 100%; margin: 0; min-height: 0; flex: 0 1 130px; grid-template-rows: minmax(0, 1fr); }
+html .mgv-wrap.mg-fit .mgv-card-show { min-height: 0; height: 100%; box-sizing: border-box; padding: 2px; }
+html .mgv-wrap.mg-fit .mgv-history { margin: 0; flex: none; max-height: 56px; overflow: hidden; }
+html .mgv-wrap.mg-fit .mgv-choices { margin: 0; }
+html .mgv-wrap.mg-fit .mgv-choice { min-height: 92px; padding: 6px 4px; }
+html .mgv-wrap.mg-fit .mgv-choice-icon { font-size: 2rem; }
+html .mgv-wrap.mg-fit .mgv-choice-name { font-size: 15px; }
+html .mgv-wrap.mg-fit .mgv-status { font-size: 13px; line-height: 1.3; min-height: 2.6em; }
+html .mgv-wrap.mg-fit.mg-side { grid-template-areas: "top bottom" "box bottom"; }
 .mgv-spec {
   text-align: center;
   padding: 18px 12px;
@@ -331,6 +349,10 @@ const TEXT = {
     endNarrow: (y, g) => `Thua sát nút ${y}–${g}, nhưng vẫn thoát được`,
     endLose: (y, g) => `Bà Sáu thắng ${g}–${y}`,
     spectator: 'Đang xem Ván Cược Gánh Hàng Bà Sáu',
+    histWin: 'thắng',
+    histLose: 'thua',
+    histTie: 'hòa',
+    bluff: 'bịp',
   },
   en: {
     you: 'You',
@@ -348,6 +370,10 @@ const TEXT = {
     endNarrow: (y, g) => `Close loss ${y}–${g}, you got away`,
     endLose: (y, g) => `Auntie Sáu wins ${g}–${y}`,
     spectator: 'Watching Auntie Sáu’s Basket Wager',
+    histWin: 'won',
+    histLose: 'lost',
+    histTie: 'tie',
+    bluff: 'bluff',
   },
 };
 
@@ -366,6 +392,10 @@ export default {
   controls: {
     vi: 'Chọn Gươm / Khiên / Phép (hoặc phím 1–3)',
     en: 'Pick Blade / Shield / Spell (or keys 1–3)',
+  },
+  controlsTouch: {
+    vi: 'Chạm Gươm, Khiên hoặc Phép',
+    en: 'Tap Blade, Shield or Spell',
   },
   credit: 'Original tactical duel for Paper Ring (MIT)',
 
@@ -431,6 +461,7 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mgv-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgv-scorebar">
         <div class="mgv-side-score">
           <div class="mgv-side-lbl">${T.you}</div>
@@ -446,13 +477,19 @@ export default {
         <div class="mgv-tell-head">${T.tellTitle(honestPct)}</div>
         <div class="mgv-tell-body" data-el="tell"></div>
       </div>
+      </div>
+      <div class="mg-box">
       <div class="mgv-clash">
         <div class="mgv-card-show" data-el="youCard"><span style="color:#8a6940;font-size:0.8rem;">${T.you}</span></div>
         <div class="mgv-vs">VS</div>
         <div class="mgv-card-show" data-el="golCard"><span style="color:#8a6940;font-size:0.8rem;">${T.rival}</span></div>
       </div>
+      <div class="mgv-history" data-el="history"></div>
+      </div>
+      <div class="mg-bottom">
       <div class="mgv-choices" data-el="choices"></div>
-      <div class="mgv-status" data-el="status">${waitMsg}</div>
+      <div class="mgv-status" data-el="status" role="status">${waitMsg}</div>
+      </div>
     `;
     container.appendChild(wrap);
 
@@ -464,6 +501,19 @@ export default {
     const golCardEl = wrap.querySelector('[data-el="golCard"]');
     const choicesEl = wrap.querySelector('[data-el="choices"]');
     const statusEl = wrap.querySelector('[data-el="status"]');
+    const historyEl = wrap.querySelector('[data-el="history"]');
+    const disposeFit = fitPlay(wrap);
+
+    // Newest first: your card › hers, how it went, and whether her words were a bluff.
+    function addHistory(pSt, gSt, outcome, bluff) {
+      const chip = document.createElement('span');
+      chip.className = 'mgv-hist is-' + outcome;
+      const word = outcome === 'win' ? T.histWin : outcome === 'lose' ? T.histLose : T.histTie;
+      chip.textContent = `${pSt.icon} › ${gSt.icon} ${word}${bluff ? `, ${T.bluff}` : ''}`;
+      chip.setAttribute('aria-label', `${pSt.name[lang]} / ${gSt.name[lang]}: ${word}${bluff ? `, ${T.bluff}` : ''}`);
+      historyEl.prepend(chip);
+      while (historyEl.children.length > 6) historyEl.lastChild.remove();
+    }
 
     const choiceBtns = [];
     const choiceListeners = [];
@@ -558,18 +608,23 @@ export default {
         youCardEl.className = 'mgv-card-show is-tie';
         golCardEl.className = 'mgv-card-show is-tie';
         statusEl.textContent = T.clashTie(pSt.name[lang]);
+        addHistory(pSt, gSt, 'tie', isBluff);
         opts.music?.dice?.();
       } else if (pSt.beats === rivalPlan) {
         youScore++;
         roundNum++;
         youCardEl.className = 'mgv-card-show is-win';
+        addHistory(pSt, gSt, 'win', isBluff);
+        buzz(15);
         golCardEl.className = 'mgv-card-show is-lose';
         statusEl.textContent = T.clashWin(pSt.name[lang], gSt.name[lang], isBluff);
         opts.music?.good?.(2);
       } else {
         rivalScore++;
         roundNum++;
-        youCardEl.className = 'mgv-card-show is-lose';
+        youCardEl.className = 'mgv-card-show is-lose is-you-card';
+        addHistory(pSt, gSt, 'lose', isBluff);
+        buzz([30, 30, 30]);
         golCardEl.className = 'mgv-card-show is-win';
         statusEl.textContent = T.clashLose(pSt.name[lang], gSt.name[lang], isBluff);
         opts.music?.bad?.();
@@ -589,7 +644,7 @@ export default {
     }
 
     function onKeyDown(e) {
-      if (finished || disposed || locked) return;
+      if (finished || disposed || locked || typingInField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '1' || e.key === 'a' || e.key === 'A') {
         e.preventDefault();
         playChoice(0);
@@ -618,6 +673,7 @@ export default {
       disposed = true;
       if (nextTimer) clearTimeout(nextTimer);
       window.removeEventListener('keydown', onKeyDown);
+      disposeFit();
       for (const [btn, fn] of choiceListeners) btn.removeEventListener('click', fn);
     };
   },

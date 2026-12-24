@@ -6,7 +6,7 @@ import { SHAPES } from '../src/rpg/icons.js';
 import {
   TIER_ORDER, tierRank, newRpg, ensureRpg, expToNext, gainExp, spendPoint,
   derived, setInfo, itemPower, canEquip, equip, unequip, addItem, dropItem, sellItem,
-  buyItem, shopStock, shopPrice, useItem, enhance, rewardFor, rollLoot,
+  buyItem, shopStock, shopPrice, useItem, effectText, statDiff, enhance, rewardFor, rollLoot,
   grantReward, autoEquip, guardRoll, moveRoll, compare, hpOf, healHp, setHp,
   regenTurn, fullHeal,
 } from '../src/rpg/core.js';
@@ -223,9 +223,85 @@ check('consumable effects', () => {
   const dew = addItem(p, 'morning_dew');
   p.rpg.flags.shield = 1;
   assert.equal(useItem(st, 0, dew.uid).healed, Math.round(derived(p).maxHp * 0.25));
-  assert.equal(p.rpg.flags.shield, 0);
+  assert.equal(p.rpg.flags.shield, 1, 'morning dew keeps the shield');
   assert.equal(CONSUMABLES.find((item) => item.key === 'paper_glue').price, 35);
-  assert.equal(CONSUMABLES.find((item) => item.key === 'morning_dew').price, 60);
+  assert.equal(CONSUMABLES.find((item) => item.key === 'morning_dew').price, 20);
+});
+
+check('item descriptions match what using the item really does', () => {
+  const p = player();
+  const st = game(p);
+  st.shadow = 3;
+  setHp(p, 1);
+  const num = (text) => Number(/\d+/.exec(text)[0]);
+  const glue = addItem(p, 'paper_glue', 2);
+  const told = effectText(glue, p, st);
+  assert.equal(told.useless, null);
+  assert.equal(num(told.short.vi), useItem(st, 0, glue.uid).healed);
+  const dew = addItem(p, 'morning_dew');
+  assert.equal(num(effectText(dew, p, st).short.en), useItem(st, 0, dew.uid).healed);
+  const cake = addItem(p, 'paper_cake');
+  assert.equal(num(effectText(cake, p, st).short.vi), useItem(st, 0, cake.uid).exp);
+  const oil = addItem(p, 'oil_lamp', 2);
+  assert.match(effectText(oil, p, st).text.vi, /đang 3/);
+  st.shadow = 0;
+  assert.ok(effectText(oil, p, st).useless);
+  setHp(p, derived(p).maxHp);
+  assert.ok(effectText(glue, p, st).useless, 'healing at full paper is useless');
+  const water = addItem(p, 'spring_water', 2);
+  assert.equal(effectText(water, p, st).useless, null);
+  useItem(st, 0, water.uid);
+  assert.ok(effectText(water, p, st).useless, 'the shield is already up');
+  const charm = addItem(p, 'clover_charm', 2);
+  useItem(st, 0, charm.uid);
+  assert.ok(effectText(charm, p, st).useless);
+});
+
+check('stat difference equals wearing the piece', () => {
+  const p = player();
+  p.rpg.level = MAX_LEVEL;
+  for (const stat of Object.keys(p.rpg.stats)) p.rpg.stats[stat] = 30;
+  const sword = addItem(p, 'sword_1');
+  const rows = statDiff(p, sword);
+  const before = derived(p);
+  assert.equal(p.rpg.equip.weapon, null, 'asking changes nothing');
+  equip(p, sword.uid);
+  assert.equal(rows.find((row) => row.key === 'atk').delta, derived(p).atk - before.atk);
+});
+
+check('item stat bonuses count for scaling, not for requirements', () => {
+  const p = player();
+  p.rpg.level = MAX_LEVEL;
+  for (const stat of Object.keys(p.rpg.stats)) p.rpg.stats[stat] = 30;
+  const ring = ITEMS.find((item) => item.slot === 'ring' && item.bonus.str > 0);
+  assert.ok(ring, 'a ring with a Strength bonus exists');
+  const sword = addItem(p, 'greatsword_5');   // scales with str only
+  equip(p, sword.uid);
+  const bare = itemPower(p.rpg.equip.weapon, p).power;
+  const bareAtk = derived(p).atk;
+  const loose = addItem(p, ring.key);
+  assert.equal(itemPower(p.rpg.equip.weapon, p).power, bare, 'a ring in the bag gives nothing');
+  const told = statDiff(p, loose).find((row) => row.key === 'atk');
+  equip(p, loose.uid);
+  assert.ok(itemPower(p.rpg.equip.weapon, p).power > bare, 'the ring raises the sword');
+  assert.equal(told.delta, derived(p).atk - bareAtk, 'the difference shown is the difference got');
+  unequip(p, 'ring');
+  assert.equal(itemPower(p.rpg.equip.weapon, p).power, bare);
+
+  // requirements stay on base stats
+  const item = ITEM_BY_KEY.get('greatsword_5');
+  p.rpg.stats.str = item.req.str - 1;
+  equip(p, loose.uid);
+  assert.equal(canEquip(p, { key: item.key }), false);
+  assert.equal(itemPower(p.rpg.equip.weapon, p).req, false);
+
+  // a candidate is rated with its own bonus in place of the worn piece's
+  p.rpg.stats.str = 30;
+  const other = ITEMS.find((entry) => entry.slot === 'weapon' && entry.bonus.str > 0 && entry.scale.str);
+  const candidate = addItem(p, other.key);
+  const rated = itemPower(candidate, p).power;
+  equip(p, candidate.uid);
+  assert.equal(itemPower(p.rpg.equip.weapon, p).power, rated);
 });
 
 check('hit points clamp, heal, and recover each turn', () => {

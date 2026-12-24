@@ -35,7 +35,7 @@ import { createRpgUI } from './rpg/ui.js';
 import * as RPG from './rpg/core.js';
 import { ITEMS, ITEM_BY_KEY, SLOTS } from './rpg/data.js';
 import * as Combat from './rpg/combat.js';
-import { DUEL_UIS, DUEL_VALID, DUEL_FALLBACK, hpBarEl } from './rpg/duelui.js';
+import { DUEL_UIS, DUEL_VALID, DUEL_FALLBACK, hpBarEl, setDuelHooks, refreshDuel } from './rpg/duelui.js';
 import { rpgApply, rewardCtx } from './rpg/glue.js';
 import { validateRpgAct } from './rpg/net.js';
 import { perkFrom, liftTier } from './rpg/perk.js';
@@ -99,6 +99,11 @@ function ensureRpgUI() {
     atHaven: rpgAtHaven,
     regionOf: rpgRegionOf,
   });
+  setDuelHooks({
+    getState: () => st,
+    canAct: (pid) => !st?.over && !!st?.players?.[pid] && (!net ? true : net.role === 'host' ? ownerOf(pid) === 'local' : net.started && st.rpgSeats?.[pid] === net.seat),
+    act: (pid, op, a) => rpgAct(pid, op, a),
+  });
   const tools = $('.tools'), menuButton = $('#menuBtn');
   if (tools && menuButton && rpgUI.el.parentNode !== tools) tools.insertBefore(rpgUI.el, menuButton);
   else if (tools && menuButton && rpgUI.el.nextElementSibling !== menuButton) tools.insertBefore(rpgUI.el, menuButton);
@@ -113,6 +118,7 @@ function rpgUiArgs(op, args) {
   if (op === 'stat') return { stat: args };
   return args;
 }
+/** Opens the shop for `pid`. Resolves when this machine's player closes it (at once for a remote guest and for ?auto). */
 function openRpgShop(pid) {
   if (isHost() && ownerOf(pid) !== 'local') {
     const seat = cfg.players[pid]?.seat;
@@ -120,21 +126,28 @@ function openRpgShop(pid) {
       try { net.room.send(ownerOf(pid), { t: 'rpgShop', seat }); }
       catch (error) { console.error('rpgShop', error); }
     }
-    return;
+    return Promise.resolve();
   }
-  rpgUI?.open(pid);
-  const label = lang === 'en' ? 'Shop' : 'Cửa hàng';
-  [...document.querySelectorAll('.rpg-dialog .rpg-tab')].find((tab) => tab.textContent === label)?.click();
+  if (!rpgUI || params.has('auto') || st?.over) return Promise.resolve();
+  rpgUI.open(pid, { tab: 'shop' });
+  return new Promise((resolve) => {
+    let idle = 0, quiet = 0;
+    const touched = () => { quiet = 0; };
+    // the others wait while this dialog is open: online, a minute without any input closes it
+    if (apOnline()) {
+      addEventListener('pointerdown', touched, true); addEventListener('keydown', touched, true);
+      idle = setInterval(() => { if (++quiet >= 60) rpgUI.close(); }, 1000);
+    }
+    const finish = () => {
+      clearInterval(idle); removeEventListener('pointerdown', touched, true); removeEventListener('keydown', touched, true);
+      openPages.delete(finish);
+      resolve();
+    };
+    openPages.set(finish, () => { rpgUI.close(); });   // abortPages() (time is up) must end this wait too
+    rpgUI.whenClosed().then(finish);
+  });
 }
-function rpgToastNote(pid, text) {
-  let layer = $('#rpgNotes');
-  if (!layer) { layer = h('div', { id: 'rpgNotes', class: 'rpg-toasts', 'aria-live': 'polite' }); document.body.append(layer); }
-  const row = h('div', { class: 'rpg-toast', role: 'status' },
-    h('span', { class: 'rpg-toast-player' }, st?.players?.[pid]?.name || ''),
-    h('span', { class: 'rpg-toast-loot' }, text));
-  layer.append(row);
-  setTimeout(() => { row.classList.add('leaving'); setTimeout(() => row.remove(), 220); }, 3500);
-}
+function rpgToastNote(pid, text) { rpgUI?.note(pid, text); }
 function finishRpgPending(result) {
   if (!rpgPending) return;
   clearTimeout(rpgPending.timer);
@@ -145,13 +158,14 @@ function rpgAct(pid, op, a) {
   a = rpgUiArgs(op, a);
   if (!net || net.role === 'host') {
     const result = rpgApply(st, pid, op, a, { atHaven: rpgAtHaven(pid), region: rpgRegionOf(pid) });
-    drawHud(); rpgUI?.refresh();
+    drawHud(); rpgUI?.refresh(); refreshDuel();
     return Promise.resolve(result);
   }
   if (net.role !== 'guest' || !net.started || st?.rpgSeats?.[pid] !== net.seat || rpgPending) {
     return Promise.resolve({ ok: false, error: 'not_your_seat' });
   }
-  return new Promise((resolve) => {
+  return new Promise((done) => {
+    const resolve = (value) => { done(value); queueMicrotask(refreshDuel); };
     const pending = { resolve, ack: null, state: false, seat: net.seat, timer: null };
     pending.timer = setTimeout(() => finishRpgPending({ ok: false, error: 'timeout' }), 2000);
     rpgPending = pending;
@@ -693,18 +707,20 @@ function drawHud() {
   }
   const p = st.players[st.turn], ci = chapterAt(p.pos);
   const chapter = $('#chapter');
-  chapter.textContent = `${T.chapter} ${ci + 1}/${REGIONS.length} · ${REGIONS[ci][lang].name}`;
-  if (st.combat && p.rpg) {
+  chapter.textContent = '';
+  const where = [h('span', { class: 'ch-num' }, `${T.chapter} ${ci + 1}/${REGIONS.length}`), h('span', { class: 'ch-name' }, REGIONS[ci][lang].name)];
+  if (!(st.combat && p.rpg)) chapter.append(...where);
+  else {
     const advice = Combat.regionAdvice(st, p.id, ci);
     const power = Math.round(advice.mine);
     chapter.append(h('button', { type: 'button', class: `region-advice-chip advice-${advice.verdict}`,
       title: T.regionAdviceAria(advice.rec, power), 'aria-label': T.regionAdviceAria(advice.rec, power),
       onclick: openRegionAdvice },
-    h('span', { 'aria-hidden': 'true' }, adviceMark(advice.verdict)), T.regionAdviceChip(advice.rec, power)));
+    ...where, h('span', { class: 'ch-power' }, h('span', { 'aria-hidden': 'true' }, adviceMark(advice.verdict)), ' ' + T.regionAdviceChip(advice.rec, power))));
   }
   world.music.setChapter(ci); if (st.shadow > (drawHud.sh ?? 0)) world.music.shadowUp(); drawHud.sh = st.shadow; world.music.setShadow(Math.max(st.shadow, clockTense() ? 6 : 0));   // v9: the last 5 minutes sound tense
-  const grid = $('#shadow'); grid.innerHTML = ''; grid.title = T.shadow; grid.setAttribute('aria-label', `${T.shadow} ${st.shadow}/${R.SHADOW_MAX}`); grid.setAttribute('role', 'img'); grid.append(h('span', { class: 'lbl' }, T.shadow));
-  for (let i = 0; i < R.SHADOW_MAX; i++) grid.append(h('i', { class: i < st.shadow ? 'ink' : '' }));
+  const grid = $('#shadow'); grid.innerHTML = ''; grid.title = T.shadow; grid.setAttribute('aria-label', `${T.shadow} ${st.shadow}/${R.SHADOW_MAX}`); grid.setAttribute('role', 'img'); grid.append(h('span', { class: 'lbl' }, `${T.shadow} ${st.shadow}/${R.SHADOW_MAX}`),
+    h('span', { class: 'pips' }, ...Array.from({ length: R.SHADOW_MAX }, (_, i) => h('i', { class: i < st.shadow ? 'ink' : '' }))));
   const pl = $('#players'); pl.innerHTML = '';
   for (const q of st.players) {
     const race = raceOf(q.race);
@@ -1024,7 +1040,7 @@ async function landOn(pid, type) {
       R.addShadow(st, -1);
       if (st.combat) RPG.fullHeal(p);
       drawHud(); await say(REGIONS[chapterAt(p.pos)][lang].name, T.haven); world.react(true); await wait(400);
-      if (await choice(T.rpgVisitTitle, [T.rpgVisit, T.skip], { actor: pid, fallback: 1 }) === 0) openRpgShop(pid);
+      if (await choice(T.rpgVisitTitle, [T.rpgVisit, T.skip], { actor: pid, fallback: 1 }) === 0) await openRpgShop(pid);
     }
     else if (type === 'boon') await boon(pid);
     else if (type === 'deadly') await deadly(pid);
@@ -1123,7 +1139,9 @@ async function runDuel(pid, role, monster, { prompt = null, plan = null, title =
   });
   const match = Combat.preview(st, pid, mon);
   const introChoice = await ui('duelIntro', {
-    mon: { ...monsterName, key: monster?.monster, effectName: effectName ? { vi: effectName.vi, en: effectName.en } : null },
+    pid, ring: match.ring,
+    mon: { ...monsterName, key: monster?.monster, effectName: effectName ? { vi: effectName.vi, en: effectName.en } : null,
+      effectDesc: effectName ? { vi: effectName.descVi, en: effectName.descEn } : null },
     blurb: { vi: firstSentence(monster?.introVi || ''), en: firstSentence(monster?.introEn || '') },
     P: match.P, MP: match.MP, verdict: match.verdict, canRetreat: match.canRetreat,
     elite: !!mon.elite,
@@ -1144,12 +1162,13 @@ async function runDuel(pid, role, monster, { prompt = null, plan = null, title =
     const weapon = weaponInst ? ITEM_BY_KEY.get(weaponInst.key) : null;
     const trait = Combat.traitOf(p);
     const stanceIndex = await ui('duelStance', {
+      pid,
       round: duel.round + 1,
       maxRounds: duel.mon.maxRounds,
       nerve: duel.mon.gan,
       ganMax: duel.mon.ganMax,
       hp: RPG.hpOf(p),
-      hpMax: duel.hpMax,
+      hpMax: (duel.hpMax = RPG.derived(p).maxHp),   // an item or a level-up between rounds can change it
       weapon: weapon ? {
         name: weapon.name,
         trait: trait ? { name: { vi: trait.vi, en: trait.en }, desc: trait.desc } : null,
@@ -1664,7 +1683,7 @@ const UIS = {
       } };
     }
     let done = false, timer = null, left = secs, lastTyped = 0, lastN = -1;
-    const input = h('input', { class: 'answer', placeholder: T.answerPh, autocomplete: 'off', spellcheck: 'false' });
+    const input = h('input', { class: 'answer', placeholder: T.answerPh, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'send', spellcheck: 'false' });
     const bar = h('div', { class: 'timer' }, h('i'));
     const warn = h('p', { class: 'warn' });
     const finish = (raw, gaveUp) => {
@@ -1726,7 +1745,7 @@ const UIS = {
     const src = srcLine(prompt) ? h('p', { class: 'small src' }, srcLine(prompt)) : '';
     if (!o.live || !mine?.rows?.length) { fill(...head, bar, strip, h('p', { class: 'watchline' }, T.teamTalking), src); return { tick }; }
     const rows = mine.rows;
-    const inputs = rows.map((r) => h('input', { class: 'answer', maxlength: String(TA.ANS_LEN_MAX), placeholder: rows.length > 1 ? r.name : T.answerPh, 'aria-label': r.name, autocomplete: 'off', spellcheck: 'false' }));
+    const inputs = rows.map((r) => h('input', { class: 'answer', maxlength: String(TA.ANS_LEN_MAX), placeholder: rows.length > 1 ? r.name : T.answerPh, 'aria-label': r.name, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'send', spellcheck: 'false' }));
     const lock = h('p', { class: 'warn teamlocked' });   // empty until the answer is sent (the line also keeps the box clear of the sticky buttons on a phone)
     let done = false, timer = null, left = total;
     const submit = h('button', { class: 'big', onclick: () => finish(false) }, T.submit), give = h('button', { class: 'ghost', onclick: () => finish(true) }, T.giveup);

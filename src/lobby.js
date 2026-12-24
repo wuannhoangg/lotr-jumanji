@@ -321,9 +321,9 @@ export function openGuestLobby(root, ctx = {}) {
     const me = () => normSession(session).seats.find((s) => s.kind === 'guest' && s.seat === mySeat) || null;
     readyBtn = h('button', { type: 'button', class: 'big', 'aria-pressed': 'false', onclick: () => ctx.onReady?.(!(me()?.ready)) }, T.ready);
     el.textContent = ''; clearInterval(c.timer);
-    el.append(h('h2', {}, code ? `${T.room} ${code}` : T.room), h('div', { class: 'lby-main' }, list.ul), rules,
+    el.append(...[h('h2', {}, code ? `${T.room} ${code}` : T.room), h('div', { class: 'lby-main' }, list.ul), rules,
       ctx.onCharacter ? h('div', { class: 'lby-tools' }, h('button', { type: 'button', class: 'lby-tool', 'data-k': 'character', onclick: () => ctx.onCharacter() }, h('span', { 'aria-hidden': 'true' }, '☺'), T.character)) : null,
-      h('div', { class: 'lby-foot' }, h('div', { class: 'lby-readywrap', style: 'flex:1 1 100%;order:-1' }, readyBtn), leaveBtn));
+      h('div', { class: 'lby-foot' }, h('div', { class: 'lby-readywrap', style: 'flex:1 1 100%;order:-1' }, readyBtn), leaveBtn)].filter(Boolean));
     c.timer = setInterval(list.tick, 1000);
     update(sess); readyBtn.focus({ preventScroll: true });
   };

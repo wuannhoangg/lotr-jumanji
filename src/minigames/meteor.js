@@ -11,7 +11,9 @@ import {
   playSfx,
   attachPointerControls,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 420;
@@ -34,8 +36,8 @@ export default {
     en: '← / → or A / D: turn · ↑ / W: thrust · Space: fire',
   },
   controlsTouch: {
-    vi: 'Chạm giữ các nút xoay, tiến và bắn bên dưới',
-    en: 'Press and hold the turn, thrust, and fire buttons below',
+    vi: 'Giữ các nút xoay, TIẾN, BẮN; giữ trên sân cũng bắn',
+    en: 'Hold the turn, THRUST and FIRE buttons; holding the field also fires',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
   howto: {
@@ -49,7 +51,7 @@ export default {
       { vi: 'Bắn hết mảnh nhỏ trước khi đồng hồ cạn.', en: 'Clear the small fragments before time runs out.' },
     ],
     pc: { vi: '← / →: xoay · ↑: tiến · Space: bắn', en: '← / →: turn · ↑: thrust · Space: fire' },
-    touch: { vi: 'Chạm giữ các nút bên dưới sân chơi', en: 'Press and hold the buttons below the field' },
+    touch: { vi: 'Giữ ↶ ↷ để xoay, TIẾN để bay, BẮN hoặc giữ trên sân để bắn', en: 'Hold ↶ ↷ to turn, THRUST to fly, FIRE or hold the field to shoot' },
     tiers: { vi: 'Phá nhiều thiên thạch và tránh va chạm để lên hạng.', en: 'Break many meteors and avoid collisions for a higher rank.' },
   },
 
@@ -65,10 +67,10 @@ export default {
     const perk = perkOf(opts);
     const held = { left: false, right: false, thrust: false, fire: false };
     const touchButtons = [
-      { label: '↶', ariaLabel: isVi ? 'Xoay trái' : 'Turn left', onDown: () => { held.left = true; }, onUp: () => { held.left = false; } },
-      { label: isVi ? 'TIẾN' : 'THRUST', ariaLabel: isVi ? 'Tiến' : 'Thrust', onDown: () => { held.thrust = true; }, onUp: () => { held.thrust = false; } },
-      { label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Bắn' : 'Fire', onDown: () => { held.fire = true; }, onUp: () => { held.fire = false; }, primary: true },
-      { label: '↷', ariaLabel: isVi ? 'Xoay phải' : 'Turn right', onDown: () => { held.right = true; }, onUp: () => { held.right = false; } },
+      { side: 'left', dir: 'left', label: '↶', ariaLabel: isVi ? 'Xoay trái' : 'Turn left', onDown: () => { held.left = true; }, onUp: () => { held.left = false; } },
+      { side: 'left', dir: 'right', label: '↷', ariaLabel: isVi ? 'Xoay phải' : 'Turn right', onDown: () => { held.right = true; }, onUp: () => { held.right = false; } },
+      { side: 'right', label: isVi ? 'TIẾN' : 'THRUST', ariaLabel: isVi ? 'Tiến' : 'Thrust', onDown: () => { held.thrust = true; }, onUp: () => { held.thrust = false; } },
+      { side: 'right', label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Bắn' : 'Fire', onDown: () => { held.fire = true; }, onUp: () => { held.fire = false; }, primary: true },
     ];
     const ui = setupCanvas(container, W, H, {
       touchButtons,
@@ -154,7 +156,10 @@ export default {
       signal,
       width: W,
       height: H,
-      onTap: () => fire(),
+      onDown: (p) => { if (p.type !== 'mouse') { held.fire = true; fire(); } },
+      onUp: (p) => { if (p.type !== 'mouse') held.fire = false; },
+      onCancel: (p) => { if (p.type !== 'mouse') held.fire = false; },
+      onTap: (p) => { if (p.type === 'mouse') fire(); },
     });
 
     function finishGame() {
@@ -272,6 +277,7 @@ export default {
           ship.vy = 0;
           ship.invulnerable = 1.05 + perk.grace * 4;
           playSfx(opts, 'bad');
+          haptic(20);
           if (lives <= 0) finishGame();
         }
       }
@@ -335,17 +341,12 @@ export default {
       }
       if (lives > 0) drawShip();
 
-      const perkTags = [
-        perk.life ? `♥${perk.life}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.grace ? '◎' : '',
-        perk.gain > 1 || perk.luck > 0 ? '✦' : '',
-      ].filter(Boolean).join(' ') || '—';
+      const perkTags = perkWords(isVi, { life: perk.life, slow: perk.slow < 0.999, grace: perk.grace > 0, gain: perk.gain > 1, luck: perk.luck > 0 });
       setHud([
         { label: isVi ? 'Mảnh vỡ' : 'Fragments', value: Math.floor(score), accent: true },
         { label: isVi ? 'Tim' : 'Lives', value: '♥'.repeat(Math.max(0, lives)), danger: lives <= 1 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perkTags },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.max(0, Math.ceil(DURATION - elapsed))} s` },
+        ...(perkTags ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkTags, highlight: true }] : []),
       ]);
       if (!gate.live && !finished) gate.draw(ctx, W, H);
       if (finished) drawPaperBanner(ctx, W, H, isVi ? 'Bão đã tan' : 'Storm cleared', `${Math.floor(score)} · ${isVi ? 'mảnh vỡ' : 'fragments'}`);

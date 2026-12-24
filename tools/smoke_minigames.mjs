@@ -159,6 +159,7 @@ async function touchButtonState(page) {
         x: Math.round(box.x), y: Math.round(box.y), right: Math.round(box.right), bottom: Math.round(box.bottom),
         width: Math.round(box.width), height: Math.round(box.height),
         label: (button.innerText || button.getAttribute('aria-label') || '').trim(),
+        key: button.hasAttribute('data-key'), cell: button.hasAttribute('data-cell'),
       };
     }));
 }
@@ -166,7 +167,7 @@ async function touchButtonState(page) {
 const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'Enter'];
 
 async function randomInput(page, random, mobile, count) {
-  const buttons = page.locator('.mg-stage button:visible, .mg-stage [role="button"]:visible');
+  const buttons = page.locator('.mg-stage button:visible:enabled, .mg-stage [role="button"]:visible'); // a disabled button only burns the tap timeout
   const buttonCount = await buttons.count().catch(() => 0);
   if (buttonCount && count % 3 === 0) {
     const button = buttons.nth(Math.floor(random() * buttonCount));
@@ -243,9 +244,6 @@ async function runGame(browser, baseUrl, id, mode, phone) {
       @media (orientation: landscape) and (max-height: 500px) {
         html, body { height: 100dvh !important; overflow: hidden !important; }
         body { padding: 0 !important; }
-        #panel { position: fixed !important; inset: 0 0 0 auto !important; width: 74vw !important;
-          height: 100dvh !important; margin: 0 !important; padding: 4px !important; }
-        #panel .sheet { height: 100% !important; }
       }` });
     await page.waitForTimeout(150);
     await startGame(page, mobile);
@@ -257,7 +255,9 @@ async function runGame(browser, baseUrl, id, mode, phone) {
 
     const buttons = await touchButtonState(page);
     if (mobile) {
-      const small = buttons.filter((button) => button.width < 44 || button.height < 44);
+      // QWERTY keys may be narrow (10 per row) and board cells follow the grid; everything else needs 44 px.
+      const small = buttons.filter((button) => (button.key ? button.width < 28 || button.height < 40
+        : !button.cell && (button.width < 44 || button.height < 44)));
       if (small.length) failures.push(`nút cảm ứng dưới 44 px: ${small.slice(0, 3).map((button) => `${button.label || '(không nhãn)'} ${button.width}x${button.height}`).join(', ')}`);
     }
     if (mode === 'landscape') {

@@ -13,6 +13,7 @@ import {
   playSfx,
   attachAxisDrag,
   canvasPoint,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
@@ -173,23 +174,28 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          dir: 'left',
           label: '◀',
           ariaLabel: isVi ? 'Sang trái' : 'Move Left',
           onDown: () => { if (!started) started = true; keys.left = true; },
           onUp: () => { keys.left = false; },
         },
         {
+          side: 'left',
+          dir: 'right',
+          label: '▶',
+          ariaLabel: isVi ? 'Sang phải' : 'Move Right',
+          onDown: () => { if (!started) started = true; keys.right = true; },
+          onUp: () => { keys.right = false; },
+        },
+        {
+          side: 'right',
           label: isVi ? 'PHÓNG BÓNG' : 'LAUNCH',
           ariaLabel: isVi ? 'Phóng bóng' : 'Launch Ball',
           primary: true,
           wide: true,
           onDown: launchBall,
-        },
-        {
-          label: '▶',
-          ariaLabel: isVi ? 'Sang phải' : 'Move Right',
-          onDown: () => { if (!started) started = true; keys.right = true; },
-          onUp: () => { keys.right = false; },
         },
       ],
     });
@@ -392,6 +398,7 @@ export default {
             ballsLeft -= 1;
             ball.trail.length = 0;
             playSfx(opts, 'bad');
+            haptic(20);
             if (ballsLeft <= 0) {
               finishGame(false);
             } else {
@@ -478,14 +485,14 @@ export default {
       for (const d of drops) {
         const fill = d.kind === 'wide' ? PALETTE.teal : PALETTE.gold;
         drawPaperPoly(ctx, [
-          [d.x, d.y - 11], [d.x + 11, d.y], [d.x, d.y + 11], [d.x - 11, d.y],
+          [d.x, d.y - 16], [d.x + 18, d.y], [d.x, d.y + 16], [d.x - 18, d.y],
         ], fill, { lineWidth: 1.5, shadowOffsetX: 1.5, shadowOffsetY: 2, shadowBlur: 3 });
         ctx.save();
         ctx.fillStyle = PALETTE.paperLight;
-        ctx.font = "700 10px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(10)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(d.kind === 'wide' ? 'W' : '+50', d.x, d.y + 0.5);
+        ctx.fillText(d.kind === 'wide' ? '↔' : '+50', d.x, d.y + 0.5, 30);
         ctx.restore();
       }
 
@@ -553,7 +560,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? 'Chạm hoặc Space để phóng bóng' : 'Tap or Space to launch',
+          ui.isTouch ? (isVi ? 'Chạm để phóng bóng' : 'Tap to launch') : (isVi ? 'Chạm hoặc Space để phóng bóng' : 'Tap or Space to launch'),
           isVi ? `${totalBricks} viên gạch · 50 giây` : `${totalBricks} bricks · 50 s`
         );
       } else if (finished) {

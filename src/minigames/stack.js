@@ -10,13 +10,16 @@ import {
   createPaperPattern,
   createReadyGate,
   playSfx,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 500;
 const H = 400;
 const DURATION = 30;
 const GOAL = 21;
-const BLOCK_H = 14;
+const BLOCK_H = 24;
+const ROWS_SHOWN = 11; // older layers scroll off the bottom
 
 const CONTROLS = {
   vi: 'Bấm hoặc nhấn Space để thả khối; canh cho khít',
@@ -61,6 +64,7 @@ export default {
     let score = 0;
     let perfects = 0;
     let savedMiss = false;
+    let tightFlash = 0;
     let finished = false;
     let doneCalled = false;
     let rafId = null;
@@ -73,6 +77,7 @@ export default {
       touchButtons: [{
         label: isVi ? 'THẢ' : 'DROP',
         ariaLabel: isVi ? 'Thả khối giấy' : 'Drop paper block',
+        side: 'right',
         primary: true,
         onDown: dropBlock,
       }],
@@ -120,13 +125,17 @@ export default {
           playSfx(opts, 'good');
         } else {
           playSfx(opts, 'bad');
+          haptic(20);
           finish();
           return;
         }
       } else {
         const precision = Math.min(1, overlap / width);
         const effective = Math.min(1, precision + perk.grace * 0.5);
-        if (effective >= perfectCut) perfects++;
+        if (effective >= perfectCut) {
+          perfects++;
+          tightFlash = 0.7;
+        }
         score += effective;
         tower.push({
           x: left,
@@ -152,11 +161,7 @@ export default {
       }
     }, { signal });
 
-    const perkLabel = [
-      perk.grace > 0 ? `◎ ${Math.round(perk.grace * 100)}%` : '',
-      perk.life > 0 ? '♥ 1' : '',
-      perk.slow < 1 ? '⏱' : '',
-    ].filter(Boolean).join(' · ');
+    const perkLabel = perkWords(isVi, { grace: perk.grace > 0, life: perk.life, slow: perk.slow < 1 });
 
     const updateHud = () => {
       setHud([
@@ -188,6 +193,7 @@ export default {
       const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
       gate.update(dt);
+      tightFlash = Math.max(0, tightFlash - dt);
 
       if (gate.live && !finished) {
         elapsed = Math.min(DURATION, elapsed + dt);
@@ -215,7 +221,7 @@ export default {
       ctx.fillRect(0, H - 34, W, 34);
       drawPaperRect(ctx, 22, H - 38, W - 44, 8, PALETTE.kraft, { radius: 2, lineWidth: 1.3, shadow: false });
 
-      const firstVisible = Math.max(0, tower.length - 23);
+      const firstVisible = Math.max(0, tower.length - ROWS_SHOWN);
       for (let i = firstVisible; i < tower.length; i++) {
         const y = H - 52 - (i - firstVisible) * BLOCK_H;
         const block = tower[i];
@@ -235,17 +241,27 @@ export default {
       }
 
       if (perkLabel) {
-        const chipW = Math.min(182, 18 + perkLabel.length * 8);
-        drawPaperRect(ctx, W - chipW - 10, 43, chipW, 24, PALETTE.paperLight, {
+        const size = ui.fs(11);
+        ctx.font = `700 ${size}px 'Noto Serif Paper', Georgia, serif`;
+        const chipW = Math.min(W - 40, ctx.measureText(perkLabel).width + 18);
+        drawPaperRect(ctx, W - chipW - 10, 43, chipW, size + 12, PALETTE.paperLight, {
           radius: 8,
           lineWidth: 1.2,
           shadow: false,
         });
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(perkLabel, W - chipW / 2 - 10, 55);
+        ctx.fillText(perkLabel, W - chipW / 2 - 10, 49 + size / 2, chipW - 10);
+      }
+      if (tightFlash > 0 && !finished) {
+        ctx.globalAlpha = Math.min(1, tightFlash * 2);
+        ctx.fillStyle = PALETTE.accent;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${ui.fs(22)}px 'Noto Serif Paper', Georgia, serif`;
+        ctx.fillText(isVi ? 'KHÍT!' : 'TIGHT!', W / 2, 62 + ui.fs(22) / 2);
+        ctx.globalAlpha = 1;
       }
 
       if (!gate.live) gate.draw(ctx, W, H);

@@ -2,6 +2,7 @@
 // 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -74,7 +75,7 @@ const CSS = `
   border: 1.5px solid #c9a97a;
   border-radius: 8px;
   padding: 4px 6px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   box-shadow: 0 2px 0 #d8be96;
   white-space: nowrap;
@@ -82,32 +83,44 @@ const CSS = `
 .mgm-pill strong {
   color: #b4532f;
 }
-.mgm-mode {
-  font-family: inherit;
+.mgm-modes {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: #e3d4b8;
   border: 1.5px solid #a9875c;
-  background: #fbf6ec;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 318px;
+  margin: 0 auto 8px;
+  box-sizing: border-box;
+}
+.mgm-mode {
+  flex: 1;
+  font-family: inherit;
+  border: 1.5px solid transparent;
+  background: transparent;
   color: #3a291c;
-  border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 0.75rem;
+  border-radius: 9px;
+  padding: 6px 8px;
+  min-height: 44px;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 0 #c9a97a;
   white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-@media (pointer: coarse) {
-  .mgm-wrap { padding: 8px; }
-  .mgm-mode { min-height: 44px; min-width: 96px; padding: 6px 12px; font-size: 0.9rem; }
-  .mgm-grid { gap: 2px; padding: 4px; max-width: none; }
-  .mgm-cell { font-size: 1.05rem; }
+.mgm-mode[aria-pressed="true"] {
+  background: #fbf6ec;
+  border-color: #6b4a2a;
+  box-shadow: 0 2px 0 #9c7a50;
 }
-.mgm-mode.is-flag {
-  background: #b4532f;
+.mgm-mode.is-flag[aria-pressed="true"] {
+  background: #a8471f;
   border-color: #7d3217;
   color: #fffaf0;
-  box-shadow: 0 2px 0 #7d3217;
+  box-shadow: 0 2px 0 #6b2a10;
 }
 .mgm-grid {
   display: grid;
@@ -187,24 +200,18 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
-#panel .sheet:has(.mgm-wrap)::after { display: none; }
-/* v9 phone fit: the board shrinks to the frame (cells >= ~33 px at 320 wide, 44 px when there is room), no card-in-card borders. */
-@media (max-width: 700px) {
-  html .mg-stage:has(.mgm-wrap), html[data-device] .mg-stage:has(.mgm-wrap) { border: 0; background: none; padding: 0; min-height: 0; }
-  .mgm-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; width: 100%; }
-  .mgm-head { border: 0; padding: 0; margin: 0 0 6px; justify-content: center; }
-  .mgm-hud { gap: 4px; margin-bottom: 6px; }
-  .mgm-pill { flex: 1 1 auto; min-width: 0; padding: 4px 4px; font-size: 0.72rem; }
-  .mgm-grid {
-    max-width: 420px;
-    width: max-content;
-    grid-template-columns: repeat(7, 44px);
-    gap: 2px;
-    padding: 4px;
-    margin: 0 auto 6px;
-  }
-  html[data-input] .mgm-grid .mgm-cell { min-width: 44px; min-height: 44px; font-size: 1rem; }
-}
+.mgm-cell.is-flag.is-new { animation: mgmPop 0.22s ease; }
+.mgm-cell.is-boom { animation: mgmShake 0.4s ease; }
+@keyframes mgmPop { 50% { transform: scale(1.18); } }
+@keyframes mgmShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+/* phone / short window: see fitPlay; square board as large as the free box, mode switch under the thumb */
+html .mgm-wrap.mg-fit .mgm-head { display: none; }
+html .mgm-wrap.mg-fit .mgm-hud { margin: 0; gap: 4px; }
+html .mgm-wrap.mg-fit .mgm-pill { padding: 4px; min-width: 0; font-size: 13px; }
+html .mgm-wrap.mg-fit .mgm-grid { width: min(100cqw, 100cqh, 460px); height: min(100cqw, 100cqh, 460px); grid-template-rows: repeat(7, minmax(0, 1fr)); max-width: none; margin: 0; gap: 2px; padding: 3px; box-sizing: border-box; }
+html .mgm-wrap.mg-fit .mgm-grid .mgm-cell { min-width: 0; min-height: 0; aspect-ratio: auto; font-size: clamp(14px, 6cqmin, 22px); }
+html .mgm-wrap.mg-fit .mgm-modes { margin: 0; max-width: none; }
+html .mgm-wrap.mg-fit .mgm-status { font-size: 13px; }
 `;
 
 const SIZE = 7;
@@ -218,7 +225,7 @@ const TEXT = {
     modeOpen: '⛏️ Mở ô',
     modeFlag: '🚩 Cắm cờ',
     hint: 'Ô đầu tiên luôn an toàn',
-    hintTouch: 'Ô đầu tiên luôn an toàn',
+    hintTouch: 'Ô đầu luôn an toàn. Nhấn giữ để cắm cờ',
     win: (t) => `Dọn sạch, còn ${t} giây`,
     boom: (ok, tot) => `Trúng mìn. Đã mở ${ok}/${tot} ô an toàn`,
     timeout: (ok, tot) => `Hết giờ. Đã mở ${ok}/${tot} ô an toàn`,
@@ -231,7 +238,7 @@ const TEXT = {
     modeOpen: '⛏️ Dig',
     modeFlag: '🚩 Flag',
     hint: 'First click is always safe',
-    hintTouch: 'First tap is always safe',
+    hintTouch: 'First tap is safe. Hold to flag',
     win: (t) => `Cleared, ${t} s left`,
     boom: (ok, tot) => `Mine hit. Cleared ${ok}/${tot} safe tiles`,
     timeout: (ok, tot) => `Time's up. Cleared ${ok}/${tot} safe tiles`,
@@ -254,6 +261,10 @@ export default {
   controls: {
     vi: 'Bấm/chạm để mở. Bấm phải, nhấn giữ hoặc nút 🚩 để cắm cờ',
     en: 'Click/tap to dig. Right-click, long-press or 🚩 to flag',
+  },
+  controlsTouch: {
+    vi: 'Chạm để mở. Nhấn giữ hoặc chọn 🚩 để cắm cờ',
+    en: 'Tap to dig. Long-press or pick 🚩 to flag',
   },
   credit: 'Classic Minesweeper — Papercraft original implementation',
 
@@ -398,20 +409,26 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mgm-wrap';
     wrap.innerHTML = `
-      <div class="mgm-head">
-        <button type="button" class="mgm-mode" data-el="mode">${T.modeOpen}</button>
-      </div>
+      <div class="mg-top">
       <div class="mgm-hud">
         <div class="mgm-pill">${T.mines}: <strong data-el="mines">${numMines}</strong></div>
         <div class="mgm-pill">${T.safe}: <strong data-el="safe">0/${totalSafe}</strong></div>
         <div class="mgm-pill">${T.time}: <strong data-el="time">55 s</strong></div>
       </div>
-      <div class="mgm-grid" data-el="grid"></div>
-      <div class="mgm-status" data-el="status">${coarse ? T.hintTouch : T.hint}</div>
+      </div>
+      <div class="mg-box"><div class="mgm-grid" data-el="grid"></div></div>
+      <div class="mg-bottom">
+        <div class="mgm-status" data-el="status" role="status">${coarse ? T.hintTouch : T.hint}</div>
+        <div class="mgm-modes" role="group">
+          <button type="button" class="mgm-mode" data-mode="open" aria-pressed="true">${T.modeOpen}</button>
+          <button type="button" class="mgm-mode is-flag" data-mode="flag" aria-pressed="false">${T.modeFlag}</button>
+        </div>
+      </div>
     `;
     container.appendChild(wrap);
 
-    const modeBtn = wrap.querySelector('[data-el="mode"]');
+    const modeBtns = [...wrap.querySelectorAll('[data-mode]')];
+    const disposeFit = fitPlay(wrap);
     const minesEl = wrap.querySelector('[data-el="mines"]');
     const safeEl = wrap.querySelector('[data-el="safe"]');
     const timeEl = wrap.querySelector('[data-el="time"]');
@@ -422,7 +439,8 @@ export default {
     const cellListeners = []; // [el, type, fn]
     let longTimer = 0;
     let longIdx = -1;
-    let longFired = false;
+    const suppressClick = new Set(); // cells whose next click is the tail of a long press
+    let lastFlag = -1;
     let pressX = 0;
     let pressY = 0;
     let lastPtrType = 'mouse';
@@ -438,9 +456,10 @@ export default {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mgm-cell';
+      btn.dataset.cell = '';
       listen(btn, 'pointerdown', (e) => {
         lastPtrType = e.pointerType || 'mouse';
-        longFired = false;
+        suppressClick.delete(i);
         if (lastPtrType === 'mouse') return;
         clearLong();
         longIdx = i;
@@ -449,9 +468,10 @@ export default {
         longTimer = setTimeout(() => {
           longTimer = 0;
           if (finished || disposed || longIdx !== i) return;
-          longFired = true;
+          suppressClick.add(i);
+          if (cells[i].open) return;
           toggleFlag(i);
-          try { navigator.vibrate?.(15); } catch (_) { /* ignore */ }
+          buzz(25);
         }, LONG_MS);
       });
       listen(btn, 'pointermove', (e) => {
@@ -459,15 +479,9 @@ export default {
         if (Math.abs(e.clientX - pressX) > MOVE_TOL || Math.abs(e.clientY - pressY) > MOVE_TOL) clearLong();
       });
       listen(btn, 'pointerup', clearLong);
-      listen(btn, 'pointercancel', () => {
-        clearLong();
-        longFired = false;
-      });
+      listen(btn, 'pointercancel', clearLong);
       listen(btn, 'click', () => {
-        if (longFired) {
-          longFired = false; // the long press already placed a flag
-          return;
-        }
+        if (suppressClick.delete(i)) return; // the long press already placed a flag
         if (flagMode) toggleFlag(i);
         else revealCell(i);
       });
@@ -480,19 +494,24 @@ export default {
       btnEls.push(btn);
     }
 
-    const onModeClick = () => {
-      if (finished || disposed) return;
-      flagMode = !flagMode;
-      modeBtn.classList.toggle('is-flag', flagMode);
-      modeBtn.textContent = flagMode ? T.modeFlag : T.modeOpen;
+    function setMode(flag) {
+      if (finished || disposed || flag === flagMode) return;
+      flagMode = flag;
+      for (const b of modeBtns) b.setAttribute('aria-pressed', String((b.dataset.mode === 'flag') === flag));
       opts.music?.dice?.();
-    };
-    modeBtn.addEventListener('click', onModeClick);
+    }
+    for (const b of modeBtns) listen(b, 'click', () => setMode(b.dataset.mode === 'flag'));
+    function onKeyDown(e) {
+      if (typingInField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'f' || e.key === 'F') setMode(!flagMode);
+    }
+    window.addEventListener('keydown', onKeyDown);
     function render() {
       for (let i = 0; i < SIZE * SIZE; i++) {
         const c = cells[i];
         const btn = btnEls[i];
         btn.className = 'mgm-cell';
+        btn.dataset.cell = '';
         if (c.open) {
           btn.classList.add('is-open');
           if (c.mine) {
@@ -506,6 +525,7 @@ export default {
           }
         } else if (c.flag) {
           btn.classList.add('is-flag');
+          if (i === lastFlag) btn.classList.add('is-new');
           btn.textContent = '🚩';
         } else {
           btn.textContent = '';
@@ -520,7 +540,9 @@ export default {
       cells[idx].flag = !cells[idx].flag;
       flagCount += cells[idx].flag ? 1 : -1;
       opts.music?.dice?.();
+      lastFlag = idx;
       render();
+      lastFlag = -1;
     }
 
     function finish(outcome) {
@@ -566,6 +588,7 @@ export default {
       } else {
         tier = 'miss';
         score = openedSafe * 3;
+        buzz([60, 40, 90]);
         summary = T.boom(openedSafe, totalSafe);
         opts.music?.bad?.();
       }
@@ -642,7 +665,8 @@ export default {
       disposed = true;
       if (timerId) clearInterval(timerId);
       clearLong();
-      modeBtn.removeEventListener('click', onModeClick);
+      window.removeEventListener('keydown', onKeyDown);
+      disposeFit();
       for (const [el, type, fn] of cellListeners) el.removeEventListener(type, fn);
     };
   },

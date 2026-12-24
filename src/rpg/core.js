@@ -184,6 +184,17 @@ export function setInfo(p) {
   };
 }
 
+/** Base stats plus the bonuses of what would be worn with `item` in its slot (the piece there now makes way for it). */
+function gearStats(rpg, item) {
+  const stats = { ...rpg.stats };
+  for (const slot of SLOTS) {
+    const worn = slot === item.slot ? item : lookupItem(rpg.equip[slot]);
+    for (const stat of STATS) stats[stat] += Number(worn?.bonus?.[stat]) || 0;
+  }
+  return stats;
+}
+
+/** Strength of one piece for this player, as if it were worn. Scaling counts item bonuses; requirements look at base stats only. */
 export function itemPower(inst, p) {
   const item = lookupItem(inst);
   if (!item || !item.base) return { power: 0, affinity: 0, penalty: 1, req: true };
@@ -191,9 +202,10 @@ export function itemPower(inst, p) {
   const rarityMult = RARITY[item.rarity]?.mult ?? RARITY[RARITY_KEYS[item.tier]]?.mult ?? 1;
   const enh = Math.max(0, Math.min(10, Math.floor(Number(inst.enh) || 0)));
   const baseVal = (Number(item.base.atk ?? item.base.def) || 0) * rarityMult * (1 + 0.08 * enh);
+  const stats = gearStats(rpg, item);
   let scaleBonus = 0;
   for (const [stat, grade] of Object.entries(item.scale || {})) {
-    scaleBonus += baseVal * (GRADE[grade] || 0) * Math.min(rpg.stats[stat] || 0, 60) / 60;
+    scaleBonus += baseVal * (GRADE[grade] || 0) * Math.min(stats[stat] || 0, 60) / 60;
   }
   const req = itemRequirements(p, item);
   const penalty = req ? 1 : 0.6;
@@ -574,7 +586,6 @@ export function useItem(st, pid, uid) {
     result.healed = healHp(p, { pct: 0.5 });
   } else if (effect === 'dew') {
     result.healed = healHp(p, { pct: 0.25 });
-    p.rpg.flags.shield = 0;
   } else {
     fail('unknown_effect');
   }
@@ -582,6 +593,126 @@ export function useItem(st, pid, uid) {
   else removeFromBag(found);
   return { effect, ...result };
 }
+
+const pair = (vi, en) => ({ vi, en });
+const HEAL_PCT = { glue: 0.5, dew: 0.25 };
+
+/** Plain words about one item for this player: {short, text, when, useless}. Every field is {vi,en}; useless is null when using it does something.
+ *  Reads only; the numbers follow useItem() above. */
+export function effectText(value, p = null, st = null) {
+  const item = lookupItem(value);
+  if (!item) return { short: pair('', ''), text: pair('', ''), when: pair('', ''), useless: null };
+  const flags = p?.rpg?.flags || {};
+  if (item.slot !== 'use') {
+    const inst = typeof value === 'object' && value.key ? value : { key: item.key, enh: 0 };
+    const main = item.base?.atk ? 'ATK' : item.base?.def ? 'DEF' : '';
+    const power = main && p ? itemPower(inst, p).power : Number(item.base?.atk ?? item.base?.def) || 0;
+    const short = main ? pair(`${main} ${power}`, `${main} ${power}`) : pair('Thánh vật', 'Relic');
+    return {
+      short,
+      text: main ? pair(`${main} +${power} khi mặc.`, `${main} +${power} while worn.`) : pair('Cho thưởng thêm khi mặc.', 'Grants its bonuses while worn.'),
+      when: pair('Mặc ở thẻ Túi đồ hoặc chạm vào ô trang bị.', 'Wear it from the bag or by tapping its slot.'),
+      useless: null,
+    };
+  }
+  const out = (short, text, when, useless = null) => ({ short, text, when, useless });
+  switch (item.effect) {
+    case 'oil': {
+      const shadow = st ? Math.max(0, Number(st.shadow) || 0) : null;
+      const now = shadow == null ? pair('', '') : pair(` (đang ${shadow})`, ` (now ${shadow})`);
+      return out(pair('Bóng Tối −1', 'Shadow −1'), pair(`Bớt 1 Bóng Tối cho cả đoàn${now.vi}.`, `Lowers the company's Shadow by 1${now.en}.`),
+        pair('Dùng khi Bóng Tối đang cao.', 'Use it when the Shadow is high.'),
+        shadow === 0 ? pair('Bóng Tối đang là 0.', 'The Shadow is already 0.') : null);
+    }
+    case 'cake': {
+      if (!p) return out(pair('+EXP', '+EXP'), pair('Cho EXP bằng một phần tư cấp hiện tại.', 'Gives EXP worth a quarter of your level.'), pair('Dùng lúc nào cũng được.', 'Use it any time.'));
+      const rpg = ensureRpg(p).rpg;
+      const gain = Math.round(expToNext(rpg.level) * 0.25);
+      const left = expToNext(rpg.level) - rpg.exp;
+      const up = gain >= left && rpg.level < MAX_LEVEL;
+      return out(pair(`+${gain} EXP`, `+${gain} EXP`), pair(`Nhận ${gain} EXP${up ? ', đủ để lên cấp và đầy Giấy' : ` (còn ${left} nữa lên cấp)`}.`, `Gain ${gain} EXP${up ? ', enough to level up and refill your Paper' : ` (${left} to the next level)`}.`),
+        pair('Lên cấp được 3 điểm chỉ số và đầy Giấy.', 'A level gives 3 stat points and full Paper.'),
+        rpg.level >= MAX_LEVEL ? pair('Bạn đã đạt cấp cao nhất.', 'You are at the highest level.') : null);
+    }
+    case 'clover':
+      return out(pair('Đồ rơi Hiếm+', 'Rare+ drop'), pair('Lần thưởng kế tiếp của bạn chắc chắn rơi một món Hiếm trở lên.', 'Your next reward is sure to drop a Rare item or better.'),
+        pair('Dùng trước một trận đáng giá.', 'Use it before a fight worth winning.'),
+        flags.clover ? pair('Bùa may đang chờ sẵn rồi.', 'A charm is already waiting.') : null);
+    case 'spring':
+      return out(pair('Chặn 1 Bóng Tối', 'Blocks 1 Shadow'), pair('Lần tới câu trả lời hay quái làm bạn thêm Bóng Tối, bạn bớt được 1. Không chặn Bóng Tối do thua trận khi giữ Nhẫn.', 'The next time your answer or a creature adds Shadow, it adds 1 less. It does not block the Shadow for losing a duel as ring bearer.'),
+        pair('Dùng trước một câu hỏi hay thử thách khó.', 'Use it before a hard question or trial.'),
+        flags.shield ? pair('Lá chắn đang có sẵn rồi.', 'The shield is already up.') : null);
+    case 'glue':
+    case 'dew': {
+      const pct = HEAL_PCT[item.effect];
+      const label = `${Math.round(pct * 100)}%`;
+      if (!p) return out(pair(`Hồi ${label} Giấy`, `Heal ${label}`), pair(`Hồi ${label} Giấy tối đa.`, `Restores ${label} of max Paper.`), pair('Dùng khi Giấy đang thấp.', 'Use it when Paper is low.'));
+      const max = derived(p).maxHp;
+      const hp = hpOf(p);
+      const full = Math.round(max * pct);
+      const real = Math.min(full, max - hp);
+      return out(real > 0 ? pair(`Giấy +${real}`, `Paper +${real}`) : pair(`Hồi ${label} Giấy`, `Heal ${label}`), pair(`Hồi ${label} Giấy (+${full} cho bạn). Đang ${hp}/${max}${real < full && real > 0 ? `, nên chỉ hồi ${real}` : ''}.`, `Restores ${label} of max Paper (+${full} for you). Now ${hp}/${max}${real < full && real > 0 ? `, so only ${real}` : ''}.`),
+        pair('Dùng khi Giấy đang thấp, cả giữa trận.', 'Use it when Paper is low, even mid-duel.'),
+        real <= 0 ? pair('Giấy đang đầy.', 'Your Paper is full.') : null);
+    }
+    default:
+      return out(pair('', ''), item.lore, pair('', ''));
+  }
+}
+
+/** Requirements of a piece of gear: [{key:'level'|stat, need, have, ok}]. */
+export function requirementList(p, value) {
+  const item = lookupItem(value);
+  if (!item || item.slot === 'use') return [];
+  const rpg = ensureRpg(p).rpg;
+  const rows = [{ key: 'level', need: Number(item.lvl) || 1, have: rpg.level }];
+  for (const [stat, need] of Object.entries(item.req || {})) rows.push({ key: stat, need, have: rpg.stats[stat] });
+  return rows.map((row) => ({ ...row, ok: row.have >= row.need }));
+}
+
+/** What changes if `inst` is worn instead of what is in its slot: [{key, from, to, delta, pct}], unchanged values left out. */
+export function statDiff(p, inst) {
+  const item = lookupItem(inst);
+  if (!item || !item.slot || item.slot === 'use') return [];
+  const rpg = ensureRpg(p).rpg;
+  const copy = { race: p.race, rpg: JSON.parse(JSON.stringify(rpg)) };
+  copy.rpg.equip[item.slot] = JSON.parse(JSON.stringify(inst));
+  const read = (d) => ({
+    power: d.power, atk: d.atk, def: d.def, maxHp: d.maxHp,
+    crit: d.crit * 100, dodge: d.dodge * 100, guard: d.guard * 100, move: d.moveChance * 100,
+    exp: (d.expMult - 1) * 100, gold: (d.goldMult - 1) * 100, luck: d.lootLuck,
+  });
+  const a = read(derived(p));
+  const b = read(derived(copy));
+  const percent = new Set(['crit', 'dodge', 'guard', 'move', 'exp', 'gold']);
+  return Object.keys(a)
+    .map((key) => ({ key, from: a[key], to: b[key], delta: Math.round((b[key] - a[key]) * 10) / 10, pct: percent.has(key) }))
+    .filter((row) => row.delta !== 0);
+}
+
+/** For the line that says what using an item really did: take a snapshot before and after. */
+export const BAG_TOOLS = {
+  snapshot(st, pid) {
+    const p = st?.players?.[pid];
+    if (!p?.rpg) return { hp: 0, shadow: 0, exp: 0, level: 1, enhSum: 0 };
+    return {
+      hp: hpOf(p), shadow: Number(st.shadow) || 0, exp: p.rpg.exp, level: p.rpg.level,
+      enhSum: p.rpg.bag.reduce((sum, inst) => sum + (inst.enh || 0), 0),
+    };
+  },
+  usedMessage(item, a, b) {
+    const name = item.name;
+    const did = {
+      oil: pair(`Bóng Tối còn ${b.shadow}.`, `The Shadow is now ${b.shadow}.`),
+      cake: b.level > a.level ? pair(`Lên cấp ${b.level}!`, `Level ${b.level}!`) : pair(`Được ${b.exp - a.exp} EXP.`, `Gained ${b.exp - a.exp} EXP.`),
+      clover: pair('Món rơi kế tiếp sẽ từ Hiếm trở lên.', 'The next drop will be Rare or better.'),
+      spring: pair('Lần Bóng Tối tăng kế tiếp sẽ được bớt 1.', 'The next Shadow you add will be 1 less.'),
+      glue: pair(`Hồi ${b.hp - a.hp} Giấy, giờ là ${b.hp}.`, `Healed ${b.hp - a.hp} Paper, now ${b.hp}.`),
+      dew: pair(`Hồi ${b.hp - a.hp} Giấy, giờ là ${b.hp}.`, `Healed ${b.hp - a.hp} Paper, now ${b.hp}.`),
+    }[item.effect] || pair('', '');
+    return pair(`Đã dùng ${name.vi}. ${did.vi}`, `Used ${name.en}. ${did.en}`);
+  },
+};
 
 export function compare(p, instA, instB) {
   const a = itemPower(instA, p);

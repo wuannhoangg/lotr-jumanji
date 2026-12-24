@@ -12,7 +12,9 @@ import {
   playSfx,
   attachPointerControls,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 420;
@@ -30,8 +32,8 @@ export default {
     en: '←/→ or A/D: change lanes · hold ↑/W: gas · ↓/S: brake',
   },
   controlsTouch: {
-    vi: 'Chạm trái/phải để đổi làn, giữ GA để tăng tốc',
-    en: 'Tap left/right to change lanes; hold GAS to accelerate',
+    vi: 'Kéo ngang để lái hoặc chạm ◀ ▶, giữ GA để tăng tốc',
+    en: 'Drag to steer or tap ◀ ▶; hold GAS to speed up',
   },
   credit: 'Adapted from LittleJS Arcade Speedway (MIT); original papercraft adaptation',
   howto: {
@@ -49,8 +51,8 @@ export default {
       en: '←/→ or A/D: change lanes · ↑/W: gas · ↓/S: brake · move mouse to steer, hold left button for gas',
     },
     touch: {
-      vi: 'Chạm nút ←/→ để đổi làn, giữ GA để tăng tốc',
-      en: 'Tap ←/→ to change lanes; hold GAS to accelerate',
+      vi: 'Kéo ngang trên đường để lái, hoặc chạm ◀ ▶ để đổi làn · giữ GA để tăng tốc, PHANH để giảm',
+      en: 'Drag sideways on the road to steer, or tap ◀ ▶ to change lanes · hold GAS, BRAKE to slow',
     },
     tiers: {
       vi: 'Vượt nhiều xe, về đích nhanh và giữ nguyên tim để đạt hạng cao.',
@@ -75,10 +77,10 @@ export default {
         : [0.56, 0.73, 0.88, 0.985]);
     const touch = { gas: false, brake: false };
     const touchButtons = [
-      { label: '◀', ariaLabel: isVi ? 'Lái sang trái' : 'Steer left', grow: true, onDown: () => changeLane(-1) },
-      { label: isVi ? 'GA' : 'GAS', ariaLabel: isVi ? 'Tăng tốc' : 'Accelerate', grow: true, primary: true, onDown: () => { touch.gas = true; }, onUp: () => { touch.gas = false; } },
-      { label: isVi ? 'PHANH' : 'BRAKE', ariaLabel: isVi ? 'Phanh' : 'Brake', grow: true, onDown: () => { touch.brake = true; }, onUp: () => { touch.brake = false; } },
-      { label: '▶', ariaLabel: isVi ? 'Lái sang phải' : 'Steer right', grow: true, onDown: () => changeLane(1) },
+      { side: 'left', dir: 'left', label: '◀', ariaLabel: isVi ? 'Lái sang trái' : 'Steer left', grow: true, onDown: () => changeLane(-1) },
+      { side: 'left', dir: 'right', label: '▶', ariaLabel: isVi ? 'Lái sang phải' : 'Steer right', grow: true, onDown: () => changeLane(1) },
+      { side: 'right', label: isVi ? 'PHANH' : 'BRAKE', ariaLabel: isVi ? 'Phanh' : 'Brake', grow: true, onDown: () => { touch.brake = true; }, onUp: () => { touch.brake = false; } },
+      { side: 'right', label: isVi ? 'GA' : 'GAS', ariaLabel: isVi ? 'Tăng tốc' : 'Accelerate', grow: true, primary: true, onDown: () => { touch.gas = true; }, onUp: () => { touch.gas = false; } },
     ];
     const ui = setupCanvas(container, W, H, {
       touchButtons,
@@ -112,6 +114,8 @@ export default {
     let hudTimer = 0;
 
     const changeLane = (direction) => {
+      // A button or key press takes the wheel back from the last mouse or finger position.
+      if (!mouseHeld) mouseTarget = null;
       const lane = Math.round(laneTarget / 0.72);
       laneTarget = Math.max(-1, Math.min(1, lane + direction)) * 0.72;
     };
@@ -162,6 +166,14 @@ export default {
     canvas.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse' && !mouseHeld) mouseTarget = null;
     }, { signal });
+    let dragFrom = null;
+    const endDrag = (e) => {
+      if (e.pointerType === 'mouse') { mouseHeld = false; return; }
+      if (dragFrom === null) return;
+      dragFrom = null;
+      mouseTarget = null;
+      laneTarget = Math.round(Math.max(-0.72, Math.min(0.72, playerX)) / 0.72) * 0.72;
+    };
     attachPointerControls(canvas, {
       signal,
       width: W,
@@ -172,18 +184,20 @@ export default {
           mouseTarget = targetX(p.x);
         }
       },
+      // Touch steers by relative drag, so the finger never covers the car.
       onMove: (p, e) => {
-        if (e.pointerType === 'mouse' && mouseHeld) mouseTarget = targetX(p.x);
+        if (e.pointerType === 'mouse') {
+          if (mouseHeld) mouseTarget = targetX(p.x);
+        } else if (p.travel > 6) {
+          if (dragFrom === null) dragFrom = playerX;
+          mouseTarget = Math.max(-0.88, Math.min(0.88, dragFrom + (p.dx / W) * 2.6));
+        }
       },
-      onUp: (p, e) => {
-        if (e.pointerType === 'mouse') mouseHeld = false;
-      },
-      onCancel: (p, e) => {
-        if (e.pointerType === 'mouse') mouseHeld = false;
-      },
+      onUp: (p, e) => endDrag(e),
+      onCancel: (p, e) => endDrag(e),
       onTap: (p, e) => {
         if (e.pointerType !== 'mouse') {
-          mouseTarget = targetX(p.x);
+          changeLane(p.x < W / 2 ? -1 : 1);
           pulseGas = 0.35;
         }
       },
@@ -306,8 +320,8 @@ export default {
         ctx.fillRect(0, 0, W, H);
       }
 
-      ctx.fillStyle = PALETTE.paperLight;
-      ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `700 ${ui.fs(13)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.fillText(isVi ? 'ĐÍCH' : 'FINISH', W / 2, 24);
       const progress = Math.min(1, distance / targetDistance);
@@ -323,17 +337,13 @@ export default {
     };
 
     const updateHud = () => {
-      const perks = [
-        perk.life ? `♥+${perk.life}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.luck > 0 ? '✦' : '',
-      ].filter(Boolean).join(' ') || (isVi ? 'Không' : 'None');
+      const perks = perkWords(isVi, { life: perk.life, slow: perk.slow < 0.999, luck: perk.luck > 0 });
       setHud([
-        { label: isVi ? 'Mốc' : 'Goal', value: `${Math.min(100, Math.floor(distance / targetDistance * 100))}%`, accent: true },
+        { label: isVi ? 'Đích' : 'Goal', value: `${Math.min(100, Math.floor(distance / targetDistance * 100))}%`, accent: true },
         { label: isVi ? 'Vượt' : 'Pass', value: overtakes },
         { label: isVi ? 'Tim' : 'HP', value: '♥'.repeat(Math.max(0, lives)) || '0', danger: lives <= 1 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perks },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.max(0, Math.ceil(DURATION - elapsed))} s` },
+        ...(perks ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perks, highlight: true }] : []),
       ]);
     };
 
@@ -343,6 +353,7 @@ export default {
       crashes += 1;
       invulnerable = 1.25;
       crashFlash = 0.4;
+      haptic(20);
       speed *= 0.62;
       score = Math.max(0, score - 80);
       playSfx(opts, 'bad');

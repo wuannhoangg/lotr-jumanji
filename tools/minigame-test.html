@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thử minigame</title>
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../src/css/play.css">
+<link rel="stylesheet" href="../src/css/puzzles.css">
+<link rel="stylesheet" href="../src/css/rpg.css">
+<link rel="stylesheet" href="../src/css/screens.css">
 <script type="importmap">
 { "imports": { "three": "../vendor/three/three.module.js", "papercraft/": "../vendor/papercraft/" } }
 </script>
@@ -17,7 +21,9 @@
   #bar button { padding: 8px 12px; cursor: pointer; }
   #bar button.on { outline: 3px solid #3a291c; }
   #bar label { margin-left: 10px; }
-  #panel { position: static; transform: none; width: min(760px, 96vw); padding: 0; margin: 0 auto; display: block; }
+  /* Trang này đặt #panel theo dòng chảy trang. Riêng điện thoại đang có thử thách (guide hoặc đang chơi) thì để nguyên
+     khung thật của game (#panel cố định, phủ màn hình theo styles.css + play.css). */
+  html:not([data-device="phone"]) #panel, body:not(.mg-play, .mg-guide-open) #panel { position: static; transform: none; width: min(760px, 96vw); padding: 0; margin: 0 auto; display: block; }
   #log { max-width: 760px; margin: 12px auto; font: 14px/1.5 monospace; white-space: pre-wrap; }
 </style>
 </head>
