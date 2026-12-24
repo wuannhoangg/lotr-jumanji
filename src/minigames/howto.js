@@ -1,3 +1,14 @@
+/** Short plain words for the perks a player actually has ('' when there is none). */
+export function perkWords(isVi, p = {}) {
+  return [
+    p.life > 0 ? `+${p.life} ${isVi ? 'mạng' : 'life'}` : '',
+    p.slow ? (isVi ? 'chậm hơn' : 'slower') : '',
+    p.grace ? (isVi ? 'dễ hơn' : 'easier') : '',
+    p.gain ? (isVi ? 'thêm điểm' : 'more score') : '',
+    p.luck ? (isVi ? 'may mắn' : 'lucky') : '',
+  ].filter(Boolean).join(', ');
+}
+
 export const HOWTO = {
   snake: {
     goal: { vi: 'Nhặt bình ánh sáng trước khi hết giờ.', en: 'Collect the light vials before time runs out.' },
@@ -7,7 +18,7 @@ export const HOWTO = {
       { vi: 'Tránh tường và thân rắn.', en: 'Avoid the walls and your own tail.' },
     ],
     pc: { vi: 'Mũi tên hoặc WASD: đổi hướng', en: 'Arrow keys or WASD: turn' },
-    touch: { vi: 'Vuốt trên sân để đổi hướng', en: 'Swipe on the field to turn' },
+    touch: { vi: 'Vuốt trên sân hoặc chạm nút mũi tên để đổi hướng', en: 'Swipe on the field or tap an arrow button to turn' },
     tiers: { vi: 'Nhặt càng nhiều bình càng tốt.', en: 'Collect as many vials as you can.' },
   },
   ski: {
@@ -18,7 +29,7 @@ export const HOWTO = {
       { vi: 'Giữ mạng cho tới cuối đường trượt.', en: 'Stay alive to the end of the run.' },
     ],
     pc: { vi: '←/→ hoặc A/D: lái · Space: nhảy', en: '←/→ or A/D: steer · Space: jump' },
-    touch: { vi: 'Kéo trái/phải để lái · chạm NHẢY', en: 'Drag left/right to steer · tap JUMP' },
+    touch: { vi: 'Kéo ngang ở đâu cũng lái được (hoặc ◀ ▶) · chạm NHẢY hay vuốt lên để nhảy', en: 'Drag sideways anywhere to steer (or ◀ ▶) · tap JUMP or swipe up' },
     tiers: { vi: 'Sống lâu và vượt nhiều dốc mà không mất mạng.', en: 'Survive and clear ramps without losing lives.' },
   },
   archery: {
@@ -29,7 +40,7 @@ export const HOWTO = {
       { vi: 'Thả để bắn, rồi nhắm tiếp.', en: 'Release to shoot, then aim again.' },
     ],
     pc: { vi: 'Chuột hoặc ↑/↓: ngắm · giữ Space: kéo, thả: bắn', en: 'Mouse or ↑/↓: aim · hold Space to draw, release to fire' },
-    touch: { vi: 'Giữ để kéo cung, thả để bắn · chạm ▲/▼ để chỉnh', en: 'Hold to draw, release to fire · tap ▲/▼ to aim' },
+    touch: { vi: 'Giữ trên sân để kéo cung, vuốt lên/xuống để ngắm, thả để bắn · hoặc giữ ▲ ▼ và BẮN', en: 'Hold the field to draw, slide up/down to aim, release to fire · or use ▲ ▼ and FIRE' },
     tiers: { vi: 'Trúng nhiều vòng điểm cao trong cả bảy phát.', en: 'Land high-scoring hits across all seven arrows.' },
   },
   eagle: {
@@ -51,7 +62,7 @@ export const HOWTO = {
       { vi: 'Bắn liên tục và giữ tường thành.', en: 'Keep firing and defend the wall.' },
     ],
     pc: { vi: '←/→ hoặc A/D: di chuyển · Space: bắn', en: '←/→ or A/D: move · Space: fire' },
-    touch: { vi: 'Kéo để di chuyển · chạm để bắn', en: 'Drag to move · tap to fire' },
+    touch: { vi: 'Kéo ngang để dời máy bắn, chạm để bắn · hoặc ◀ ▶, BẮN, TỰ BẮN', en: 'Drag sideways to move, tap to fire · or ◀ ▶, FIRE, AUTO' },
     tiers: { vi: 'Thắng cả hai đợt và giữ lại nhiều mạng.', en: 'Win both waves while keeping your lives.' },
   },
   breakout: {
@@ -73,7 +84,7 @@ export const HOWTO = {
       { vi: 'Giữ nhịp cho tới khi bài nhạc kết thúc.', en: 'Keep the rhythm until the song ends.' },
     ],
     pc: { vi: 'D / F / J / K: gõ bốn làn', en: 'D / F / J / K: hit the four lanes' },
-    touch: { vi: 'Chạm đe ở làn có nốt vừa tới vạch', en: 'Tap the anvil as its note reaches the line' },
+    touch: { vi: 'Khi nốt tới vạch, chạm làn đó hoặc nút 1–4 cùng thứ tự', en: 'As a note reaches the line, tap its lane or the matching button 1–4' },
     tiers: { vi: 'Gõ chính xác gần như mọi nốt.', en: 'Hit nearly every note accurately.' },
   },
   whack: {
@@ -106,7 +117,7 @@ export const HOWTO = {
       { vi: 'Nhặt xu trên đường và tránh va chạm.', en: 'Collect coins and avoid collisions.' },
     ],
     pc: { vi: 'Giữ Space/↑ để nhảy cao · ↓ để cúi', en: 'Hold Space/↑ to jump higher · ↓ to duck' },
-    touch: { vi: 'Chạm giữ để nhảy · vuốt xuống để cúi', en: 'Touch and hold to jump · swipe down to duck' },
+    touch: { vi: 'Giữ NHẢY hoặc giữ trên sân để nhảy cao · giữ CÚI hoặc vuốt xuống để cúi', en: 'Hold JUMP or the field to jump higher · hold DUCK or swipe down' },
     tiers: { vi: 'Chạy xa, nhặt nhiều xu và tránh chướng ngại.', en: 'Run far, collect coins, and avoid obstacles.' },
   },
   slice: {
@@ -128,7 +139,7 @@ export const HOWTO = {
       { vi: 'Tiếp tục né tới khi hết giờ.', en: 'Keep dodging until time runs out.' },
     ],
     pc: { vi: 'Kéo chuột hoặc dùng phím mũi tên/WASD', en: 'Drag the mouse or use arrow keys/WASD' },
-    touch: { vi: 'Kéo trên sân hoặc chạm nút điều hướng', en: 'Drag on the field or tap a direction button' },
+    touch: { vi: 'Kéo ở đâu trên sân cũng được, nhân vật đi theo ngón tay · hoặc dùng nút mũi tên', en: 'Drag anywhere on the field and your character follows · or use the arrow buttons' },
     tiers: { vi: 'Sống sót trọn lượt, nhặt sao và không trúng đòn.', en: 'Survive the full run, collect stars, and avoid hits.' },
   },
   cannon: {
@@ -139,7 +150,7 @@ export const HOWTO = {
       { vi: 'Bắn, xem đạn rơi rồi chỉnh lần sau.', en: 'Fire, watch the landing, and adjust your next shot.' },
     ],
     pc: { vi: 'Kéo dọc chỉnh góc, kéo ngang chỉnh lực · ←/→ góc, ↑/↓ lực · Space bắn', en: 'Drag vertically for angle, horizontally for power · arrows adjust · Space fires' },
-    touch: { vi: 'Kéo để ngắm và thả bắn, hoặc chạm các nút bên dưới', en: 'Drag to aim and release, or tap the buttons below' },
+    touch: { vi: 'Kéo trên sân: lên/xuống chỉnh góc, ngang chỉnh lực, thả ra là bắn · hoặc dùng ▲ ▼ − + và BẮN', en: 'Drag the field: up/down for angle, sideways for power, release to fire · or use ▲ ▼ − + and FIRE' },
     tiers: { vi: 'Phá nhiều tháp bằng ít phát bắn.', en: 'Topple many towers with few shots.' },
   },
   fishing: {
@@ -172,7 +183,7 @@ export const HOWTO = {
       { vi: 'Tránh dơi, và đừng để rơi khỏi đáy màn hình.', en: 'Avoid bats, and do not fall off the bottom of the screen.' },
     ],
     pc: { vi: '←/→ hoặc A/D: nghiêng · kéo chuột để lái', en: '←/→ or A/D: steer · drag to guide' },
-    touch: { vi: 'Chạm trái/phải hoặc kéo để nghiêng', en: 'Tap left/right or drag to steer' },
+    touch: { vi: 'Kéo ngang ở đâu cũng lái được, hoặc giữ ◀ ▶', en: 'Drag sideways anywhere to steer, or hold ◀ ▶' },
     tiers: { vi: 'Leo thật cao mà không mất tim hay ngã.', en: 'Climb high without losing hearts or falling.' },
   },
   brawl: {
@@ -183,7 +194,7 @@ export const HOWTO = {
       { vi: 'Nhặt ngọc rồi chọn món nâng cấp.', en: 'Collect gems and choose an upgrade.' },
     ],
     pc: { vi: 'WASD hoặc phím mũi tên để di chuyển', en: 'WASD or arrow keys to move' },
-    touch: { vi: 'Chạm hoặc giữ các nút hướng để di chuyển', en: 'Tap or hold the direction buttons to move' },
+    touch: { vi: 'Kéo ngón tay trên sân như cần điều khiển, hoặc giữ nút mũi tên', en: 'Drag on the field like a joystick, or hold the arrow buttons' },
     tiers: { vi: 'Sống hết thời gian, hạ nhiều quân và nhặt ngọc.', en: 'Last the full run, defeat foes, and collect gems.' },
   },
   parry: {
@@ -194,7 +205,7 @@ export const HOWTO = {
       { vi: 'Bấm phản công ngay sau khi đỡ trúng.', en: 'Counter as soon as your parry succeeds.' },
     ],
     pc: { vi: '↑/→/↓ hoặc 1/2/3: đỡ · Space/Enter: phản công', en: '↑/→/↓ or 1/2/3: parry · Space/Enter: counter' },
-    touch: { vi: 'Chạm thế đỡ đúng, rồi chạm Phản công', en: 'Tap the matching parry, then Counter' },
+    touch: { vi: 'Chạm CAO, GIỮA, THẤP (hoặc vuốt ↑ → ↓ trên sân) để đỡ, rồi chạm ĐÁNH hay chạm sân', en: 'Tap HIGH, MIDDLE or LOW (or swipe ↑ → ↓) to parry, then tap STRIKE or the field' },
     tiers: { vi: 'Đỡ và phản công đủ tám đợt, không mắc lỗi.', en: 'Parry and counter all eight rounds without a fault.' },
   },
   quickquiz: {
@@ -239,7 +250,7 @@ export const HOWTO = {
       { vi: 'Chặn đường nối của đối thủ.', en: 'Block your opponent’s open line.' },
     ],
     pc: { vi: 'Bấm ô trống hoặc dùng mũi tên rồi Enter', en: 'Click an empty square or use arrows and Enter' },
-    touch: { vi: 'Chạm ô trống để đặt quân', en: 'Tap an empty square to place a piece' },
+    touch: { vi: 'Chạm để ngắm, chạm lại hoặc bấm Đặt quân', en: 'Tap to aim, tap again or press Place' },
     tiers: { vi: 'Thắng nhanh bằng một đường bốn quân.', en: 'Win quickly with a four-piece line.' },
   },
   runelock: {
@@ -305,7 +316,7 @@ export const HOWTO = {
       { vi: 'Cắm cờ vào mìn, đừng mở nhầm ô nguy hiểm.', en: 'Flag mines and avoid uncovering one.' },
     ],
     pc: { vi: 'Bấm trái để mở · bấm phải để cắm cờ', en: 'Left-click to dig · right-click to flag' },
-    touch: { vi: 'Chạm để mở · nhấn giữ hoặc chạm 🚩 để cắm cờ', en: 'Tap to dig · long-press or tap 🚩 to flag' },
+    touch: { vi: 'Chạm để mở, nhấn giữ để cắm cờ · hoặc đổi nút ⛏️ Mở ô / 🚩 Cắm cờ', en: 'Tap to dig, long-press to flag · or switch the ⛏️ Dig / 🚩 Flag button' },
     tiers: { vi: 'Mở bàn nhanh và không đoán ô an toàn.', en: 'Clear the board quickly without guessing safe tiles.' },
   },
   memory: {

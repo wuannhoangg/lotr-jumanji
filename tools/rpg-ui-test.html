@@ -33,6 +33,7 @@ const css = await cssResponse.text();
 const style = document.createElement('style');
 style.textContent = css.replaceAll('url(assets/', 'url(../assets/');
 document.head.append(style);
+for (const f of ['play', 'puzzles', 'rpg', 'screens']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `../src/css/${f}.css`; document.head.append(l); }
 
 const players = [
   { id: 0, name: 'An', race: 'dwarf', color: '#b4532f', pos: 0 },

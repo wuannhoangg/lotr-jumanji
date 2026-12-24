@@ -12,11 +12,12 @@ import {
   drawPaperBanner,
   playSfx,
   attachPointerControls,
+  isTouchDevice,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
-  vi: 'Gõ vào đe khi thanh chạm vạch',
-  en: 'Tap the anvil as the rune hits the line',
+  vi: 'Chạm làn hoặc nút 1–4 khi nốt tới vạch',
+  en: 'Tap the lane or button 1–4 as the note hits the line',
 };
 
 const LOGICAL_W = 480;
@@ -319,9 +320,12 @@ export default {
       laneHeld[lane] = false;
     };
 
+    // Letters are keyboard keys; on a phone the lanes are simply numbered.
+    const laneLabels = isTouchDevice() ? ['1', '2', '3', '4'] : LANE_LABELS;
     const ui = setupCanvas(container, LOGICAL_W, LOGICAL_H, {
       touchHint: '',
-      touchButtons: LANE_LABELS.map((lbl, idx) => ({
+      touchButtons: laneLabels.map((lbl, idx) => ({
+        side: idx < 2 ? 'left' : 'right',
         label: lbl,
         grow: true,
         ariaLabel: isVi ? `Làn ${lbl}` : `Anvil Lane ${lbl}`,
@@ -548,10 +552,10 @@ export default {
         });
         ctx.save();
         ctx.fillStyle = pressed ? PALETTE.paperLight : PALETTE.ink;
-        ctx.font = "700 14px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(14)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(LANE_LABELS[i], cx, py + 0.5);
+        ctx.fillText(laneLabels[i], cx, py + 0.5);
         ctx.restore();
       }
 
@@ -590,7 +594,7 @@ export default {
         ctx.fillStyle = p.color;
         ctx.strokeStyle = PALETTE.paperLight;
         ctx.lineWidth = 3;
-        ctx.font = "700 14px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(13)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.strokeText(p.text, p.x, p.y);
         ctx.fillText(p.text, p.x, p.y);

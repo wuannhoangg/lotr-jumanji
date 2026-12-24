@@ -14,7 +14,9 @@ import {
   createReadyGate,
   playSfx,
   attachAxisDrag,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 480;
 const H = 400;
@@ -36,8 +38,8 @@ export default {
     en: '← → or A/D to steer · drag to guide',
   },
   controlsTouch: {
-    vi: 'Chạm trái/phải hoặc kéo để nghiêng',
-    en: 'Tap left/right or drag to steer',
+    vi: 'Kéo ngang hoặc giữ ◀ ▶ để lái',
+    en: 'Drag sideways or hold ◀ ▶ to steer',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
 
@@ -66,6 +68,8 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          dir: 'left',
           label: '◀',
           ariaLabel: isVi ? 'Nghiêng sang trái' : 'Steer left',
           wide: true,
@@ -73,6 +77,8 @@ export default {
           onUp: () => { if (moveDir < 0) moveDir = 0; },
         },
         {
+          side: 'right',
+          dir: 'right',
           label: '▶',
           ariaLabel: isVi ? 'Nghiêng sang phải' : 'Steer right',
           wide: true,
@@ -177,6 +183,7 @@ export default {
 
     const takeHit = () => {
       if (invulnerable > 0 || finished) return;
+      haptic(20);
       hits++;
       hearts--;
       invulnerable = 1.15;
@@ -192,6 +199,7 @@ export default {
       }
       hearts--;
       hits++;
+      haptic(20);
       invulnerable = 1.15;
       const rescueY = cameraY + H - 105;
       playerY = rescueY - PLAYER_R;
@@ -238,16 +246,12 @@ export default {
     });
 
     const updateHud = () => {
-      const perkChip = [
-        perk.life ? `♥+${perk.life}` : '',
-        perk.slow < 1 ? `⏱−${Math.round((1 - perk.slow) * 100)}%` : '',
-        perk.luck ? `◎+${Math.round(perk.luck * 100)}%` : '',
-      ].filter(Boolean).join(' ');
+      const perkChip = perkWords(isVi, { life: perk.life, slow: perk.slow < 1, luck: perk.luck > 0 });
       setHud([
         { label: isVi ? 'Độ cao' : 'Height', value: `${Math.floor(maxHeight)} m`, accent: true },
         { label: isVi ? 'Tim' : 'Hearts', value: '♥'.repeat(Math.max(0, hearts)), danger: hearts <= 1 },
         { label: isVi ? 'Còn' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 6 },
-        { label: isVi ? 'Ưu thế' : 'Perk', value: perkChip || '—', highlight: !!perkChip },
+        ...(perkChip ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkChip, highlight: true }] : []),
       ]);
     };
 

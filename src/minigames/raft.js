@@ -12,6 +12,7 @@ import {
   drawPaperBanner,
   playSfx,
   attachPointerControls,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
@@ -150,12 +151,16 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          dir: 'left',
           label: isVi ? '◀ TRÁI' : '◀ LEFT',
           ariaLabel: isVi ? 'Lái trái' : 'Steer Left',
           wide: true,
           onDown: () => steer(-1),
         },
         {
+          side: 'right',
+          dir: 'right',
           label: isVi ? 'PHẢI ▶' : 'RIGHT ▶',
           ariaLabel: isVi ? 'Lái phải' : 'Steer Right',
           wide: true,
@@ -379,6 +384,7 @@ export default {
               it.collected = true;
               hearts -= 1;
               invulnTimer = 1.25;
+              haptic(20);
               spawnBurst(boatX, BOAT_Y, PALETTE.accent, 12);
               playSfx(opts, 'bad');
               if (hearts <= 0) {

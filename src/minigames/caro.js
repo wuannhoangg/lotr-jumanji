@@ -2,6 +2,7 @@
 // Adapted from TranHuuDat2004/Caro-Board (MIT) — 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -41,11 +42,6 @@ const CSS = `
   -webkit-touch-callout: none;
   box-sizing: border-box;
 }
-@media (max-width: 400px) {
-  .mgc-wrap { padding: 9px; }
-  .mgc-legend { flex-wrap: wrap; justify-content: center; }
-  .mgc-tag { font-size: 0.72rem; padding: 2px 6px; }
-}
 .mgc-head {
   display: flex;
   justify-content: space-between;
@@ -70,7 +66,7 @@ const CSS = `
   border: 1.5px solid #c9a97a;
   border-radius: 8px;
   padding: 4px 10px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
   box-shadow: 0 2px 0 #d8be96;
   white-space: nowrap;
@@ -95,13 +91,6 @@ const CSS = `
   border-radius: 999px;
   background: #fbf6ec;
   border: 1px solid #c9a97a;
-}
-.mgc-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-  border-radius: 8px;
 }
 .mgc-grid {
   display: grid;
@@ -220,35 +209,34 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
-#panel .sheet:has(.mgc-wrap)::after { display: none; }
-/* v9 phone fit: the 9x9 board shrinks to the frame (cells ~29-37 px, tap-select then tap-confirm stays), thin ruled lines between cells. */
-@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
-  html .mg-stage:has(.mgc-wrap), html[data-device] .mg-stage:has(.mgc-wrap) { border: 0; background: none; padding: 0; min-height: 0; }
-  .mgc-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; width: 100%; }
-  .mgc-head { border: 0; padding: 0; margin: 0 0 4px; justify-content: center; }
-  .mgc-legend { margin-bottom: 6px; justify-content: center; }
-  .mgc-scroll { overflow-x: auto; overflow-y: hidden; }
-  .mgc-grid {
-    padding: 2px;
-    max-width: 460px;
-    margin: 0 auto;
-    grid-template-columns: repeat(9, minmax(44px, 1fr));
-    grid-template-rows: repeat(9, minmax(44px, 1fr));
-  }
-  html[data-input] .mgc-grid .mgc-cell { min-width: 44px; min-height: 44px; }
-  .mgc-status { margin-top: 6px; font-size: 0.8rem; }
+.mgc-cell.mgc-cross:not(.mgc-pick) { background: #f3e6c9; }
+.mgc-confirm {
+  display: none;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fffaf0;
+  background: #a8471f;
+  border: 1.5px solid #7d3217;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #6b2a10;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-@media (max-width: 340px) {
-  .mgc-wrap { width: calc(100% + 12px); margin-left: -6px; }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  /* board on the left (sized by the window height), turn info on the right */
-  .mgc-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; }
-  .mgc-scroll { grid-column: 1; grid-row: 1 / span 3; }
-  .mgc-grid { width: calc(var(--dvh, 1vh) * 100 - 126px); max-width: none; margin: 0; }
-  .mgc-head, .mgc-legend, .mgc-status { grid-column: 2; }
-  .mgc-legend { flex-direction: column; align-items: center; gap: 6px; }
-}
+.mgc-confirm:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.mgc-touch .mgc-confirm { display: block; }
+.mgc-touch .mgc-grid { touch-action: none; }
+/* phone / short window: see fitPlay; square board as large as the free box */
+html .mgc-wrap.mg-fit .mg-top { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+html .mgc-wrap.mg-fit .mgc-head { border: 0; padding: 0; margin: 0; }
+html .mgc-wrap.mg-fit .mgc-legend { margin: 0; gap: 6px; font-size: 13px; }
+html .mgc-wrap.mg-fit .mgc-grid { width: min(100cqw, 100cqh, 480px); height: min(100cqw, 100cqh, 480px); aspect-ratio: auto; margin: 0; padding: 2px; box-sizing: border-box; }
+html .mgc-wrap.mg-fit .mgc-grid .mgc-cell { min-width: 0; min-height: 0; }
+html .mgc-wrap.mg-fit .mgc-status { margin: 0; font-size: 13px; }
+html .mgc-wrap.mg-fit .mgc-confirm { margin: 0; }
 `;
 
 const SIZE = 9;
@@ -266,8 +254,9 @@ const TEXT = {
     you: 'Bạn',
     ai: 'Bóng Tối',
     yourTurn: 'Lượt của bạn',
-    pickTurn: 'Chạm ô để chọn, chạm lại để đặt',
-    pickConfirm: 'Chạm lại để đặt, hoặc chọn ô khác',
+    pickTurn: 'Chạm ô để ngắm, chạm lại để đặt',
+    pickConfirm: 'Chạm lại ô đó hoặc bấm Đặt',
+    place: 'Đặt quân',
     aiTurn: 'Bóng Tối đang nghĩ…',
     win: (m) => `Thắng sau ${m} nước`,
     draw: 'Hòa',
@@ -279,8 +268,9 @@ const TEXT = {
     you: 'You',
     ai: 'Shadow',
     yourTurn: 'Your turn',
-    pickTurn: 'Tap to select, tap again to place',
-    pickConfirm: 'Tap again to place, or pick another',
+    pickTurn: 'Tap to aim, tap again to place',
+    pickConfirm: 'Tap it again or press Place',
+    place: 'Place',
     aiTurn: 'Shadow is thinking…',
     win: (m) => `Won in ${m} moves`,
     draw: 'Draw',
@@ -304,6 +294,10 @@ export default {
   controls: {
     vi: 'Bấm ô trống để đặt (hoặc mũi tên + Enter)',
     en: 'Click an empty square (or Arrows + Enter)',
+  },
+  controlsTouch: {
+    vi: 'Chạm ô để ngắm, chạm lại hoặc bấm Đặt quân',
+    en: 'Tap to aim, tap again or press Place',
   },
   credit: 'Adapted from TranHuuDat2004/Caro-Board (MIT)',
 
@@ -346,8 +340,9 @@ export default {
     let pickIdx = -1;
 
     const wrap = document.createElement('div');
-    wrap.className = 'mgc-wrap';
+    wrap.className = 'mgc-wrap' + (coarse ? ' mgc-touch' : '');
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgc-head">
         <div class="mgc-pill">${T.moves}: <strong data-el="moves">0</strong></div>
       </div>
@@ -355,14 +350,20 @@ export default {
         <span class="mgc-tag"><span style="color:#a32e26;">✦</span> ${T.you}</span>
         <span class="mgc-tag"><span style="color:#3a291c;">◉</span> ${T.ai}</span>
       </div>
-      <div class="mgc-scroll"><div class="mgc-grid" role="grid"></div></div>
-      <div class="mgc-status" data-el="status">${coarse ? T.pickTurn : T.yourTurn}</div>
+      </div>
+      <div class="mg-box"><div class="mgc-grid" role="grid"></div></div>
+      <div class="mg-bottom">
+        <div class="mgc-status" data-el="status" role="status">${coarse ? T.pickTurn : T.yourTurn}</div>
+        <button type="button" class="mgc-confirm" data-el="confirm" disabled>${T.place}</button>
+      </div>
     `;
     container.appendChild(wrap);
 
     const gridEl = wrap.querySelector('.mgc-grid');
     const movesEl = wrap.querySelector('[data-el="moves"]');
     const statusEl = wrap.querySelector('[data-el="status"]');
+    const confirmBtn = wrap.querySelector('[data-el="confirm"]');
+    const disposeFit = fitPlay(wrap);
     const cells = [];
 
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -371,16 +372,51 @@ export default {
       btn.className = 'mgc-cell';
       btn.dataset.idx = String(i);
       btn.setAttribute('aria-label', `Row ${Math.floor(i / SIZE) + 1} Col ${(i % SIZE) + 1}`);
-      btn.addEventListener('click', () => onCellTap(i));
+      btn.dataset.cell = String(i);
+      // Pointer taps on touch are handled by the grid (aim, drag, confirm); this covers mouse, keyboard and scripts.
+      btn.addEventListener('click', (e) => {
+        if (lastPtrType !== 'mouse' && e.detail > 0) return;
+        onCellTap(i);
+      });
       gridEl.appendChild(btn);
       cells.push(btn);
     }
+    let aim = null; // { id, start: pick before this touch, moved }
+    function cellAt(x, y) {
+      const b = gridEl.getBoundingClientRect();
+      const clamp = (v) => Math.max(0, Math.min(SIZE - 1, v));
+      return clamp(Math.floor(((y - b.top) / b.height) * SIZE)) * SIZE + clamp(Math.floor(((x - b.left) / b.width) * SIZE));
+    }
     const onGridPointerDown = (e) => {
       lastPtrType = e.pointerType || 'mouse';
+      if (lastPtrType === 'mouse' || finished || disposed || locked) return;
+      aim = { id: e.pointerId, start: pickIdx, first: cellAt(e.clientX, e.clientY) };
+      try { gridEl.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+      select(aim.first);
     };
+    const onGridPointerMove = (e) => {
+      if (aim && e.pointerId === aim.id) select(cellAt(e.clientX, e.clientY));
+    };
+    const onGridPointerUp = (e) => {
+      if (!aim || e.pointerId !== aim.id) return;
+      const idx = cellAt(e.clientX, e.clientY);
+      const confirm = aim.start >= 0 && idx === aim.start && aim.first === idx;
+      aim = null;
+      if (confirm) handlePlayerClick(idx);
+      else select(idx);
+    };
+    const onGridPointerCancel = () => { aim = null; };
     gridEl.addEventListener('pointerdown', onGridPointerDown);
+    gridEl.addEventListener('pointermove', onGridPointerMove);
+    gridEl.addEventListener('pointerup', onGridPointerUp);
+    gridEl.addEventListener('pointercancel', onGridPointerCancel);
+    confirmBtn.addEventListener('click', () => {
+      if (pickIdx >= 0) handlePlayerClick(pickIdx);
+    });
 
     function clearPick() {
+      confirmBtn.disabled = true;
+      for (const el of cells) el.classList.remove('mgc-cross');
       if (pickIdx < 0) return;
       const el = cells[pickIdx];
       el.classList.remove('mgc-pick');
@@ -388,23 +424,25 @@ export default {
       pickIdx = -1;
     }
 
-    function onCellTap(idx) {
-      if (finished || disposed || locked || board[idx] !== 0) return;
-      if (lastPtrType === 'mouse') {
-        handlePlayerClick(idx);
-        return;
-      }
-      if (pickIdx === idx) {
-        clearPick();
-        handlePlayerClick(idx);
-        return;
-      }
+    // Aim preview: the square with a ghost stone, its row and column lightly shaded.
+    function select(idx) {
+      if (finished || disposed || locked || idx === pickIdx || board[idx] !== 0) return;
       clearPick();
       pickIdx = idx;
+      cells.forEach((el, i) => {
+        if (Math.floor(i / SIZE) === Math.floor(idx / SIZE) || i % SIZE === idx % SIZE) el.classList.add('mgc-cross');
+      });
       cells[idx].classList.add('mgc-pick');
       cells[idx].innerHTML = '<span class="mgc-ghost">✦</span>';
+      confirmBtn.disabled = false;
       statusEl.textContent = T.pickConfirm;
-      opts.music?.dice?.();
+      buzz(8);
+    }
+
+    function onCellTap(idx) {
+      if (finished || disposed || locked || board[idx] !== 0) return;
+      if (lastPtrType === 'mouse' || pickIdx === idx) handlePlayerClick(idx);
+      else select(idx);
     }
 
     function inBounds(r, c) {
@@ -641,6 +679,7 @@ export default {
         score = Math.min(60, playerMoves * 6);
         summary = T.loss;
         opts.music?.bad?.();
+        buzz([60, 40, 90]);
       }
       statusEl.textContent = summary;
       opts.done?.({ tier, score, summary });
@@ -687,7 +726,7 @@ export default {
     }
 
     function onKeyDown(e) {
-      if (finished || disposed) return;
+      if (finished || disposed || typingInField(e)) return;
       const r = Math.floor(focusIdx / SIZE);
       const c = focusIdx % SIZE;
       if (e.key === 'ArrowUp') {
@@ -730,6 +769,10 @@ export default {
       if (aiTimer) clearTimeout(aiTimer);
       window.removeEventListener('keydown', onKeyDown);
       gridEl.removeEventListener('pointerdown', onGridPointerDown);
+      gridEl.removeEventListener('pointermove', onGridPointerMove);
+      gridEl.removeEventListener('pointerup', onGridPointerUp);
+      gridEl.removeEventListener('pointercancel', onGridPointerCancel);
+      disposeFit();
     };
   },
 };

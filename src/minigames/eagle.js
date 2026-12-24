@@ -12,6 +12,7 @@ import {
   tierFromThresholds,
   drawPaperBanner,
   playSfx,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
@@ -129,7 +130,7 @@ export default {
     const ui = setupCanvas(container, LOGICAL_W, LOGICAL_H, {
       touchHint: '',
       touchButtons: [
-        { label: isVi ? 'VỖ CÁNH' : 'FLAP', ariaLabel: isVi ? 'Vỗ cánh' : 'Flap Wings', grow: true, primary: true, onDown: doFlap },
+        { side: 'right', label: isVi ? 'VỖ CÁNH' : 'FLAP', ariaLabel: isVi ? 'Vỗ cánh' : 'Flap Wings', grow: true, primary: true, onDown: doFlap },
       ],
     });
     const { ctx, canvas, setHud, signal } = ui;
@@ -159,6 +160,7 @@ export default {
 
     const handleHit = () => {
       if (invulnTimer > 0 || finished) return;
+      haptic(20);
       if (shields > 0) {
         shields -= 1;
         invulnTimer = 1.15;
@@ -408,7 +410,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? 'Chạm / Space để bay' : 'Tap or Space to fly',
+          ui.isTouch ? (isVi ? 'Chạm để bay' : 'Tap to fly') : (isVi ? 'Chạm / Space để bay' : 'Tap or Space to fly'),
           isVi ? `Mục tiêu: ${targetGates} cổng tháp đá` : `Target: ${targetGates} tower gates`
         );
       } else if (finished) {

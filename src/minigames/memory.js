@@ -2,6 +2,7 @@
 // 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -41,33 +42,6 @@ const CSS = `
   -webkit-touch-callout: none;
   box-sizing: border-box;
 }
-@media (max-width: 400px) {
-  .mgmem-wrap { padding: 9px; }
-  .mgmem-grid { gap: 6px; }
-  .mgmem-svg { width: 28px; height: 28px; }
-  .mgmem-lbl { font-size: 0.56rem; }
-  .mgmem-front { padding: 2px; }
-  .mgmem-back::after { width: 28px; height: 28px; }
-  .mgmem-pill { padding: 4px 3px; font-size: 0.7rem; }
-}
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1.5px dashed #c9a97a;
-  padding-bottom: 7px;
-  margin-bottom: 9px;
-}
-.mgmem-title {
-  margin: 0;
-  font-size: 1.03rem;
-  font-weight: 700;
-}
-.mgmem-sub {
-  font-size: 0.74rem;
-  color: #6b523b;
-  margin-top: 2px;
-}
 .mgmem-hud {
   display: flex;
   justify-content: space-between;
@@ -81,7 +55,7 @@ const CSS = `
   border: 1.5px solid #c9a97a;
   border-radius: 8px;
   padding: 4px 6px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   box-shadow: 0 2px 0 #d8be96;
   white-space: nowrap;
@@ -173,15 +147,13 @@ const CSS = `
   display: block;
 }
 .mgmem-lbl {
-  font-size: 0.62rem;
+  font-size: 12px;
   font-weight: 700;
   color: #5b4430;
   line-height: 1.1;
   text-align: center;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .mgmem-status {
   text-align: center;
@@ -197,6 +169,23 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
+.mgmem-card:focus-visible { outline: 3px solid #264c69; outline-offset: 2px; }
+.mgmem-card.is-matched.is-new .mgmem-front .mgmem-svg { animation: mgmemPop 0.45s ease 0.2s; }
+.mgmem-card.is-miss .mgmem-front { border-color: #a32e26; background: #f8e6e4; animation: mgmemShake 0.3s ease 0.3s; }
+.mgmem-front { transition: background 0.15s ease; }
+@keyframes mgmemPop { 50% { transform: scale(1.3); } }
+@keyframes mgmemShake { 25% { transform: rotateY(180deg) translateX(-4px); } 75% { transform: rotateY(180deg) translateX(4px); } }
+/* phone / short window: see fitPlay; 4x4 cards as large as the free box */
+html .mgmem-wrap.mg-fit .mgmem-hud { margin: 0; gap: 4px; }
+html .mgmem-wrap.mg-fit .mgmem-pill { padding: 4px; min-width: 0; font-size: 13px; }
+html .mgmem-wrap.mg-fit .mgmem-grid { width: min(100cqw, 100cqh - 4px, 480px); max-width: none; margin: 0; gap: 6px; }
+html .mgmem-wrap.mg-fit .mgmem-card { min-width: 0; min-height: 0; }
+html .mgmem-wrap.mg-fit .mgmem-face { container-type: size; }
+html .mgmem-wrap.mg-fit .mgmem-svg { width: 48cqmin; height: 48cqmin; }
+html .mgmem-wrap.mg-fit .mgmem-lbl { white-space: normal; line-height: 1.05; }
+html .mgmem-wrap.mg-fit .mgmem-back::after { width: 40cqmin; height: 40cqmin; }
+html .mgmem-wrap.mg-fit .mgmem-front { padding: 2px; gap: 1px; }
+html .mgmem-wrap.mg-fit .mgmem-status { font-size: 13px; }
 `;
 
 // 8 warm papercraft icons with crisp inline SVGs (labels in vi/en)
@@ -384,13 +373,15 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mgmem-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgmem-hud">
         <div class="mgmem-pill">${T.pairs}: <strong data-el="pairs">0/8</strong></div>
         <div class="mgmem-pill">${T.moves}: <strong data-el="moves">0</strong></div>
         <div class="mgmem-pill">${T.time}: <strong data-el="time">50 s</strong></div>
       </div>
-      <div class="mgmem-grid" data-el="grid"></div>
-      <div class="mgmem-status" data-el="status">${coarse ? T.hintTouch : T.hint}</div>
+      </div>
+      <div class="mg-box"><div class="mgmem-grid" data-el="grid"></div></div>
+      <div class="mg-bottom"><div class="mgmem-status" data-el="status" role="status">${coarse ? T.hintTouch : T.hint}</div></div>
     `;
     container.appendChild(wrap);
 
@@ -411,15 +402,21 @@ export default {
           <span class="mgmem-lbl">${item.sym[lang]}</span>
         </div>
       `;
+      btn.dataset.cell = String(idx);
+      btn.setAttribute('aria-label', `${lang === 'en' ? 'Card' : 'Thẻ'} ${idx + 1}`);
       btn.addEventListener('click', () => onFlip(idx));
       gridEl.appendChild(btn);
       return btn;
     });
+    const disposeFit = fitPlay(wrap);
 
     function render() {
       for (let i = 0; i < deck.length; i++) {
         cardEls[i].classList.toggle('is-flipped', deck[i].flipped);
         cardEls[i].classList.toggle('is-matched', deck[i].matched);
+        if (!deck[i].flipped) cardEls[i].classList.remove('is-miss');
+        if (deck[i].flipped || deck[i].matched) cardEls[i].setAttribute('aria-label', deck[i].sym[lang]);
+        else cardEls[i].setAttribute('aria-label', `${lang === 'en' ? 'Card' : 'Thẻ'} ${i + 1}`);
       }
       pairsEl.textContent = `${matchedPairs}/8`;
       movesEl.textContent = String(moves);
@@ -487,6 +484,9 @@ export default {
         matchedPairs++;
         firstIdx = -1;
         opts.music?.good?.(2);
+        buzz(15);
+        cardEls[deck.indexOf(a)].classList.add('is-new');
+        cardEls[idx].classList.add('is-new');
         render();
         if (matchedPairs >= SYMBOLS.length) {
           finish(true);
@@ -496,6 +496,8 @@ export default {
         const prevIdx = firstIdx;
         firstIdx = -1;
         render();
+        cardEls[prevIdx].classList.add('is-miss');
+        cardEls[idx].classList.add('is-miss');
         flipBackId = setTimeout(() => {
           if (disposed || finished) return;
           deck[prevIdx].flipped = false;
@@ -528,6 +530,7 @@ export default {
       disposed = true;
       if (timerId) clearInterval(timerId);
       if (flipBackId) clearTimeout(flipBackId);
+      disposeFit();
     };
   },
 };

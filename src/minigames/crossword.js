@@ -2,6 +2,7 @@
 // 100% self-contained papercraft ES module — everyday Vietnamese & universal puzzles.
 
 import { gridView } from '../spectate.js';
+import { createKeypad, fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -88,12 +89,6 @@ const CSS = `
 }
 .mgcw-active-clue b {
   color: #b4532f;
-}
-.mgcw-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
 }
 .mgcw-grid {
   display: grid;
@@ -192,49 +187,7 @@ const CSS = `
   color: #fffaf0;
   box-shadow: 0 2px 0 #7d3217;
 }
-.mgcw-kb {
-  width: 100%;
-  max-width: 340px;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-.mgcw-key {
-  font-family: inherit;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1.5px solid #a9875c;
-  background: #fbf6ec;
-  color: #3a291c;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 2px 0 #c9a97a;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.mgcw-key:active {
-  transform: translateY(1px);
-  background: #f0d9ad;
-}
-.mgcw-key.is-util {
-  background: #efe4cf;
-  font-size: 1.15rem;
-}
-/* v9 phone fit: keyboard + buttons form a "dock". Compact screens (narrow, or short landscape) drop the card-in-card borders,
-   the grid cells shrink to the HEIGHT left over (see fit() below) so every row stays visible, the keys use 10 columns x 3
-   rows, and on a narrow portrait the dock sticks to the bottom of the sheet. Short landscape: grid left, keys + clues right. */
-.mgcw-dock {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-}
-.mg-stage:has(.mgcw-wrap) { overflow: visible; }
-#panel .sheet:has(.mgcw-wrap)::after { display: none; }
+.mgcw-bottom { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 100%; }
 .mgcw-clues {
   width: 100%;
   display: grid;
@@ -245,16 +198,6 @@ const CSS = `
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-}
-@media (max-width: 420px) {
-  .mgcw-wrap { padding: 8px; }
-  .mgcw-clues { grid-template-columns: 1fr; }
-  .mgcw-cell { font-size: 1.05rem; }
-}
-/* Very narrow phones (320px): 6 keys per row keeps every key about 40px wide (see the max-width 339px rule below). */
-@media (max-width: 360px) {
-  .mgcw-wrap { padding: 6px; }
-  .mgcw-grid { gap: 3px; padding: 4px; }
 }
 .mgcw-clue-box {
   background: #fbf6ec;
@@ -305,63 +248,37 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
-@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
-  html .mg-stage:has(.mgcw-wrap), html[data-device] .mg-stage:has(.mgcw-wrap) { border: 0; background: none; padding: 0; min-height: 0; }
-  .mgcw-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; }
-  .mgcw-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 3px 6px; background: var(--paper, #f6efe2); padding: 2px 0 3px; }
-  .mgcw-head { order: 2; margin: 0; padding: 0; border: 0; align-items: stretch; }
-  .mgcw-title { display: none; }
-  .mgcw-pill { display: flex; align-items: center; padding: 2px 8px; }
-  .mgcw-active-clue { order: 1; flex: 1 1 0; min-width: 0; margin: 0; padding: 4px 8px; font-size: 13px; line-height: 1.25; }
-  .mgcw-status { order: 3; flex: 1 0 100%; margin: 0; font-size: 12px; font-weight: 600; line-height: 1.2; min-height: 1.2em; }
-  .mgcw-main { gap: 6px; }
-  .mgcw-grid { gap: 3px; padding: 4px; margin-bottom: 2px; }
-  .mgcw-cell { min-height: 0; font-size: 1rem; }
-  .mgcw-num { font-size: 0.5rem; top: 1px; left: 2px; }
-  .mgcw-kb { max-width: none; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; }
-  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-width: 44px; min-height: 44px; }
-  .mgcw-key { font-size: 0.95rem; }
-  .mgcw-btn { padding: 3px 10px; font-size: 0.8rem; }
-  .mgcw-dock { gap: 5px; }
-  @media (max-width: 360px) {
-    .mgcw-kb { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
-  }
-}
-@media (max-width: 700px) {
-  .mgcw-clues { display: none; }
-  .mgcw-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    background: var(--paper, #f6efe2);
-    padding: 5px 0 3px;
-    border-top: 1px solid rgba(58,41,28,.18);
-  }
-  .mgcw-top { position: sticky; top: 0; z-index: 4; }
-}
-@media (orientation: landscape) and (min-width: 640px) and (max-height: 820px) {
-  .mgcw-wrap { max-width: 720px; }
-  .mgcw-main {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-auto-flow: row;
-    gap: 6px 12px;
-    align-items: start;
-  }
-  .mgcw-grid { grid-column: 1; grid-row: 1 / span 2; }
-  .mgcw-dock { grid-column: 2; grid-row: 1; gap: 5px; position: static; border: 0; padding: 0; }
-  .mgcw-clues { display: grid; grid-column: 2; grid-row: 2; max-height: 112px; }
-  .mgcw-active-clue { margin-bottom: 6px; padding: 4px 8px; }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  html[data-input] .mgcw-kb .mgcw-key, html[data-input] .mgcw-dock .mgcw-btn { min-height: 44px; }
-  .mgcw-key { font-size: 0.9rem; }
-}
-@media (orientation: landscape) and (min-width: 640px) and (max-height: 820px) and (min-height: 521px) {
-  .mgcw-wrap { padding: 9px 12px; }
-  .mgcw-kb { max-width: none; }
-  .mgcw-head { padding-bottom: 5px; margin-bottom: 6px; }
-}
+.mgcw-cluebar { display: flex; align-items: stretch; gap: 4px; margin-bottom: 9px; }
+.mgcw-cluebar .mgcw-active-clue { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; }
+.mgcw-nav { flex: 0 0 44px; min-width: 44px; min-height: 44px; font-size: 1.4rem; padding: 0; }
+.mgcw-cell.is-pop { animation: mgcwPop 0.2s ease; }
+@keyframes mgcwPop { 50% { transform: scale(1.12); } }
+.mgcw-cell.is-wrong { animation: mgcwShake 0.3s ease; }
+@keyframes mgcwShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+/* phone / short window: see fitPlay; the grid takes the space left by the clue bar and the keys */
+html .mgcw-wrap.mg-fit .mgcw-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; }
+html .mgcw-wrap.mg-fit .mgcw-cluebar { grid-column: 1 / -1; margin: 0; }
+html .mgcw-wrap.mg-fit .mgcw-active-clue { padding: 4px 8px; font-size: 13px; line-height: 1.25; }
+html .mgcw-wrap.mg-fit .mgcw-status { grid-column: 1; align-self: center; margin: 0; text-align: left; font-size: 12px; line-height: 1.2; }
+html .mgcw-wrap.mg-fit .mgcw-head { display: flex; grid-column: 2; margin: 0; padding: 0; border: 0; }
+html .mgcw-wrap.mg-fit .mgcw-head > div:first-child { display: none; }
+html .mgcw-wrap.mg-fit .mgcw-grid { width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)), calc(var(--cols) * 56px)); aspect-ratio: var(--cols) / var(--rows); gap: 3px; padding: 4px; max-width: none !important; }
+html .mgcw-wrap.mg-fit .mgcw-cell { min-height: 0; aspect-ratio: auto; font-size: clamp(14px, calc(60cqh / var(--rows)), 24px); }
+html .mgcw-wrap.mg-fit .mgcw-bottom { gap: 5px; }
+html .mgcw-wrap.mg-fit .mgcw-actions { flex-wrap: nowrap; }
+html .mgcw-wrap.mg-fit.mg-side { row-gap: 4px; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-nav { min-height: 44px; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-bottom { gap: 4px; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-top { gap: 2px 6px; }
+html .mgcw-wrap.mg-fit .mgcw-num { font-size: 9px; top: 1px; left: 2px; }
+html .mgcw-wrap.mg-fit .mgcw-btn { min-height: 44px; }
+html[data-device="phone"] .mgcw-wrap.mg-fit .mgcw-clues { display: none; }
+html .mgcw-wrap.mg-fit.mg-side { grid-template-areas: "box top" "box bottom"; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-bottom { justify-content: flex-start; align-self: stretch; }
+html .mgcw-wrap.mg-fit.mg-side .mgcw-clues { flex: 1 1 0; min-height: 0; max-height: none; }
+@media (max-width: 700px) { .mgcw-clues { display: none; } }
+@media (orientation: landscape) and (min-width: 701px) { .mgcw-wrap { max-width: 720px; } }
 `;
 
 // 4 verified Vietnamese mini-crosswords (100% everyday Vietnam culture, food, landmarks — ZERO LOTR)
@@ -504,6 +421,9 @@ const TEXT = {
     dirA: 'Ngang',
     dirD: 'Dọc',
     prompt: 'Bấm ô rồi gõ A–Z; bấm lại để đổi hướng',
+    promptTouch: 'Chạm ô hai lần để đổi hướng',
+    prevClue: 'Từ trước',
+    nextClue: 'Từ sau',
     notDone: 'Còn ô trống hoặc sai (ô đỏ)',
     win: (t, h) => `Xong, còn ${t} giây${h ? `, ${h} gợi ý` : ', không gợi ý'}`,
     ended: (ok, tot, reason) =>
@@ -521,6 +441,9 @@ const TEXT = {
     dirA: 'Across',
     dirD: 'Down',
     prompt: 'Click a square, type A–Z; click again to turn',
+    promptTouch: 'Tap a square twice to turn',
+    prevClue: 'Previous word',
+    nextClue: 'Next word',
     notDone: 'Some squares are empty or wrong (red)',
     win: (t, h) => `Solved, ${t} s left${h ? `, ${h} hint${h > 1 ? 's' : ''}` : ', no hints'}`,
     ended: (ok, tot, reason) =>
@@ -546,6 +469,10 @@ export default {
   controls: {
     vi: 'Bấm ô rồi gõ A–Z không dấu',
     en: 'Click a square, then type A–Z',
+  },
+  controlsTouch: {
+    vi: 'Chạm ô rồi chạm chữ trên bàn phím',
+    en: 'Tap a square, then the letters',
   },
   credit: 'Papercraft Mini Crossword — original implementation',
 
@@ -615,6 +542,7 @@ export default {
     const dq = opts.difficulty;
     const DIFF_LOOSE = dq === 'easy' || Number(dq) === 1 ? 1.25 : dq === 'hard' || Number(dq) >= 3 ? 0.8 : 1;
     let finished = false;
+    let lastTyped = '';
     let disposed = false;
     let timerId = null;
     const startTs = Date.now();
@@ -623,28 +551,30 @@ export default {
       return wordMap[dir].find((w) => w.coords.some(([wr, wc]) => wr === r && wc === c)) || null;
     }
 
+    const coarse = !!window.matchMedia?.('(pointer: coarse)').matches;
     const wrap = document.createElement('div');
     wrap.className = 'mgcw-wrap';
     wrap.innerHTML = `
-      <div class="mgcw-top">
+      <div class="mg-top mgcw-top">
         <div class="mgcw-head">
           <div>
             <h3 class="mgcw-title">${puzzle.name}</h3>
           </div>
           <div class="mgcw-pill">${T.time}: <strong data-el="time">75 s</strong></div>
         </div>
-        <div class="mgcw-active-clue" data-el="activeClue"></div>
-        <div class="mgcw-status" data-el="status">${T.prompt}</div>
+        <div class="mgcw-cluebar">
+          <button type="button" class="mgcw-btn mgcw-nav" data-el="prevClue" aria-label="${T.prevClue}">‹</button>
+          <div class="mgcw-active-clue" data-el="activeClue"></div>
+          <button type="button" class="mgcw-btn mgcw-nav" data-el="nextClue" aria-label="${T.nextClue}">›</button>
+        </div>
+        <div class="mgcw-status" data-el="status" role="status">${coarse ? T.promptTouch : T.prompt}</div>
       </div>
-      <div class="mgcw-main">
-        <div class="mgcw-grid" data-el="grid" style="grid-template-columns: repeat(${puzzle.cols}, minmax(0, 1fr)); max-width: ${puzzle.cols * 48 + 16}px;"></div>
-        <div class="mgcw-dock">
-          <div class="mgcw-kb" data-el="kb"></div>
+      <div class="mg-box"><div class="mgcw-grid" data-el="grid" style="grid-template-columns: repeat(${puzzle.cols}, minmax(0, 1fr)); margin: 0 auto 9px; --cols: ${puzzle.cols}; --rows: ${puzzle.rows}; max-width: ${puzzle.cols * 48 + 16}px;"></div></div>
+      <div class="mg-bottom mgcw-bottom">
           <div class="mgcw-actions" data-el="actions">
             <button type="button" class="mgcw-btn" data-el="hint">${T.hintBtn}</button>
             <button type="button" class="mgcw-btn is-primary" data-el="submit">${T.submitBtn}</button>
           </div>
-        </div>
         <div class="mgcw-clues">
           <div class="mgcw-clue-box" data-el="acrossBox"><div class="mgcw-clue-hdr">${T.across}</div></div>
           <div class="mgcw-clue-box" data-el="downBox"><div class="mgcw-clue-hdr">${T.down}</div></div>
@@ -657,116 +587,32 @@ export default {
     const activeClueEl = wrap.querySelector('[data-el="activeClue"]');
     const gridEl = wrap.querySelector('[data-el="grid"]');
     gridEl.style.setProperty('--mgcw-cols', String(puzzle.cols));
-    const mq = (q) => typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
-    const COMPACT_Q = '(max-width: 700px), (orientation: landscape) and (max-height: 520px)';
-    const baseMaxW = gridEl.style.maxWidth;
-    const topEl = wrap.querySelector('.mgcw-top');
-    const mainEl = wrap.querySelector('.mgcw-main');
-    const dockEl = wrap.querySelector('.mgcw-dock');
-    const cluesEl = wrap.querySelector('.mgcw-clues');
-    // Phone fit: size the cells from the HEIGHT left in the sheet (not only the width), so all rows stay visible
-    // above the keys. Side-by-side layout (short landscape): grid left, keys + clues right.
-    function fit() {
-      if (disposed) return;
-      const sheet = wrap.closest('.sheet');
-      const compact = mq(COMPACT_Q);
-      const side = getComputedStyle(mainEl).display === 'grid';
-      if (!sheet || (!compact && !side)) {
-        gridEl.style.maxWidth = baseMaxW;
-        gridEl.style.width = '';
-        return;
-      }
-      const num = (v) => parseFloat(v) || 0;
-      const scs = getComputedStyle(sheet);
-      const panel = sheet.closest('#panel');
-      const pcs = panel ? getComputedStyle(panel) : null;
-      let H = NaN;
-      if (/px$/.test(scs.maxHeight)) H = num(scs.maxHeight);
-      else if (pcs && pcs.position === 'fixed') H = (panel.clientHeight - num(pcs.paddingTop) - num(pcs.paddingBottom)) * (num(scs.maxHeight) / 100 || 1);
-      if (!(H > 0)) H = Math.min(window.innerHeight - 12, sheet.clientHeight || 9999);
-      const sheetPadV = num(scs.paddingTop) + num(scs.paddingBottom);
-      const wcs = getComputedStyle(wrap);
-      const wrapPadV = num(wcs.paddingTop) + num(wcs.paddingBottom) + num(wcs.borderTopWidth) + num(wcs.borderBottomWidth);
-      const portraitNarrow = mq('(max-width: 700px)') && !side;
-      // everything above the puzzle in the sheet (page header) — scrolled away on a narrow portrait screen
-      const aboveH = portraitNarrow ? 0 : Math.max(0, wrap.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - num(scs.paddingTop));
-      const rowGap = num(getComputedStyle(mainEl).rowGap);
-      let avail = H - sheetPadV - aboveH - wrapPadV - topEl.offsetHeight - 6;
-      if (!side) avail -= dockEl.offsetHeight + rowGap;
-      const gcs = getComputedStyle(gridEl);
-      const gap = num(gcs.columnGap) || 3;
-      const frame = 2 * (num(gcs.paddingTop) + num(gcs.borderTopWidth));
-      let cs = Math.floor((avail - frame - (puzzle.rows - 1) * gap) / puzzle.rows);
-      const wrapW = wrap.clientWidth - num(wcs.paddingLeft) - num(wcs.paddingRight);
-      const maxW = side ? wrapW * 0.5 : wrapW;
-      cs = Math.min(cs, Math.floor((maxW - frame - (puzzle.cols - 1) * gap) / puzzle.cols), 48);
-      cs = Math.max(cs, 26);
-      const gw = puzzle.cols * cs + (puzzle.cols - 1) * gap + frame;
-      gridEl.style.maxWidth = gw + 'px';
-      gridEl.style.width = side ? gw + 'px' : '';
-      // side by side: the clue list only gets the height the grid column has left under the keys
-      if (side) {
-        const room = puzzle.rows * cs + (puzzle.rows - 1) * gap + frame - dockEl.offsetHeight - rowGap;
-        cluesEl.style.maxHeight = Math.max(0, room) + 'px';
-        cluesEl.style.display = room < 56 ? 'none' : '';
-      } else {
-        cluesEl.style.maxHeight = '';
-        cluesEl.style.display = '';
-      }
-    }
-    // Narrow portrait: slide the sheet so the puzzle's own header sits at the top (the page header scrolls away, the timer stays pinned).
-    function alignSheet() {
-      if (!mq('(max-width: 700px)') || getComputedStyle(mainEl).display === 'grid') return;
-      const sc = wrap.closest('.sheet'); if (!sc) return;
-      sc.scrollTop += wrap.getBoundingClientRect().top - sc.getBoundingClientRect().top - (parseFloat(getComputedStyle(sc).paddingTop) || 0);
-    }
-    fit();
-    if (typeof window.requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => requestAnimationFrame(() => { fit(); alignSheet(); fit(); }));
-    }
-    window.addEventListener('resize', fit);
-    const onDevice = () => { fit(); alignSheet(); fit(); };
-    window.addEventListener('paperring:device', onDevice);
-    const fitTimer = setTimeout(fit, 350);
     const hintBtn = wrap.querySelector('[data-el="hint"]');
     const submitBtn = wrap.querySelector('[data-el="submit"]');
     const acrossBox = wrap.querySelector('[data-el="acrossBox"]');
     const downBox = wrap.querySelector('[data-el="downBox"]');
     const statusEl = wrap.querySelector('[data-el="status"]');
-    const kbEl = wrap.querySelector('[data-el="kb"]');
     const actionsEl = wrap.querySelector('[data-el="actions"]');
 
     // Keep focus off the buttons so a later physical Enter/Space cannot re-press them.
     const keepFocus = (e) => e.preventDefault();
-    kbEl.addEventListener('mousedown', keepFocus);
     actionsEl.addEventListener('mousedown', keepFocus);
+    wrap.querySelector('.mgcw-cluebar').addEventListener('mousedown', keepFocus);
 
-    // On-screen keyboard: A-Z (the answers are unaccented), backspace, direction switch.
-    const dirBtn = document.createElement('button');
-    for (let i = 0; i < 26; i++) {
-      const ch = String.fromCharCode(65 + i);
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mgcw-key';
-      b.textContent = ch;
-      b.setAttribute('data-key', ch);
-      b.addEventListener('click', () => typeLetter(ch));
-      kbEl.appendChild(b);
-    }
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'mgcw-key is-util';
-    delBtn.textContent = '⌫';
-    delBtn.setAttribute('data-key', 'BACKSPACE');
-    delBtn.setAttribute('aria-label', T.kbDel);
-    delBtn.addEventListener('click', () => backspace());
-    kbEl.appendChild(delBtn);
-    dirBtn.type = 'button';
-    dirBtn.className = 'mgcw-key is-util';
-    dirBtn.setAttribute('data-key', 'DIR');
-    dirBtn.setAttribute('aria-label', T.kbDir);
-    dirBtn.addEventListener('click', () => toggleDir());
-    kbEl.appendChild(dirBtn);
+    // On-screen keyboard: A-Z (the answers are unaccented), direction switch, backspace.
+    const pad = createKeypad({
+      lang,
+      onKey: (k) => (k === 'DIR' ? toggleDir() : k === 'BACKSPACE' ? backspace() : typeLetter(k)),
+      left: { key: 'DIR', label: '↔', aria: T.kbDir },
+      right: { key: 'BACKSPACE', label: '⌫', aria: T.kbDel },
+    });
+    const dirBtn = pad.keys.DIR;
+    wrap.querySelector('.mgcw-bottom').prepend(pad.el);
+    const allWords = [...wordMap.across, ...wordMap.down];
+    const stepClue = (d) => selectWord(allWords[(allWords.indexOf(activeWord) + d + allWords.length) % allWords.length]);
+    wrap.querySelector('[data-el="prevClue"]').addEventListener('click', () => stepClue(-1));
+    wrap.querySelector('[data-el="nextClue"]').addEventListener('click', () => stepClue(1));
+    const disposeFit = fitPlay(wrap);
 
     // Build grid cells
     const cellEls = Array.from({ length: puzzle.rows }, () => Array(puzzle.cols).fill(null));
@@ -776,6 +622,7 @@ export default {
         el.className = sol[r][c] ? 'mgcw-cell' : 'mgcw-cell is-block';
         if (sol[r][c]) {
           el.addEventListener('click', () => onCellClick(r, c));
+          el.dataset.cell = `${r},${c}`;
         }
         gridEl.appendChild(el);
         cellEls[r][c] = el;
@@ -859,13 +706,14 @@ export default {
           if (hinted[r][c]) el.classList.add('is-hinted');
           const numHtml = nums[r][c] ? `<span class="mgcw-num">${nums[r][c]}</span>` : '';
           el.innerHTML = `${numHtml}${user[r][c] || ''}`;
+          if (lastTyped === `${r},${c}`) el.classList.add('is-pop');
         }
       }
       for (const [w, item] of clueEls.entries()) {
         item.classList.toggle('is-active', w === activeWord);
       }
       const dirLbl = activeWord.dir === 'across' ? T.dirA : T.dirD;
-      activeClueEl.innerHTML = `<b>${activeWord.num} ${dirLbl}:</b> ${activeWord.clue}`;
+      activeClueEl.innerHTML = `<span><b>${activeWord.num} ${dirLbl}:</b> ${activeWord.clue}</span>`;
       dirBtn.textContent = activeWord.dir === 'across' ? '↔' : '↕';
       dirBtn.title = `${T.kbDir} (${dirLbl})`;
     }
@@ -970,7 +818,7 @@ export default {
           wrongMark[r][c] = user[r][c] !== sol[r][c];
         }
       }
-      if (exposed) badChecks++;
+      if (exposed) { badChecks++; buzz(40); }
       render();
       if (allFilled) {
         finish(false, 'submit');
@@ -984,10 +832,22 @@ export default {
       if (finished || disposed || !/^[A-Z]$/.test(ch)) return;
       user[curR][curC] = ch;
       wrongMark[curR][curC] = false;
+      lastTyped = `${curR},${curC}`;
       opts.music?.dice?.();
       if (!checkAutoWin()) {
-        stepCursor(1);
+        const last = activeWord.coords[activeWord.coords.length - 1];
+        const full = (w) => w.coords.every(([r, c]) => user[r][c]);
+        // Word finished: move on to the next word that still has an empty square.
+        if (curR === last[0] && curC === last[1] && full(activeWord)) {
+          const from = allWords.indexOf(activeWord);
+          const next = allWords.map((_, i) => allWords[(from + 1 + i) % allWords.length]).find((w) => !full(w));
+          if (next) {
+            activeWord = next;
+            [curR, curC] = next.coords.find(([r, c]) => !user[r][c]);
+          }
+        } else stepCursor(1);
         render();
+        lastTyped = '';
       }
     }
 
@@ -1008,8 +868,7 @@ export default {
       if (finished || disposed || e.ctrlKey || e.metaKey || e.altKey) return;
       if (wrap.isConnected === false) return;
       // Leave real text fields (chat box etc.) alone.
-      const tg = e.target;
-      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName || ''))) return;
+      if (typingInField(e)) return;
       if (/^[a-zA-Z]$/.test(e.key)) {
         e.preventDefault();
         typeLetter(e.key.toUpperCase());
@@ -1065,9 +924,7 @@ export default {
       disposed = true;
       if (timerId) clearInterval(timerId);
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('resize', fit);
-      window.removeEventListener('paperring:device', onDevice);
-      clearTimeout(fitTimer);
+      disposeFit();
     };
   },
 };

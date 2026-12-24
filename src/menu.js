@@ -125,12 +125,14 @@ export function initMenu(D) {
         onchange: () => { const w = D.getWorld(); w?.sound?.unlock(); w?.music?.tick?.(); } });
       const urlFx = params.has('lowfx') || params.has('fullfx');   // the link decides: the switch is locked
       const reload = h('button', { type: 'button', class: 'big', hidden: fxChanged ? null : '', onclick: () => location.reload() }, t.setReload);
-      const body = [
+      const touch = document.documentElement.dataset.input === 'touch';
+      const rows = [
         row(t.setVolume, '', h('div', { class: 'vol' }, vol, volOut), 'set-vol'),
         row(t.setMusic, '', toggle(t.setMusic, () => S.music, (v) => { S.music = v; saveS(); applyAudio(); })),
         row(t.setSfx, '', toggle(t.setSfx, () => S.sfx, (v) => { S.sfx = v; saveS(); applyAudio(); })),
-        row(t.setLowfx, '', toggle(t.setLowfx, () => { const v = store.get('lowfx', null); return v === null ? !!D.getWorld()?.lowfx : !!v; }, (v) => { store.set('lowfx', v); fxChanged = true; reload.hidden = false; }, urlFx)),
+        row(t.setLowfx, urlFx ? t.setLowfxLocked : '', toggle(t.setLowfx, () => { const v = store.get('lowfx', null); return v === null ? !!D.getWorld()?.lowfx : !!v; }, (v) => { store.set('lowfx', v); fxChanged = true; reload.hidden = false; }, urlFx)),
         h('div', { class: 'set-reload' }, reload),
+        touch ? row(t.setHaptics, '', toggle(t.setHaptics, () => store.get('haptics', true) !== false, (v) => { store.set('haptics', v); if (v) { try { navigator.vibrate?.(20); } catch {} } })) : null,
         row(t.setSpeed, '',
           segmented(t.setSpeed, SPEEDS.map((v) => [v, (isVi() ? String(v).replace('.', ',') : String(v)) + '×']), S.speed, (v) => { S.speed = +v; saveS(); applySpeed(); }, params.has('speed') || params.has('auto'))),
         row(t.setCine, '', toggle(t.setCine, () => store.get('cine', true), (v) => store.set('cine', v))),
@@ -139,9 +141,10 @@ export function initMenu(D) {
         inGame ? null
           : row(t.setLang, '', segmented(t.setLang, [['vi', 'Tiếng Việt'], ['en', 'English']], lang, (v) => { D.setLang(v); m.refresh(`.seg-b[data-v="${v}"]`); })),
       ];
+      const body = [h('div', { class: 'set-grid' }, ...rows.filter(Boolean))];
       const foot = [
         h('button', { type: 'button', class: 'ghost', onclick: () => {
-          S = { ...DEFAULTS }; saveS(); applyAudio(); applySpeed(); store.set('cine', true);
+          S = { ...DEFAULTS }; saveS(); applyAudio(); applySpeed(); store.set('cine', true); store.set('haptics', true);
           if (!urlFx && store.get('lowfx', null) !== null) { try { localStorage.removeItem('paperring.lowfx'); } catch {} fxChanged = true; }   // no saved choice: phones start light again
           m.refresh();
         } }, t.setReset),
@@ -157,18 +160,10 @@ export function initMenu(D) {
   function openGuide() {
     store.set('guideSeen', true);
     return modal((m) => {
-      const t = T(); const cards = [];
-      const flip = (c, on) => { const v = on ?? !c.classList.contains('flipped'); c.classList.toggle('flipped', v); c.setAttribute('aria-pressed', v ? 'true' : 'false'); c.querySelector('.gf-front').setAttribute('aria-hidden', v ? 'true' : 'false'); c.querySelector('.gf-back').setAttribute('aria-hidden', v ? 'false' : 'true'); };
-      t.guideCards.forEach((cd, i) => {
-        const c = h('button', { type: 'button', class: 'gcard', 'aria-pressed': 'false', 'data-autofocus': i === 0 ? '' : null, onclick: () => flip(c) },
-          h('span', { class: 'gcard-in' },
-            h('span', { class: 'gface gf-front', 'aria-hidden': 'false' }, h('span', { class: 'gnum', 'aria-hidden': 'true' }, String(i + 1)), h('b', {}, cd.t)),
-            h('span', { class: 'gface gf-back', 'aria-hidden': 'true' }, h('b', {}, cd.t), h('span', { class: 'gtext' }, cd.d))));
-        cards.push(c);
-      });
-      let all = false;
-      const allBtn = h('button', { type: 'button', class: 'ghost', onclick: () => { all = !all; cards.forEach((c) => flip(c, all)); allBtn.textContent = all ? t.guideFlipBack : t.guideFlipAll; } }, t.guideFlipAll);
-      return { title: t.guideTitle, body: [h('div', { class: 'gcards' }, ...cards)], foot: [allBtn, h('button', { type: 'button', class: 'big', onclick: () => m.close() }, t.close)] };
+      const t = T();
+      // the rule text is on the card: nothing to flip; the sheet itself takes focus, so the arrow keys scroll it
+      const cards = t.guideCards.map((cd, i) => h('li', { class: 'gcard' }, h('span', { class: 'gnum', 'aria-hidden': 'true' }, String(i + 1)), h('b', {}, cd.t), h('span', { class: 'gtext' }, cd.d)));
+      return { title: t.guideTitle, body: [h('ol', { class: 'gcards' }, ...cards)], foot: [h('button', { type: 'button', class: 'big', onclick: () => m.close() }, t.close)] };
     }, { cls: 'menu-guide' });
   }
 
@@ -196,7 +191,8 @@ export function initMenu(D) {
       const t = T(), a = history(), s = summarize(a);
       const tile = (v, l) => h('div', { class: 'stat-tile' }, h('b', {}, String(v)), h('small', {}, l));
       const body = [];
-      if (!a.length) body.push(h('p', { class: 'stat-empty' }, t.statsEmpty));
+      if (!a.length) body.push(h('div', { class: 'stat-none' }, h('div', { class: 'menu-ring', 'aria-hidden': 'true' }), h('p', { class: 'stat-empty' }, t.statsEmpty), h('p', {}, t.statsEmptyHint),
+        h('button', { type: 'button', class: 'big', onclick: () => { m.close(); D.actions.newGame(); } }, t.statsEmptyPlay)));
       else {
         const max = Math.max(1, ...Object.values(s.tiers));
         body.push(
@@ -211,6 +207,7 @@ export function initMenu(D) {
       const foot = [a.length ? h('button', { type: 'button', class: 'ghost', onclick: async () => {
         if (await confirm({ title: t.statsClearTitle, ok: t.statsClearOk, no: t.cancel, danger: true })) { store.set('history', []); m.refresh('.big'); }
       } }, t.statsClear) : null, h('button', { type: 'button', class: 'big', 'data-autofocus': '', onclick: () => m.close() }, t.close)];
+      if (!a.length) foot[1].className = 'ghost';
       return { title: t.statsTitle, body, foot };
     }, { cls: 'menu-stats' });
   }

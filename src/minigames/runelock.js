@@ -2,6 +2,7 @@
 // Adapted from misohena/js_lightsout (MIT) — 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -40,12 +41,6 @@ const CSS = `
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   box-sizing: border-box;
-}
-@media (max-width: 400px) {
-  .mgr-wrap { padding: 9px; }
-  .mgr-arch { padding: 7px; }
-  .mgr-grid { gap: 6px; }
-  .mgr-actions { flex-wrap: wrap; justify-content: center; }
 }
 .mgr-head {
   display: flex;
@@ -182,6 +177,17 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
+.mgr-tile.is-flip { animation: mgrFlip 0.22s ease; }
+@keyframes mgrFlip { 50% { transform: scale(0.88); } }
+.mgr-lit { font-size: 13px; color: #6b523b; font-weight: 700; text-align: center; }
+/* phone / short window: see fitPlay; square door as large as the free box */
+html .mgr-wrap.mg-fit .mgr-head { border: 0; padding: 0; margin: 0; justify-content: center; }
+html .mgr-wrap.mg-fit .mgr-stats { justify-content: center; }
+html .mgr-wrap.mg-fit .mgr-arch { width: min(100cqw, 100cqh - 4px, 460px); box-sizing: border-box; padding: 7px; }
+html .mgr-wrap.mg-fit .mgr-grid { gap: 6px; }
+html .mgr-wrap.mg-fit .mgr-tile { min-width: 0; min-height: 0; font-size: clamp(20px, 9cqmin, 34px); }
+html .mgr-wrap.mg-fit .mgr-actions { margin: 0; }
+html .mgr-wrap.mg-fit .mgr-status { margin: 0; font-size: 13px; }
 `;
 
 const W = 4;
@@ -196,7 +202,8 @@ const TEXT = {
     reset: 'Đặt lại',
     hintBtn: 'Gợi ý (+2 bước)',
     hintBtnShort: 'Gợi ý (+2)',
-    prompt: (k, b) => `Thắp sáng 16 ô (chuẩn ${k} bước, tối đa ${b})`,
+    par: 'chuẩn',
+    prompt: (k) => `Thắp sáng cả 16 ô. Lời giải ngắn nhất: ${k} bước`,
     win: (m, t) => `Cửa mở. ${m} bước, còn ${t} s`,
     timeout: (l) => `Hết giờ: sáng ${l}/16 ô`,
     spectator: 'Đang xem Cửa Đá Cổ Ngữ',
@@ -208,7 +215,8 @@ const TEXT = {
     reset: 'Reset',
     hintBtn: 'Hint (+2 moves)',
     hintBtnShort: 'Hint (+2)',
-    prompt: (k, b) => `Light all 16 tiles (par ${k}, limit ${b})`,
+    par: 'par',
+    prompt: (k) => `Light all 16 tiles. Shortest solution: ${k} moves`,
     win: (m, t) => `Door open. ${m} moves, ${t} s left`,
     timeout: (l) => `Time's up: ${l}/16 lit`,
     spectator: 'Watching the Rune Stone Door',
@@ -230,6 +238,10 @@ export default {
   controls: {
     vi: 'Chạm ô để đổi sáng/tối (hoặc mũi tên + Enter)',
     en: 'Tap a tile to flip it (or Arrows + Enter)',
+  },
+  controlsTouch: {
+    vi: 'Chạm ô để đổi ô đó và các ô kề',
+    en: 'Tap a tile to flip it and its neighbors',
   },
   credit: 'Adapted from misohena/js_lightsout (MIT)',
 
@@ -325,7 +337,6 @@ export default {
       initialSolution = Array.from({ length: W * H }, (_, i) => !!(bestMask & (1 << i)));
       if (!initialCells.every(Boolean) && par >= minOpt) break;
     }
-    const budget = par + 8;
 
     let cells = initialCells.slice();
     let solutionMask = initialSolution.slice();
@@ -340,21 +351,25 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mgr-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgr-head">
         <div class="mgr-stats">
-          <div class="mgr-pill">${T.moves}: <strong data-el="moves">0</strong>/${budget}</div>
+          <div class="mgr-pill">${T.moves}: <strong data-el="moves">0</strong> (${T.par} ${par})</div>
           <div class="mgr-pill">${T.time}: <strong data-el="time">${TIME_LIMIT}</strong> s</div>
         </div>
       </div>
-      <div class="mgr-arch">
-        <div class="mgr-grid"></div>
       </div>
+      <div class="mg-box"><div class="mgr-arch">
+        <div class="mgr-grid"></div>
+      </div></div>
+      <div class="mg-bottom">
       <div class="mgr-actions">
         <button type="button" class="mgr-btn" data-act="reset">${T.reset}</button>
-        <div style="font-size:0.78rem;color:#6b523b;font-weight:700;">${T.lit}: <span data-el="lit">0</span>/16</div>
+        <div class="mgr-lit">${T.lit}: <span data-el="lit">0</span>/16</div>
         <button type="button" class="mgr-btn" data-act="hint">${coarse ? T.hintBtnShort : T.hintBtn}</button>
       </div>
-      <div class="mgr-status" data-el="status">${T.prompt(par, budget)}</div>
+      <div class="mgr-status" data-el="status" role="status">${T.prompt(par)}</div>
+      </div>
     `;
     container.appendChild(wrap);
 
@@ -373,16 +388,24 @@ export default {
       btn.className = 'mgr-tile';
       btn.textContent = RUNES[i];
       btn.dataset.idx = String(i);
+      btn.dataset.cell = String(i);
       btn.addEventListener('click', () => handleTap(i));
       gridEl.appendChild(btn);
       tileEls.push(btn);
     }
+    const disposeFit = fitPlay(wrap);
 
     function render() {
       let litCount = 0;
       for (let i = 0; i < W * H; i++) {
         if (cells[i]) litCount++;
         const el = tileEls[i];
+        if (el.classList.contains(cells[i] ? 'is-dim' : 'is-lit')) {
+          el.classList.remove('is-flip');
+          void el.offsetWidth;
+          el.classList.add('is-flip');
+        }
+        el.setAttribute('aria-pressed', String(cells[i]));
         el.classList.toggle('is-lit', cells[i]);
         el.classList.toggle('is-dim', !cells[i]);
         el.classList.toggle('is-hint', i === hintIdx);
@@ -434,6 +457,7 @@ export default {
       moves++;
       if (hintIdx === idx) hintIdx = -1;
       opts.music?.dice?.();
+      buzz(10);
       render();
       if (cells.every(Boolean)) {
         finish(true);
@@ -461,7 +485,7 @@ export default {
     });
 
     function onKeyDown(e) {
-      if (finished || disposed) return;
+      if (finished || disposed || typingInField(e)) return;
       const r = Math.floor(focusIdx / W);
       const c = focusIdx % W;
       if (e.key === 'ArrowUp') {
@@ -511,6 +535,7 @@ export default {
       disposed = true;
       if (clockId) clearInterval(clockId);
       window.removeEventListener('keydown', onKeyDown);
+      disposeFit();
     };
   },
 };

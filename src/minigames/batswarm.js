@@ -13,7 +13,9 @@ import {
   attachPointerControls,
   tierFromThresholds,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 420;
@@ -39,8 +41,8 @@ export default {
     en: '← / → or A / D to move · hold Space to fire',
   },
   controlsTouch: {
-    vi: 'Giữ ◀ / ▶ để lướt, giữ BẮN; chạm hoặc kéo trên sân để ngắm',
-    en: 'Hold ◀ / ▶ to move and FIRE to shoot; tap or drag to aim',
+    vi: 'Kéo trên sân để lướt và bắn, hoặc giữ ◀ ▶ và BẮN',
+    en: 'Drag the field to move and shoot, or hold ◀ ▶ and FIRE',
   },
   howto: {
     goal: {
@@ -58,8 +60,8 @@ export default {
       en: '← / → or A / D to move, hold Space to fire; click and drag to aim.',
     },
     touch: {
-      vi: 'Giữ ◀ / ▶ và BẮN; chạm hoặc kéo trên sân để ngắm.',
-      en: 'Hold ◀ / ▶ and FIRE; tap or drag on the playfield to aim.',
+      vi: 'Kéo ngang ở đâu trên sân cũng lướt được và tự bắn khi còn giữ ngón · hoặc giữ ◀ ▶ và BẮN.',
+      en: 'Drag sideways anywhere to move; it keeps firing while you hold · or use ◀ ▶ and FIRE.',
     },
     tiers: {
       vi: 'Bắn trúng nhiều, giữ chắc tay và tránh mọi giọt mực để đạt hạng cao.',
@@ -82,13 +84,13 @@ export default {
     const tierExponent = difficulty === 'easy' ? 0.84 : difficulty === 'hard' ? 1.18 : 1;
     const tierCuts = [0.38, 0.56, 0.75, 0.91].map((cut) => Math.pow(cut, tierExponent));
     const touchButtons = [
-      { label: '◀', ariaLabel: isVi ? 'Lướt sang trái' : 'Move left', onDown: () => { leftHeld = true; }, onUp: () => { leftHeld = false; } },
-      { label: '▶', ariaLabel: isVi ? 'Lướt sang phải' : 'Move right', onDown: () => { rightHeld = true; }, onUp: () => { rightHeld = false; } },
-      { label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Giữ để bắn' : 'Hold to fire', onDown: () => { fireHeld = true; }, onUp: () => { fireHeld = false; }, wide: true, primary: true },
+      { side: 'left', dir: 'left', label: '◀', ariaLabel: isVi ? 'Lướt sang trái' : 'Move left', onDown: () => { leftHeld = true; }, onUp: () => { leftHeld = false; } },
+      { side: 'left', dir: 'right', label: '▶', ariaLabel: isVi ? 'Lướt sang phải' : 'Move right', onDown: () => { rightHeld = true; }, onUp: () => { rightHeld = false; } },
+      { side: 'right', label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Giữ để bắn' : 'Hold to fire', onDown: () => { fireHeld = true; }, onUp: () => { fireHeld = false; }, wide: true, primary: true },
     ];
     const ui = setupCanvas(container, W, H, {
       touchButtons,
-      touchHint: isVi ? 'Lướt ngang, giữ BẮN và né giọt mực' : 'Move, hold FIRE, and dodge the ink',
+      touchHint: isVi ? 'Kéo để lướt, né giọt mực' : 'Drag to move, dodge the ink',
     });
     const { ctx, canvas, setHud, signal } = ui;
     const gate = createReadyGate(ui, { isVi });
@@ -167,6 +169,7 @@ export default {
       hitsTaken += 1;
       invulnerable = 1.15 + perk.grace * 1.5;
       playSfx(opts, 'bad');
+      haptic(20);
       if (livesLeft <= 0) finishGame();
     }
 
@@ -192,13 +195,7 @@ export default {
 
     function setHudNow() {
       const precision = shotsFired ? `${Math.round((shotsHit / shotsFired) * 100)}%` : '—';
-      const perks = [
-        perk.life ? `♥+${perk.life}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.gain > 1 ? `✦×${perk.gain.toFixed(2)}` : '',
-        perk.luck > 0 ? '✧' : '',
-        perk.grace > 0 ? '◎' : '',
-      ].filter(Boolean).join(' ') || '—';
+      const perks = perkWords(isVi, { life: perk.life, slow: perk.slow < 0.999, gain: perk.gain > 1, luck: perk.luck > 0, grace: perk.grace > 0 });
       const memo = `${wave}|${livesLeft}|${score}|${precision}|${Math.ceil(timeLeft)}|${perks}`;
       if (memo === hudMemo) return;
       hudMemo = memo;
@@ -206,9 +203,9 @@ export default {
         { label: isVi ? 'Đàn' : 'Flock', value: wave },
         { label: isVi ? 'Mạng' : 'Lives', value: `${livesLeft}/${startingLives}`, danger: livesLeft <= 1 },
         { label: isVi ? 'Điểm' : 'Score', value: score, accent: true },
-        { label: isVi ? 'Trúng' : 'Aim', value: precision },
-        { label: isVi ? 'Giây' : 'Time', value: `${Math.max(0, Math.ceil(timeLeft))}s` },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perks },
+        ...(shotsFired ? [{ label: isVi ? 'Trúng' : 'Aim', value: precision }] : []),
+        { label: isVi ? 'Giờ' : 'Time', value: `${Math.max(0, Math.ceil(timeLeft))} s` },
+        ...(perks ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perks, highlight: true }] : []),
       ]);
     }
 
@@ -234,18 +231,21 @@ export default {
     window.addEventListener('keydown', onKeyDown, { signal });
     window.addEventListener('keyup', onKeyUp, { signal });
 
+    // Mouse points at the spot; touch drags relative, so the finger never covers the archer.
+    let dragFrom = 0;
     attachPointerControls(canvas, {
       signal,
       width: W,
       height: H,
       onDown(p) {
         pointerAim = true;
-        aimX = p.x;
+        dragFrom = playerX;
+        aimX = p.type === 'mouse' ? p.x : playerX;
         fireHeld = true;
         shoot();
       },
       onMove(p) {
-        if (pointerAim) aimX = p.x;
+        if (pointerAim) aimX = p.type === 'mouse' ? p.x : Math.max(0, Math.min(W, dragFrom + p.dx * 1.2));
       },
       onUp() {
         pointerAim = false;
@@ -450,7 +450,7 @@ export default {
       }
       if (transition > 0) {
         ctx.fillStyle = PALETTE.moss;
-        ctx.font = "700 17px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(17)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'Đàn mới đang tới…' : 'Another flock approaches…', W / 2, H - 83);
       }

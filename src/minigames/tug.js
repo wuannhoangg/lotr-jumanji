@@ -12,6 +12,7 @@ import {
   createReadyGate,
   tierFromThresholds,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
 
 const WIDTH = 480;
@@ -88,11 +89,14 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          dir: 'left',
           label: isVi ? '← Kéo' : '← Pull',
           ariaLabel: isVi ? 'Kéo bên trái' : 'Pull left',
           onDown: () => pull(0),
         },
         {
+          side: 'right',
           label: isVi ? 'Gồng' : 'Brace',
           ariaLabel: isVi ? 'Giữ để gồng' : 'Hold to brace',
           primary: true,
@@ -100,6 +104,8 @@ export default {
           onUp: () => stopBrace(),
         },
         {
+          side: 'right',
+          dir: 'right',
           label: isVi ? 'Kéo →' : 'Pull →',
           ariaLabel: isVi ? 'Kéo bên phải' : 'Pull right',
           onDown: () => pull(1),
@@ -187,6 +193,7 @@ export default {
         playSfx(opts, 'great');
       } else {
         braceMisses++;
+        haptic(20);
         progress = Math.max(0, progress - 8);
         fatigue = Math.min(100, fatigue + 13);
         setNotice(isVi ? 'Quái giật mạnh!' : 'The beast yanks hard!');
@@ -248,13 +255,17 @@ export default {
     window.addEventListener('blur', stopBrace, { signal });
 
     const updateHud = () => {
-      const perkChip = `♥ ${spareLives} · ⚡ ×${perk.gain.toFixed(2)} · ◎ +${Math.round(perk.grace * 100)}%`;
+      const perkChip = [
+        spareLives > 0 ? (isVi ? 'mạng dự phòng' : 'spare life') : '',
+        perk.gain > 1 ? (isVi ? 'kéo khỏe' : 'stronger pull') : '',
+        perk.grace > 0 ? (isVi ? 'gồng dễ' : 'easy brace') : '',
+      ].filter(Boolean).join(', ');
       setHud([
         { label: isVi ? 'Kéo' : 'Tug', value: `${Math.round(progress)}%`, accent: true },
         { label: isVi ? 'Gồng' : 'Braces', value: `${braceHits}/${braceHits + braceMisses}` },
         { label: isVi ? 'Mỏi' : 'Strain', value: `${Math.round(fatigue)}%`, danger: fatigue >= 75 },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 7 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perkChip, highlight: perk.life + perk.grace + perk.gain > 3 },
+        ...(perkChip ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkChip, highlight: true }] : []),
       ]);
     };
 
@@ -322,14 +333,14 @@ export default {
         radius: 3, lineWidth: 1, shadow: false,
       });
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `700 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.textAlign = 'left';
       ctx.fillText(isVi ? 'Sức kéo' : 'Pull', 50, 272);
       ctx.fillText(isVi ? 'Kiệt sức' : 'Strain', 50, 336);
 
       // On-canvas coach: which side to pull next, and what to do when the beast warns.
       ctx.textAlign = 'center';
-      ctx.font = "700 13px 'Noto Serif Paper', Georgia, serif";
+      ctx.font = `700 ${ui.fs(12)}px 'Noto Serif Paper', Georgia, serif`;
       ctx.fillStyle = PALETTE.ink;
       if (!finished && gate.live) {
         const nextLeft = lastSide !== 0;
@@ -337,10 +348,11 @@ export default {
         const nextName = nextLeft ? (isVi ? '← TRÁI' : '← LEFT') + (keyHint ? ' (A)' : '') : (isVi ? 'PHẢI →' : 'RIGHT →') + (keyHint ? ' (D)' : '');
         if (warning) {
           ctx.fillStyle = PALETTE.danger;
-          ctx.fillText(isVi ? 'Quái sắp giật! GIỮ nút Gồng' : 'The beast will yank! HOLD Brace', WIDTH / 2, 352);
-          ctx.fillText(isVi ? '(Space hoặc giữa màn hình) tới khi nó giật' : '(Space or screen centre) until it yanks', WIDTH / 2, 368);
+          ctx.fillText(isVi ? 'Quái sắp giật! GIỮ nút Gồng' : 'The beast will yank! HOLD Brace', WIDTH / 2, 353, WIDTH - 20);
+          ctx.fillText(ui.isTouch ? (isVi ? 'cho tới khi nó giật' : 'until it yanks')
+            : (isVi ? '(Space hoặc giữa màn hình) tới khi nó giật' : '(Space or screen centre) until it yanks'), WIDTH / 2, 355 + ui.fs(12), WIDTH - 20);
         } else {
-          ctx.fillText((isVi ? 'Kéo xen kẽ hai bên. Lần tới: ' : 'Pull the two sides in turn. Next: ') + nextName, WIDTH / 2, 354);
+          ctx.fillText((isVi ? 'Kéo xen kẽ. Lần tới: ' : 'Take turns. Next: ') + nextName, WIDTH / 2, 356, WIDTH - 20);
         }
       }
 
@@ -348,14 +360,14 @@ export default {
         const remaining = Math.max(0, jerkIn / warningDuration);
         drawPaperRect(ctx, 132, 82, WIDTH - 264, 44, PALETTE.gold, { radius: 8, lineWidth: 2 });
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 18px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(18)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(isVi ? 'GỒNG!' : 'BRACE!', WIDTH / 2, 102);
         ctx.fillStyle = PALETTE.danger;
         ctx.fillRect(148, 112, (WIDTH - 296) * Math.min(1, remaining), 5);
       } else if (noticeTime > 0) {
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 15px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(14)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.fillText(notice, WIDTH / 2, 105);
       }

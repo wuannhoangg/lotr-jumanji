@@ -14,11 +14,12 @@ import {
   playSfx,
   attachPointerControls,
   createReadyGate,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
-  vi: 'Kéo trái/phải để lái, bấm NHẢY để tăng tốc',
-  en: 'Drag to steer, tap JUMP',
+  vi: 'Kéo ngang để lái, chạm NHẢY hoặc vuốt lên',
+  en: 'Drag sideways to steer, tap JUMP or swipe up',
 };
 
 const LOGICAL_W = 480;
@@ -84,9 +85,9 @@ export default {
     const ui = setupCanvas(container, LOGICAL_W, LOGICAL_H, {
       touchHint: '',
       touchButtons: [
-        { label: '◀', ariaLabel: isVi ? 'Lái trái' : 'Steer Left', onDown: () => { input.left = true; }, onUp: () => { input.left = false; } },
-        { label: isVi ? 'NHẢY / TĂNG TỐC' : 'JUMP / BOOST', ariaLabel: isVi ? 'Nhảy hoặc tăng tốc' : 'Jump or Boost', wide: true, primary: true, onDown: triggerJumpBoost },
-        { label: '▶', ariaLabel: isVi ? 'Lái phải' : 'Steer Right', onDown: () => { input.right = true; }, onUp: () => { input.right = false; } },
+        { side: 'left', dir: 'left', label: '◀', ariaLabel: isVi ? 'Lái trái' : 'Steer Left', onDown: () => { input.left = true; }, onUp: () => { input.left = false; } },
+        { side: 'left', dir: 'right', label: '▶', ariaLabel: isVi ? 'Lái phải' : 'Steer Right', onDown: () => { input.right = true; }, onUp: () => { input.right = false; } },
+        { side: 'right', label: isVi ? 'NHẢY' : 'JUMP', ariaLabel: isVi ? 'Nhảy hoặc tăng tốc' : 'Jump or Boost', wide: true, primary: true, onDown: triggerJumpBoost },
       ],
     });
     const { ctx, canvas, setHud, signal } = ui;
@@ -196,15 +197,16 @@ export default {
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
     }, { signal });
 
-    // Drag steers toward the finger (mouse too); a swipe up jumps/boosts.
+    // Mouse steers toward the cursor; touch drags relative to the sled. A swipe up jumps/boosts.
     let dragId = null;
+    let dragFrom = 0;
     const endDrag = (p) => { if (p.id === dragId) { dragId = null; input.dragX = null; } };
     attachPointerControls(canvas, {
       signal,
       width: LOGICAL_W,
       height: LOGICAL_H,
-      onDown: (p) => { dragId = p.id; input.dragX = p.x; },
-      onMove: (p) => { if (p.id === dragId) input.dragX = p.x; },
+      onDown: (p) => { dragId = p.id; dragFrom = px; input.dragX = p.type === 'mouse' ? p.x : px; },
+      onMove: (p) => { if (p.id === dragId) input.dragX = p.type === 'mouse' ? p.x : dragFrom + p.dx * 1.3; },
       onUp: endDrag,
       onCancel: endDrag,
       onSwipe: (dir) => { if (dir === 'up') triggerJumpBoost(); },
@@ -341,9 +343,9 @@ export default {
       const hearts = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
       setHud([
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, highlight: timeLeft <= 5 },
-        { label: isVi ? 'Quãng đường' : 'Distance', value: `${Math.round(distance)}m` },
-        { label: isVi ? 'Dốc nhảy' : 'Ramps', value: rampsHit },
-        { label: isVi ? 'Sức bền' : 'Lives', value: hearts, danger: lives <= 1 },
+        { label: isVi ? 'Xa' : 'Dist', value: `${Math.round(distance)}m` },
+        { label: isVi ? 'Dốc' : 'Ramps', value: rampsHit },
+        { label: isVi ? 'Mạng' : 'Lives', value: hearts, danger: lives <= 1 },
       ]);
     };
 
@@ -433,6 +435,7 @@ export default {
           } else if ((o.kind === 'smallTree' || o.kind === 'tallTree' || o.kind === 'rock') && jumpTimer <= 0 && invulnTimer <= 0) {
             if (dist < o.r + 7) {
               o.used = true;
+              haptic(20);
               lives -= 1;
               stunTimer = 0.6;
               invulnTimer = 1.25;
@@ -463,6 +466,7 @@ export default {
             beast.y = Math.max(-35, Math.min(PLAYER_Y + 4, beast.y + relativeAdvance));
 
             if (invulnTimer <= 0 && jumpTimer <= 0 && Math.hypot(beast.x - px, beast.y - PLAYER_Y) < 24) {
+              haptic(20);
               lives -= 1;
               invulnTimer = 1.4;
               stunTimer = 0.45;

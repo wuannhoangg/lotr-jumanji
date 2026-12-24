@@ -1,0 +1,43 @@
+/* Bản 15 · puzzles: nạp sau styles.css, ghi đè được luật cũ. */
+
+/* ---- play area fitting (fitPlay in minigames/keypad.js): wrap = [.mg-top] [.mg-box = board] [.mg-bottom] ---- */
+html .mg-stage:has(.mg-fit), html[data-device] .mg-stage:has(.mg-fit) { border: 0; background: none; padding: 0; min-height: 0; overflow: visible; }
+html #panel .sheet:has(.mg-fit)::after { display: none; }
+html .mg-fit { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: none; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; box-sizing: border-box; overflow: hidden; }
+html .mg-fit > .mg-top, html .mg-fit > .mg-bottom { flex: none; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+html .mg-fit > .mg-box { flex: 1 1 0; min-height: 0; min-width: 0; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+html .mg-fit.mg-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "box top" "box bottom"; column-gap: 12px; }
+html .mg-fit.mg-side > .mg-top { grid-area: top; }
+html .mg-fit.mg-side > .mg-box { grid-area: box; }
+html .mg-fit.mg-side > .mg-bottom { grid-area: bottom; justify-content: flex-end; min-height: 0; }
+
+/* ---- shared keyboard ---- */
+.kp { display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 560px; margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kp-row { display: flex; gap: 3px; justify-content: center; }
+.kp-row-2 { padding: 0 4.6%; }
+.kp-gap { flex: 1.5 1 0; min-width: 0; }
+html .kp .kp-key { flex: 1 1 0; min-width: 0; width: auto; height: 46px; min-height: 44px; padding: 0; position: relative; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1; color: var(--ink, #3a291c); background: #fbf6ec; border: 1.5px solid #a9875c; border-radius: 6px; box-shadow: 0 2px 0 #c9a97a; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html .kp .kp-key.is-side { flex-grow: 1.5; background: #efe4cf; font-size: 14px; }
+html .kp .kp-key.is-down { background: #f0d9ad; transform: translateY(1px); }
+html .kp .kp-key.is-letter.is-down::after { content: attr(data-label); position: absolute; left: 50%; bottom: 100%; z-index: 6; transform: translateX(-50%); min-width: 40px; padding: 9px 0; font-size: 24px; color: var(--ink, #3a291c); background: #fffaf0; border: 1.5px solid #8a6940; border-radius: 8px; box-shadow: 0 3px 8px rgba(58,41,28,.3); pointer-events: none; }
+html .kp .kp-row > .kp-key.is-letter:first-child.is-down::after { left: 0; transform: none; }
+html .kp .kp-row > .kp-key.is-letter:last-child.is-down::after { left: auto; right: 0; transform: none; }
+html .kp .kp-key.st-correct { background: #3f6a4b; border-color: #274730; color: #fffaf0; box-shadow: 0 2px 0 #274730; }
+html .kp .kp-key.st-present { background: #8f6716; border-color: #62460d; color: #fffaf0; box-shadow: 0 2px 0 #62460d; }
+html .kp .kp-key.st-absent { background: #cbbb9f; border-color: #a08f75; color: #5d4c3a; box-shadow: none; }
+html .kp .kp-key:disabled { cursor: default; }
+html .mg-fit.mg-side .kp { gap: 4px; }
+html .mg-fit.mg-side .kp .kp-key { height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mgc-wrap *, .mgm-wrap *, .mgk-wrap *, .mgcw-wrap *, .mgh-wrap *, .mgw-wrap *, .mgmem-wrap *, .mg2-wrap *, .mgr-wrap *, .mgt-wrap *, .mgv-wrap *, .kp * { animation: none !important; transition: none !important; }
+}
+
+/* these disabled buttons are pieces and past answers, not dead controls: keep them at full strength (styles.css fades :disabled) */
+html button.mgc-cell:disabled, html button.mgk-slot:disabled, html .kp button.kp-key:disabled { opacity: 1; }
+
+/* the stage centres its child: give every puzzle card its full width (up to its own max-width) on desktop and tablet */
+.mgc-wrap, .mgm-wrap, .mgmem-wrap, .mg2-wrap, .mgr-wrap, .mgv-wrap, .mgt-wrap { width: 100%; }
+
+/* landscape with a QWERTY keyboard: its column never drops below ten 28 px keys */
+html .mg-fit.mg-side:has(.kp) { grid-template-columns: minmax(0, 1fr) minmax(314px, 1.1fr); }

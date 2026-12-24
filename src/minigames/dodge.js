@@ -10,7 +10,9 @@ import {
   playSfx,
   attachPointerControls,
   perkOf,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 520;
 const H = 420;
@@ -34,8 +36,8 @@ export default {
     en: 'Drag to move or use the arrow keys / WASD',
   },
   controlsTouch: {
-    vi: 'Kéo trên sân hoặc dùng các nút điều hướng',
-    en: 'Drag on the field or use the direction buttons',
+    vi: 'Kéo ở đâu trên sân cũng được, hoặc dùng nút mũi tên',
+    en: 'Drag anywhere on the field, or use the arrow buttons',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
 
@@ -52,14 +54,14 @@ export default {
     const held = { left: false, right: false, up: false, down: false };
     const touchKeys = (dir, down) => { held[dir] = down; };
     const touchButtons = [
-      { label: '←', ariaLabel: isVi ? 'Đi trái' : 'Move left', onDown: () => touchKeys('left', true), onUp: () => touchKeys('left', false) },
-      { label: '↑', ariaLabel: isVi ? 'Đi lên' : 'Move up', onDown: () => touchKeys('up', true), onUp: () => touchKeys('up', false) },
-      { label: '↓', ariaLabel: isVi ? 'Đi xuống' : 'Move down', onDown: () => touchKeys('down', true), onUp: () => touchKeys('down', false) },
-      { label: '→', ariaLabel: isVi ? 'Đi phải' : 'Move right', onDown: () => touchKeys('right', true), onUp: () => touchKeys('right', false) },
+      { side: 'left', dir: 'left', label: '←', ariaLabel: isVi ? 'Đi trái' : 'Move left', onDown: () => touchKeys('left', true), onUp: () => touchKeys('left', false) },
+      { side: 'left', dir: 'up', label: '↑', ariaLabel: isVi ? 'Đi lên' : 'Move up', onDown: () => touchKeys('up', true), onUp: () => touchKeys('up', false) },
+      { side: 'left', dir: 'down', label: '↓', ariaLabel: isVi ? 'Đi xuống' : 'Move down', onDown: () => touchKeys('down', true), onUp: () => touchKeys('down', false) },
+      { side: 'left', dir: 'right', label: '→', ariaLabel: isVi ? 'Đi phải' : 'Move right', onDown: () => touchKeys('right', true), onUp: () => touchKeys('right', false) },
     ];
     const ui = setupCanvas(container, W, H, {
       touchButtons,
-      touchHint: isVi ? 'Kéo để né · chạm sao để nhặt' : 'Drag to dodge · collect stars',
+      touchHint: isVi ? 'Kéo để né · lướt qua sao để nhặt' : 'Drag to dodge · sweep up stars',
     });
     const { ctx, canvas, setHud, signal } = ui;
     const gate = createReadyGate(ui, { isVi });
@@ -162,6 +164,19 @@ export default {
       }, 650);
     };
 
+    // Mouse: the runner goes to the cursor. Touch: relative drag from anywhere, so the finger
+    // never covers the runner or the incoming arrows.
+    let last = null;
+    const follow = (p) => {
+      if (p.type === 'mouse') {
+        player.x = p.x;
+        player.y = p.y;
+      } else if (last) {
+        player.x = Math.max(FIELD.left + player.r, Math.min(FIELD.right - player.r, player.x + (p.x - last.x) * 1.25));
+        player.y = Math.max(FIELD.top + player.r, Math.min(FIELD.bottom - player.r, player.y + (p.y - last.y) * 1.25));
+      }
+      last = { x: p.x, y: p.y };
+    };
     attachPointerControls(canvas, {
       signal,
       width: W,
@@ -169,14 +184,11 @@ export default {
       onDown(p) {
         if (!gate.live || finished) return;
         pointer = p.id;
-        player.x = p.x;
-        player.y = p.y;
+        last = null;
+        follow(p);
       },
       onMove(p) {
-        if (p.id === pointer && gate.live && !finished) {
-          player.x = p.x;
-          player.y = p.y;
-        }
+        if (p.id === pointer && gate.live && !finished) follow(p);
       },
       onUp(p) { if (p.id === pointer) pointer = null; },
       onCancel(p) { if (p.id === pointer) pointer = null; },
@@ -237,6 +249,7 @@ export default {
     const drawPlayer = () => {
       ctx.save();
       ctx.translate(player.x, player.y);
+      ctx.scale(1.45, 1.45); // art only; the hit radius is unchanged
       if (invulnerable > 0 && Math.floor(invulnerable * 12) % 2 === 0) ctx.globalAlpha = 0.5;
       ctx.strokeStyle = PALETTE.teal;
       ctx.lineWidth = 2;
@@ -327,6 +340,7 @@ export default {
               hits++;
               invulnerable = 0.9;
               playSfx(opts, 'bad');
+              haptic(20);
               if (hits >= maxHits) finishGame();
             }
           }
@@ -379,17 +393,17 @@ export default {
       drawPlayer();
       ctx.restore();
 
-      const perkText = [
-        perk.life ? `♥ +${perk.life}` : '',
-        perk.grace ? `◎ −${Math.round(perk.grace * 70)}%` : '',
-        perk.slow < 1 ? `⏱ −${Math.round((1 - perk.slow) * 100)}%` : '',
-      ].filter(Boolean).join('  ') || (isVi ? 'Không có trợ lực' : 'No perks');
-      drawPaperRect(ctx, 10, 8, 172, 29, PALETTE.paperLight, { radius: 5, lineWidth: 1.2, shadow: false });
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(perkText, 18, 22);
+      const perkText = perkWords(isVi, { life: perk.life, grace: perk.grace > 0, slow: perk.slow < 1 });
+      if (perkText) {
+        const size = ui.fs(11);
+        ctx.font = `700 ${size}px 'Noto Serif Paper', Georgia, serif`;
+        const chipW = Math.min(W - 40, ctx.measureText(perkText).width + 18);
+        drawPaperRect(ctx, 10, 8, chipW, size + 13, PALETTE.paperLight, { radius: 5, lineWidth: 1.2, shadow: false });
+        ctx.fillStyle = PALETTE.ink;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(perkText, 19, 15 + size / 2, chipW - 14);
+      }
 
       if (!gate.live) gate.draw(ctx, W, H);
       else if (finished) {

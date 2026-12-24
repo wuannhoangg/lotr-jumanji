@@ -14,7 +14,9 @@ import {
   createReadyGate,
   playSfx,
   attachPointerControls,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 480;
 const H = 400;
@@ -36,8 +38,8 @@ export default {
     en: 'Hold Space/↑ to jump higher · ↓ to duck',
   },
   controlsTouch: {
-    vi: 'Chạm giữ để nhảy · vuốt xuống để cúi',
-    en: 'Touch and hold to jump · swipe down to duck',
+    vi: 'Giữ NHẢY hoặc giữ sân · giữ CÚI hoặc vuốt xuống',
+    en: 'Hold JUMP or the field · hold DUCK or swipe down',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
 
@@ -60,19 +62,21 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          label: isVi ? 'CÚI' : 'DUCK',
+          ariaLabel: isVi ? 'Cúi xuống' : 'Duck',
+          wide: true,
+          onDown: () => { if (gate.live) duckHeld = true; },
+          onUp: () => { duckHeld = false; },
+        },
+        {
+          side: 'right',
           label: isVi ? 'NHẢY' : 'JUMP',
           ariaLabel: isVi ? 'Giữ để nhảy cao' : 'Hold to jump higher',
           primary: true,
           wide: true,
           onDown: () => pressJump(),
           onUp: () => releaseJump(),
-        },
-        {
-          label: isVi ? 'CÚI' : 'DUCK',
-          ariaLabel: isVi ? 'Cúi xuống' : 'Duck',
-          wide: true,
-          onDown: () => { if (gate.live) duckHeld = true; },
-          onUp: () => { duckHeld = false; },
         },
       ],
     });
@@ -169,6 +173,7 @@ export default {
       score = Math.max(0, score - 18);
       invulnerable = 1.05;
       playSfx(opts, 'bad');
+      haptic(20);
       if (hearts <= 0) finish();
     };
 
@@ -198,6 +203,13 @@ export default {
       onSwipe: (dir) => {
         if (dir === 'down' && gate.live) {
           duckTimer = 0.5;
+          // The touch that started this swipe already began a jump: pull it straight back down,
+          // otherwise the duck would expire in mid-air.
+          if (jumpY > 0 || jumpV > 0) {
+            jumpHeld = false;
+            if (jumpY < 60 && jumpV > 0) { jumpY = 0; jumpV = 0; }
+            else jumpV = Math.min(jumpV, -700);
+          }
         }
       },
     });
@@ -251,17 +263,13 @@ export default {
     };
 
     const updateHud = () => {
-      const perkChip = [
-        perk.life ? `♥+${perk.life}` : '',
-        perk.slow < 1 ? `⏱−${Math.round((1 - perk.slow) * 100)}%` : '',
-        perk.luck ? `◎+${Math.round(perk.luck * 100)}%` : '',
-      ].filter(Boolean).join(' ');
+      const perkChip = perkWords(isVi, { life: perk.life, slow: perk.slow < 1, luck: perk.luck > 0 });
       setHud([
         { label: isVi ? 'Xu' : 'Coins', value: `${coins}/${totalCoins}`, accent: true },
         { label: isVi ? 'Tim' : 'Hearts', value: '♥'.repeat(Math.max(0, hearts)), danger: hearts <= 1 },
         { label: isVi ? 'Cầu' : 'Bridge', value: `${Math.floor(distance / 100)} m` },
         { label: isVi ? 'Còn' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 6 },
-        { label: isVi ? 'Ưu thế' : 'Perk', value: perkChip || (isVi ? '—' : '—'), highlight: !!perkChip },
+        ...(perkChip ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkChip, highlight: true }] : []),
       ]);
     };
 

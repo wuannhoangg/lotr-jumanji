@@ -29,6 +29,7 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/url\
 const peer = fs.readFileSync(path.join(root, 'vendor/peerjs/peerjs.min.js'), 'utf8');
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = html.replace(/<link rel="stylesheet" href="styles.css">/, () => `<style>\n${css}\n</style>`)
+  .replace(/<link rel="stylesheet" href="(src\/css\/[\w-]+\.css)">/g, (m, f) => `<style>\n${fs.readFileSync(path.join(root, f), 'utf8')}\n</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(/<script type="module" src="src\/main.js"><\/script>/, () => `<script>/* PeerJS 1.5.5, MIT */\n${esc(peer)}</script>\n<script type="module">\n${esc(js)}\n</script>`);
 const file = outArg ? path.resolve(outArg) : path.join(root, 'dist', 'paper-ring.html');

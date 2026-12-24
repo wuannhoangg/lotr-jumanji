@@ -13,7 +13,9 @@ import {
   attachPointerControls,
   perkOf,
   tierFromThresholds,
+  haptic,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 480;
 const H = 520;
@@ -34,8 +36,8 @@ export default {
     en: '←/→ or A/D: steer · ↑/↓: speed · Space: fire',
   },
   controlsTouch: {
-    vi: 'Kéo ngang để lái · giữ BẮN · chạm −/+ để chỉnh tốc',
-    en: 'Drag sideways to steer · hold FIRE · tap −/+ for speed',
+    vi: 'Kéo ngang để lái · giữ BẮN · ▲▼ chỉnh tốc',
+    en: 'Drag sideways to steer · hold FIRE · ▲▼ for speed',
   },
   credit: 'Papercraft adaptation of River Strike, LittleJS Arcade (MIT); game logic reimplemented.',
   howto: {
@@ -47,7 +49,7 @@ export default {
       { vi: 'Giữ thân tàu nguyên vẹn đến cuối dòng.', en: 'Keep your craft intact until the river ends.' },
     ],
     pc: { vi: '←/→ hoặc A/D: lái · ↑/↓: chỉnh tốc · Space: bắn', en: '←/→ or A/D: steer · ↑/↓: speed · Space: shoot' },
-    touch: { vi: 'Kéo ngang để lái · giữ BẮN · chạm −/+ để chỉnh tốc', en: 'Drag sideways to steer · hold FIRE · tap −/+ for speed' },
+    touch: { vi: 'Kéo ngang trên sân để lái (hoặc ◀ ▶) · giữ BẮN · giữ ▲ ▼ để tăng, giảm tốc', en: 'Drag sideways to steer (or ◀ ▶) · hold FIRE · hold ▲ ▼ to speed up or slow down' },
     tiers: { vi: 'Bắn trúng nhiều mục tiêu, nhặt nhiên liệu và không va chạm.', en: 'Hit targets, collect fuel, and avoid collisions.' },
   },
 
@@ -65,30 +67,39 @@ export default {
     const touch = { left: false, right: false, fire: false, slower: false, faster: false };
     const touchButtons = [
       {
+        side: 'left',
+        dir: 'left',
         label: '◀',
         ariaLabel: isVi ? 'Lái sang trái' : 'Steer left',
         onDown: () => { touch.left = true; },
         onUp: () => { touch.left = false; },
       },
       {
+        side: 'left',
+        dir: 'right',
         label: '▶',
         ariaLabel: isVi ? 'Lái sang phải' : 'Steer right',
         onDown: () => { touch.right = true; },
         onUp: () => { touch.right = false; },
       },
       {
-        label: '−',
+        side: 'left',
+        dir: 'down',
+        label: '▼',
         ariaLabel: isVi ? 'Giảm tốc' : 'Slow down',
         onDown: () => { touch.slower = true; },
         onUp: () => { touch.slower = false; },
       },
       {
-        label: '+',
+        side: 'left',
+        dir: 'up',
+        label: '▲',
         ariaLabel: isVi ? 'Tăng tốc' : 'Speed up',
         onDown: () => { touch.faster = true; },
         onUp: () => { touch.faster = false; },
       },
       {
+        side: 'right',
         label: isVi ? 'BẮN' : 'FIRE',
         ariaLabel: isVi ? 'Giữ để bắn' : 'Hold to fire',
         onDown: () => { touch.fire = true; fire(); },
@@ -99,7 +110,7 @@ export default {
     ];
     const ui = setupCanvas(container, W, H, {
       touchButtons,
-      touchHint: isVi ? 'Lái trong lòng sông · bắn thuyền · nhặt nhiên liệu' : 'Stay in the river · shoot boats · collect fuel',
+      touchHint: isVi ? 'Tránh bờ · nhặt thùng vàng' : 'Mind the banks · grab gold crates',
     });
     const { ctx, canvas, setHud, signal } = ui;
     const gate = createReadyGate(ui, { isVi });
@@ -224,6 +235,7 @@ export default {
       fuel = Math.max(0, fuel - 10);
       playerX = W / 2;
       playSfx(opts, 'bad');
+      haptic(20);
       if (hull <= 0) finishGame('collision');
     }
 
@@ -261,19 +273,14 @@ export default {
     });
 
     function updateHud() {
-      const perkLabel = [
-        perk.life ? `♥${hull}/${1 + perk.life}` : '',
-        perk.slow < 0.999 ? '⏱' : '',
-        perk.gain > 1 ? '◎' : '',
-        perk.luck > 0 ? '✦' : '',
-      ].filter(Boolean).join(' ') || '—';
+      const perkLabel = perkWords(isVi, { life: perk.life, slow: perk.slow < 0.999, gain: perk.gain > 1, luck: perk.luck > 0 });
       setHud([
         { label: isVi ? 'Điểm' : 'Score', value: score, accent: true },
         { label: isVi ? 'Nhiên liệu' : 'Fuel', value: `${Math.ceil(fuel)}%`, danger: fuel < 22 },
-        { label: isVi ? 'Thân tàu' : 'Hull', value: '♥'.repeat(Math.max(0, hull)), danger: hull <= 1 },
-        { label: isVi ? 'Đã bắn hạ' : 'Sunk', value: sunk },
+        { label: isVi ? 'Thân' : 'Hull', value: '♥'.repeat(Math.max(0, hull)), danger: hull <= 1 },
+        { label: isVi ? 'Hạ' : 'Sunk', value: sunk },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 6 },
-        { label: isVi ? 'Ưu thế' : 'Perks', value: perkLabel },
+        ...(perkLabel ? [{ label: isVi ? 'Trợ lực' : 'Perk', value: perkLabel, highlight: true }] : []),
       ]);
     }
 

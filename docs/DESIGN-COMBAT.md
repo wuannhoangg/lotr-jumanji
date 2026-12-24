@@ -34,7 +34,7 @@ chí mạng ngẫu nhiên: xác suất crit = min(0.4, 0.05 + luk*0.005 + trait)
    f: miss 1.6 ; plankton,tooclever,schooler 1.0 ; rare,deep,krillion 0.5 ; không đánh trả nếu Gan về 0
 né tránh: dodge = min(0.25, dex*0.004 + trait); né thành công -> đòn quái = 0
 ```
-Mọi ngẫu nhiên dùng `rngFrom(st.seed, salt)` (salt có round, pid, hiệp). Hồi Giấy: `maxHp = round(expectedPower(0)*2.2 + vit*4 + level*5 + DEF*0.4)`, +10% maxHp mỗi lượt, đầy ở Nghỉ chân và khi lên cấp; hai vật tiêu hao mới: Keo dán giấy (+50% maxHp), Sương mai (+25% maxHp và xoá 1 hiệp chống). Tất cả hằng số nằm trong `CONFIG` để mô phỏng chỉnh được.
+Mọi ngẫu nhiên dùng `rngFrom(st.seed, salt)` (salt có round, pid, hiệp). Hồi Giấy: `maxHp = round(expectedPower(0)*2.2 + vit*4 + level*5 + DEF*0.4)`, +10% maxHp mỗi lượt, đầy ở Nghỉ chân và khi lên cấp; hai vật tiêu hao mới: Keo dán giấy (+50% maxHp), Sương mai (+25% maxHp, giá 20; không đụng tới lá chắn Bóng Tối). Tất cả hằng số nằm trong `CONFIG` để mô phỏng chỉnh được.
 
 ## 4. Đặc tính vũ khí (traitMul và hiệu ứng, mỗi họ một đặc tính)
 kiếm: Đỡ đòn (đáp sai nhận 60% đòn); kiếm lớn: Nặng tay (+25% dmg, nhưng không được giảm đòn nhờ đáp đúng); dao găm: Chí mạng (+15% crit); rìu: Chẻ (Gan quái <35% thì kết liễu); rìu lớn: Bổ mạnh (+40% dmg khi rare trở lên); búa: Choáng (đáp rare+ thì quái mất lượt đánh trả); giáo: Tầm xa (đòn quái -30%); cung: Bắn trước (trước hiệp 1 gây 40% dmg miễn phí, khoảng cách DEX); nỏ: Nạp đạn (hiệp chẵn dmg x1.6); trượng: Trí giả (+INT*0.4 sát thương cố định); đũa phép: Nhanh nhẹn (+10% dmg, +5% né); sách phép: Hồi phục (đáp đúng hồi 8% maxHp); chuông: Vang (đáp đúng giảm 50% đòn quái hiệp sau); roi: Trói (đòn quái -25%, hiệp 1 gây 30%); quạt: Lướt (+20% né); vuốt: Rách (đòn gây thêm 15% dmg ở hiệp sau).

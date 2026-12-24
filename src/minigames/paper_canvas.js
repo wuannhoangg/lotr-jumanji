@@ -323,6 +323,85 @@ export function canvasPoint(canvas, e, logicalW, logicalH) {
   };
 }
 
+/** Call `fn` when the window blurs or the page is hidden (release anything a finger still "holds"). */
+function onPageHidden(signal, fn) {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  window.addEventListener('blur', fn, { signal });
+  if (typeof document !== 'undefined') {
+    document.addEventListener?.('visibilitychange', (e) => { if (document.visibilityState === 'hidden') fn(e); }, { signal });
+  }
+}
+
+/**
+ * Short vibration on touch devices. Silent when unsupported, when the user prefers reduced motion,
+ * or when localStorage 'paperring.haptics' is 'false'.
+ */
+export function haptic(ms = 8) {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('paperring.haptics') === 'false') return;
+    navigator.vibrate(ms);
+  } catch {
+    // vibration is a nicety only
+  }
+}
+
+/**
+ * Base layout of the canvas and thumb buttons. All selectors use :where() (no specificity), so
+ * src/css/play.css overrides them freely (phone play mode).
+ */
+const BASE_CSS = `
+:where(.paper-mg-view canvas){width:100%;height:auto}
+:where(.paper-mg-touch){display:flex;justify-content:center;align-items:stretch;gap:6px}
+:where(.paper-mg-touch[data-layout="answers"]){flex-wrap:wrap}
+:where(.paper-mg-side){display:contents}
+:where(.paper-mg-side.dpad){display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,48px);gap:4px}
+:where(.paper-mg-side.dpad>[data-dir="up"]){grid-area:1/2}
+:where(.paper-mg-side.dpad>[data-dir="left"]){grid-area:2/1}
+:where(.paper-mg-side.dpad>[data-dir="right"]){grid-area:2/3}
+:where(.paper-mg-side.dpad>[data-dir="down"]){grid-area:3/2}
+:where(.paper-mg-touch.has-dpad){align-items:center;gap:20px}
+:where(.paper-mg-touch.has-dpad>.paper-mg-side[data-n="0"]){display:none}
+:where(.paper-mg-touch.has-dpad>.paper-mg-side:not(.dpad)){display:flex;gap:8px;flex:1 1 0;justify-content:flex-end;align-items:center}
+:where(.paper-mg-btn){flex:0 0 auto;min-width:48px;min-height:48px;padding:0 10px;font-size:16px;white-space:nowrap}
+:where(.paper-mg-btn.wide){flex:2 1 96px;min-width:72px}
+:where(.paper-mg-btn.grow){flex:1 1 auto}
+:where(.has-dpad .paper-mg-side:not(.dpad)>.paper-mg-btn){min-width:80px;min-height:72px}
+`;
+function injectBaseCss() {
+  if (typeof document === 'undefined' || !document.head?.appendChild) return;
+  if (document.getElementById?.('paper-mg-css')) return;
+  const s = document.createElement('style');
+  s.id = 'paper-mg-css';
+  s.textContent = BASE_CSS;
+  document.head.appendChild(s);
+}
+
+const DPAD_DIRS = ['up', 'left', 'right', 'down'];
+
+/** Which side ('left' | 'right') each button sits on; `pad` holds the indexes of a full D-pad (or null). */
+function layoutSides(defs) {
+  const n = defs.length;
+  const found = DPAD_DIRS.map((d) => defs.findIndex((x) => x.dir === d));
+  const pad = found.every((i) => i >= 0) ? new Set(found) : null;
+  if (pad) {
+    const padSide = found.map((i) => defs[i].side).find(Boolean) || 'left';
+    const other = padSide === 'left' ? 'right' : 'left';
+    return { pad, padSide, sides: defs.map((_, i) => (pad.has(i) ? padSide : other)) };
+  }
+  // [< ACTION >]: the action goes to the right thumb, both arrows to the left one.
+  const midAction = n === 3 && defs[1].primary && !defs[0].primary && !defs[2].primary;
+  const sides = defs.map((d, i) => {
+    if (d.side === 'left' || d.side === 'right') return d.side;
+    if (n === 1) return 'right';
+    if (midAction) return i === 1 ? 'right' : 'left';
+    return i < Math.floor(n / 2) ? 'left' : 'right';
+  });
+  return { pad: null, padSide: null, sides };
+}
+
 /**
  * Multi-pointer gesture helper (Pointer Events only, no hover). Listeners are removed
  * when `opts.signal` aborts (setupCanvas's ui.signal), or with the returned detach().
@@ -427,6 +506,12 @@ export function attachPointerControls(canvas, opts = {}) {
     // Safety net when capture is unavailable (button released outside the canvas).
     listen(window, 'pointerup', (e) => finish(e, false));
     listen(window, 'pointercancel', (e) => finish(e, true));
+    onPageHidden(sig, (e) => {
+      for (const [id, p] of [...pointers]) {
+        pointers.delete(id);
+        onCancel?.(p, e);
+      }
+    });
   }
 
   return { pointers, detach: () => ac.abort() };
@@ -466,21 +551,25 @@ export function attachAxisDrag(canvas, opts = {}) {
 /**
  * On-screen thumb buttons (>= 48x48 CSS px, aria-labelled, safe-area aware). Returns the bar
  * appended to `container`, or null on non-touch devices (unless opts.force).
- * defs: [{ label, ariaLabel, onDown(e), onUp(e), primary, wide, grow }]
+ * defs: [{ label, ariaLabel, onDown(e), onUp(e), primary, wide, grow, side, dir }]
+ *   side: 'left'|'right' = which thumb in landscape (default: first half left, rest right;
+ *         a single button goes right). Portrait keeps the def order.
+ *   dir:  'left'|'right'|'up'|'down'. When all four are present they form a cross-shaped D-pad and
+ *         the other buttons go to the opposite side.
+ * opts.layout: 'answers' = long-label answer buttons (2x2 in portrait, one column in landscape).
  * Each button tracks its own pointer, so several can be held together. Cleanup: opts.signal.
  */
 export function createTouchButtons(container, defs, opts = {}) {
   if (!Array.isArray(defs) || defs.length === 0) return null;
   if (!opts.force && !isTouchDevice()) return null;
   const { signal } = opts;
+  injectBaseCss();
+  const { pad, padSide, sides } = layoutSides(defs);
   const bar = document.createElement('div');
-  bar.className = 'paper-mg-touch';
+  bar.className = pad ? 'paper-mg-touch has-dpad' : 'paper-mg-touch';
+  bar.setAttribute('data-count', String(defs.length));
+  if (opts.layout) bar.setAttribute('data-layout', opts.layout);
   Object.assign(bar.style, {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'stretch',
-    flexWrap: 'wrap',
-    gap: '6px',
     marginTop: '8px',
     padding: '0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)',
     touchAction: 'none',
@@ -490,24 +579,33 @@ export function createTouchButtons(container, defs, opts = {}) {
   bar.addEventListener('touchmove', stop, { passive: false, signal });
   bar.addEventListener('contextmenu', stop, { signal });
 
-  for (const spec of defs) {
+  const groups = {};
+  for (const side of ['left', 'right']) {
+    const el = document.createElement('div');
+    el.className = `paper-mg-side ${side}${side === padSide ? ' dpad' : ''}`;
+    el.setAttribute('data-n', String(sides.filter((x) => x === side).length));
+    groups[side] = el;
+    bar.appendChild(el);
+  }
+  const releases = [];
+
+  for (let index = 0; index < defs.length; index++) {
+    const spec = defs[index];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'paper-mg-btn';
+    const short = String(spec.label).length <= 3;
+    btn.className = ['paper-mg-btn', spec.wide && 'wide', spec.grow && 'grow', spec.primary && 'primary', short && 'short']
+      .filter(Boolean).join(' ');
+    if (pad?.has(index)) btn.setAttribute('data-dir', spec.dir);
     btn.textContent = spec.label;
     btn.setAttribute('aria-label', spec.ariaLabel || String(spec.label));
     Object.assign(btn.style, {
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      whiteSpace: 'nowrap',
-      flex: spec.grow ? '1 1 auto' : spec.wide ? '2 1 96px' : '0 0 auto',
-      minWidth: spec.wide ? '72px' : '48px',
-      minHeight: '48px',
-      padding: '0 10px',
+      order: String(index),
       boxSizing: 'border-box',
       fontFamily: 'inherit',
-      fontSize: '16px',
       fontWeight: '700',
       lineHeight: '1.15',
       color: spec.primary ? PALETTE.paperLight : PALETTE.ink,
@@ -531,6 +629,7 @@ export function createTouchButtons(container, defs, opts = {}) {
       try { btn.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
       btn.style.transform = 'translateY(2px)';
       btn.style.boxShadow = `0 1px 0 ${PALETTE.ink}`;
+      haptic(8);
       spec.onDown?.(e);
     };
     const release = (e) => {
@@ -552,8 +651,11 @@ export function createTouchButtons(container, defs, opts = {}) {
     btn.addEventListener('keyup', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); release(e); }
     }, { signal });
-    bar.appendChild(btn);
+    releases.push(release);
+    groups[sides[index]].appendChild(btn);
   }
+  // A call, a notification or an app switch never sends pointerup: let go of everything.
+  onPageHidden(signal, (e) => releases.forEach((r) => r(e)));
   container.appendChild(bar);
   return bar;
 }
@@ -611,13 +713,17 @@ export function createReadyGate(ui, opts = {}) {
 
 /**
  * Create a responsive DPR-scaled canvas, parchment HUD bar, and (touch devices only)
- * thumb buttons plus a short touch hint. opts: { cursor, touchButtons, touchHint, touch }.
+ * thumb buttons plus a short touch hint.
+ * opts: { cursor, touchButtons, touchHint, touch, touchLayout: 'answers' }.
+ * The returned ui also has fs(px) (logical font size that stays >= 11 CSS px on screen, at most
+ * 1.8 x px) and the `scale` getter (canvas CSS width / logicalW).
  */
 export function setupCanvas(container, logicalW, logicalH, opts = {}) {
   const ac = new AbortController();
   const { signal } = ac;
 
   container.innerHTML = '';
+  injectBaseCss();
 
   const root = document.createElement('div');
   root.className = 'paper-mg-root';
@@ -682,8 +788,6 @@ export function setupCanvas(container, logicalW, logicalH, opts = {}) {
   canvas.width = Math.round(logicalW * dpr);
   canvas.height = Math.round(logicalH * dpr);
   Object.assign(canvas.style, {
-    width: '100%',
-    height: 'auto',
     aspectRatio: `${logicalW} / ${logicalH}`,
     display: 'block',
     background: PALETTE.paper,
@@ -692,7 +796,12 @@ export function setupCanvas(container, logicalW, logicalH, opts = {}) {
     touchAction: 'none',
     cursor: opts.cursor || 'pointer',
   });
-  root.appendChild(canvas);
+  // The wrapper lets play.css size the canvas from the free height as well as the width.
+  const view = document.createElement('div');
+  view.className = 'paper-mg-view';
+  view.setAttribute('style', `--ar:${logicalW / logicalH}`);
+  view.appendChild(canvas);
+  root.appendChild(view);
 
   const ctx = canvas.getContext('2d');
   if (ctx) {
@@ -714,8 +823,14 @@ export function setupCanvas(container, logicalW, logicalH, opts = {}) {
   // Touch-only controls: thumb buttons below the play area (never over it) and a short hint.
   const isTouch = typeof opts.touch === 'boolean' ? opts.touch : isTouchDevice();
   let touchEl = null;
-  if (isTouch && Array.isArray(opts.touchButtons) && opts.touchButtons.length > 0) {
-    touchEl = createTouchButtons(root, opts.touchButtons, { signal, force: true });
+  const defs = isTouch && Array.isArray(opts.touchButtons) ? opts.touchButtons : [];
+  root.setAttribute('data-buttons', String(defs.length));
+  if (defs.length > 0) {
+    const layout = opts.touchLayout
+      || (defs.length === 4 && defs.every((d) => d.grow && String(d.label).length > 6) ? 'answers' : '');
+    if (layout) root.setAttribute('data-layout', layout);
+    if (layoutSides(defs).pad) root.setAttribute('data-dpad', '1');
+    touchEl = createTouchButtons(root, defs, { signal, force: true, layout });
   }
   if (isTouch && opts.touchHint) {
     const hint = document.createElement('div');
@@ -732,6 +847,24 @@ export function setupCanvas(container, logicalW, logicalH, opts = {}) {
   }
 
   container.appendChild(root);
+
+  // Canvas CSS width / logical width, kept current for fs().
+  let scale = 0;
+  const measure = () => {
+    const w = canvas.clientWidth;
+    if (w > 0) scale = w / logicalW;
+    return scale || 1;
+  };
+  let observer = null;
+  if (typeof ResizeObserver === 'function') {
+    try {
+      observer = new ResizeObserver(measure);
+      observer.observe(canvas);
+      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    } catch { observer = null; }
+  }
+  const fs = (px) => Math.min(px * 1.8, Math.max(px, 11 / (scale || measure())));
+  if (ctx) ctx.paperFs = fs;
 
   const destroy = () => {
     ac.abort();
@@ -753,6 +886,8 @@ export function setupCanvas(container, logicalW, logicalH, opts = {}) {
     signal,
     ac,
     destroy,
+    fs,
+    get scale() { return scale || measure(); },
   };
 }
 
@@ -810,9 +945,24 @@ export function renderSpectator(container, game, lang = 'vi') {
 /**
  * Draw a parchment ribbon banner centered on canvas (e.g. start prompt or finish callout).
  */
-export function drawPaperBanner(ctx, w, h, title, subtitle = '') {
-  const bw = Math.min(w - 36, 330);
-  const bh = subtitle ? 76 : 52;
+export function drawPaperBanner(ctx, w, h, title, subtitle = '', fs = ctx.paperFs) {
+  const f = typeof fs === 'function' ? fs : (px) => px;
+  const font = (weight, px) => `${weight} ${px}px 'Noto Serif Paper', 'Noto Serif', Georgia, serif`;
+  let titleSize = f(18);
+  let subSize = f(12.5);
+  const widthOf = (weight, px, value) => {
+    ctx.font = font(weight, px);
+    return ctx.measureText?.(value)?.width || 0;
+  };
+  ctx.save();
+  const need = Math.max(widthOf(700, titleSize, title), subtitle ? widthOf(600, subSize, subtitle) : 0) + 36;
+  const bw = Math.min(w - 20, Math.max(Math.min(w - 36, 330), need));
+  const titleW = widthOf(700, titleSize, title);
+  if (titleW > bw - 20) titleSize *= (bw - 20) / titleW;
+  const subW = subtitle ? widthOf(600, subSize, subtitle) : 0;
+  if (subW > bw - 20) subSize *= (bw - 20) / subW;
+  ctx.restore();
+  const bh = subtitle ? titleSize + subSize + 45.5 : titleSize + 34;
   const bx = (w - bw) / 2;
   const by = (h - bh) / 2;
   drawPaperRect(ctx, bx, by, bw, bh, PALETTE.paperLight, {
@@ -827,12 +977,12 @@ export function drawPaperBanner(ctx, w, h, title, subtitle = '') {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = PALETTE.accent;
-  ctx.font = "700 18px 'Noto Serif Paper', 'Noto Serif', Georgia, serif";
-  ctx.fillText(title, w / 2, subtitle ? by + 27 : by + bh / 2);
+  ctx.font = font(700, titleSize);
+  ctx.fillText(title, w / 2, subtitle ? by + bh * 0.355 : by + bh / 2);
   if (subtitle) {
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = "600 12.5px 'Noto Serif Paper', 'Noto Serif', Georgia, serif";
-    ctx.fillText(subtitle, w / 2, by + 53);
+    ctx.font = font(600, subSize);
+    ctx.fillText(subtitle, w / 2, by + bh * 0.7);
   }
   ctx.restore();
 }

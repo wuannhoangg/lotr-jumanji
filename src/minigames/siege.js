@@ -12,11 +12,12 @@ import {
   drawPaperBanner,
   playSfx,
   attachPointerControls,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
-  vi: 'Kéo để dịch máy bắn, chạm để bắn',
-  en: 'Drag to move, tap to fire',
+  vi: 'Kéo ngang để dời máy bắn, chạm để bắn',
+  en: 'Drag sideways to move, tap to fire',
 };
 
 const LOGICAL_W = 480;
@@ -186,12 +187,23 @@ export default {
       touchHint: '',
       touchButtons: [
         {
+          side: 'left',
+          dir: 'left',
           label: '◀',
           ariaLabel: isVi ? 'Sang trái' : 'Move Left',
           onDown: () => { if (!started) started = true; keys.left = true; },
           onUp: () => { keys.left = false; },
         },
         {
+          side: 'left',
+          dir: 'right',
+          label: '▶',
+          ariaLabel: isVi ? 'Sang phải' : 'Move Right',
+          onDown: () => { if (!started) started = true; keys.right = true; },
+          onUp: () => { keys.right = false; },
+        },
+        {
+          side: 'right',
           label: isVi ? 'BẮN' : 'FIRE',
           ariaLabel: isVi ? 'Bắn' : 'Fire Bolt',
           primary: true,
@@ -200,7 +212,8 @@ export default {
           onUp: () => { keys.fire = false; },
         },
         {
-          label: isVi ? 'TỰ BẮN' : 'AUTO FIRE',
+          side: 'right',
+          label: isVi ? 'TỰ BẮN' : 'AUTO',
           ariaLabel: isVi ? 'Bật tắt tự bắn' : 'Toggle Auto Fire',
           onDown: (e) => {
             if (!started) started = true;
@@ -210,12 +223,6 @@ export default {
               e.currentTarget.style.color = autoFire ? PALETTE.paperLight : PALETTE.ink;
             }
           },
-        },
-        {
-          label: '▶',
-          ariaLabel: isVi ? 'Sang phải' : 'Move Right',
-          onDown: () => { if (!started) started = true; keys.right = true; },
-          onUp: () => { keys.right = false; },
         },
       ],
     });
@@ -284,6 +291,7 @@ export default {
     // The first finger on the board slides the ballista and fires on touch-down; extra
     // fingers are ignored (the thumb buttons are separate pointers).
     let moveId = null;
+    let dragFrom = 0;
     const endMove = (p) => { if (p.id === moveId) { moveId = null; pointerActive = false; } };
     attachPointerControls(canvas, {
       signal,
@@ -294,12 +302,14 @@ export default {
         if (!started) started = true;
         moveId = p.id;
         pointerActive = true;
-        movePlayerToX(p.x);
+        // Mouse jumps to the cursor; touch drags relative so the finger never hides the ballista.
+        dragFrom = player.x;
+        if (p.type === 'mouse') movePlayerToX(p.x);
         fireBolt();
       },
       onMove: (p) => {
         if (!pointerActive || finished || p.id !== moveId) return;
-        movePlayerToX(p.x);
+        movePlayerToX(p.type === 'mouse' ? p.x : dragFrom + p.dx * 1.2);
       },
       onUp: endMove,
       onCancel: endMove,
@@ -508,6 +518,7 @@ export default {
             bombs.splice(i, 1);
             lives -= 1;
             invulnTimer = 1.25;
+            haptic(20);
             spawnBurst(player.x, player.y, PALETTE.accent, 12);
             playSfx(opts, 'bad');
             if (lives <= 0) {
@@ -597,7 +608,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? 'Space hoặc chạm để bắt đầu' : 'Space or tap to start',
+          ui.isTouch ? (isVi ? 'Chạm để bắt đầu' : 'Tap to start') : (isVi ? 'Space hoặc chạm để bắt đầu' : 'Space or tap to start'),
           isVi ? '2 đợt · 45 giây' : '2 waves · 45 s'
         );
       } else if (waveBannerTimer > 0 && !finished) {

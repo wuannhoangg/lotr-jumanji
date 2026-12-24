@@ -13,6 +13,7 @@ import {
   playSfx,
   tierFromThresholds,
 } from './paper_canvas.js';
+import { perkWords } from './howto.js';
 
 const W = 540;
 const H = 400;
@@ -32,8 +33,8 @@ export default {
   subtitle: { vi: 'Canh gió, phá tháp trong sáu phát', en: 'Read the wind and topple towers in six shots' },
   controls: CONTROLS,
   controlsTouch: {
-    vi: 'Kéo để ngắm và thả bắn, hoặc dùng các nút bên dưới',
-    en: 'Drag to aim and release, or use the buttons below',
+    vi: 'Kéo để ngắm, thả ra là bắn, hoặc dùng ▲ ▼ − + và BẮN',
+    en: 'Drag to aim and release to fire, or use ▲ ▼ − + and FIRE',
   },
   credit: 'Original papercraft arcade minigame for Chronicles of the Paper Ring',
 
@@ -56,11 +57,11 @@ export default {
       touchHint: '',
       cursor: 'crosshair',
       touchButtons: [
-        { label: '◀', ariaLabel: isVi ? 'Hạ góc' : 'Lower angle', onDown: () => adjust(-3, 0) },
-        { label: '▶', ariaLabel: isVi ? 'Nâng góc' : 'Raise angle', onDown: () => adjust(3, 0) },
-        { label: '−', ariaLabel: isVi ? 'Giảm lực' : 'Lower power', onDown: () => adjust(0, -4) },
-        { label: '+', ariaLabel: isVi ? 'Tăng lực' : 'Raise power', onDown: () => adjust(0, 4) },
-        { label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Bắn' : 'Fire', primary: true, onDown: fire },
+        { side: 'left', dir: 'up', label: '▲', ariaLabel: isVi ? 'Nâng góc' : 'Raise angle', onDown: () => adjust(3, 0) },
+        { side: 'left', dir: 'down', label: '▼', ariaLabel: isVi ? 'Hạ góc' : 'Lower angle', onDown: () => adjust(-3, 0) },
+        { side: 'right', label: '−', ariaLabel: isVi ? 'Giảm lực' : 'Lower power', onDown: () => adjust(0, -4) },
+        { side: 'right', label: '+', ariaLabel: isVi ? 'Tăng lực' : 'Raise power', onDown: () => adjust(0, 4) },
+        { side: 'right', label: isVi ? 'BẮN' : 'FIRE', ariaLabel: isVi ? 'Bắn' : 'Fire', primary: true, onDown: fire },
       ],
     });
     const { ctx, canvas, setHud, signal } = ui;
@@ -166,9 +167,11 @@ export default {
       },
       onUp(p) {
         if (p.id !== dragId) return;
+        // A plain tap on a phone must not waste one of the six shots: fire only after a real drag.
+        const dragged = p.type === 'mouse' || p.travel > 10;
         dragId = null;
         dragOrigin = null;
-        fire();
+        if (dragged) fire();
       },
       onCancel(p) {
         if (p.id === dragId) {
@@ -250,7 +253,6 @@ export default {
       { label: isVi ? 'Phát' : 'Shots', value: `${shots}/${MAX_SHOTS}` },
       { label: isVi ? 'Góc' : 'Angle', value: `${Math.round(angle)}°` },
       { label: isVi ? 'Lực' : 'Power', value: `${Math.round(power)}%` },
-      { label: isVi ? 'Gió' : 'Wind', value: `${wind >= 0 ? '→' : '←'} ${Math.abs(Math.round(wind))}` },
       { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(DURATION - elapsed)} s`, danger: elapsed >= DURATION - 6 },
     ]);
 
@@ -299,11 +301,14 @@ export default {
       ctx.stroke();
 
       // Wind pennant
-      drawPaperRect(ctx, 245, 45, 50, 26, PALETTE.paperLight, { radius: 4, lineWidth: 1.2, shadow: false });
+      const windFs = ui.fs(12);
+      const windText = `${isVi ? 'Gió' : 'Wind'} ${wind >= 0 ? '→' : '←'} ${Math.abs(Math.round(wind))}`;
+      ctx.font = `700 ${windFs}px 'Noto Serif Paper', Georgia, serif`;
+      const windW = ctx.measureText(windText).width + 20;
+      drawPaperRect(ctx, 270 - windW / 2, 42, windW, windFs + 12, PALETTE.paperLight, { radius: 4, lineWidth: 1.2, shadow: false });
       ctx.fillStyle = PALETTE.ink;
-      ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
       ctx.textAlign = 'center';
-      ctx.fillText(`${wind >= 0 ? '→' : '←'} ${Math.abs(Math.round(wind))}`, 270, 63);
+      ctx.fillText(windText, 270, 45 + windFs);
 
       for (const t of targets) {
         if (!t.alive) continue;
@@ -365,17 +370,15 @@ export default {
       }
 
       // Visible active perk indicators
-      const perkText = [
-        perk.gain > 1 ? `✦ +${Math.round((perk.gain - 1) * 100)}%` : '',
-        perk.grace > 0 ? '◎' : '',
-        perk.luck > 0 ? '✹' : '',
-      ].filter(Boolean).join(' ');
+      const perkText = perkWords(isVi, { gain: perk.gain > 1, grace: perk.grace > 0, luck: perk.luck > 0 });
       if (perkText) {
-        drawPaperRect(ctx, 12, 42, 94, 24, PALETTE.paperLight, { radius: 5, lineWidth: 1, shadow: false });
+        const size = ui.fs(11);
+        ctx.font = `700 ${size}px 'Noto Serif Paper', Georgia, serif`;
+        const chipW = Math.min(230, ctx.measureText(perkText).width + 16);
+        drawPaperRect(ctx, 12, 50 + ui.fs(12), chipW, size + 12, PALETTE.paperLight, { radius: 5, lineWidth: 1, shadow: false });
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 12px 'Noto Serif Paper', Georgia, serif";
         ctx.textAlign = 'center';
-        ctx.fillText(perkText, 59, 58);
+        ctx.fillText(perkText, 12 + chipW / 2, 53 + ui.fs(12) + size, chipW - 8);
       }
 
       if (!gate.live && !finished) gate.draw(ctx, W, H);

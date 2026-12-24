@@ -1,0 +1,112 @@
+/* Bản 15 · screens: nạp sau styles.css, ghi đè được luật cũ. */
+
+/* ---- HUD card (top left): region + power in one button, Shadow with label and n/10, clock ------------------------- */
+#hud .chip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 8px; row-gap: 4px; min-width: 210px; max-width: 320px; }
+#hud #chapter { grid-column: 1 / -1; grid-row: 1; margin: 0; min-width: 0; }
+#hud #chapter > .ch-num, #chapter .region-advice-chip .ch-num { display: block; font-size: 12px; font-weight: 600; opacity: .75; line-height: 1.3; }
+#hud #chapter > .ch-name, #chapter .region-advice-chip .ch-name { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+#chapter .region-advice-chip { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; text-align: left; white-space: normal; overflow-wrap: break-word; line-height: 1.3; min-height: 44px; }
+#chapter .region-advice-chip .ch-num { color: var(--ink); }
+#chapter .region-advice-chip .ch-power { display: inline-block; margin-top: 2px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#hud #shadow { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+#hud #shadow .lbl { display: block; flex: 0 0 100%; margin: 0; font-size: 12px; font-weight: 600; opacity: .85; line-height: 1.4; }
+#hud #shadow .pips { display: flex; gap: 2px; flex: 1; }
+#hud #shadow .pips i { flex: 1 1 0; width: auto; max-width: 16px; min-width: 6px; height: 10px; }
+#hud #clock { grid-column: 2; grid-row: 2; justify-self: end; margin: 0; font-size: 13px; line-height: 17px; }
+html[data-device="phone"] #hud .chip { flex: 0 1 230px; min-width: 0; margin-right: auto; padding: 6px 10px 8px; }
+html[data-device="phone"] #hud #fxBtn { display: none; }   /* the same switch is in Settings ("lite mode"): three round buttons leave the card its width */
+html[data-device="phone"][data-orient="landscape"] #hud .chip { flex: 0 0 216px; }
+
+/* ---- panel: the main button stays at the same place (bottom of the sheet) on every page of a phone ----------------- */
+html[data-device="phone"][data-orient="landscape"] #panel { justify-content: flex-end; }
+html[data-device="phone"] #panelBody .actbar > button { display: block; width: 100%; margin-right: 0; min-height: 48px; }
+html[data-device="phone"] #panelBody > .big:only-of-type, html[data-device="phone"] #panelBody .actbar .row { width: 100%; }
+
+/* ---- soft keyboard up: question, answer box and both buttons stay in the visible part ----------------------------- */
+html[data-device="phone"][data-kb="open"] #panel .sheet { padding-top: 8px; }
+html[data-device="phone"][data-kb="open"] #panel .sheet-grip, html[data-device="phone"][data-kb="open"] #panelBody .src { display: none; }
+html[data-device="phone"][data-kb="open"] #panelBody h2.q { font-size: 17px; line-height: 1.25; margin: 2px 0 4px; }
+html[data-device="phone"][data-kb="open"] #panelBody .hint, html[data-device="phone"][data-kb="open"] #panelBody .who { font-size: 13px; line-height: 1.3; margin: 0; }
+html[data-device="phone"][data-kb="open"] #panelBody .timer { margin: 3px 0; }
+html[data-device="phone"][data-kb="open"] #panelBody .answer { margin: 4px 0 0; }
+html[data-device="phone"][data-kb="open"] #panelBody .warn { margin: 0; min-height: 0; }
+html[data-device="phone"][data-kb="open"][data-orient="landscape"] #panel { top: 0; bottom: var(--kb-inset, 0px); width: min(62vw, 560px); padding-top: 4px; padding-bottom: 4px; }
+html[data-device="phone"][data-kb="open"][data-orient="landscape"] #panel .sheet { max-height: calc(var(--vvh, 100dvh) - 8px); --sheet-pb: 6px; padding-bottom: 6px; }
+html[data-device="phone"][data-kb="open"][data-orient="landscape"] #panelBody .who, html[data-device="phone"][data-kb="open"][data-orient="landscape"] #panelBody .hint:not(.elf) { display: none; }
+
+/* ---- main menu ---------------------------------------------------------------------------------------------------- */
+@media (min-height: 600px) {
+  html[data-device="phone"][data-orient="portrait"] .menu-head .menu-ring { display: block; width: 64px; height: 64px; border-width: 11px; margin-bottom: 14px; flex: none; }
+}
+@media (min-height: 740px) {
+  html[data-device="phone"][data-orient="portrait"] .menu-head .menu-ring { width: 96px; height: 96px; border-width: 16px; margin-bottom: 22px; }
+}
+html[data-device="phone"][data-orient="landscape"] .menu-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: 1fr auto; grid-template-areas: "head list" "foot more"; gap: 8px 24px; align-content: stretch; }
+html[data-device="phone"][data-orient="landscape"] .menu-head { grid-area: head; }
+html[data-device="phone"][data-orient="landscape"] .menu-head .menu-ring { display: block; width: 56px; height: 56px; border-width: 10px; margin: 0 auto 12px; }
+html[data-device="phone"][data-orient="landscape"] .menu-list { grid-area: list; display: flex; flex-direction: column; justify-content: center; align-self: center; }
+html[data-device="phone"][data-orient="landscape"] .menu-more { grid-area: more; margin: 0; padding-top: 6px; }
+html[data-device="phone"][data-orient="landscape"] .menu-foot { grid-area: foot; align-self: center; }
+
+/* ---- settings ----------------------------------------------------------------------------------------------------- */
+.set-grid { display: block; }
+html[data-device="phone"][data-orient="landscape"] .set-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; }
+html[data-device="phone"][data-orient="landscape"] .set-grid > .set-reload, html[data-device="phone"][data-orient="landscape"] .set-grid > .set-gameinfo { grid-column: 1 / -1; }
+html[data-device="phone"][data-orient="landscape"] .set-grid > .set-reload:has(> [hidden]) { display: none; }
+html[data-device="phone"][data-orient="landscape"] .set-grid > .set-row { flex-direction: row; align-items: center; gap: 8px; min-height: 52px; padding: 4px 0; align-self: stretch; }
+html[data-device="phone"][data-orient="landscape"] .set-grid > .set-row:has(.seg) .set-ctl, html[data-device="phone"][data-orient="landscape"] .set-grid > .set-row.set-vol .set-ctl { width: auto; }
+html[data-device="phone"][data-orient="landscape"] .set-grid .vol input[type=range] { width: 130px; min-width: 0; }
+html[data-device="phone"][data-orient="landscape"] .set-grid .seg-b { padding-left: 6px; padding-right: 6px; }
+html[data-device="phone"][data-orient="landscape"] .set-grid .set-lab small { font-size: 12px; }
+
+/* ---- quick rules: the text is on the card, nothing to flip -------------------------------------------------------- */
+.gcards { perspective: none; list-style: none; padding: 0; margin-bottom: 0; }
+.gcard { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-auto-rows: min-content; align-content: start; gap: 4px 10px; min-height: 0; padding: 12px; background: #fffaf0; border: 1px solid rgba(58,41,28,.25); border-radius: 8px; box-shadow: 0 2px 0 rgba(58,41,28,.18); }
+.gcard b { font-size: 15px; line-height: 1.3; align-self: center; }
+.gcard .gtext { grid-column: 1 / -1; font-size: 14px; line-height: 1.45; }
+@media (orientation: landscape) and (max-height: 500px) { .gcards { grid-template-columns: repeat(2, 1fr); } .gcard { min-height: 0; } }
+@media (min-width: 900px) and (min-height: 600px) { .menu-modal.menu-guide { width: min(760px, 100%); } }
+
+/* ---- empty statistics --------------------------------------------------------------------------------------------- */
+.stat-none { text-align: center; padding: 8px 0 4px; }
+.stat-none .menu-ring { display: block; margin: 0 auto 12px; }
+.menu-modal .stat-none .menu-ring { display: block; }
+.stat-none p { margin: 4px 0; line-height: 1.5; }
+.stat-none .stat-empty { font-style: normal; font-weight: 700; font-size: 17px; }
+.stat-none .big { margin: 12px auto 0; width: auto; min-width: 200px; }
+
+/* ---- small text on the board, setup chips -------------------------------------------------------------------------- */
+#hud .pcard .race, .racechip small { font-size: 12px; }
+
+/* ---- story sheet: full-width button at the bottom, like every other page of a phone --------------------------------- */
+html[data-device="phone"] .storysheet > button.big, html[data-device="phone"] .storysheet > .row > button.big { display: block; width: 100%; min-height: 48px; margin: 10px 0 0; }
+#hud .duel-hp-mini { height: 16px; }
+#hud .duel-hp-mini b { inset: 0 2px auto; font-size: 12px; line-height: 14px; }
+
+/* styles.css pins the portrait sheet to bottom: 0 with a stronger selector, which cancelled the keyboard lift (iOS keeps the layout viewport) */
+html[data-device="phone"][data-orient="portrait"] #panel { bottom: var(--kb-inset, 0px); }
+#hud .pcard .duel-hp-mini { grid-column: 1 / -1; display: block; width: 110px; margin-top: 2px; }
+
+/* team page with several players on one phone: the box's placeholder already names the player, keep just the colour dot */
+html[data-device="phone"] #panelBody .teambox { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+html[data-device="phone"] #panelBody .teambox .who { font-size: 0; margin: 0; flex: none; }
+html[data-device="phone"] #panelBody .teambox .answer { flex: 1; min-width: 0; margin: 0; }
+.racepick small { font-size: 12px; }
+
+/* ---- lobby, phone landscape: the two buttons share one row so the player list keeps its height ----------------------- */
+html[data-device="phone"][data-orient="landscape"] .lby-foot .big { flex: 2 1 0; order: 2; min-width: 0; }
+html[data-device="phone"][data-orient="landscape"] .lby-foot button.ghost { flex: 1 1 0; }
+html[data-device="phone"][data-orient="landscape"] .lby-foot .lby-readywrap { flex: 2 1 0 !important; order: 2 !important; }
+html[data-device="phone"][data-orient="landscape"] .lby-foot .lby-readywrap .big { width: 100%; }
+html[data-device="phone"][data-orient="landscape"] .lby-foot .lby-why { flex: 1 1 100%; order: 3; }
+html[data-device="phone"][data-orient="landscape"] .lby-foot .lby-why:empty { display: none; }
+/* guests have no code card: the seats use the full width, two per row */
+html[data-device="phone"][data-orient="landscape"] .lby[data-role="guest"] .lby-main { grid-template-columns: 1fr; }
+html[data-device="phone"][data-orient="landscape"] .lby[data-role="guest"] .lby-seats { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* ---- character and game settings panels, phone landscape: two columns ---------------------------------------------- */
+html[data-device="phone"][data-orient="landscape"] .menu-panel .racecards { grid-template-columns: 1fr 1fr; }
+html[data-device="phone"][data-orient="landscape"] .menu-panel .charname { margin-bottom: 6px; }
+.gcard .gnum { align-self: center; }
+html[data-device="phone"][data-orient="landscape"] .menu-gameset .gset { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; align-content: start; }
+html[data-device="phone"][data-orient="landscape"] .menu-gameset .gset > * { margin: 0; min-width: 0; }

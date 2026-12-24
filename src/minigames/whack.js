@@ -12,6 +12,7 @@ import {
   drawPaperBanner,
   playSfx,
   attachPointerControls,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
@@ -158,6 +159,7 @@ export default {
         score = Math.max(0, score - 15);
         combo = 0;
         elvesHit += 1;
+        haptic(20);
         h.bonkTimer = 0.35;
         addPopup(h.cx, h.cy - 44, isVi ? '−15 TIÊN!' : '−15 ELF!', PALETTE.danger);
         spawnParticles(h.cx, h.cy - 28, PALETTE.teal, 10);
@@ -439,10 +441,11 @@ export default {
           radius: 4, lineWidth: 1.6, stitch: true, shadowOffsetX: 2, shadowOffsetY: 3, shadowBlur: 4,
         });
 
-        // Keycap badge (1-9)
+        // Keycap badge (1-9): keyboard only
+        if (ui.isTouch) continue;
         ctx.save();
         ctx.fillStyle = PALETTE.ink;
-        ctx.font = "700 11px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(11)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(h.keyNum), h.cx, h.cy + 11);
@@ -467,7 +470,7 @@ export default {
         ctx.fillStyle = p.color;
         ctx.strokeStyle = PALETTE.paperLight;
         ctx.lineWidth = 3;
-        ctx.font = "700 14px 'Noto Serif Paper', Georgia, serif";
+        ctx.font = `700 ${ui.fs(14)}px 'Noto Serif Paper', Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.strokeText(p.text, p.x, p.y);
         ctx.fillText(p.text, p.x, p.y);
@@ -479,7 +482,7 @@ export default {
           ctx,
           LOGICAL_W,
           LOGICAL_H,
-          isVi ? 'Chạm hoặc nhấn 1–9 để bắt đầu' : 'Tap or press 1–9 to start',
+          ui.isTouch ? (isVi ? 'Chạm để bắt đầu' : 'Tap to start') : (isVi ? 'Chạm hoặc nhấn 1–9 để bắt đầu' : 'Tap or press 1–9 to start'),
           isVi ? 'Yêu tinh +10 · Elf Đèn Lồng −15' : 'Goblin +10 · Lantern-Elf −15'
         );
       } else if (finished) {

@@ -14,11 +14,12 @@ import {
   playSfx,
   attachPointerControls,
   createReadyGate,
+  haptic,
 } from './paper_canvas.js';
 
 const CONTROLS_TOUCH = {
-  vi: 'Vuốt để đổi hướng',
-  en: 'Swipe to turn',
+  vi: 'Vuốt hoặc chạm mũi tên để đổi hướng',
+  en: 'Swipe or tap an arrow to turn',
 };
 
 const GRID = 20;
@@ -139,10 +140,10 @@ export default {
     const ui = setupCanvas(container, LOGICAL_W, LOGICAL_H, {
       touchHint: '',
       touchButtons: [
-        { label: '◀', ariaLabel: isVi ? 'Trái' : 'Left', onDown: () => queueDir(DIRS.LEFT) },
-        { label: '▲', ariaLabel: isVi ? 'Lên' : 'Up', onDown: () => queueDir(DIRS.UP) },
-        { label: '▼', ariaLabel: isVi ? 'Xuống' : 'Down', onDown: () => queueDir(DIRS.DOWN) },
-        { label: '▶', ariaLabel: isVi ? 'Phải' : 'Right', onDown: () => queueDir(DIRS.RIGHT) },
+        { side: 'left', dir: 'left', label: '◀', ariaLabel: isVi ? 'Trái' : 'Left', onDown: () => queueDir(DIRS.LEFT) },
+        { side: 'left', dir: 'up', label: '▲', ariaLabel: isVi ? 'Lên' : 'Up', onDown: () => queueDir(DIRS.UP) },
+        { side: 'left', dir: 'down', label: '▼', ariaLabel: isVi ? 'Xuống' : 'Down', onDown: () => queueDir(DIRS.DOWN) },
+        { side: 'left', dir: 'right', label: '▶', ariaLabel: isVi ? 'Phải' : 'Right', onDown: () => queueDir(DIRS.RIGHT) },
       ],
     });
     const { ctx, canvas, setHud, signal } = ui;
@@ -174,6 +175,7 @@ export default {
       if (finished) return;
       finished = true;
       endReason = reason;
+      if (reason !== 'time') haptic(20);
 
       const tier = tierFromThresholds(collected, tierCuts);
       const score = Math.round(collected * 100 + Math.max(0, timeLeft) * 2);
@@ -261,7 +263,7 @@ export default {
       signal,
       width: LOGICAL_W,
       height: LOGICAL_H,
-      swipeThreshold: 24,
+      swipeThreshold: 18,
       onSwipe: (dir) => queueDir(SWIPE_DIRS[dir]),
     });
 
@@ -400,7 +402,7 @@ export default {
 
     const updateHud = () => {
       setHud([
-        { label: isVi ? 'Bình Ánh Sáng' : 'Vials', value: `${collected}/${target}`, highlight: collected >= target },
+        { label: isVi ? 'Bình sáng' : 'Vials', value: `${collected}/${target}`, highlight: collected >= target },
         { label: isVi ? 'Giờ' : 'Time', value: `${Math.ceil(timeLeft)} s`, danger: timeLeft <= 8 },
       ]);
     };

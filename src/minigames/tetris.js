@@ -1,6 +1,8 @@
 // Thợ Đá Hầm Sâu / Deep Hall Masonry
 // Adapted from parzibyte/tetris-javascript (MIT) — 100% self-contained papercraft ES module.
 
+import { fitPlay, typingInField, buzz } from './keypad.js';
+
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -128,7 +130,7 @@ const CSS = `
   box-shadow: 0 2px 0 #d8be96;
 }
 .mgt-card-lbl {
-  font-size: 0.72rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #7c5f43;
@@ -147,7 +149,7 @@ const CSS = `
   border-radius: 4px;
 }
 .mgt-tiers {
-  font-size: 0.72rem;
+  font-size: 12px;
   line-height: 1.45;
   text-align: left;
   color: #5a422d;
@@ -172,8 +174,6 @@ const CSS = `
   .mgt-controls { display: grid; }
   .mgt-canvas { --mgt-h: clamp(150px, calc(100dvh - 290px), 352px); }
 }
-/* Phone, portrait: the sheet is 88% of the height */
-html[data-device="phone"][data-orient="portrait"] .mgt-canvas { --mgt-h: clamp(150px, calc(88dvh - 330px), 352px); }
 /* Short windows: tighter box, so the board gets the room */
 @media (max-height: 720px) {
   .mgt-wrap { padding: 8px 10px; }
@@ -185,14 +185,6 @@ html[data-device="phone"][data-orient="portrait"] .mgt-canvas { --mgt-h: clamp(1
   .mgt-controls { margin-top: 6px; gap: 5px; }
   .mgt-btn { min-height: 44px; padding: 4px; }
   .mgt-banner { margin-top: 4px; min-height: 0; }
-}
-@media (max-width: 400px) {
-  .mgt-wrap { padding: 9px; }
-  .mgt-body { gap: 7px; }
-  .mgt-card { padding: 5px; }
-  .mgt-card-lbl { font-size: 0.64rem; margin-bottom: 4px; }
-  .mgt-tiers { font-size: 0.64rem; }
-  .mgt-pill { padding: 3px 7px; font-size: 0.74rem; }
 }
 .mgt-btn {
   font-family: inherit;
@@ -242,6 +234,40 @@ html[data-device="phone"][data-orient="portrait"] .mgt-canvas { --mgt-h: clamp(1
   color: #6b523b;
   min-height: 1.2em;
 }
+/* phone / short window: see fitPlay; the board takes the free height, buttons sit at the thumbs */
+html .mgt-wrap.mg-fit { position: relative; }
+html .mgt-wrap.mg-fit .mgt-header { border: 0; padding: 0; margin: 0; justify-content: center; }
+html .mgt-wrap.mg-fit .mgt-pill { padding: 4px 10px; font-size: 14px; }
+html .mgt-wrap.mg-fit .mgt-body.mg-box { flex-direction: row; gap: 8px; align-items: flex-start; justify-content: center; }
+html .mgt-wrap.mg-fit .mgt-side { flex: 0 0 100px; min-width: 0; gap: 6px; }
+html .mgt-wrap.mg-fit .mgt-card { padding: 5px; }
+html .mgt-wrap.mg-fit .mgt-card-lbl { margin-bottom: 3px; letter-spacing: 0; }
+html .mgt-wrap.mg-fit .mgt-tiers div { flex-wrap: wrap; justify-content: flex-start; column-gap: 4px; line-height: 1.3; }
+html .mgt-wrap.mg-fit .mgt-board-frame { flex: none; padding: 3px; }
+html .mgt-wrap.mg-fit .mgt-canvas { width: auto; max-width: none; height: min(100cqh - 10px, (100cqw - 118px) * 1.6); }
+html .mgt-wrap.mg-fit .mgt-controls { display: grid; margin: 0; gap: 6px; }
+html .mgt-wrap.mg-fit .mgt-btn { min-width: 0; min-height: 64px; padding: 4px; }
+html .mgt-wrap.mg-fit .mgt-banner { margin: 0; min-height: 0; font-size: 13px; }
+html .mgt-wrap.mg-fit .mgt-banner:empty { display: none; }
+html .mgt-wrap.mg-fit.mg-side { display: block; }
+html .mgt-wrap.mg-fit.mg-side > .mg-box { position: absolute; inset: 0 0 0 0; align-items: center; }
+html .mgt-wrap.mg-fit.mg-side .mgt-canvas { height: min(100cqh - 10px, (100cqw - 340px) * 1.6); }
+html .mgt-wrap.mg-fit.mg-side .mgt-side { display: contents; }
+html .mgt-wrap.mg-fit.mg-side .mgt-card { position: absolute; top: 0; width: 158px; box-sizing: border-box; }
+html .mgt-wrap.mg-fit.mg-side .mgt-card:first-child { left: 0; top: 38px; }
+html .mgt-wrap.mg-fit.mg-side .mgt-card:last-child { right: 0; }
+html .mgt-wrap.mg-fit.mg-side .mgt-next-canvas { width: 66px; }
+html .mgt-wrap.mg-fit.mg-side > .mg-top { position: absolute; top: 0; left: 0; width: 158px; z-index: 2; }
+html .mgt-wrap.mg-fit.mg-side .mgt-stats { justify-content: center; flex-wrap: nowrap; gap: 4px; }
+html .mgt-wrap.mg-fit.mg-side .mgt-pill { padding: 3px 6px; font-size: 13px; }
+html .mgt-wrap.mg-fit.mg-side > .mg-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; }
+html .mgt-wrap.mg-fit.mg-side .mgt-controls { grid-template-columns: 76px 76px 1fr 76px 76px; grid-template-rows: 62px 62px; }
+html .mgt-wrap.mg-fit.mg-side .mgt-btn { min-height: 0; pointer-events: auto; }
+html .mgt-wrap.mg-fit.mg-side [data-act="left"] { grid-area: 2 / 1; }
+html .mgt-wrap.mg-fit.mg-side [data-act="right"] { grid-area: 2 / 2; }
+html .mgt-wrap.mg-fit.mg-side [data-act="down"] { grid-area: 1 / 1 / 2 / 3; }
+html .mgt-wrap.mg-fit.mg-side [data-act="rot"] { grid-area: 1 / 4 / 2 / 6; }
+html .mgt-wrap.mg-fit.mg-side [data-act="drop"] { grid-area: 2 / 4 / 3 / 6; }
 .mgt-spec {
   text-align: center;
   padding: 18px 12px;
@@ -385,13 +411,15 @@ export default {
     const wrap = document.createElement('div');
     wrap.className = 'mgt-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgt-header">
         <div class="mgt-stats">
           <div class="mgt-pill">${T.lines}: <strong data-el="lines">0</strong></div>
           <div class="mgt-pill">${T.time}: <strong data-el="time">60</strong> s</div>
         </div>
       </div>
-      <div class="mgt-body">
+      </div>
+      <div class="mgt-body mg-box">
         <div class="mgt-board-frame">
           <canvas class="mgt-canvas" width="${COLS * CELL}" height="${ROWS * CELL}"></canvas>
         </div>
@@ -411,14 +439,16 @@ export default {
           </div>
         </div>
       </div>
+      <div class="mg-bottom">
       <div class="mgt-controls">
         <button type="button" class="mgt-btn" data-act="left" aria-label="${lang === 'vi' ? 'Trái' : 'Left'}">◀</button>
+        <button type="button" class="mgt-btn" data-act="right" aria-label="${lang === 'vi' ? 'Phải' : 'Right'}">▶</button>
         <button type="button" class="mgt-btn" data-act="down" aria-label="${lang === 'vi' ? 'Xuống' : 'Down'}">▼</button>
         <button type="button" class="mgt-btn" data-act="rot" aria-label="${lang === 'vi' ? 'Xoay' : 'Rotate'}">⟳</button>
-        <button type="button" class="mgt-btn" data-act="right" aria-label="${lang === 'vi' ? 'Phải' : 'Right'}">▶</button>
         <button type="button" class="mgt-btn mgt-btn-drop" data-act="drop">${T.drop}</button>
       </div>
-      <div class="mgt-banner" data-el="banner">${coarse ? T.hintTouch : T.hint}</div>
+      <div class="mgt-banner" data-el="banner" role="status">${coarse ? T.hintTouch : T.hint}</div>
+      </div>
     `;
     container.appendChild(wrap);
 
@@ -430,6 +460,7 @@ export default {
     const timeEl = wrap.querySelector('[data-el="time"]');
     const bannerEl = wrap.querySelector('[data-el="banner"]');
     const tierRows = Array.from(wrap.querySelectorAll('[data-t]'));
+    const disposeFit = fitPlay(wrap);
 
     // HiDPI scaling
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -452,6 +483,7 @@ export default {
     let flashUntil = 0;
 
     let current = null;
+    let gId = null; // board gesture pointer
     let upcoming = nextPieceTemplate();
 
     function spawnPiece() {
@@ -525,6 +557,7 @@ export default {
       }
       score += dropped * 2;
       opts.music?.dice?.();
+      buzz(15);
       lockPiece();
     }
 
@@ -537,6 +570,7 @@ export default {
           grid[ny][nx] = { color: current.tpl.color, edge: current.tpl.edge, rune: current.tpl.rune };
         }
       }
+      gId = null; // a drag in progress must not carry over to the next piece
       clearFullRows();
       if (!finished) {
         spawnPiece();
@@ -564,6 +598,7 @@ export default {
 
       const bonus = [0, 100, 260, 480, 800][full.length] || full.length * 250;
       lines += full.length;
+      buzz([20, 30, 20]);
       score += bonus;
       linesEl.textContent = String(lines);
       for (const row of tierRows) {
@@ -679,12 +714,16 @@ export default {
       if (current && !finished) {
         const gy = ghostY();
         ctx.save();
-        ctx.strokeStyle = 'rgba(180, 83, 47, 0.55)';
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = current.tpl.edge;
+        ctx.fillStyle = current.tpl.color;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.8;
         for (const [cx, cy] of current.cells) {
           const px = (current.x + cx) * CELL + 2;
           const py = (gy + cy) * CELL + 2;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(px, py, CELL - 4, CELL - 4);
+          ctx.globalAlpha = 0.85;
           ctx.strokeRect(px, py, CELL - 4, CELL - 4);
         }
         ctx.restore();
@@ -717,7 +756,7 @@ export default {
 
     // Keyboard handler
     function onKeyDown(e) {
-      if (finished || disposed) return;
+      if (finished || disposed || typingInField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
       if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(k)) {
         e.preventDefault();
@@ -779,7 +818,6 @@ export default {
 
     // Board gestures: swipe sideways = move, tap = rotate, flick down = hard drop,
     // slow drag down = soft drop. Active for touch/pen (and for mouse on coarse devices).
-    let gId = null;
     let gStartX = 0;
     let gStartY = 0;
     let gStartT = 0;
@@ -879,6 +917,7 @@ export default {
       stopTimers();
       window.removeEventListener('keydown', onKeyDown);
       stopHold();
+      disposeFit();
       for (const [el, type, fn, o] of btnListeners) el.removeEventListener(type, fn, o);
     };
   },

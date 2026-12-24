@@ -133,9 +133,9 @@ export default {
       cursor: 'crosshair',
       touchHint: '',
       touchButtons: [
-        { label: '▲', ariaLabel: isVi ? 'Ngắm lên' : 'Aim Up', onDown: () => { keys.up = true; }, onUp: () => { keys.up = false; } },
-        { label: isVi ? 'GIỮ & THẢ BẮN' : 'HOLD & FIRE', ariaLabel: isVi ? 'Giương và thả cung' : 'Draw and Fire Bow', wide: true, primary: true, onDown: startCharge, onUp: releaseArrow },
-        { label: '▼', ariaLabel: isVi ? 'Ngắm xuống' : 'Aim Down', onDown: () => { keys.down = true; }, onUp: () => { keys.down = false; } },
+        { side: 'left', dir: 'up', label: '▲', ariaLabel: isVi ? 'Ngắm lên' : 'Aim Up', onDown: () => { keys.up = true; }, onUp: () => { keys.up = false; } },
+        { side: 'left', dir: 'down', label: '▼', ariaLabel: isVi ? 'Ngắm xuống' : 'Aim Down', onDown: () => { keys.down = true; }, onUp: () => { keys.down = false; } },
+        { side: 'right', label: isVi ? 'GIỮ & THẢ BẮN' : 'HOLD & FIRE', ariaLabel: isVi ? 'Giương và thả cung' : 'Draw and Fire Bow', wide: true, primary: true, onDown: startCharge, onUp: releaseArrow },
       ],
     });
     const { ctx, canvas, setHud, signal } = ui;
@@ -191,7 +191,9 @@ export default {
     }, { signal });
 
     // One finger aims and draws; lifting it shoots, a cancelled touch (system gesture) does not.
+    // Touch aims by sliding up/down from wherever the finger lands, so it never covers the target.
     let chargeId = null;
+    let aimStart = 0;
     attachPointerControls(canvas, {
       signal,
       width: LOGICAL_W,
@@ -199,10 +201,15 @@ export default {
       onDown: (p) => {
         if (chargeId !== null) return;
         chargeId = p.id;
-        aimAt(p.x, p.y);
+        if (p.type === 'mouse') aimAt(p.x, p.y);
+        else aimStart = aimAngle;
         startCharge();
       },
-      onMove: (p) => { if (p.id === chargeId) aimAt(p.x, p.y); },
+      onMove: (p) => {
+        if (p.id !== chargeId) return;
+        if (p.type === 'mouse') aimAt(p.x, p.y);
+        else aimAngle = Math.max(-0.92, Math.min(0.28, aimStart + p.dy * 0.005));
+      },
       onUp: (p) => {
         if (p.id !== chargeId) return;
         chargeId = null;
@@ -271,14 +278,18 @@ export default {
 
       // Wind pennant at top center
       const wx = LOGICAL_W / 2;
-      drawPaperRect(ctx, wx - 66, 10, 132, 28, PALETTE.paperLight, { radius: 6, lineWidth: 1.4, shadowOffsetX: 2, shadowOffsetY: 2 });
+      const windFs = ui.fs(12.5);
       const windStr = wind === 0 ? '0' : `${wind > 0 ? '→' : '←'} ${(Math.abs(wind) / 30).toFixed(1)}`;
       ctx.save();
       ctx.fillStyle = Math.abs(wind) > 65 ? PALETTE.accent : PALETTE.teal;
-      ctx.font = "700 12.5px 'Noto Serif Paper', 'Noto Serif', Georgia, serif";
+      ctx.font = `700 ${windFs}px 'Noto Serif Paper', 'Noto Serif', Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${isVi ? 'Gió' : 'Wind'}: ${windStr}`, wx, 24);
+      const windText = `${isVi ? 'Gió' : 'Wind'}: ${windStr}`;
+      const pennantW = Math.max(132, ctx.measureText(windText).width + 24);
+      drawPaperRect(ctx, wx - pennantW / 2, 8, pennantW, windFs + 16, PALETTE.paperLight, { radius: 6, lineWidth: 1.4, shadowOffsetX: 2, shadowOffsetY: 2 });
+      ctx.fillStyle = Math.abs(wind) > 65 ? PALETTE.accent : PALETTE.teal;
+      ctx.fillText(windText, wx, 16 + windFs / 2);
       ctx.restore();
 
       // Cardboard shield target
@@ -397,9 +408,10 @@ export default {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life / 1.0);
         ctx.fillStyle = p.color;
-        ctx.font = "700 16px 'Noto Serif Paper', 'Noto Serif', Georgia, serif";
+        ctx.font = `700 ${ui.fs(16)}px 'Noto Serif Paper', 'Noto Serif', Georgia, serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(p.text, p.x, p.y);
+        const half = ctx.measureText(p.text).width / 2 + 6;
+        ctx.fillText(p.text, Math.max(half, Math.min(LOGICAL_W - half, p.x)), p.y);
         ctx.restore();
       }
 

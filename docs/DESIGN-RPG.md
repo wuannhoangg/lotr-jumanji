@@ -19,7 +19,7 @@ Mỗi món có `base` (sức mạnh gốc: `atk` cho vũ khí/tay phụ-vũ khí
 rarityMult  = RARITY[r].mult                    // 1, 1.35, 1.8, 2.4, 3.2, 4.2
 enhMult     = 1 + 0.08 * enh                    // enh 0..10
 baseVal     = base * rarityMult * enhMult
-scaleBonus  = baseVal * sum( GRADE[g] * min(stat,60) / 60 )   // mỗi chỉ số trong scale
+scaleBonus  = baseVal * sum( GRADE[g] * min(stat,60) / 60 )   // mỗi chỉ số trong scale; stat = gốc + `bonus` của mọi món đang mặc (khi xét một món chưa mặc: coi như nó đã thay món cùng ô). Yêu cầu trang bị chỉ tính chỉ số gốc
 reqPenalty  = 0.6 nếu thiếu yêu cầu (level hoặc req chỉ số), ngược lại 1
 itemPower   = round( (baseVal + scaleBonus) * reqPenalty )
 affinity%   = round( scaleBonus / baseVal * 100 )   // hiện trên thẻ món đồ
@@ -62,7 +62,7 @@ export const ITEMS /* mảng đã sinh, ~250 món */, ITEM_BY_KEY /* Map key→i
 - Giáp (`base.def`): mũ (nón vải, mũ da, mũ sắt), áo (áo choàng vải int/wis, giáp da dex, giáp lá vit/str), găng (2 họ), giày (2 họ), áo choàng (2 họ), nhẫn (3 họ, base.def nhỏ, bonus nhiều), dây chuyền (3 họ).
 - **Thánh vật** (`slot:'relic'`, ~14 món độc nhất, tier 2..5, không có `base`, chỉ `bonus` + `fx` lớn, vd chén, đèn, đồng hồ cát, lông vũ, chuông, quả cầu, chìa, cuộn giấy cổ, mảnh vương miện, bông tuyết, hạt giống, gương giấy…). Không bán ở cửa hàng, không mua được.
 - Sinh giá: `price = round(10 * 2.2**tier * (1 + lvl/10))` (tier 0 ≈ 10–30, tier 1 ≈ 40–60). Giá bán lại = 40% giá.
-- Vật tiêu hao `CONSUMABLES` (`slot:'use'`, xếp chồng): Dầu đèn (Bóng tối −1), Bánh giấy (+EXP bằng 25% `expToNext` cấp hiện tại), Bùa may (đảm bảo lần rơi đồ kế tiếp ≥ Hiếm), Nước suối (xoá 1 lần Trượt đang chờ: `p.rpg.flags.shield=1`, lần Bóng tối kế tiếp bị bỏ). Giá 25–90.
+- Vật tiêu hao `CONSUMABLES` (`slot:'use'`, xếp chồng): Dầu đèn (Bóng tối −1), Bánh giấy (+EXP bằng 25% `expToNext` cấp hiện tại), Bùa may (đảm bảo lần rơi đồ kế tiếp ≥ Hiếm), Nước suối (`p.rpg.flags.shield=1`: lần kế tiếp câu trả lời hoặc quái làm người đó tăng Bóng Tối thì bớt 1; không chặn Bóng Tối do thua trận khi giữ Nhẫn). Giá 20–90.
 
 ## 5. Phần thưởng và rơi đồ (`core.js`)
 

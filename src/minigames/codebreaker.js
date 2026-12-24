@@ -2,6 +2,7 @@
 // Adapted from joeseesun/mastermind-3d (MIT) — 100% self-contained papercraft ES module.
 
 import { gridView } from '../spectate.js';
+import { fitPlay, typingInField, buzz } from './keypad.js';
 function mulberry32(seed) {
   let a = (seed >>> 0) || 0x9e3779b9;
   return function () {
@@ -231,8 +232,8 @@ const CSS = `
   line-height: 1;
 }
 .mgk-rune-lbl {
-  font-size: 0.62rem;
-  opacity: 0.92;
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1;
 }
 .mgk-actions {
@@ -271,15 +272,6 @@ const CSS = `
     background: #c55d37;
   }
 }
-@media (max-width: 420px) {
-  .mgk-wrap { padding: 8px; }
-  .mgk-slots { gap: 5px; }
-}
-@media (max-width: 360px) {
-  .mgk-wrap { padding: 6px; }
-  .mgk-palette { gap: 4px; }
-  .mgk-rune-lbl { font-size: 0.6rem; }
-}
 .mgk-btn:disabled {
   opacity: 0.45;
   cursor: default;
@@ -299,45 +291,30 @@ const CSS = `
   border: 1.5px dashed #c9a97a;
   border-radius: 10px;
 }
-#panel .sheet:has(.mgk-wrap)::after { display: none; }
-/* v9 phone fit: no card-in-card borders, shorter rows (30 px seals), and the seal palette + "Thử mã" row stick to the bottom of the sheet.
-   Short landscape: attempts on the left, secret, seals and buttons on the right. */
-@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) {
-  html .mg-stage:has(.mgk-wrap), html[data-device] .mg-stage:has(.mgk-wrap) { border: 0; background: none; padding: 0; min-height: 0; }
-  .mgk-wrap { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; max-width: none; }
-  .mgk-head { border: 0; padding: 0; margin: 0 0 4px; }
-  .mgk-sub { margin: 0; }
-  .mgk-secret-bar { padding: 3px 8px; margin-bottom: 5px; }
-  .mgk-rows { gap: 3px; margin-bottom: 5px; }
-  .mgk-row { padding: 2px 6px; gap: 6px; }
-  .mgk-slots { gap: 5px; }
-  html[data-input] .mgk-rows .mgk-slot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 0.9rem; }
-  .mgk-pegs { grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; padding: 2px; }
-  .mgk-peg { width: 10px; height: 10px; }
-  .mgk-legend { margin-bottom: 5px; font-size: 0.7rem; gap: 2px 10px; }
-  .mgk-palette { gap: 4px; margin-bottom: 5px; }
-  html[data-input] .mgk-rune-btn { min-height: 44px; padding: 3px 2px; }
-  html[data-input] .mgk-btn { min-height: 44px; padding: 4px 10px; }
-  .mgk-status { margin-top: 4px; font-size: 0.76rem; min-height: 1.1em; }
-}
-@media (max-width: 700px) {
-  .mgk-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    background: var(--paper, #f6efe2);
-    padding: 5px 0 2px;
-    border-top: 1px solid rgba(58,41,28,.18);
-  }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  .mgk-wrap { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 0 16px; align-items: start; }
-  .mgk-rows { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
-  .mgk-head { grid-column: 2; grid-row: 1; }
-  .mgk-secret-bar { grid-column: 2; grid-row: 2; }
-  .mgk-legend { grid-column: 2; grid-row: 3; }
-  .mgk-dock { grid-column: 2; grid-row: 4; position: static; border: 0; padding: 0; }
-}
+.mgk-row.is-new .mgk-peg.is-exact, .mgk-row.is-new .mgk-peg.is-partial { animation: mgkPop 0.3s ease backwards; }
+.mgk-row.is-new .mgk-peg:nth-child(2) { animation-delay: 0.08s; }
+.mgk-row.is-new .mgk-peg:nth-child(3) { animation-delay: 0.16s; }
+.mgk-row.is-new .mgk-peg:nth-child(4) { animation-delay: 0.24s; }
+.mgk-slot.is-new { animation: mgkPop 0.2s ease; }
+@keyframes mgkPop { from { transform: scale(0.4); } 60% { transform: scale(1.2); } to { transform: scale(1); } }
+.mgk-peg.is-partial::after { content: ''; display: block; width: 4px; height: 4px; margin: 3px auto 0; border-radius: 50%; background: #fffaf0; }
+/* phone / short window: see fitPlay; the seven rows share the free height, seals and buttons stay under the thumb */
+html .mgk-wrap.mg-fit .mg-top { flex-direction: row; align-items: stretch; gap: 6px; }
+html .mgk-wrap.mg-fit .mgk-head { order: 2; border: 0; padding: 0; margin: 0; flex: none; }
+html .mgk-wrap.mg-fit .mgk-head .mgk-sub { display: none; }
+html .mgk-wrap.mg-fit .mgk-pill { display: flex; align-items: center; height: 100%; box-sizing: border-box; }
+html .mgk-wrap.mg-fit .mgk-secret-bar { flex: 1; min-width: 0; margin: 0; padding: 3px 8px; }
+html .mgk-wrap.mg-fit .mgk-rows { width: min(100cqw, 360px); height: min(100cqh, 390px); margin: 0; gap: 3px; }
+html .mgk-wrap.mg-fit .mgk-row { flex: 1 1 0; min-height: 0; padding: 1px 6px; gap: 6px; }
+html .mgk-wrap.mg-fit .mgk-slot { width: min(44px, calc(14.2cqh - 9px)); height: min(44px, calc(14.2cqh - 9px)); min-width: 0; min-height: 0; flex: none; }
+html .mgk-wrap.mg-fit .mgk-pegs { grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; padding: 2px; }
+html .mgk-wrap.mg-fit .mgk-peg { width: 10px; height: 10px; }
+html .mgk-wrap.mg-fit .mgk-peg.is-partial::after { margin-top: 2px; }
+html .mgk-wrap.mg-fit .mgk-legend { margin: 0; font-size: 12px; gap: 2px 10px; }
+html .mgk-wrap.mg-fit .mgk-palette { gap: 4px; margin-bottom: 5px; }
+html .mgk-wrap.mg-fit .mgk-rune-btn { min-width: 0; min-height: 48px; padding: 3px 1px; }
+html .mgk-wrap.mg-fit .mgk-btn { min-height: 44px; padding: 4px 10px; }
+html .mgk-wrap.mg-fit .mgk-status { margin-top: 4px; font-size: 13px; }
 `;
 
 const CODE_LEN = 4;
@@ -423,6 +400,10 @@ export default {
     vi: 'Bấm con dấu (hoặc phím 1–6), Enter để thử',
     en: 'Click seals (or keys 1–6), Enter to test',
   },
+  controlsTouch: {
+    vi: 'Chạm con dấu để chọn, rồi chạm Thử mã',
+    en: 'Tap seals to choose, then tap Test Code',
+  },
   credit: 'Adapted from joeseesun/mastermind-3d (MIT)',
 
   mount(container, opts = {}) {
@@ -473,10 +454,13 @@ export default {
     let current = Array(CODE_LEN).fill(null);
     let finished = false;
     let disposed = false;
+    let newSlot = -1; // animation marks for the next render only
+    let newRow = -1;
 
     const wrap = document.createElement('div');
     wrap.className = 'mgk-wrap';
     wrap.innerHTML = `
+      <div class="mg-top">
       <div class="mgk-head">
         <div>
           <div class="mgk-sub">${allowDups ? T.dupNote : T.distinctNote}</div>
@@ -487,7 +471,9 @@ export default {
         <span class="mgk-secret-lbl">${T.secret}</span>
         <div class="mgk-secret-slots" data-el="secret"></div>
       </div>
-      <div class="mgk-rows" data-el="rows"></div>
+      </div>
+      <div class="mg-box"><div class="mgk-rows" data-el="rows"></div></div>
+      <div class="mg-bottom">
       <div class="mgk-legend">
         <span><i class="mgk-peg is-exact"></i> ${T.exact}</span>
         <span><i class="mgk-peg is-partial"></i> ${T.partial}</span>
@@ -498,20 +484,13 @@ export default {
           <button type="button" class="mgk-btn" data-act="undo">${T.undo}</button>
           <button type="button" class="mgk-btn mgk-btn-submit" data-act="submit" disabled>${T.submit}</button>
         </div>
-        <div class="mgk-status" data-el="status">${T.prompt}</div>
+        <div class="mgk-status" data-el="status" role="status">${T.prompt}</div>
+      </div>
       </div>
     `;
     container.appendChild(wrap);
 
-    // Narrow portrait and the content is taller than the sheet: slide the sheet so the game's own header sits at the top.
-    const slideIn = () => {
-      if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 700px)').matches) return;
-      const sc = wrap.closest('.sheet');
-      if (!sc || sc.scrollHeight <= sc.clientHeight + 2) return;
-      sc.scrollTop += wrap.getBoundingClientRect().top - sc.getBoundingClientRect().top - (parseFloat(getComputedStyle(sc).paddingTop) || 0);
-    };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(slideIn));
-    window.addEventListener('paperring:device', slideIn);
+    const disposeFit = fitPlay(wrap);
 
     const tryEl = wrap.querySelector('[data-el="try"]');
     const secretEl = wrap.querySelector('[data-el="secret"]');
@@ -533,6 +512,7 @@ export default {
       btn.className = 'mgk-rune-btn';
       btn.style.background = r.bg;
       btn.style.borderColor = r.edge;
+      btn.setAttribute('aria-label', r.name[lang]);
       btn.innerHTML = `<span class="mgk-rune-sym">${r.sym}</span><span class="mgk-rune-lbl">${r.name[lang]}</span>`;
       btn.addEventListener('click', () => pickRune(r.id));
       paletteEl.appendChild(btn);
@@ -576,7 +556,7 @@ export default {
       const activeIdx = finished ? -1 : history.length;
       for (let r = 0; r < MAX_TRIES; r++) {
         const row = document.createElement('div');
-        row.className = 'mgk-row' + (r === activeIdx ? ' is-active' : '');
+        row.className = 'mgk-row' + (r === activeIdx ? ' is-active' : '') + (r === newRow ? ' is-new' : '');
 
         const num = document.createElement('div');
         num.className = 'mgk-row-num';
@@ -592,6 +572,8 @@ export default {
           slot.type = 'button';
           slot.className = 'mgk-slot';
           styleSlot(slot, data[c]);
+          slot.dataset.cell = `${r},${c}`;
+          if (r === activeIdx && c === newSlot) slot.classList.add('is-new');
           if (r === activeIdx && data[c] !== null) {
             slot.classList.add('is-editable');
             slot.addEventListener('click', () => {
@@ -631,8 +613,11 @@ export default {
       const idx = current.indexOf(null);
       if (idx === -1) return;
       current[idx] = id;
+      newSlot = idx;
       opts.music?.dice?.();
+      buzz(8);
       render();
+      newSlot = -1;
     }
 
     function undoLast() {
@@ -686,6 +671,7 @@ export default {
       if (!consistent) wasted++;
       history.push({ guess, exact, partial });
       current = Array(CODE_LEN).fill(null);
+      newRow = history.length - 1;
 
       if (exact === CODE_LEN) {
         finish(true);
@@ -696,6 +682,7 @@ export default {
         else opts.music?.dice?.();
         render();
       }
+      newRow = -1;
     }
 
     undoBtn.addEventListener('click', undoLast);
@@ -704,8 +691,7 @@ export default {
     function onKeyDown(e) {
       if (finished || disposed) return;
       if (wrap.isConnected === false) return;
-      const tg = e.target;
-      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName || ''))) return;
+      if (typingInField(e)) return;
       if (e.key >= '1' && e.key <= '6') {
         e.preventDefault();
         pickRune(Number(e.key) - 1);
@@ -742,7 +728,7 @@ export default {
     return function cleanup() {
       disposed = true;
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('paperring:device', slideIn);
+      disposeFit();
     };
   },
 };

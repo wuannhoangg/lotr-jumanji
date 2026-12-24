@@ -5,6 +5,28 @@ export const STAT_NAMES = {
   en: { str: 'Strength', dex: 'Dexterity', int: 'Intellect', wis: 'Wisdom', vit: 'Vitality', luk: 'Luck' }
 };
 
+/** Một câu giải thích cho mỗi chỉ số (thẻ xem nhanh). Số trong câu phải khớp core.js / combat.js. */
+const STAT_NAMES_OF = (key) => ({ vi: STAT_NAMES.vi[key], en: STAT_NAMES.en[key] });
+export const STAT_HELP = {
+  str: { name: STAT_NAMES_OF('str'), vi: 'Làm mạnh thêm vũ khí và đồ có hạng Sức.', en: 'Strengthens weapons and gear that scale with Strength.' },
+  dex: { name: STAT_NAMES_OF('dex'), vi: 'Mỗi điểm thêm 0,4% Né và 0,5% Bước thêm. Làm mạnh đồ có hạng Khéo.', en: 'Each point adds 0.4% Dodge and 0.5% Extra step. Strengthens Dexterity gear.' },
+  int: { name: STAT_NAMES_OF('int'), vi: 'Làm mạnh đồ có hạng Trí. Cầm Trượng thì Trí cộng thẳng vào sát thương.', en: 'Strengthens Intellect gear. With a staff it also adds straight to damage.' },
+  wis: { name: STAT_NAMES_OF('wis'), vi: 'Mỗi điểm thêm 1% EXP nhận được. Làm mạnh đồ có hạng Tâm.', en: 'Each point gives 1% more EXP. Strengthens Wisdom gear.' },
+  vit: { name: STAT_NAMES_OF('vit'), vi: 'Mỗi điểm thêm 4 Giấy tối đa, cứ 3 điểm thêm 1 DEF. Làm mạnh đồ có hạng Bền.', en: 'Each point adds 4 max Paper, every 3 points 1 DEF. Strengthens Vitality gear.' },
+  luk: { name: STAT_NAMES_OF('luk'), vi: 'Mỗi điểm thêm 0,5% Chí mạng và vàng; đồ rơi dễ và hiếm hơn.', en: 'Each point adds 0.5% critical hit and gold; drops are more frequent and rarer.' },
+  atk: { name: { vi: 'ATK', en: 'ATK' }, vi: 'Phần đánh: một nửa cấp cộng sức vũ khí đang mặc.', en: 'Attack: half your level plus the strength of your weapon.' },
+  def: { name: { vi: 'DEF', en: 'DEF' }, vi: 'Phần đỡ: bớt Giấy mất khi quái đánh trả và tăng Chắn bóng.', en: 'Defence: less Paper lost when the creature strikes back, and more Shadow guard.' },
+  power: { name: { vi: 'Lực chiến', en: 'Power' }, vi: 'ATK + 0,8 × DEF + 2 × cấp. Sát thương mỗi đòn trong trận tính từ số này.', en: 'ATK + 0.8 × DEF + 2 × level. Your damage in a duel comes from this.' },
+  maxHp: { name: { vi: 'Giấy', en: 'Paper' }, vi: 'Máu của bạn trong trận; hết Giấy là thua. Mỗi lượt hồi 10%, tới chỗ nghỉ thì đầy.', en: 'Your health in a duel; at zero you lose. Regains 10% each turn and fills at a haven.' },
+  crit: { name: { vi: 'Chí mạng', en: 'Critical hit' }, vi: 'Cơ hội một đòn gây gấp đôi sát thương (tối đa 40%).', en: 'Chance for a blow to deal double damage (40% at most).' },
+  dodge: { name: { vi: 'Né', en: 'Dodge' }, vi: 'Cơ hội né hẳn đòn quái (trong trận tối đa 25%), giúp né cả bẫy.', en: 'Chance to avoid a blow entirely (25% at most in duels); also helps against traps.' },
+  guard: { name: { vi: 'Chắn bóng', en: 'Shadow guard' }, vi: 'Khi Bóng Tối sắp tăng vì bạn, đây là cơ hội bớt được 1.', en: 'When you are about to add Shadow, the chance to add 1 less.' },
+  move: { name: { vi: 'Bước thêm', en: 'Extra step' }, vi: 'Cơ hội đi thêm 1 ô sau khi tung xúc xắc.', en: 'Chance to walk 1 extra space after rolling.' },
+  exp: { name: { vi: 'EXP', en: 'EXP' }, vi: 'Kinh nghiệm nhận thêm sau mỗi sự kiện. Đủ EXP thì lên cấp, được 3 điểm chỉ số.', en: 'Extra experience after each event. A level gives 3 stat points.' },
+  gold: { name: { vi: 'Vàng', en: 'Gold' }, vi: 'Vàng nhận thêm sau mỗi sự kiện.', en: 'Extra gold after each event.' },
+  luck: { name: { vi: 'May', en: 'Luck' }, vi: 'Đồ rơi dễ hơn và hiếm hơn.', en: 'Drops are more frequent and rarer.' },
+};
+
 export const RACE_BASE = {
   hobbit: { luk: 2, dex: 1 },
   elf: { dex: 2, int: 1 },
@@ -211,12 +233,12 @@ const RELICS = RELIC_DATA.map(([shape, nameVi, nameEn, loreVi, loreEn, fxBase], 
 });
 
 const CONSUMABLE_DATA = [
-  { key: 'oil_lamp', name: { vi: 'Dầu đèn', en: 'Lantern Oil' }, lore: { vi: 'Một giọt dầu xua bớt Bóng tối.', en: 'A drop of oil turns back a little Shadow.' }, effect: 'oil', price: 25, shape: 'potion_oil' },
+  { key: 'oil_lamp', name: { vi: 'Dầu đèn', en: 'Lantern Oil' }, lore: { vi: 'Một giọt dầu xua bớt Bóng tối.', en: 'A drop of oil turns back a little Shadow.' }, effect: 'oil', price: 25, shape: 'lamp_oil' },
   { key: 'paper_cake', name: { vi: 'Bánh giấy', en: 'Paper Cake' }, lore: { vi: 'Chiếc bánh ngọt ngào tiếp thêm kinh nghiệm.', en: 'A sweet little cake brings fresh experience.' }, effect: 'cake', price: 45, shape: 'cake' },
   { key: 'clover_charm', name: { vi: 'Bùa may', en: 'Clover Charm' }, lore: { vi: 'Cỏ bốn lá hứa hẹn món quà Hiếm trở lên.', en: 'A four-leaf charm promises a Rare find or better.' }, effect: 'clover', price: 70, shape: 'charm_clover' },
-  { key: 'spring_water', name: { vi: 'Nước suối', en: 'Spring Water' }, lore: { vi: 'Ngụm nước trong xóa một lần Trượt đang chờ.', en: 'A clear sip wards off one waiting miss.' }, effect: 'spring', price: 90, shape: 'flask' },
-  { key: 'paper_glue', name: { vi: 'Keo dán giấy', en: 'Paper Glue' }, lore: { vi: 'Một lớp keo trong khép lại những nếp rách.', en: 'A clear layer of glue mends the torn folds.' }, effect: 'glue', price: 35, shape: 'potion_oil' },
-  { key: 'morning_dew', name: { vi: 'Sương mai', en: 'Morning Dew' }, lore: { vi: 'Giọt sương lành làm dịu những vết xước.', en: 'A kind dewdrop soothes the little scratches.' }, effect: 'dew', price: 60, shape: 'flask' }
+  { key: 'spring_water', name: { vi: 'Nước suối', en: 'Spring Water' }, lore: { vi: 'Ngụm nước mát từ khe đá, uống xong thấy nhẹ người.', en: 'A cool sip from a rock spring lightens the heart.' }, effect: 'spring', price: 90, shape: 'flask' },
+  { key: 'paper_glue', name: { vi: 'Keo dán giấy', en: 'Paper Glue' }, lore: { vi: 'Một lớp keo trong khép lại những nếp rách.', en: 'A clear layer of glue mends the torn folds.' }, effect: 'glue', price: 35, shape: 'glue_bottle' },
+  { key: 'morning_dew', name: { vi: 'Sương mai', en: 'Morning Dew' }, lore: { vi: 'Giọt sương lành làm dịu những vết xước.', en: 'A kind dewdrop soothes the little scratches.' }, effect: 'dew', price: 20, shape: 'dew_leaf' }
 ];
 
 const CONSUMABLE_ITEMS = CONSUMABLE_DATA.map((data, i) => ({

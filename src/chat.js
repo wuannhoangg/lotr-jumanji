@@ -13,7 +13,7 @@ const CSS = `
 .chat-root>*{pointer-events:auto}
 .chat-tab{position:relative;border:0;border-radius:5px;padding:8px 14px;background:#f6efe2;color:#3a291c;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18);font:inherit;font-weight:700;cursor:pointer}
 .chat-tab:hover{transform:translateY(-1px)}
-.chat-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#b4532f;color:#fff8ec;font-size:11px;line-height:18px;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.chat-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#b4532f;color:#fff8ec;font-size:12px;line-height:18px;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .chat-box{width:min(320px,88vw);background:#f6efe2;border-radius:6px;box-shadow:0 3px 0 rgba(58,41,28,.18),0 10px 24px rgba(58,41,28,.18);padding:10px 12px;position:relative;background-image:radial-gradient(rgba(58,41,28,.04) 1px,transparent 1px);background-size:5px 5px}
 .chat-box[hidden],.chat-badge[hidden]{display:none!important}
 .chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
@@ -26,7 +26,7 @@ const CSS = `
 .chat-line.mine b{color:#b4532f}
 .chat-form{display:flex;gap:6px;margin-top:6px}
 .chat-form input{flex:1;min-width:0;font:inherit;padding:6px 8px;border-radius:5px;border:1px solid rgba(58,41,28,.35);background:#fffaf0;color:#3a291c}
-.chat-foot{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-top:4px;min-height:14px}
+.chat-foot{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:4px;min-height:14px}
 /* phone: the tab sits top right under the HUD buttons (it used to cover Leave room and Roll); the box opens downwards; touch targets >= 44 px */
 html[data-device="phone"] .chat-root{top:calc(var(--sat,0px) + 64px);bottom:auto;right:calc(8px + var(--sar,0px));flex-direction:column-reverse;align-items:flex-end}
 html[data-device="phone"][data-orient="landscape"] .chat-root{top:calc(var(--sat,0px) + 58px)}
@@ -72,7 +72,7 @@ export function initChat({ send, myName = '', lang = () => 'vi', parent = docume
   const tab = h('button', { class: 'chat-tab', type: 'button', onclick: () => toggle() }, L().chat, badge);
   const head = h('div', { class: 'chat-head' }, h('span', {}, L().title), h('button', { type: 'button', onclick: () => close() }, L().hide));
   const log = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite' });
-  const input = h('input', { type: 'text', maxlength: CHAT_MAX, autocomplete: 'off', placeholder: L().ph, 'aria-label': L().ph });
+  const input = h('input', { type: 'text', maxlength: CHAT_MAX, autocomplete: 'off', enterkeyhint: 'send', placeholder: L().ph, 'aria-label': L().ph });
   const sendBtn = h('button', { type: 'submit' }, L().send);
   const foot = h('div', { class: 'chat-foot' });
   const form = h('form', { class: 'chat-form', onsubmit: (e) => { e.preventDefault(); submit(); } }, input, sendBtn);

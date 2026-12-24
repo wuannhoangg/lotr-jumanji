@@ -52,8 +52,11 @@ export function rpgApply(st, pid, op, args = {}, { atHaven = false, region = 0 }
       }
       case 'enhance': {
         const seed = st.seed ?? st.boardSeed ?? 0;
-        const rng = rngFrom(seed, (st.round || 0) * 100000 + pid * 1000 + Number(a.uid));
+        // every try draws a new number: without the counter a failed try repeated in the same round could only fail again (and take the gold each time)
+        const tries = Math.max(0, Math.floor(Number(p.rpg.flags.enhTries) || 0));
+        const rng = rngFrom(seed, (st.round || 0) * 100000 + pid * 1000 + Number(a.uid) + tries * 7919 * 100003);
         result = C.enhance(p, a.uid, rng);
+        p.rpg.flags.enhTries = tries + 1;
         break;
       }
       case 'stat': result = C.spendPoint(p, a.stat); break;

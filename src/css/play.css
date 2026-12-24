@@ -1,0 +1,115 @@
+/* Bản 15 · play: nạp sau styles.css, ghi đè được luật cũ. */
+
+/* ---- how-to card (minigames/guide.js): the body scrolls, Start is always on screen ---- */
+.mg-guide { display: flex; flex-direction: column; padding: 0; overflow: hidden; min-height: 0; max-height: min(62vh, 680px); }
+.mg-guide-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 16px 6px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.mg-guide-col { min-width: 0; }
+.mg-guide-col > :first-child { margin-top: 0; }
+.mg-guide-foot { flex: 0 0 auto; padding: 10px 16px 14px; border-top: 1px dashed rgba(58,41,28,.24); }
+.mg-guide-foot .mg-guide-start { margin-top: 0; }
+
+/* ---- phone, a trial on the screen (guide card or real game): the sheet takes the whole viewport, one slim header line ----
+   Same selectors serve the match panel (#panel.mg-wide) and the arcade sheet (.arcade-sheet). */
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-overlay { padding: 0; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-sheet:has(> .mg-stage) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px;
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; overflow: hidden; border-radius: 0;
+  padding: max(4px, var(--sat, 0px)) max(6px, var(--sar, 0px)) max(4px, var(--sab, 0px)) max(6px, var(--sal, 0px)); }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-sheet:has(> .mg-stage)::after { display: none; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-sheet > .arcade-top { grid-area: 1 / 2; flex-wrap: nowrap; margin: 0; padding: 0; border: 0; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-sheet > .mg-head { grid-area: 1 / 1; align-self: center; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-sheet > .mg-stage { grid-area: 2 / 1 / 3 / -1; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-top .arcade-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+/* the two arcade buttons become icons (their text stays for screen readers) */
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-top .arcade-actions > button { width: 44px; min-width: 44px; height: 44px; margin: 0; padding: 0; font-size: 0; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-top .arcade-actions > button::before { content: '\2190'; font-size: 20px; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) .arcade-top .arcade-actions > button:last-child::before { content: '\2715'; }
+
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide { top: 0; right: 0; left: 0; bottom: var(--kb-inset, 0px); width: 100%; max-width: none; max-height: none; padding: 0; justify-content: flex-start; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide .sheet {
+  display: flex; flex-direction: column; width: 100%; height: 100%; max-height: none; overflow: hidden; border-radius: 0;
+  padding: max(4px, var(--sat, 0px)) max(6px, var(--sar, 0px)) max(4px, var(--sab, 0px)) max(6px, var(--sal, 0px)); }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide .sheet::after,
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide .sheet-grip { display: none; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide #panelBody { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) #panel.mg-wide .mg-stagewrap { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) :is(#panel.mg-wide, .arcade-sheet) .mg-head { align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) :is(#panel.mg-wide, .arcade-sheet) .mg-head :is(.wax-seal, .mg-sub, .mg-ctrl) { display: none; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) :is(#panel.mg-wide, .arcade-sheet) .mg-head h2 { margin: 0; overflow: hidden; font-size: 17px; line-height: 1.6; white-space: nowrap; text-overflow: ellipsis; }
+
+/* .mg-stage = all the height that is left; DOM puzzles fill it, and it scrolls only if one cannot shrink */
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) :is(#panel.mg-wide, .arcade-sheet) .mg-stage {
+  display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-start; align-items: center; min-height: 0; width: 100%;
+  padding: 0; overflow: auto; border: 0; background: transparent; }
+html[data-device="phone"] body:is(.mg-play, .mg-guide-open) :is(#panel.mg-wide, .arcade-sheet) .mg-stage > :not(.paper-mg-root) { margin-block: auto; }
+
+/* guide card on a phone: the header already names the game */
+html[data-device="phone"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide { width: min(100%, 760px); max-height: 100%; }
+html[data-device="phone"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide-title { display: none; }
+html[data-device="phone"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide-body { padding: 10px 12px 6px; }
+html[data-device="phone"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide-foot { padding: 8px 12px 10px; }
+html[data-device="phone"][data-orient="landscape"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 16px; align-content: start; }
+html[data-device="phone"][data-orient="landscape"] body.mg-guide-open :is(#panel.mg-wide, .arcade-sheet) .mg-guide-foot { padding: 5px 12px 6px; }
+
+/* ---- canvas games in play mode (.paper-mg-root = hud, .paper-mg-view > canvas, .paper-mg-touch, hint) ----
+   !important only where paper_canvas.js sets an inline style or the older v14 landscape rules (end of styles.css) use it. */
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root {
+  display: flex; flex: 1 1 0; flex-direction: column; width: 100%; max-width: none !important; min-height: 0; max-height: none; margin: 0; padding: 4px;
+  overflow: hidden; border-width: 1.5px !important; box-shadow: none !important; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-hud {
+  flex: 0 0 auto; align-content: center; gap: 2px !important; min-height: 26px; margin: 0 0 3px !important; padding: 2px 6px !important; font-size: 12.5px !important; line-height: 1.3; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-view {
+  display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; container-type: size; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-view canvas {
+  flex: none; box-sizing: border-box; width: auto; height: auto; max-width: 100%; max-height: 100%;
+  width: min(100cqw, calc(100cqh * var(--ar, 1.25))); }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root:not([data-buttons="0"]) .paper-mg-hint { display: none; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-hint { flex: 0 0 auto; margin-top: 3px !important; }
+
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-btn {
+  min-width: 44px !important; padding: 2px 4px !important; font-size: 15px !important; white-space: normal !important; text-align: center; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-btn.primary { font-size: 19px !important; line-height: 1.15; }
+html[data-device="phone"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-btn.short { font-size: 24px !important; }
+
+/* portrait: one bar in the bottom thumb zone, canvas centred in what is left */
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch {
+  flex: 0 0 auto; flex-wrap: nowrap; gap: 6px !important; height: clamp(62px, 14dvh, 100px); margin-top: 6px !important; padding: 0 0 4px !important; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-btn { flex: 1 1 0 !important; min-height: 56px !important; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-btn:is(.wide, .primary):not(.grow) { flex-grow: 1.8 !important; }
+/* portrait D-pad: cross on one side, big action buttons on the other */
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch.has-dpad { height: auto; justify-content: center; gap: 14px !important; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side.dpad { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 56px); }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch.has-dpad > .paper-mg-side:not(.dpad) { flex-direction: column; align-items: stretch; justify-content: center; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch.has-dpad > .paper-mg-side[data-n="0"] { display: none; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .has-dpad .paper-mg-side:not(.dpad) > .paper-mg-btn { flex: 0 1 88px !important; min-height: 72px !important; }
+/* portrait answers (quickquiz): 2 x 2 */
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch[data-layout="answers"] { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(56px, auto); height: auto; }
+html[data-device="phone"][data-orient="portrait"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-touch[data-layout="answers"] .paper-mg-btn { font-size: 13px !important; }
+
+/* landscape: left thumb | canvas at full height | right thumb */
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root:not([data-buttons="0"]) {
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr); column-gap: 8px; --side: clamp(112px, 18vw, 156px); }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-dpad] { --side: clamp(156px, 23vw, 184px); }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root:not([data-buttons="0"]) > .paper-mg-hud { grid-area: 1 / 2; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root:not([data-buttons="0"]) > .paper-mg-view { grid-area: 2 / 2; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root > .paper-mg-touch { display: contents; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root > .paper-mg-touch > .paper-mg-side {
+  display: flex; flex-flow: row wrap; grid-row: 1 / 3; align-content: flex-end; justify-content: center; gap: 8px; min-width: 0; min-height: 0; padding-bottom: 5dvh; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side.left { grid-column: 1; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side.right { grid-column: 3; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side > .paper-mg-btn { flex: 1 1 100% !important; min-height: 68px !important; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side > .paper-mg-btn.primary { min-height: 96px !important; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side > .paper-mg-btn.short { flex: 1 1 52px !important; min-height: 80px !important; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side > .paper-mg-btn:only-child { min-height: 128px !important; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root > .paper-mg-touch > .paper-mg-side.dpad {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 58px); align-content: end; gap: 4px; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-side.dpad > .paper-mg-btn { min-height: 56px !important; }
+/* landscape answers (quickquiz): canvas left, the four answers in a column on the right */
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-layout="answers"] { grid-template-columns: minmax(0, 1fr) minmax(230px, 44%); }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-layout="answers"]:not([data-buttons="0"]) > :is(.paper-mg-hud, .paper-mg-view) { grid-column: 1; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-layout="answers"] > .paper-mg-touch {
+  display: flex; flex-direction: column; grid-area: 1 / 2 / 3 / 3; justify-content: center; gap: 6px !important; min-height: 0; margin: 0 !important; overflow: auto; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-layout="answers"] .paper-mg-side { display: contents; }
+html[data-device="phone"][data-orient="landscape"] body.mg-play :is(#panel.mg-wide, .arcade-sheet) .paper-mg-root[data-layout="answers"] .paper-mg-side > .paper-mg-btn {
+  flex: 1 1 0 !important; min-height: 48px !important; max-height: 84px; font-size: 13px !important; line-height: 1.2 !important; }
